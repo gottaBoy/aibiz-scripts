@@ -1,0 +1,876 @@
+{
+  "contract": "b04-mqtt-current-source-runtime-audit-v1",
+  "generatedAt": "2026-11-29T21:10:18.772Z",
+  "status": "SOURCE-BOUND-BLOCKED",
+  "mutationPolicy": {
+    "dockerCreateRecreatePullStartRestart": false,
+    "sharedBrokerWrites": false,
+    "sharedBusinessPublishes": false,
+    "sharedAccountsTopicsAcls": false
+  },
+  "sourceInventory": [
+    {
+      "path": "plm/deploy/compose/docker-compose-dev.yml",
+      "bytes": 22429,
+      "sha256": "876cc1a9238294c011f3f09dc80fdcaca434c0ebf56de34eea718559bb770453"
+    },
+    {
+      "path": "plm/deploy/compose/docker-compose-modeling-native.yml",
+      "bytes": 2069,
+      "sha256": "b304cae7a31cabe593e61a38833f6146433242f6e0079a85f2f808d66818db1e"
+    },
+    {
+      "path": "plm/deploy/compose/docker-compose-modeling-native-candidate.yml",
+      "bytes": 3605,
+      "sha256": "9bcd1acb5e996da00b9b9b639a8508c88656852276920487c47524a8a68af6f2"
+    },
+    {
+      "path": "plm-web/nginx-local.conf",
+      "bytes": 8935,
+      "sha256": "64e92ebc923fb6bef7acc0ba296a92124d55c5f97db9f4e63779e585cee63e46"
+    },
+    {
+      "path": "modelingweb/nginx-native.conf",
+      "bytes": 3641,
+      "sha256": "ac0ecc133846a722c79c4a7a098393a4720893863060516b97cb061a7e2de311"
+    },
+    {
+      "path": "ibiz-app-hub/packages/runtime/src/app-hub.ts",
+      "bytes": 28167,
+      "sha256": "dd27b85352b7c10ad59ed7bede6f53293a135dfe08cc11bff1eafedc825a79cd"
+    },
+    {
+      "path": "ibiz-app-hub/packages/runtime/src/service/mqtt/mqtt.service.ts",
+      "bytes": 4440,
+      "sha256": "70ed97a9db5d8f6dbbfb57604597ae9eb936c4bd37c6379f70ab8afe82c97a88"
+    },
+    {
+      "path": "ibiz-app-hub/packages/runtime/src/service/mqtt/collaborate.service.ts",
+      "bytes": 3940,
+      "sha256": "676a4e848fb0c574c767dfbd2f65e5a9b7c720806dd90d0ccc6d9964dd1a0745"
+    },
+    {
+      "path": "ibiz-app-hub/packages/runtime/src/service/service/auth/v7-auth.service.ts",
+      "bytes": 9553,
+      "sha256": "bca7d8ad2e1a4bae428b41b02f9307b0c15880ef5e581aec0bc938792fbbc192"
+    },
+    {
+      "path": "modelingservice/src/ibizservicerunner-core/cn/ibizlab/runner/servicerunner/appender/LogbackMqttAppender.java",
+      "bytes": 3194,
+      "sha256": "58a372979572c3959ca0280d311de66caefb3958fe9302281281ded2fa044416"
+    },
+    {
+      "path": "ibiz-service-hub/ibiz-service-runner/ibizservicerunner-core/src/main/java/cn/ibizlab/runner/servicerunner/appender/LogbackMqttAppender.java",
+      "bytes": 4130,
+      "sha256": "1930e6cb2bd132693938c730a9b6703498cc4b5ffac787236cbd10fd919642f5"
+    },
+    {
+      "path": "ibiz-service-hub/ibiz-service-runner/ibizservicerunner-provider/src/main/resources/logback-mqtt.xml",
+      "bytes": 3769,
+      "sha256": "abcfecbc69c8f7d4c99cd38c6dec675edeb79a78d2060eb1a29b1a639308d84a"
+    },
+    {
+      "path": "ibiz-service-hub/ibiz-service-runner/ibizservicerunner-provider.jar",
+      "bytes": 325037966,
+      "sha256": "b8d04a0fde6bfcfaef15479f0b502e0ec85c065a0b49e9983fc47ded5d6d6a4c"
+    },
+    {
+      "path": "scripts/mqtt-native-auth-adapter.mjs",
+      "bytes": 7240,
+      "sha256": "9c8e10bbb803604237e9f09b754377cc08d8fd130a022363c286adb227f5b03e"
+    }
+  ],
+  "observations": {
+    "deployment": {
+      "devAllowAnonymous": true,
+      "devTcpBind": "1883",
+      "devWsBind": "8083",
+      "devAllInOneWaitsFor": "command: [\"mysql:3306\", \"nacos:8848\", \"emqx:8083\"]",
+      "nativeEnableMqtt": [
+        "false",
+        "false"
+      ],
+      "candidateEnableMqtt": [
+        "false"
+      ],
+      "nativeNginxHasMqttRoute": false,
+      "plmNginxHasExactMqttRoute": true,
+      "plmNginxForwardsUpgrade": true
+    },
+    "browser": {
+      "gatedByEnableMqtt": true,
+      "usernameIsMqttTopic": true,
+      "passwordIsToken": true,
+      "urlUsesPageOriginAndProxyPath": true,
+      "subscribesOwnAndAll": true,
+      "reconnectPeriodExplicitlyConfigured": false,
+      "reconnectEventObserved": true,
+      "tokenRefreshReinitializesMqtt": true,
+      "collaborateBypassesEnableMqttGate": false
+    },
+    "serverPublisher": {
+      "decompiledNoCredentials": true,
+      "decompiledCleanSession": true,
+      "decompiledPublishes": true,
+      "providerNoCredentials": true,
+      "providerCleanSession": true,
+      "providerPublishesDynamicTopic": true,
+      "providerAutomaticReconnectConfigured": false,
+      "defaultBrokerUrl": "ws://emqx:8083/mqtt",
+      "defaultTopic": "ibiz-service-runner-log"
+    },
+    "authAdapter": {
+      "validatesJwtShape": true,
+      "bindsIdentityToNativeUserinfo": true,
+      "bindsIdentityToAppdataTopic": true,
+      "limitsToOwnAndAllSubscriptions": true,
+      "deniesPublish": true,
+      "expiresWithToken": true
+    }
+  },
+  "live": {
+    "emqx": {
+      "runtime": {
+        "id": "cedaa102a56f114ec4b3a731feae20e406dbb4fca846d0bdb71bbbba3b968eeb",
+        "image": "sha256:32420d4da58c2a82f4342b5cdf160d08984d6e6c7f7efbdb2db8b1ee9add2932",
+        "status": "running",
+        "startedAt": "2026-11-22T03:37:30.930874814Z",
+        "restartCount": 0,
+        "configSha256": "a8907f78ff6d1f82ac4ab57adf1bd6cda4b48157fb188ebf9d243fc9f55d5be5"
+      },
+      "listeners": {
+        "tcp:default": {
+          "acceptors": 16,
+          "access_rules": [
+            "allow all"
+          ],
+          "bind": "0.0.0.0:1883",
+          "current_connections": 0,
+          "enable": true,
+          "enable_authn": true,
+          "id": "tcp:default",
+          "max_conn_rate": "infinity",
+          "max_connections": "infinity",
+          "mountpoint": "",
+          "proxy_protocol": false,
+          "proxy_protocol_timeout": "3s",
+          "running": true,
+          "tcp_options": {
+            "active_n": 100,
+            "backlog": 1024,
+            "buffer": "4KB",
+            "high_watermark": "1MB",
+            "keepalive": "none",
+            "nodelay": true,
+            "reuseaddr": true,
+            "send_timeout": "15s",
+            "send_timeout_close": true
+          },
+          "type": "tcp",
+          "zone": "default"
+        },
+        "ssl:default": {
+          "acceptors": 16,
+          "access_rules": [
+            "allow all"
+          ],
+          "bind": "0.0.0.0:8883",
+          "current_connections": 0,
+          "enable": true,
+          "enable_authn": true,
+          "id": "ssl:default",
+          "max_conn_rate": "infinity",
+          "max_connections": "infinity",
+          "mountpoint": "",
+          "proxy_protocol": false,
+          "proxy_protocol_timeout": "3s",
+          "running": true,
+          "ssl_options": {
+            "cacertfile": "${EMQX_ETC_DIR}/certs/cacert.pem",
+            "certfile": "${EMQX_ETC_DIR}/certs/cert.pem",
+            "ciphers": [],
+            "client_renegotiation": true,
+            "depth": 10,
+            "enable_crl_check": false,
+            "fail_if_no_peer_cert": false,
+            "gc_after_handshake": false,
+            "handshake_timeout": "15s",
+            "hibernate_after": "5s",
+            "honor_cipher_order": true,
+            "keyfile": "${EMQX_ETC_DIR}/certs/key.pem",
+            "log_level": "notice",
+            "ocsp": {
+              "enable_ocsp_stapling": false,
+              "refresh_http_timeout": "15s",
+              "refresh_interval": "5m"
+            },
+            "reuse_sessions": true,
+            "secure_renegotiate": true,
+            "verify": "verify_none",
+            "versions": [
+              "tlsv1.3",
+              "tlsv1.2"
+            ]
+          },
+          "tcp_options": {
+            "active_n": 100,
+            "backlog": 1024,
+            "buffer": "4KB",
+            "high_watermark": "1MB",
+            "keepalive": "none",
+            "nodelay": true,
+            "reuseaddr": true,
+            "send_timeout": "15s",
+            "send_timeout_close": true
+          },
+          "type": "ssl",
+          "zone": "default"
+        },
+        "ws:default": {
+          "acceptors": 16,
+          "access_rules": [
+            "allow all"
+          ],
+          "bind": "0.0.0.0:8083",
+          "current_connections": 1,
+          "enable": true,
+          "enable_authn": true,
+          "id": "ws:default",
+          "max_conn_rate": "infinity",
+          "max_connections": "infinity",
+          "mountpoint": "",
+          "proxy_protocol": false,
+          "proxy_protocol_timeout": "3s",
+          "running": true,
+          "tcp_options": {
+            "active_n": 100,
+            "backlog": 1024,
+            "buffer": "4KB",
+            "high_watermark": "1MB",
+            "keepalive": "none",
+            "nodelay": true,
+            "reuseaddr": true,
+            "send_timeout": "15s",
+            "send_timeout_close": true
+          },
+          "type": "ws",
+          "websocket": {
+            "allow_origin_absence": true,
+            "check_origin_enable": false,
+            "check_origins": "http://localhost:18083, http://127.0.0.1:18083",
+            "compress": false,
+            "deflate_opts": {
+              "client_context_takeover": "takeover",
+              "client_max_window_bits": 15,
+              "mem_level": 8,
+              "server_context_takeover": "takeover",
+              "server_max_window_bits": 15,
+              "strategy": "default"
+            },
+            "fail_if_no_subprotocol": true,
+            "idle_timeout": "7200s",
+            "max_frame_size": "infinity",
+            "mqtt_path": "/mqtt",
+            "mqtt_piggyback": "multiple",
+            "proxy_address_header": "x-forwarded-for",
+            "proxy_port_header": "x-forwarded-port",
+            "supported_subprotocols": "mqtt, mqtt-v3, mqtt-v3.1.1, mqtt-v5",
+            "validate_utf8": true
+          },
+          "zone": "default"
+        },
+        "wss:default": {
+          "acceptors": 16,
+          "access_rules": [
+            "allow all"
+          ],
+          "bind": "0.0.0.0:8084",
+          "current_connections": 0,
+          "enable": true,
+          "enable_authn": true,
+          "id": "wss:default",
+          "max_conn_rate": "infinity",
+          "max_connections": "infinity",
+          "mountpoint": "",
+          "proxy_protocol": false,
+          "proxy_protocol_timeout": "3s",
+          "running": true,
+          "ssl_options": {
+            "cacertfile": "${EMQX_ETC_DIR}/certs/cacert.pem",
+            "certfile": "${EMQX_ETC_DIR}/certs/cert.pem",
+            "ciphers": [],
+            "client_renegotiation": true,
+            "depth": 10,
+            "fail_if_no_peer_cert": false,
+            "handshake_timeout": "15s",
+            "hibernate_after": "5s",
+            "honor_cipher_order": true,
+            "keyfile": "${EMQX_ETC_DIR}/certs/key.pem",
+            "log_level": "notice",
+            "reuse_sessions": true,
+            "secure_renegotiate": true,
+            "verify": "verify_none",
+            "versions": [
+              "tlsv1.3",
+              "tlsv1.2"
+            ]
+          },
+          "tcp_options": {
+            "active_n": 100,
+            "backlog": 1024,
+            "buffer": "4KB",
+            "high_watermark": "1MB",
+            "keepalive": "none",
+            "nodelay": true,
+            "reuseaddr": true,
+            "send_timeout": "15s",
+            "send_timeout_close": true
+          },
+          "type": "wss",
+          "websocket": {
+            "allow_origin_absence": true,
+            "check_origin_enable": false,
+            "check_origins": "http://localhost:18083, http://127.0.0.1:18083",
+            "compress": false,
+            "deflate_opts": {
+              "client_context_takeover": "takeover",
+              "client_max_window_bits": 15,
+              "mem_level": 8,
+              "server_context_takeover": "takeover",
+              "server_max_window_bits": 15,
+              "strategy": "default"
+            },
+            "fail_if_no_subprotocol": true,
+            "idle_timeout": "7200s",
+            "max_frame_size": "infinity",
+            "mqtt_path": "/mqtt",
+            "mqtt_piggyback": "multiple",
+            "proxy_address_header": "x-forwarded-for",
+            "proxy_port_header": "x-forwarded-port",
+            "supported_subprotocols": "mqtt, mqtt-v3, mqtt-v3.1.1, mqtt-v5",
+            "validate_utf8": true
+          },
+          "zone": "default"
+        },
+        "ws:aibiz_plm": {
+          "acceptors": 2,
+          "access_rules": [
+            "allow all"
+          ],
+          "bind": "0.0.0.0:8085",
+          "current_connections": 0,
+          "enable": true,
+          "enable_authn": "quick_deny_anonymous",
+          "id": "ws:aibiz_plm",
+          "max_conn_rate": "infinity",
+          "max_connections": 100,
+          "mountpoint": "",
+          "proxy_protocol": false,
+          "proxy_protocol_timeout": "3s",
+          "running": true,
+          "tcp_options": {
+            "active_n": 100,
+            "backlog": 1024,
+            "buffer": "4KB",
+            "high_watermark": "1MB",
+            "keepalive": "none",
+            "nodelay": true,
+            "reuseaddr": true,
+            "send_timeout": "15s",
+            "send_timeout_close": true
+          },
+          "type": "ws",
+          "websocket": {
+            "allow_origin_absence": true,
+            "check_origin_enable": false,
+            "check_origins": "http://localhost:18083, http://127.0.0.1:18083",
+            "compress": false,
+            "deflate_opts": {
+              "client_context_takeover": "takeover",
+              "client_max_window_bits": 15,
+              "mem_level": 8,
+              "server_context_takeover": "takeover",
+              "server_max_window_bits": 15,
+              "strategy": "default"
+            },
+            "fail_if_no_subprotocol": true,
+            "idle_timeout": "7200s",
+            "max_frame_size": "infinity",
+            "mqtt_path": "/mqtt",
+            "mqtt_piggyback": "multiple",
+            "proxy_address_header": "x-forwarded-for",
+            "proxy_port_header": "x-forwarded-port",
+            "supported_subprotocols": "mqtt, mqtt-v3, mqtt-v3.1.1, mqtt-v5",
+            "validate_utf8": true
+          },
+          "zone": "default"
+        }
+      },
+      "authenticationCount": 0,
+      "authorization": {
+        "settings": {
+          "cache": {
+            "enable": true,
+            "excludes": [],
+            "max_size": 32,
+            "ttl": "1m"
+          },
+          "deny_action": "ignore",
+          "no_match": "allow"
+        },
+        "source": {
+          "type": "file",
+          "enabled": true,
+          "rulesSha256": "26a9ad3a347b4bbb4838fe9be1898a22a642c7f2fb1505a477cf37fe1a1bb352",
+          "hasIpBoundPlmPublishAllow": true,
+          "hasPlmNamespaceDeny": true,
+          "hasDefaultAllowAll": true,
+          "noMatch": null
+        }
+      },
+      "clients": {
+        "count": 1,
+        "listeners": [
+          "ws:default"
+        ],
+        "usernames": [
+          "null"
+        ]
+      }
+    },
+    "containers": {
+      "modelingweb": {
+        "id": "644d068bed310dce4759595b8b4a0439fc2c122495776e3950646975cbb6627f",
+        "name": "/modelingweb",
+        "image": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+        "status": "running",
+        "startedAt": "2026-11-22T03:37:30.923576221Z",
+        "restartCount": 0,
+        "configSha256": "b3b2b82fbaebacc8a41b27589ce1c318d7c043cdf7d68575caee2dd76b19fd1f",
+        "env": {
+          "SYSTEM_MODEL_PROFILE": "modeling",
+          "APICODE": "ibizmodeling__modeldesign",
+          "COMPOSE_PROFILES": "modeling,codeserver",
+          "MODELINGWEBURL": "http://127.0.0.1:32009/modeldesign/",
+          "LOCAL_DIST_SOURCE": "/opt/aibiz/local-dist",
+          "SYSTEM_CODE_PORT": "8080",
+          "SYSTEM_CODE_REPO": "https://gitee.com/ibizlab/plm.git",
+          "APPNAME": "ModelDesign",
+          "IMAGE_URL": "swr.ap-southeast-1.myhuaweicloud.com/find1024/",
+          "MOCKDCSYSTEMID": "ibizmodeling",
+          "ISSAASMODE": "false",
+          "SYSTEM_REPO": "https://gitee.com/ibizlab/plm/releases/download/v1.0.2/v1.0.2.zip",
+          "SYSTEM_CODE_PROFILE": "codeserver",
+          "SYSTEM_CODE_APPPORT": "4173",
+          "PLUGINBASEURL": "./plugins",
+          "APPCODE": "modeldesign",
+          "SYSTEM_CODE_APIPORT": "30351",
+          "SYSTEM_NAME": "ibizplm",
+          "SYSTEM_BRANCH": "main",
+          "ISLOCALMODEL": "true",
+          "SYSTEM_CODE_PWD": "123456",
+          "TZ": "Asia/Shanghai",
+          "BASEURL": "ibizmodeling__modeldesign",
+          "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "NGINX_VERSION": "1.31.6",
+          "PKG_RELEASE": "1",
+          "DYNPKG_RELEASE": "1",
+          "NJS_VERSION": "1.0.1",
+          "NJS_RELEASE": "1"
+        },
+        "mounts": [
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/plm/model",
+            "destination": "/app/model",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/modelingweb/app/dist",
+            "destination": "/opt/aibiz/local-dist",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/modelingweb/start.sh",
+            "destination": "/opt/aibiz/local-start.sh",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/modelingweb/nginx-local.conf",
+            "destination": "/opt/aibiz/nginx-local.conf",
+            "mode": "ro",
+            "rw": false
+          }
+        ]
+      },
+      "compose-modelingweb-candidate-central-1": {
+        "id": "50dd359e084851da01b3a99a6fcdeffa3ee8a2066d3b1cf80616c1d39b9b5eeb",
+        "name": "/compose-modelingweb-candidate-central-1",
+        "image": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+        "status": "running",
+        "startedAt": "2026-11-22T03:37:30.976950801Z",
+        "restartCount": 0,
+        "configSha256": "25bdd90f1c88b9348bbbf3c955d4f58ba2817bc3881a486eadaff9ebda7f2543",
+        "env": {
+          "HUB": "true",
+          "APICODE": "ibizmodeling__central",
+          "PLUGINBASEURL": "http://127.0.0.1:32008/central/plugins",
+          "TZ": "Asia/Shanghai",
+          "NATIVE_MODEL_APP": "Central",
+          "BASEURL": "ibizmodeling__central",
+          "ISSAASMODE": "false",
+          "ENABLEMQTT": "false",
+          "APPCODE": "central",
+          "ISLOCALMODEL": "true",
+          "MOCKDCSYSTEMID": "ibizmodeling",
+          "NATIVE_PLATFORM_HOST": "ibiz-ebsx-allinone",
+          "LOCAL_DIST_SOURCE": "/opt/aibiz/local-dist",
+          "NATIVEMODELAPP": "Central",
+          "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "NGINX_VERSION": "1.31.6",
+          "PKG_RELEASE": "1",
+          "DYNPKG_RELEASE": "1",
+          "NJS_VERSION": "1.0.1",
+          "NJS_RELEASE": "1"
+        },
+        "mounts": [
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/vendor-upstream/ibizmodeling-standard/modelapi-core/src/main/resources/model/net/ibizsys/modeling",
+            "destination": "/app/model",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-service-migration/central-query-consistent-refs/model/PSSYSAPPS/Central/PSAPPDEVIEWS/PSDevSlnGridView.json",
+            "destination": "/app/model/PSSYSAPPS/Central/PSAPPDEVIEWS/PSDevSlnGridView.json",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/model/PSSYSAPPS/Central/PSSYSAPP.hubsubapp.json",
+            "destination": "/app/model/PSSYSAPPS/Central/PSSYSAPP.hubsubapp.json",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/model/PSSYSAPPS/Central/PSSYSAPP.json",
+            "destination": "/app/model/PSSYSAPPS/Central/PSSYSAPP.json",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/model/PSSYSAPPS/Central/PSSYSAPP.simple.json",
+            "destination": "/app/model/PSSYSAPPS/Central/PSSYSAPP.simple.json",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/model/PSSYSAPPS/ModelDesign/PSSYSAPP.hubsubapp.json",
+            "destination": "/app/model/PSSYSAPPS/ModelDesign/PSSYSAPP.hubsubapp.json",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/model/PSSYSAPPS/ModelDesign/PSSYSAPP.json",
+            "destination": "/app/model/PSSYSAPPS/ModelDesign/PSSYSAPP.json",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/model/PSSYSAPPS/ModelDesign/PSSYSAPP.simple.json",
+            "destination": "/app/model/PSSYSAPPS/ModelDesign/PSSYSAPP.simple.json",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/modelingweb/environment.config",
+            "destination": "/environment.config",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/modelingweb/app/dist",
+            "destination": "/opt/aibiz/local-dist",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-ai-code-runtime-assets/current-source-20261107-r7",
+            "destination": "/opt/aibiz/native-ai-code-runtime-assets",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/plugins",
+            "destination": "/opt/aibiz/native-candidate-plugins",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-ai-code-runtime-assets/current-source-20261107-r7/nginx-native.conf",
+            "destination": "/opt/aibiz/nginx-native.conf",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/modelingweb/start.sh",
+            "destination": "/start.sh",
+            "mode": "ro",
+            "rw": false
+          }
+        ]
+      },
+      "compose-modelingweb-candidate-modeldesign-1": {
+        "id": "a3c6a80f074914b0d5bb52740d0cae9e928fba73f52355156fa1881e21fd90a5",
+        "name": "/compose-modelingweb-candidate-modeldesign-1",
+        "image": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+        "status": "running",
+        "startedAt": "2026-11-22T03:37:30.971997472Z",
+        "restartCount": 0,
+        "configSha256": "a1e238901c3bea7f9148fa35ec316dff77ad2f28f53e9c5b75b5b91f77647323",
+        "env": {
+          "TZ": "Asia/Shanghai",
+          "PLUGINBASEURL": "http://127.0.0.1:32009/modeldesign/plugins",
+          "ISLOCALMODEL": "true",
+          "NATIVE_PLATFORM_HOST": "ibiz-ebsx-allinone",
+          "ENABLEMQTT": "false",
+          "HUB": "true",
+          "ISSAASMODE": "false",
+          "APPCODE": "modeldesign",
+          "LOCAL_DIST_SOURCE": "/opt/aibiz/local-dist",
+          "NATIVE_MODEL_APP": "ModelDesign",
+          "APICODE": "ibizmodeling__modeldesign",
+          "NATIVEMODELAPP": "ModelDesign",
+          "MOCKDCSYSTEMID": "ibizmodeling",
+          "BASEURL": "ibizmodeling__modeldesign",
+          "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "NGINX_VERSION": "1.31.6",
+          "PKG_RELEASE": "1",
+          "DYNPKG_RELEASE": "1",
+          "NJS_VERSION": "1.0.1",
+          "NJS_RELEASE": "1"
+        },
+        "mounts": [
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/vendor-upstream/ibizmodeling-standard/modelapi-core/src/main/resources/model/net/ibizsys/modeling",
+            "destination": "/app/model",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/model/PSSYSAPPS/Central/PSSYSAPP.hubsubapp.json",
+            "destination": "/app/model/PSSYSAPPS/Central/PSSYSAPP.hubsubapp.json",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/model/PSSYSAPPS/Central/PSSYSAPP.json",
+            "destination": "/app/model/PSSYSAPPS/Central/PSSYSAPP.json",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/model/PSSYSAPPS/Central/PSSYSAPP.simple.json",
+            "destination": "/app/model/PSSYSAPPS/Central/PSSYSAPP.simple.json",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/model/PSSYSAPPS/ModelDesign/PSSYSAPP.hubsubapp.json",
+            "destination": "/app/model/PSSYSAPPS/ModelDesign/PSSYSAPP.hubsubapp.json",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/model/PSSYSAPPS/ModelDesign/PSSYSAPP.json",
+            "destination": "/app/model/PSSYSAPPS/ModelDesign/PSSYSAPP.json",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/model/PSSYSAPPS/ModelDesign/PSSYSAPP.simple.json",
+            "destination": "/app/model/PSSYSAPPS/ModelDesign/PSSYSAPP.simple.json",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/modelingweb/environment.config",
+            "destination": "/environment.config",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/modelingweb/app/dist",
+            "destination": "/opt/aibiz/local-dist",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-ai-code-runtime-assets/current-source-20261107-r7",
+            "destination": "/opt/aibiz/native-ai-code-runtime-assets",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/plugins",
+            "destination": "/opt/aibiz/native-candidate-plugins",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/.artifacts/native-ai-code-runtime-assets/current-source-20261107-r7/nginx-native.conf",
+            "destination": "/opt/aibiz/nginx-native.conf",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/modelingweb/start.sh",
+            "destination": "/start.sh",
+            "mode": "ro",
+            "rw": false
+          }
+        ]
+      },
+      "modelingservice": {
+        "id": "d9feab357846bba8b1e99b14b7556f87e4f2550946deaa083de703f4229f7f74",
+        "name": "/modelingservice",
+        "image": "sha256:0a0d4391f55fe2b2b882f65c62e482138ddbcdaa9bff035491e4f4edf3cc2ae9",
+        "status": "running",
+        "startedAt": "2026-11-22T03:37:30.906217866Z",
+        "restartCount": 0,
+        "configSha256": "72ea30d78f414c4a2fe47fc18d9f50f92120adde8944fc7218493238a8758d3c",
+        "env": {
+          "SYSTEM_CODE_PWD": "123456",
+          "SPRING_CLOUD_NACOS_DISCOVERY_IP": "modelingservice",
+          "SERVER_PORT": "32002",
+          "SPRING_CLOUD_NACOS_CONFIG_GROUP": "ibiz_config_group",
+          "SPRING_DATASOURCE_DEFAULTSCHEMA": "ibizapi",
+          "COMPOSE_PROFILES": "modeling,codeserver",
+          "JAVA_OPTS": "-Xms512m -Xmx2048m -Xss512K",
+          "IBIZ_SERVICEHUB_INITMODE": "auto",
+          "SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_USERNAME": "ibizapi",
+          "SPRING_DATASOURCE_PASSWORD": "Ibizapi@2022",
+          "SPRING_DATASOURCE_USERNAME": "ibizapi",
+          "SYSTEM_MODEL_PROFILE": "modeling",
+          "CLOUD_ACCESSTOKENURL": "http://ibiz-ebsx-allinone:30000/v7/login",
+          "SPRING_CLOUD_NACOS_DISCOVERY_GROUP": "ibiz_config_group",
+          "SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL": "jdbc:mysql://mysql:3306/ibizapi?autoReconnect=true&useUnicode=true&characterEncoding=UTF-8&useOldAliasMetadataBehavior=true&serverTimezone=GMT%2B8&allowMultiQueries=true&useSSL=false",
+          "SYSTEM_CODE_PROFILE": "codeserver",
+          "IBIZ_SERVICEHUB_DEPLOYSYSTEMS_1": "ibizmodeling",
+          "SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR": "http://nacos:8848",
+          "CLOUD_CLIENTSECRET": "123456",
+          "SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_DRIVER_CLASS_NAME": "com.mysql.cj.jdbc.Driver",
+          "IMAGE_URL": "swr.ap-southeast-1.myhuaweicloud.com/find1024/",
+          "IBIZ_DEPLOYSYSTEMS_IBIZMODELING_MODELPATH": "/app/model",
+          "SYSTEM_CODE_APPPORT": "4173",
+          "SYSTEM_REPO": "https://gitee.com/ibizlab/plm/releases/download/v1.0.2/v1.0.2.zip",
+          "IBIZ_SERVICEHUB_DEPLOYSYSTEMS_0": "gateway",
+          "SYSTEM_CODE_APIPORT": "30351",
+          "IBIZ_SERVICEHUB_LOCALMODE": "true",
+          "IBIZ_DEPLOYSYSTEMS_IBIZMODELING_EXTENSION": "false",
+          "SYSTEM_NAME": "ibizmodeling",
+          "SYSTEM_CODE_REPO": "https://gitee.com/ibizlab/plm.git",
+          "IBIZ_SERVICEHUB_ID": "ibizmodelingservice",
+          "SYSTEM_CODE_PORT": "8080",
+          "SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_PASSWORD": "Ibizapi@2022",
+          "SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR": "http://nacos:8848",
+          "SYSTEM_BRANCH": "main",
+          "CLOUD_CLIENTID": "aibizhi",
+          "SPRING_DATASOURCE_DRIVER_CLASS_NAME": "com.mysql.cj.jdbc.Driver",
+          "CLOUD_SERVICEURL": "http://ibiz-ebsx-allinone:30000",
+          "TZ": "Asia/Shanghai",
+          "IBIZ_SERVICEHUB_ENABLEPRODMODE": "true",
+          "SPRING_DATASOURCE_URL": "jdbc:mysql://mysql:3306/ibizapi?autoReconnect=true&useUnicode=true&characterEncoding=UTF-8&useOldAliasMetadataBehavior=true&serverTimezone=GMT%2B8&allowMultiQueries=true&useSSL=false",
+          "PATH": "/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "JAVA_HOME": "/opt/java/openjdk",
+          "LANG": "en_US.UTF-8",
+          "LANGUAGE": "en_US:en",
+          "LC_ALL": "en_US.UTF-8",
+          "JAVA_VERSION": "jdk-17.0.20+8",
+          "SPRING_OUTPUT_ANSI_ENABLED": "ALWAYS"
+        },
+        "mounts": [
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/vendor-upstream/ibizmodeling-standard/modelapi-core/src/main/resources/model/net/ibizsys/modeling",
+            "destination": "/app/model",
+            "mode": "ro",
+            "rw": false
+          },
+          {
+            "source": "/home/my/workspace/ainfra/aibiz/ibiz-service-hub/ibiz-service-runner/ibizservicerunner-provider.jar",
+            "destination": "/ibizservicerunner-provider.jar",
+            "mode": "ro",
+            "rw": false
+          }
+        ]
+      }
+    },
+    "modelingEndpoints": [
+      {
+        "url": "http://127.0.0.1:32003/api/ibizmodeling__modeldesign/portal/mqtt/mqtt",
+        "status": 401,
+        "server": "nginx/1.31.6"
+      },
+      {
+        "url": "http://127.0.0.1:32008/api/ibizmodeling__modeldesign/portal/mqtt/mqtt",
+        "status": 404,
+        "server": "nginx/1.31.6"
+      },
+      {
+        "url": "http://127.0.0.1:32009/api/ibizmodeling__modeldesign/portal/mqtt/mqtt",
+        "status": 401,
+        "server": "nginx/1.31.6"
+      }
+    ],
+    "errors": []
+  },
+  "historicalReceipts": [
+    {
+      "path": ".artifacts/mqtt-native-verify-20261124-r9/report.private.json",
+      "present": true,
+      "bytes": 62963,
+      "sha256": "6e56c23adadeeeb0e45a2a22fff46278739fab841b09cafe643d645ee7391d48",
+      "contract": "native-mqtt-browser-identity-verification-v1",
+      "status": "PASS-NATIVE-PLM-TOKEN-MULTIUSER-ACL-PROXY-RECONNECT"
+    },
+    {
+      "path": ".artifacts/mqtt-legacy-verify-20261124-r3/report.private.json",
+      "present": true,
+      "bytes": 53104,
+      "sha256": "540f593d9e0df7ed04cb0db342dc326a4e5dbb5a086cfd041e0800c961ff5e69",
+      "contract": "mqtt-legacy-plm-namespace-verification-v1",
+      "status": "PASS-LEGACY-ANONYMOUS-PLM-NAMESPACE-DENIED-NATIVE-PRESERVED"
+    },
+    {
+      "path": ".artifacts/mqtt-native-adapter-runtime-20261124-r1/report.private.json",
+      "present": true,
+      "bytes": 1085,
+      "sha256": "9864e886ce42fa5bc6cdb9528109a916070f4253bd82f07a8663d53c8f20ce55",
+      "contract": "mqtt-native-supervisor-pin-receipt-v1",
+      "status": "RUNNING-SEALED-SOURCE-UNDER-USER-SYSTEMD"
+    }
+  ],
+  "acceptance": {
+    "protocol": true,
+    "plmProxyAndNativeAuthSource": true,
+    "subscriptionAclSource": true,
+    "sharedCurrentPublishReadback": false,
+    "sharedCurrentReconnectReadback": false,
+    "modelingNativeMqtt": false,
+    "businessLogDelivery": false
+  },
+  "blockers": [
+    "No self-owned isolated broker/client fixture is available for this run.",
+    "Shared EMQX publish is prohibited by task scope, so publish/readback cannot be rerun.",
+    "Modeling native candidate deployment sets ENABLEMQTT=false and its native Nginx source has no MQTT proxy route.",
+    "The server Logback MQTT appender source publishes without credentials and does not configure automatic reconnect."
+  ],
+  "missingInputs": [
+    "An isolated broker with a private topic/ACL fixture and a private client pair.",
+    "A current Modeling runtime token/appdata pair exposing mqtttopic for ibizmodeling.",
+    "An authenticated publisher configuration for modelingservice (broker URL, username/token, topic ACL).",
+    "A published Modeling WebSocket proxy route or a documented direct endpoint with upgrade headers."
+  ]
+}
