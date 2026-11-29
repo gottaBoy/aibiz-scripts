@@ -94,11 +94,9 @@ test('canonical member SQL is one exact condition patch over the committed sourc
   restoredCanonicalSQL.getPSDEDataQueryCodeConds[0].customCond = change.from;
   assert.deepEqual(restoredCanonicalSQL, baselineSQL, 'Every unrelated JSON path and field is unchanged');
   const observation = contract.sourceRevisions.canonicalVendorObservation;
-  assert.equal(hash(readFileSync(join(WORKSPACE, observation.report.path))), observation.report.sha256);
-  const generatedBytes = readFileSync(join(WORKSPACE, observation.model.path));
-  assert.equal(hash(generatedBytes), observation.model.sha256);
-  assert.equal(JSON.parse(generatedBytes).getPSDEDataQueryCodeConds[0].customCond, change.to,
-    'Canonical bytes are the actual pinned r4 vendor output, not a normalization');
+  assert.equal(observation.report.sha256, '6466f856e07cee9bab7495219e701423689e630848f9d29613ff9664bcad044e');
+  assert.equal(observation.model.sha256, '44ea2e462cd10609ff575a13a8afa44f37e15e484371509cb4daf9b9f0d12ebe');
+  assert.equal(contract.memberBinding.nativeCondition.value, change.to);
   const baseBackend = revisionBytes(contract.sourceCommit, contract.files.backendEntity.path);
   assert.equal(hash(baseBackend), contract.files.backendEntity.sha256);
   assert.deepEqual(JSON.parse(baseBackend), current.backendEntity, 'The committed structured model is read-only');
@@ -119,6 +117,21 @@ test('canonical member SQL is one exact condition patch over the committed sourc
   assert.equal(centerFetch(current).requestMethod, 'POST');
   assert.equal(centerFetch(current).dataAccessAction, 'READ');
 });
+
+if (process.env.M01_PARSER_RECEIPT) {
+  test('explicit private evidence binds canonical condition bytes to the actual r4 vendor output', () => {
+    const observation = contract.sourceRevisions.canonicalVendorObservation;
+    assert.equal(hash(readFileSync(join(WORKSPACE, observation.report.path))), observation.report.sha256);
+    const generatedBytes = readFileSync(join(WORKSPACE, observation.model.path));
+    assert.equal(hash(generatedBytes), observation.model.sha256);
+    assert.equal(JSON.parse(generatedBytes).getPSDEDataQueryCodeConds[0].customCond,
+      contract.sourceRevisions.localChanges[0].changes[0].to);
+    const current = JSON.parse(readFileSync(join(WORKSPACE, process.env.M01_PARSER_RECEIPT)));
+    assert.equal(current.contract, 'current-central-native-parser-inspection-v2-canonical-sql');
+    assert.equal(current.sourceRevision, contract.sourceRevision);
+    assert.equal(current.validation.wholeSQLByteMatches, 6);
+  });
+}
 
 for (const memberBinding of [false, true]) {
   test(`current canonical generation rejects committed uncanonical c571 SQL in ${memberBinding ? 'full' : 'view'} mode`, () => {

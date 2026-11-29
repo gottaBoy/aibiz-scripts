@@ -8,6 +8,9 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { validateOwnedHostA01Plan } from './run-owned-host-a01.mjs';
+import {
+  validateA01CurrentAccessSelection, verifyOwnedA01CurrentAccessProvider,
+} from './prepare-owned-a01-current-access-provider.mjs';
 
 const filename = fileURLToPath(import.meta.url);
 const workspace = path.resolve(import.meta.dirname, '..');
@@ -62,15 +65,34 @@ function write(directory, name, value) {
   return { path: name, bytes: bytes.length, sha256: hash(bytes) };
 }
 
-function prepare(directory, label) {
+export function bindA01CurrentAccessPlan(plan, { receiptPath, receiptSha256 }, root = workspace, {
+  verify = verifyOwnedA01CurrentAccessProvider,
+} = {}) {
+  assert.equal(plan.stage, 'a01');
+  assert.equal(plan.currentAccessProvider, undefined, 'An existing candidate selection cannot be replaced');
+  const verified = verify({ workspace: root, receiptPath, receiptSha256 });
+  validateA01CurrentAccessSelection(verified.selection, root);
+  const selected = structuredClone(plan);
+  selected.currentAccessProvider = verified.selection;
+  for (const input of verified.inputs.filter(row => row.path.startsWith('.artifacts/'))) {
+    const previous = selected.inputHashes[input.path] ?? selected.inputHashes[path.resolve(root, input.path)];
+    assert.ok(previous === undefined || previous === input.sha256, 'Candidate cannot overwrite an original plan lock');
+    selected.inputHashes[input.path] = input.sha256;
+  }
+  for (const [name, hash] of Object.entries(plan.inputHashes)) assert.equal(selected.inputHashes[name], hash);
+  return selected;
+}
+
+function prepare(directory, label, currentAccess) {
   const originalBytes = fs.readFileSync(baselinePlan);
   assert.equal(hash(originalBytes), baselinePlanSha);
-  const plan = JSON.parse(originalBytes);
+  let plan = JSON.parse(originalBytes);
   const oldSnapshot = JSON.parse(fs.readFileSync(path.resolve(workspace, plan.executionSnapshotPath)));
   assert.equal(hash(fs.readFileSync(path.resolve(workspace, plan.executionSnapshotPath))), oldSnapshotSha);
   for (const [name, expected] of Object.entries(plan.inputHashes)) {
     assert.equal(hash(fs.readFileSync(path.resolve(workspace, name))), expected);
   }
+  if (currentAccess) plan = bindA01CurrentAccessPlan(plan, currentAccess);
   assert.deepEqual(matchingDatadirProcesses(coldDirectory), [], 'The retained owned datadir is in use');
   const cold = inventory(coldDirectory);
   assert.ok(cold.some(row => row.path === 'ibdata1'));
@@ -138,6 +160,7 @@ function prepare(directory, label) {
     outerMountNamespace: fs.readlinkSync('/proc/self/ns/mnt'),
     baselinePlanSha256: baselinePlanSha, baselineSnapshotSha256: oldSnapshotSha,
     dockerLifecycle: false, sharedWrites: false, fullA01Acceptance: false,
+    ...(plan.currentAccessProvider ? { currentAccessProvider: plan.currentAccessProvider } : {}),
   };
   write(directory, 'executed-replayer.private.mjs', fs.readFileSync(filename));
   write(directory, 'prepared.private.json', prepared);
@@ -196,8 +219,12 @@ async function inner(directory) {
   }
 }
 
-export async function replayOwnedA01Host({ output, label, execute = false }) {
+export async function replayOwnedA01Host({
+  output, label, execute = false, currentAccessProviderReceipt, currentAccessProviderSha256,
+}) {
   assert.equal(execute, true, 'Explicit owned A01 replay execution is required');
+  assert.equal(Boolean(currentAccessProviderReceipt), Boolean(currentAccessProviderSha256),
+    'Candidate receipt and its explicit reviewed SHA must be supplied together');
   const directory = path.resolve(output);
   assert.equal(path.dirname(directory), fs.realpathSync(artifacts));
   assert.match(path.basename(directory), /^owned-a01-host-replay-[a-z0-9-]+$/);
@@ -211,7 +238,9 @@ export async function replayOwnedA01Host({ output, label, execute = false }) {
     fullA01Acceptance: false, typedRootHTTPAcceptance: false };
   const unit = `aibiz-a01-replay-${randomUUID().replaceAll('-', '')}`;
   try {
-    prepared = prepare(directory, label);
+    prepared = prepare(directory, label, currentAccessProviderReceipt ? {
+      receiptPath: currentAccessProviderReceipt, receiptSha256: currentAccessProviderSha256,
+    } : undefined);
     report.preparedSha256 = hash(fs.readFileSync(path.join(directory, 'prepared.private.json')));
     report.ownedUnit = unit;
     const descriptor = fs.openSync(path.join(directory, 'execution.private.log'), 'wx', 0o600);
@@ -240,6 +269,12 @@ export async function replayOwnedA01Host({ output, label, execute = false }) {
     report.nativeChecks = campaign.checks.length;
     report.rootMatrixStatus = campaign.rootMatrix?.status;
     report.currentSourceMatches = campaign.currentSourceMatches;
+    report.originalCurrentSourceMatches = campaign.originalCurrentSourceMatches;
+    if (campaign.currentAccessProvider) {
+      report.currentAccessProvider = campaign.currentAccessProvider;
+      report.providerRuntimeArchive = campaign.providerRuntimeArchive;
+      report.currentSourceBasis = campaign.currentSourceBasis;
+    }
     report.memoryPeakBytes = JSON.parse(fs.readFileSync(path.join(directory, 'inner-completion.private.json'))).memoryPeakBytes;
     report.status = campaign.status.startsWith('passed-') ? 'PASS-BOUNDED-OWNED-A01-HOST-REPLAY' : 'FAILED-NATIVE-CAMPAIGN';
   } catch (error) {
@@ -266,10 +301,15 @@ export async function replayOwnedA01Host({ output, label, execute = false }) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === filename) {
   const { values } = parseArgs({ strict: true, options: { output: { type: 'string' },
-    label: { type: 'string' }, execute: { type: 'boolean', default: false }, inner: { type: 'string' } } });
+    label: { type: 'string' }, execute: { type: 'boolean', default: false }, inner: { type: 'string' },
+    'current-access-provider-receipt': { type: 'string' },
+    'current-access-provider-sha256': { type: 'string' } } });
   if (values.inner) await inner(path.resolve(values.inner));
   else {
-    const result = await replayOwnedA01Host(values);
+    const result = await replayOwnedA01Host({
+      ...values, currentAccessProviderReceipt: values['current-access-provider-receipt'],
+      currentAccessProviderSha256: values['current-access-provider-sha256'],
+    });
     console.log(JSON.stringify(result));
     if (!result.status.startsWith('PASS-')) process.exitCode = 1;
   }

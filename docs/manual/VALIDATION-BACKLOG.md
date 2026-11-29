@@ -264,3 +264,9 @@ ASYNC、ERROR 分派，清理后状态泄漏为 0，源码回归 393/393；受�
 schema 迁移及 UAA/MySQL/Redis HTTP 前置已完成到 bootstrap account 之前。
 A03 完整业务与受限管理员真实角色矩阵仍开放，未关闭父项。见
 [R11](../ALL25-PROGRESS-20261130-R11.md)。
+
+R12 已将当前 A01 权限源码按实际 496 依赖封装成精确 provider 候选，并保留
+原始 provider/回滚输入；候选尚未启动八服务或执行 HTTP。PLM 实际 Cloud
+ServiceRuntime 已解析 80 个插件运行时，在缺少 `ISysOSSUtilRuntime` 的默认
+大数据初始化边界失败，未被改写为成功。见
+[R12](../ALL25-PROGRESS-20261130-R12.md)。

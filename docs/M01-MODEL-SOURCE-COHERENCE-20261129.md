@@ -1,6 +1,26 @@
 # M01 当前模型来源与生成一致性
 
-## 当前规范化版本
+## 普通测试可移植性补证
+
+2026-11-29，修复普通单元测试对不可提交 r4 私有文件的无条件依赖。
+默认测试仍核对当前契约、精确已提交 source delta 和伪造/旧观察拒绝；
+真实历史 receipt/model 验证移到明确的 `M01_PARSER_RECEIPT` 集成证据模式，
+既有历史完整 SHA guard 和实际 native 检查保持严格。
+
+无 `.artifacts` 的可丢弃源码副本通过 243 项普通测试；显式真实 r6 私有输入
+通过 246 项证据测试，均无失败或跳过。副本只读使用维护 vendor Git 历史，
+没有从原 workspace 的 `.artifacts` 读取普通测试输入，结束后副本已清理。
+新 r6 原生执行仍为六份 whole-SQL 字节相等、15 actor/245 检查通过且清理完整。
+详见同目录 `M01-CURRENT-NATIVE-PARSER-20261129.md` 的当前可移植性补证。
+
+更新后的测试 SHA 为
+`07b757ed31d2b784a670bc962322eff1511991e1c4e4e9c078addec02358e4a3`，
+新 r6 回执 SHA 为
+`3f92acdbf0ad6af3e28c883eebe250abb220f624ca7b7982f1fb868b1e6627d7`。
+旧 318 项仅表示下面 r5 的历史执行，不与新 243/246 模式重复汇总；
+原 r1-r5 回执没有改写，SQL及两个只读模型没有改变。
+
+## Canonical SQL 与 r5 历史快照
 
 2026-11-29，source revision：
 `central-member-vendor-canonical-sql-v1`。

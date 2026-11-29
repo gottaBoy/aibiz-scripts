@@ -10,6 +10,10 @@ import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import { ownedReadOnlyInputDigest } from './owned-readonly-input-digest.mjs';
 import {
+  A01_CURRENT_ACCESS_BASE, observeOwnedA01CurrentAccess, validateA01CurrentAccessSelection,
+  verifyOwnedA01CurrentAccessProvider,
+} from './prepare-owned-a01-current-access-provider.mjs';
+import {
   buildOwnedHostLoopbackShim, ownedHostRuntimeCommand, ownedHostRuntimeWitness, withOwnedHostRuntime,
 } from './launch-run-owned-native-backend.mjs';
 import { javaProperties, parseJavaProperties, UAA_CONSOLE_LOGGING } from './harness-run-owned-uaa-runtime.mjs';
@@ -93,7 +97,41 @@ export function validateOwnedHostA01Plan(plan, workspace = workspaceDefault) {
     assert.ok(absolute.startsWith(`${join(workspace, '.artifacts')}/`));
     assert.match(sha256, /^[a-f0-9]{64}$/);
   }
+  if (plan.currentAccessProvider !== undefined) {
+    assert.equal(plan.stage, 'a01', 'An access provider candidate is only meaningful for the explicit A01 stage');
+    const selected = validateA01CurrentAccessSelection(plan.currentAccessProvider, workspace);
+    for (const [key, shaKey] of [['receiptPath', 'receiptSha256'], ['candidatePath', 'candidateSha256']]) {
+      const absolute = resolve(workspace, selected[key]);
+      assert.equal(plan.inputHashes[selected[key]] ?? plan.inputHashes[absolute], selected[shaKey],
+        'The candidate selection must also be bound by the original plan input hashes');
+    }
+  }
   return { workspace, base, directory: join(base, `backend-host-${plan.label}`) };
+}
+
+export function selectOwnedA01RuntimeArchive({ workspace, role, originalPath, originalSha256, selection }) {
+  if (role !== 'provider' || selection === undefined) return { path: originalPath, sha256: originalSha256, overlay: false };
+  validateA01CurrentAccessSelection(selection, workspace);
+  assert.equal(resolve(originalPath), join(workspace, A01_CURRENT_ACCESS_BASE.provider));
+  assert.equal(originalSha256, A01_CURRENT_ACCESS_BASE.providerSHA, 'The original image/package binding remains mandatory');
+  return { path: resolve(workspace, selection.candidatePath), sha256: selection.candidateSha256, overlay: true };
+}
+
+export function deriveA01CurrentAccessSourceMatch(evidence) {
+  const fields = ['maintainedSha256', 'originalSourceSha256', 'compiledSourceSha256',
+    'candidateJarSha256', 'runtimeJarSha256', 'compiledClassSha256', 'runtimeClassSha256'];
+  assert.deepEqual(Object.keys(evidence).sort(), [...fields].sort(), 'Match flags cannot be supplied as evidence');
+  for (const key of fields) {
+    assert.match(evidence[key] ?? '', /^[a-f0-9]{64}$/, 'Complete source, package and live-origin evidence is required');
+  }
+  return {
+    ...evidence,
+    originalMatches: evidence.maintainedSha256 === evidence.originalSourceSha256,
+    matches: evidence.maintainedSha256 === evidence.compiledSourceSha256
+      && evidence.candidateJarSha256 === evidence.runtimeJarSha256
+      && evidence.compiledClassSha256 === evidence.runtimeClassSha256,
+    authorizationAcceptance: false,
+  };
 }
 
 export function hostA01EndpointMappings(plan, workspace = workspaceDefault) {
@@ -194,6 +232,22 @@ export async function executeOwnedHostA01({
   const packageBytes = read(imageReport.packageReceipt.path);
   assert.equal(hash(packageBytes), imageReport.packageReceipt.sha256);
   const packageReport = JSON.parse(packageBytes);
+  let currentAccess;
+  if (plan.currentAccessProvider) {
+    currentAccess = verifyOwnedA01CurrentAccessProvider({
+      workspace, receiptPath: plan.currentAccessProvider.receiptPath,
+      receiptSha256: plan.currentAccessProvider.receiptSha256,
+    });
+    assert.deepEqual(currentAccess.selection, plan.currentAccessProvider, 'Plan cannot substitute a different candidate');
+    for (const input of currentAccess.inputs) {
+      if (input.path.startsWith('.artifacts/')) {
+        assert.equal(plan.inputHashes[input.path] ?? plan.inputHashes[resolve(workspace, input.path)], input.sha256,
+          'Every private overlay input must enter the sealed plan closure');
+      }
+      assert.equal(hash(read(input.path)), input.sha256);
+    }
+    for (const input of currentAccess.receipt.sources) assert.equal(hash(read(input.path)), input.sha256);
+  }
   const uaaBuildPath = resolve(workspace, plan.uaaBuildReportPath);
   const uaaBuild = JSON.parse(read(uaaBuildPath));
   assert.equal(uaaBuild.target, 'uaa-standalone-sys-person');
@@ -221,6 +275,11 @@ export async function executeOwnedHostA01({
     processes: [],
     fullA01Acceptance: false, typedRootHTTPAcceptance: false, nativeAcceptance: false,
     packageSourceFingerprint: packageReport.sourceInputs.before.fingerprint,
+    ...(currentAccess ? { currentAccessProvider: {
+      selection: currentAccess.selection, compiled: currentAccess.receipt.compiled,
+      originalProviderSha256: currentAccess.receipt.original.sha256,
+      receiptHttpAcceptance: false, runtimeOriginsVerified: false,
+    } } : {}),
     ...(executionSnapshot ? { executionVersion: { path: plan.executionSnapshotPath,
       sha256: inputHashes.get(resolve(workspace, plan.executionSnapshotPath)),
       files: executionSnapshot.files.length } } : {}),
@@ -463,11 +522,30 @@ export async function executeOwnedHostA01({
     report.currentStage = 'native-a01-full-representable-root-matrix';
     const sources = {};
     report.currentSourceMatches = {};
+    report.originalCurrentSourceMatches = {};
+    report.currentSourceBasis = {};
+    let currentAccessBasis;
     for (const [key, path] of Object.entries(A01_SOURCE_PATHS)) {
       const packaged = read(join(resolve(workspace, packageReport.worktree), path));
       assert.equal(hash(packaged), packageReport.sourceInputs.before.entries.find(row => row.path === path)?.sha256);
+      const maintained = read(join(workspace, 'ibiz-service-hub', path));
       sources[key] = packaged.toString('utf8');
-      report.currentSourceMatches[key] = hash(read(join(workspace, 'ibiz-service-hub', path))) === hash(packaged);
+      report.currentSourceMatches[key] = hash(maintained) === hash(packaged);
+      report.originalCurrentSourceMatches[key] = report.currentSourceMatches[key];
+      if (key === 'currentAccess' && currentAccess) {
+        const sourceRow = currentAccess.receipt.sources.find(row => row.path === `ibiz-service-hub/${path}`);
+        const snapshot = read(join(currentAccess.directory, sourceRow.snapshot.path));
+        assert.equal(hash(snapshot), sourceRow.sha256);
+        const compiled = currentAccess.receipt.compiled.find(row =>
+          row.entry === 'net/ibizsys/modeling/core/security/SystemAccessManagerBase.class');
+        currentAccessBasis = {
+          maintainedSha256: hash(maintained), originalSourceSha256: hash(packaged), compiledSourceSha256: hash(snapshot),
+          candidateJarSha256: currentAccess.selection.candidateSha256,
+          compiledClassSha256: compiled.afterSha256,
+        };
+        sources[key] = snapshot.toString('utf8');
+        report.currentSourceBasis[key] = { ...currentAccessBasis, liveOriginPending: true };
+      }
     }
     verifyA01NativeSources(sources);
     const adapter = read(join(resolve(workspace, packageReport.worktree), A01_PARENTLESS_SOURCE_PATH));
@@ -505,6 +583,19 @@ export async function executeOwnedHostA01({
     });
     assert.equal(report.rootMatrix.status, 'passed-bounded-native-string-and-absent-roots-partial-a01',
       'Owned host A01 root matrix failed; inspect its private stage evidence');
+    if (currentAccess) {
+      const witness = ownedHostRuntimeWitness(handles.provider);
+      const origins = observeOwnedA01CurrentAccess({ verified: currentAccess, directory, witness, executeOwned: true });
+      report.currentAccessProvider.runtimeOrigins = origins;
+      report.currentAccessProvider.runtimeOriginsVerified = true;
+      const observed = origins.classes.find(row => row.entry === 'net/ibizsys/modeling/core/security/SystemAccessManagerBase.class');
+      const basis = deriveA01CurrentAccessSourceMatch({
+        ...currentAccessBasis, runtimeJarSha256: origins.candidateSha256, runtimeClassSha256: observed.sha256,
+      });
+      assert.equal(basis.matches, true, 'Current access must be proven through compiled source and actual runtime class bytes');
+      report.currentSourceMatches.currentAccess = basis.matches;
+      report.currentSourceBasis.currentAccess = basis;
+    }
     report.boundedParentlessMatrixVerified = report.rootMatrix.boundedParentlessAbsentAcceptance;
     report.boundedRepresentableRootAcceptance = report.rootMatrix.boundedRepresentableRootAcceptance;
   };
@@ -561,8 +652,15 @@ export async function executeOwnedHostA01({
         const archive = component.imageFiles.find(row => row.path.endsWith('.jar'));
         const jarPath = join(resolve(workspace, component.context), basename(archive.path));
         assert.equal(hash(read(jarPath)), archive.sha256);
+        const selected = selectOwnedA01RuntimeArchive({ workspace, role, originalPath: jarPath,
+          originalSha256: archive.sha256, selection: currentAccess?.selection });
+        assert.equal(hash(read(selected.path)), selected.sha256);
+        if (role === 'provider') report.providerRuntimeArchive = {
+          originalPath: jarPath, originalSha256: archive.sha256, actualPath: selected.path,
+          actualSha256: selected.sha256, overlay: selected.overlay,
+        };
         command = ownedHostRuntimeCommand({ ...javaCommand, role, port: OWNED_HOST_A01_PORTS[role],
-          jarPath, jarSha256: archive.sha256, configPath: configuration(role),
+          jarPath: selected.path, jarSha256: selected.sha256, configPath: configuration(role),
           dependencies: Object.fromEntries(['mysql', 'redis', 'nacos', 'uaa', 'zookeeper',
             ...(role === 'provider' || role === 'gateway' ? ['allinone'] : []),
             ...(role === 'gateway' ? ['provider'] : [])]

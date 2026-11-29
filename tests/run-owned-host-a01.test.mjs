@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   executeOwnedHostA01, hostA01Endpoint, hostA01EndpointMappings, ownedA01LoginBody,
-  validateOwnedHostA01Plan,
+  deriveA01CurrentAccessSourceMatch, selectOwnedA01RuntimeArchive, validateOwnedHostA01Plan,
 } from '../run-owned-host-a01.mjs';
+import { A01_CURRENT_ACCESS_BASE } from '../prepare-owned-a01-current-access-provider.mjs';
 
 const workspace = '/workspace';
 const runId = '123456789abc';
@@ -78,4 +79,77 @@ test('host runner requires explicit execution before reading inputs or launching
   for (const executeOwned of [undefined, false, 'true', 1]) {
     await assert.rejects(executeOwnedHostA01({ executeOwned }), /Explicit owned host A01 execution/);
   }
+});
+
+const candidateSelection = () => ({
+  contract: 'owned-a01-current-access-provider-selection-v1',
+  receiptPath: '.artifacts/owned-a01-current-access-provider-test/report.private.json',
+  receiptSha256: 'b'.repeat(64),
+  candidatePath: '.artifacts/owned-a01-current-access-provider-test/package/provider.jar',
+  candidateSha256: 'c'.repeat(64),
+});
+
+function candidatePlan() {
+  const selected = structuredClone(plan);
+  selected.stage = 'a01';
+  for (const key of ['workflowConfigurationPath', 'workflowCredentialsPath', 'ebsxConfigurationPath', 'ebsxCredentialsPath']) {
+    selected[key] = `${base}/${key}.private.json`;
+    selected.inputHashes[selected[key]] = 'a'.repeat(64);
+  }
+  selected.executionSnapshotPath = '.artifacts/sealed-a01/execution.private.json';
+  selected.inputHashes[selected.executionSnapshotPath] = 'a'.repeat(64);
+  selected.currentAccessProvider = candidateSelection();
+  selected.inputHashes[selected.currentAccessProvider.receiptPath] = selected.currentAccessProvider.receiptSha256;
+  selected.inputHashes[selected.currentAccessProvider.candidatePath] = selected.currentAccessProvider.candidateSha256;
+  return selected;
+}
+
+test('current access selection requires both explicit plan hashes and preserves original plan requirements', () => {
+  const valid = candidatePlan();
+  assert.doesNotThrow(() => validateOwnedHostA01Plan(valid, workspace));
+  for (const mutate of [
+    value => { delete value.inputHashes[value.currentAccessProvider.receiptPath]; },
+    value => { value.inputHashes[value.currentAccessProvider.candidatePath] = 'd'.repeat(64); },
+    value => { value.currentAccessProvider.currentAccess = true; },
+    value => { value.currentAccessProvider = true; },
+    value => { delete value.inputHashes[value.imageReportPath]; delete value.inputHashes[`${workspace}/${value.imageReportPath}`]; },
+  ]) {
+    const changed = candidatePlan();
+    mutate(changed);
+    assert.throws(() => validateOwnedHostA01Plan(changed, workspace));
+  }
+  const authentication = candidatePlan();
+  authentication.stage = 'authentication';
+  assert.throws(() => validateOwnedHostA01Plan(authentication, workspace), /explicit A01 stage/);
+});
+
+test('only an already locked original provider may select the explicit candidate runtime path', () => {
+  const originalPath = `${workspace}/${A01_CURRENT_ACCESS_BASE.provider}`;
+  const options = { workspace, role: 'provider', originalPath, originalSha256: A01_CURRENT_ACCESS_BASE.providerSHA };
+  assert.deepEqual(selectOwnedA01RuntimeArchive(options), {
+    path: originalPath, sha256: A01_CURRENT_ACCESS_BASE.providerSHA, overlay: false,
+  });
+  const selection = candidateSelection();
+  assert.deepEqual(selectOwnedA01RuntimeArchive({ ...options, selection }), {
+    path: `${workspace}/${selection.candidatePath}`, sha256: selection.candidateSha256, overlay: true,
+  });
+  assert.equal(selectOwnedA01RuntimeArchive({ ...options, role: 'gateway', selection }).path, originalPath);
+  for (const patch of [{ originalSha256: 'a'.repeat(64) }, { originalPath: '/shared/provider.jar' }]) {
+    assert.throws(() => selectOwnedA01RuntimeArchive({ ...options, selection, ...patch }));
+  }
+});
+
+test('currentAccess match is derived from maintained/compiled source and actual live JAR/class bytes', () => {
+  const evidence = { maintainedSha256: 'a'.repeat(64), originalSourceSha256: 'b'.repeat(64),
+    compiledSourceSha256: 'a'.repeat(64), candidateJarSha256: 'c'.repeat(64),
+    runtimeJarSha256: 'c'.repeat(64), compiledClassSha256: 'd'.repeat(64), runtimeClassSha256: 'd'.repeat(64) };
+  const proof = deriveA01CurrentAccessSourceMatch(evidence);
+  assert.equal(proof.originalMatches, false);
+  assert.equal(proof.matches, true);
+  assert.equal(proof.authorizationAcceptance, false);
+  for (const key of ['compiledSourceSha256', 'runtimeJarSha256', 'runtimeClassSha256']) {
+    assert.equal(deriveA01CurrentAccessSourceMatch({ ...evidence, [key]: 'e'.repeat(64) }).matches, false);
+  }
+  assert.throws(() => deriveA01CurrentAccessSourceMatch({ ...evidence, runtimeClassSha256: undefined }));
+  assert.throws(() => deriveA01CurrentAccessSourceMatch({ ...evidence, matches: true }), /cannot be supplied/);
 });

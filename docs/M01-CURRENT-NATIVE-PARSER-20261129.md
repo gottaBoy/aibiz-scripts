@@ -1,6 +1,47 @@
 # M01 当前源原生解析与离线生成
 
-## 当前 Canonical 重放
+## 普通测试可移植性补证
+
+2026-11-29，修复 scripts `4349803` 中两处普通测试无条件读取私有 r4 文件的问题。
+默认两套测试只依赖维护源码、契约和 Git 历史，不读取 `.artifacts`；
+继续检查精确已提交 SQL delta、伪造历史观察拒绝、旧 native contract 拒绝和未知漂移。
+真正的 r4 receipt/model 检查仅在显式设置 `M01_PARSER_RECEIPT` 后定义并执行，
+没有复制原始回执到源码 fixture，没有伪造成功观察或跳过失败。
+证据参数一旦设置，缺文件、哈希不符或 native 结果不符均正常失败。
+
+用只复制必要源码的临时目录执行两套普通测试，目录前后均无 `.artifacts`，
+`M01_PARSER_RECEIPT` 未设置，243/243 通过；只读复用维护 vendor 的 Git object store
+以提供固定提交历史，`GIT_OPTIONAL_LOCKS=0`，不依赖私有运行证据。
+源码副本已删除；证明回执
+`.artifacts/m01-source-only-portability-20261129-r1/report.private.json`，
+SHA `9d9d83e29a3dbb4a4a6e4d06cf26eff920baf6b22bd4c8794cf0e4f969ee8fe6`。
+
+更新冻结测试哈希后重放新的 r6 原生执行，15 actor、245 检查、六次实际生成及
+六份 whole-SQL 字节比较全部通过。r6 保持 1 GiB、零 swap、CPU200% 的隔离，
+memory peak `250761216` bytes；H2 关闭、runtime 清理且确切自有 cgroup 已消失。
+显式私有证据测试为 246/246，通过原 r4 哈希 guard 和当前 r6 的实际输入/输出检查：
+
+```sh
+node --test scripts/tests/native-service-candidate.test.mjs \
+  scripts/tests/current-central-member-parser.test.mjs
+M01_PARSER_RECEIPT=.artifacts/m01-current-native-parser-20261129-r6-portable-tests/report.private.json \
+  node --test scripts/tests/native-service-candidate.test.mjs \
+    scripts/tests/current-central-member-parser.test.mjs
+```
+
+| 当前补证 | SHA-256 |
+| --- | --- |
+| native-service-candidate 测试 | `07b757ed31d2b784a670bc962322eff1511991e1c4e4e9c078addec02358e4a3` |
+| current-central-member-parser 测试 | `719da5fad1844d470c69fc3441a761e37d0c5deb8c777dbc4d58f716deb1f814` |
+| parser runner | `35ae6af73b80daafbc689829cdf7e62a7006827f4af04258b626a656ef05a9f6` |
+| r6 report.private.json | `3f92acdbf0ad6af3e28c883eebe250abb220f624ca7b7982f1fb868b1e6627d7` |
+| 显式证据测试 TAP | `f7500dfe5c3005d14429891604e6ce91eb62d98934c07b03accf757ecd69d4d0` |
+
+显式 TAP 位于 `.artifacts/m01-private-evidence-focused-20261129-r6.tap`。
+原 r1-r5 和下面的 318 项结果均为不可变历史，不能与本次 243/246 两种模式重复相加。
+当前 SQL、厂商/hash guards、245 actor 检查、受控边界和权限未验收状态没有放宽。
+
+## Canonical SQL 与 r5 历史快照
 
 2026-11-29，source revision：
 `central-member-vendor-canonical-sql-v1`，

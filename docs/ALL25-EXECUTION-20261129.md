@@ -10,6 +10,10 @@ R11 补充 A03 的真实 Spring Boot/Tomcat filter 分派和清理证据，并�
 在 bootstrap account 前阻塞。见
 [R11 进展](ALL25-PROGRESS-20261130-R11.md)。
 
+R12 继续推进 A01 当前权限 provider 封包和 PLM Cloud 实际 ServiceRuntime。
+A01 候选尚未执行 HTTP；PLM 在缺失 OSS utility 处真实失败，仍保留全部父项状态。
+见[R12 进展](ALL25-PROGRESS-20261130-R12.md)。
+
 M01 唯一括号差异已收敛为六份完整生成 SQL 逐字节相等，见
 [R10 进展](ALL25-PROGRESS-20261129-R10.md)。318 项本地定向测试不掩盖
 协调端新发现的两条私有输入依赖；普通测试的干净检出复跑正在修复。

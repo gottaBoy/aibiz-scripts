@@ -109,17 +109,13 @@ test('canonical validation requires all six real generation calls and all raw SQ
   assert.throws(() => validateCurrentParserResult(input), /requires all six/);
 });
 
-test('r4 remains an exact historical uncanonical observation and cannot satisfy the new revision', () => {
-  const file = path.join(workspace, contract.sourceRevisions.canonicalVendorObservation.report.path);
-  const bytes = fs.readFileSync(file);
-  const historical = validatePriorUncanonicalParserObservation(bytes);
-  assert.equal(historical.status, 'historical-uncanonical-observation-only');
-  assert.equal(historical.previousMemberInputSha256, contract.sourceRevisions.localChanges[0].baseSha256);
-  assert.equal(historical.currentCanonicalAcceptance, false);
-  assert.equal(historical.priorWholeSQLByteMatches, 5);
-  assert.throws(() => validateCurrentParserResult(JSON.parse(bytes).inner.native), /contract|result-v/);
-  assert.throws(() => validatePriorUncanonicalParserObservation(Buffer.concat([bytes, Buffer.from('\n')])),
+test('fabricated observations and stale native result contracts are rejected without private inputs', () => {
+  const fabricated = Buffer.from(JSON.stringify({ contract: 'current-central-native-parser-inspection-v1' }));
+  assert.throws(() => validatePriorUncanonicalParserObservation(fabricated),
     /exact versioned r4/);
+  const stale = resultFixture();
+  stale.contract = 'current-central-native-parser-result-v1';
+  assert.throws(() => validateCurrentParserResult(stale), /result-v/);
 });
 
 test('the committed c571 member bytes are rejected before a current canonical parser execution', () => withInputs(root => {
@@ -176,6 +172,19 @@ test('the new fixture uses the real parser, generator and MyBatis binder without
 });
 
 if (process.env.M01_PARSER_RECEIPT) {
+  test('explicit private r4 evidence remains historical and cannot satisfy the canonical revision', () => {
+    const file = path.join(workspace, contract.sourceRevisions.canonicalVendorObservation.report.path);
+    const bytes = fs.readFileSync(file);
+    const historical = validatePriorUncanonicalParserObservation(bytes);
+    assert.equal(historical.status, 'historical-uncanonical-observation-only');
+    assert.equal(historical.previousMemberInputSha256, contract.sourceRevisions.localChanges[0].baseSha256);
+    assert.equal(historical.currentCanonicalAcceptance, false);
+    assert.equal(historical.priorWholeSQLByteMatches, 5);
+    assert.throws(() => validateCurrentParserResult(JSON.parse(bytes).inner.native), /result-v/);
+    assert.throws(() => validatePriorUncanonicalParserObservation(Buffer.concat([bytes, Buffer.from('\n')])),
+      /exact versioned r4/);
+  });
+
   test('completed source-bound native execution has exact input/class hashes and proven cleanup', () => {
     const receipt = JSON.parse(fs.readFileSync(path.resolve(workspace, process.env.M01_PARSER_RECEIPT)));
     assert.equal(receipt.contract, 'current-central-native-parser-inspection-v2-canonical-sql');

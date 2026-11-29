@@ -35,7 +35,7 @@ export const parserPaths = Object.freeze({
 });
 export const frozenParserInputs = Object.freeze({
   'scripts/prepare-native-service-candidate.mjs': '9aa853b27179c67c95ad446b598f708b22284e71471fe647aa636376fdb66c78',
-  'scripts/tests/native-service-candidate.test.mjs': 'e93fcfeba9d823b153308c5b1cd03dc3f3683b4627e94460e12cfb8c55905cea',
+  'scripts/tests/native-service-candidate.test.mjs': '07b757ed31d2b784a670bc962322eff1511991e1c4e4e9c078addec02358e4a3',
   [parserPaths.contract]: '77ab3dbc59266bb1bc3d0861ce885a5f40cbe1e6487eb90b534a1f08bd3bced4',
   [`${parserPaths.modelRoot}/PSSYSSERVICEAPIS/ModelAPI.json`]:
     'fa82a0a59c315930448d998f14096cca5c9bb08d0047b5afd69919d2506328ba',
