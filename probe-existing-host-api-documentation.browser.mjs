@@ -169,6 +169,41 @@ export async function probeExistingHostApiDocumentation(options) {
         await page.waitForFunction(expected => location.hash === expected, method.path);
         await page.locator('.markdown-section').filter({ hasText: 'customer_score_precent' }).waitFor();
         row.methodPath = method.path;
+        if (release.candidate.generated.manifest.dtoCoverage.openObjectSchemas === 2) {
+          row.openObjectDTOs = [];
+          for (const code of ['idea_def_group_common_dto', 'view_theme_setting_usr1014979662dto']) {
+            const dto = searches[language].entries.find(item => item.code === code &&
+              item.path.includes('?id=dto-') && item.body.includes('"additionalProperties": true'));
+            assert.ok(dto, 'Each reviewed open DTO must be discoverable in the actual search index');
+            await page.waitForFunction(() => document.querySelector('[data-aibiz-api-search]')?.disabled === false);
+            await openSidebar(page, viewportName === 'mobile');
+            await page.locator('[data-aibiz-api-search]').fill(code);
+            await page.locator(`[data-aibiz-api-results] a[href="${dto.path}"]`).click();
+            const anchor = dto.path.split('?id=')[1];
+            await page.waitForFunction(id => Boolean(document.getElementById(id)), anchor);
+            const section = await page.evaluate(id => {
+              const heading = document.getElementById(id);
+              const text = [], schemas = [];
+              for (let node = heading.nextElementSibling; node && !/^H[1-3]$/.test(node.tagName);
+                node = node.nextElementSibling) {
+                text.push(node.textContent);
+                for (const code of node.querySelectorAll('code')) {
+                  try { schemas.push(JSON.parse(code.textContent)); } catch {}
+                }
+              }
+              return { text: text.join('\n'), schemas };
+            }, anchor);
+            assert.ok(section.text.includes(language === 'en' ? 'Open Object Structure' : '开放对象结构'));
+            assert.ok(section.text.includes('dto-fields-not-declared'));
+            assert.ok(section.text.includes(language === 'en'
+              ? 'not runtime serialization acceptance' : '不是运行序列化验收'));
+            assert.ok(section.schemas.some(schema => JSON.stringify(schema) ===
+              JSON.stringify({ type: 'object', additionalProperties: true })));
+            row.openObjectDTOs.push({ code, path: dto.path, anchor, renderedSchemaAndBoundaryVerified: true });
+          }
+          await openSidebar(page, viewportName === 'mobile');
+          await page.locator('[data-aibiz-api-search]').fill('customer_score_precent get_customer_score');
+        }
         const other = language === 'en' ? 'zh-CN' : 'en';
         await page.waitForFunction(() => document.querySelector('[data-aibiz-api-search]')?.disabled === false);
         await openSidebar(page, viewportName === 'mobile');

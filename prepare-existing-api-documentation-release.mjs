@@ -105,14 +105,16 @@ export function apiDocumentationDelta(candidate, host, container) {
   return delta;
 }
 
-async function headCandidate(output) {
-  const revisions = Object.fromEntries(['plm', 'plm-web'].map(repo =>
-    [repo, run('git', ['rev-parse', 'HEAD'], { cwd: path.join(workspace, repo) }).toString().trim()]));
+export async function buildApiDocumentationCandidate(output, root = workspace) {
+  const repositories = ['plm', 'plm-web', 'plm/backend', 'ibiz-service-hub'];
+  const revisions = Object.fromEntries(repositories.map(repo =>
+    [repo, run('git', ['rev-parse', 'HEAD'], { cwd: path.join(root, repo) }).toString().trim()]));
   const source = path.join(output, 'source-workspace');
   fs.mkdirSync(source, { mode: 0o700 });
   const readHead = (repo, relative, optional = false) => {
     safe(relative);
-    const options = { cwd: path.join(workspace, repo) };
+    assert.ok(repositories.includes(repo), 'Unreviewed documentation source repository');
+    const options = { cwd: path.join(root, repo) };
     const result = spawnSync('git', ['show', `${revisions[repo]}:${relative}`],
       { timeout: 30_000, maxBuffer: 32 * 1024 * 1024, ...options });
     if (optional && result.status !== 0) return null;
@@ -120,11 +122,11 @@ async function headCandidate(output) {
     return Buffer.from(result.stdout);
   };
   const docTree = run('git', ['ls-tree', '-rz', revisions.plm, '--', 'doc/docsify'],
-    { cwd: path.join(workspace, 'plm') }).toString().split('\0').filter(Boolean);
+    { cwd: path.join(root, 'plm') }).toString().split('\0').filter(Boolean);
   assert.ok(docTree.length > 0);
   for (const row of docTree) assert.match(row, /^100(?:644|755) blob [a-f0-9]{40}\t/);
   const archive = run('git', ['archive', '--format=tar', revisions.plm, 'doc/docsify'],
-    { cwd: path.join(workspace, 'plm') });
+    { cwd: path.join(root, 'plm') });
   fs.mkdirSync(path.join(source, 'plm'), { mode: 0o700 });
   run('tar', ['-xf', '-', '-C', path.join(source, 'plm')], { input: archive });
   const inputs = [];
@@ -141,6 +143,15 @@ async function headCandidate(output) {
   const service = JSON.parse(stage('plm', 'model/PSSYSSERVICEAPIS/ServiceAPI.json'));
   const dto = await import(pathToFileURL(path.join(source, 'plm/doc/tools/api-reference-dto.mjs')));
   const logic = await import(pathToFileURL(path.join(source, 'plm/doc/tools/api-reference-logic.mjs')));
+  const runtimeSources = dto.openDtoRuntimeInputs().map(input => {
+    const repo = [...repositories].sort((a, b) => b.length - a.length)
+      .find(value => input.workspacePath.startsWith(`${value}/`));
+    assert.ok(repo, 'Open DTO evidence is outside the reviewed source repositories');
+    const relative = input.workspacePath.slice(repo.length + 1);
+    const bytes = stage(repo, relative);
+    assert.equal(hash(bytes), input.sha256, 'Committed open DTO evidence differs from the reviewed generator input');
+    return { ...input, repository: repo, revision: revisions[repo], bytes: bytes.length };
+  });
   const pending = dto.directDtoRequests(service), seen = new Set(), models = new Map(), missing = new Set();
   for (let index = 0; index < pending.length; index++) {
     const request = pending[index], key = `${request.modelPath}#${request.dto}`;
@@ -159,7 +170,16 @@ async function headCandidate(output) {
   const generated = await generator.buildApiReferenceFiles({ sourceDirectory: docs });
   assert.equal(generated.size, 365);
   assert.deepEqual(await generator.buildApiReferenceFiles({ sourceDirectory: docs }), generated);
-  const require = createRequire(path.join(workspace, 'ibiz-app-hub/package.json'));
+  const manifest = JSON.parse(generated.get('api-reference/manifest.json'));
+  assert.equal(manifest.dtoCoverage.openObjectSchemas, 2);
+  assert.equal(manifest.dtoCoverage.fields, 5373);
+  assert.equal(manifest.dtoCoverage.unresolvedMethodReferences, 0);
+  assert.equal(manifest.dtoCoverage.unresolvedNestedReferences, 0);
+  const boundRuntimeSources = manifest.inputHashes.filter(input => input.role === 'dto-open-object-source');
+  assert.equal(boundRuntimeSources.length, runtimeSources.length);
+  for (const input of runtimeSources) assert.equal(boundRuntimeSources
+    .find(bound => bound.workspacePath === input.workspacePath)?.sha256, input.sha256);
+  const require = createRequire(path.join(root, 'ibiz-app-hub/package.json'));
   const tsPath = require.resolve('typescript'), ts = require('typescript');
   const publisher = ts.transpileModule(fs.readFileSync(path.join(source, 'plm-web/vite-plugins/local-documentation.ts'), 'utf8'), {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
@@ -176,9 +196,9 @@ async function headCandidate(output) {
   for (const relative of ['index.html', 'script/docsify.js', 'script/aibiz-api-reference.js', 'css/local-theme.css']) {
     assert.equal(hash(fs.readFileSync(path.join(payload, relative))), hash(readHead('plm', `doc/docsify/${relative}`)));
   }
-  return { revisions, sourceDirectory: source, payloadDirectory: payload, files, inputs,
+  return { revisions, sourceDirectory: source, payloadDirectory: payload, files, inputs, runtimeSources,
     generated: { files: generated.size, manifestSha256: hash(generated.get('api-reference/manifest.json')),
-      manifest: JSON.parse(generated.get('api-reference/manifest.json')) },
+      manifest },
     sourceDocumentation: { trackedFiles: docTree.length, archiveSha256: hash(archive) },
     toolchain: { path: tsPath, sha256: hash(fs.readFileSync(tsPath)) } };
 }
@@ -239,7 +259,7 @@ export async function prepareExistingApiDocumentationRelease(output) {
     fs.mkdirSync(backup, { recursive: true, mode: 0o700 });
     run('tar', ['-xf', '-', '-C', backup], { input: containerArchive });
     const container = containerRows(metadata, path.join(backup, 'doc'));
-    const candidate = await headCandidate(output);
+    const candidate = await buildApiDocumentationCandidate(output);
     const delta = apiDocumentationDelta(candidate.files, host, container);
     const observations = [];
     for (const relative of critical) {

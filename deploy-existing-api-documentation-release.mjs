@@ -109,8 +109,8 @@ export function loadApiDocumentationRelease(directory, expectedSha256) {
   assert.equal(release.candidate.payloadDirectory, path.join(directory, 'payload/doc'));
   assert.deepEqual(apiDocumentationDelta(release.candidate.files, release.existingInventories.host,
     release.existingInventories.container), release.delta);
+  assert.ok(scopes.some(scope => release.delta[scope].length > 0), 'Documentation release has no changed files');
   for (const scope of scopes) {
-    assert.ok(release.delta[scope].some(row => row.path === 'index.html'));
     for (const row of release.delta[scope]) assert.ok(writable.test(row.path));
   }
   const payload = new Map();
@@ -266,7 +266,12 @@ export async function mutateApiDocumentation({
     for (const scope of [...scopes].reverse()) {
       const item = plan.targets[scope].find(row => row.path === 'index.html');
       try {
-        assert.ok(item, 'Each scope needs the changed document index');
+        if (!item) {
+          equal(await io.preserve(plan.epoch), plan.preserved);
+          indexes.set(scope, true);
+          report.recovery.push({ scope, path: 'index.html', status: 'UNCHANGED-INDEX-PRESERVED' });
+          continue;
+        }
         const actual = await read(scope, item.path);
         if (!sameOriginal(actual, item.before)) {
           const entry = latest(scope, item.path);

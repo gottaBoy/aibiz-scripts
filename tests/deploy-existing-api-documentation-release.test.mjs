@@ -51,7 +51,11 @@ function fixture() {
     async rootMetadata() { return structuredClone(parents); },
     async preserve() {
       return hooks.preserve?.() ?? Object.fromEntries(['host', 'container'].map(scope =>
-        [scope, hash(state.get(key(scope, 'module/original.md')).bytes)]));
+        [scope, [...state].filter(([name]) => name.startsWith(`${scope}:`) &&
+          !delta[scope].some(item => key(scope, item.path) === name) &&
+          !name.includes('.aibiz-api-documentation-'))
+          .map(([name, value]) => ({ path: name, sha256: hash(value.bytes) }))
+          .sort((a, b) => a.path.localeCompare(b.path))]));
     },
     async read(scope, relative) {
       hooks.read?.(scope, relative);
@@ -140,6 +144,36 @@ test('only a matching apply receipt permits exact rollback and owned empty direc
     assert.equal(f.state.get(key(scope, 'index.html')).bytes.toString(), 'original-index.html');
     assert.equal(f.state.get(key(scope, 'css/main.css')).bytes.toString(), 'original-css/main.css');
   }
+});
+
+test('content-only documentation deltas preserve unchanged indexes through publication and exact rollback', async () => {
+  const f = fixture();
+  for (const scope of ['host', 'container']) {
+    f.sealed.release.delta[scope] = f.sealed.release.delta[scope].filter(item => item.path !== 'index.html');
+  }
+  const indexes = Object.fromEntries(['host', 'container'].map(scope =>
+    [scope, compactDocumentationFile(f.state.get(key(scope, 'index.html')))]));
+  const plan = await f.prepare();
+  const applied = await f.apply(plan);
+  assert.equal(applied.status, 'APPLIED-STATIC-DOCUMENTATION-NATIVE-ACCEPTANCE-PENDING');
+  assert.ok(f.calls.every(call => call.path !== 'index.html'));
+  const restored = await f.rollback(plan, applied);
+  assert.equal(restored.status, 'ROLLED-BACK-EXACT-DOCUMENTATION');
+  assert.equal(restored.recovery.filter(row => row.status === 'UNCHANGED-INDEX-PRESERVED').length, 2);
+  for (const scope of ['host', 'container']) assert.deepEqual(
+    compactDocumentationFile(f.state.get(key(scope, 'index.html'))), indexes[scope]);
+});
+
+test('an unchanged index changed by another writer refuses content-only publication before writes', async () => {
+  const f = fixture();
+  for (const scope of ['host', 'container']) {
+    f.sealed.release.delta[scope] = f.sealed.release.delta[scope].filter(item => item.path !== 'index.html');
+  }
+  const plan = await f.prepare();
+  f.state.set('container:index.html', f.metadata('container', 'foreign-document-index'));
+  const result = await f.apply(plan);
+  assert.equal(result.status, 'REFUSED-BEFORE-MUTATION');
+  assert.deepEqual(f.calls, []);
 });
 
 test('an uncertain successful rename is recorded and recovered using the verified staged inode', async () => {

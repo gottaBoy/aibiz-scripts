@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import {
-  apiDocumentationDelta, apiDocumentationRuntimeWitness,
+  apiDocumentationDelta, apiDocumentationRuntimeWitness, buildApiDocumentationCandidate,
 } from '../prepare-existing-api-documentation-release.mjs';
 
 const h = value => value.repeat(64);
@@ -62,4 +67,41 @@ test('runtime binding requires the exact existing PLM image, readonly source mou
     const value = structuredClone(runtime); change(value);
     assert.throws(() => apiDocumentationRuntimeWitness(value, root));
   }
+});
+
+test('real committed release candidate binds all open DTO sources without writing shared output', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'aibiz-documentation-candidate-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const workspace = fileURLToPath(new URL('../../', import.meta.url));
+  const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+  const guarded = [
+    'plm-web/dist/doc/index.html',
+    'plm-web/dist/doc/api-reference/manifest.json',
+    'plm-web/dist/index.html',
+  ].map(relative => ({ relative, bytes: fs.readFileSync(path.join(workspace, relative)) }));
+  const candidate = await buildApiDocumentationCandidate(directory);
+  assert.deepEqual(Object.keys(candidate.revisions), ['plm', 'plm-web', 'plm/backend', 'ibiz-service-hub']);
+  assert.equal(candidate.runtimeSources.length, 6);
+  for (const input of candidate.runtimeSources) {
+    const binding = candidate.inputs.find(row =>
+      `${row.repository}/${row.path}` === input.workspacePath);
+    assert.equal(binding?.revision, candidate.revisions[input.repository]);
+    assert.equal(binding?.sha256, input.sha256);
+    assert.equal(digest(fs.readFileSync(path.join(candidate.sourceDirectory, input.workspacePath))), input.sha256);
+  }
+  const manifest = candidate.generated.manifest;
+  assert.equal(manifest.dtoCoverage.openObjectSchemas, 2);
+  assert.equal(manifest.dtoCoverage.fields, 5373);
+  assert.equal(manifest.dtoCoverage.unresolvedMethodReferences, 0);
+  assert.equal(manifest.dtoCoverage.unresolvedNestedReferences, 0);
+  assert.equal(manifest.dtoPolicy.runtimeSerializationVerified, false);
+  assert.equal(manifest.runtimeAcceptance, false);
+  for (const language of ['en', 'zh-CN']) {
+    const setting = fs.readFileSync(path.join(candidate.payloadDirectory,
+      `api-reference/${language}/entities/view_theme_setting.md`), 'utf8');
+    assert.match(setting, /"additionalProperties": true/);
+    assert.match(setting, /"type": "array"/);
+  }
+  for (const { relative, bytes } of guarded) assert.deepEqual(
+    fs.readFileSync(path.join(workspace, relative)), bytes, relative);
 });
