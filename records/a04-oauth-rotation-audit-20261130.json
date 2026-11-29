@@ -1,0 +1,410 @@
+{
+  "contract": "a04-oauth-rotation-readonly-contract-audit-v1",
+  "auditedOn": "2026-11-30",
+  "timezone": "Asia/Singapore",
+  "status": "READONLY_AUDIT_COMPLETE_CLOUD_ROTATION_BLOCKED",
+  "a04Status": "PARTIAL",
+  "manualRequirements": {
+    "origin": "scripts/docs/ALL-TASKS-20261111.md A04 and independent API security contract",
+    "plmManualDefinesOAuthRotation": false,
+    "required": [
+      "real-client-create-readback",
+      "scope-allow-deny",
+      "expiry-and-recovery",
+      "pre-expiry-revocation",
+      "persisted-secret-rotation",
+      "owned-cloud-multi-node-readback"
+    ]
+  },
+  "localImplementation": {
+    "registration": {
+      "nativeCreateObserved": true,
+      "nativeReadbackObserved": true,
+      "standaloneClientRowImpliesCloudApiuser": false,
+      "deploySystemCollisionPreflightRequired": true
+    },
+    "scope": {
+      "nativeScopeField": "all",
+      "cloudGrantScopeEnforcementObserved": false,
+      "downstreamAllowAndDenyRequired": true
+    },
+    "expiry": {
+      "standaloneConfiguredSeconds": 60,
+      "cloudUsesConfiguredApiLifetime": true,
+      "rtMayReuseNativeToken": true,
+      "rtAuthenticationInfoExpireinSeconds": 180,
+      "responseLifetimeEqualsTokenLifetimeProven": false
+    },
+    "revoke": {
+      "nativePhysicalDeleteObserved": true,
+      "cloudLogoutTargetsCurrentUser": true,
+      "nativeLogoutClient": "ibzuaa",
+      "clientSpecificCloudRevokeObservedInController": false,
+      "naturalExpiryCannotProveImmediateRevocation": true
+    },
+    "secretRotation": {
+      "nativeGenerateActionObserved": true,
+      "generateOnlyChangesReturnedDto": true,
+      "generatePersistsSecret": false,
+      "separateNativeUpdateObserved": true,
+      "generatePermissionAlsoAllowsGet": true,
+      "persistenceRequiresUpdatePermission": true,
+      "cloudRotationObservedInController": false,
+      "issuedTokenPolicyRequiresDecision": true
+    },
+    "multiNode": {
+      "alias": "lb://uaa-api",
+      "nativeBridgePrefix": "oauth__",
+      "apiuserRoleSource": "ROLE_APIUSERS",
+      "bridgeCredentialsPassedInQueryArgument": true,
+      "tokenExchangeMayWriteAuthenticationCache": true,
+      "runtimeTopologyObservedThisRun": false
+    }
+  },
+  "candidateAudit": {
+    "path": "scripts/records/a04-owned-service-oauth-candidate-20261130.json",
+    "sha256": "9c87424d592b450aa65cf440f579d06f12dab00077f069a527c84678cb760b1b",
+    "historicalStatus": "CANDIDATE_BLOCKED_NO_PRIVATE_OWNED_CLOUD_CLIENT",
+    "bindingChecks": [
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-cloud/src/main/resources/sysmodel/cloudclient/PSSUBSYSSERVICEAPIS/CloudClient.json",
+        "matchesCandidate": true
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-uaa-core/src/main/java/net/ibizsys/central/cloud/uaa/core/spring/controller/UAARestController.java",
+        "matchesCandidate": true
+      },
+      {
+        "path": "ibiz-service-hub/ibiz-ebsx-runtime/src/main/java/net/ibizsys/central/cloud/uaa/core/addin/RTAuthAgent.java",
+        "matchesCandidate": true
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-cloud/src/main/java/net/ibizsys/central/plugin/cloud/service/CloudServiceClientRuntime.java",
+        "matchesCandidate": true
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-cloud/src/main/java/net/ibizsys/central/plugin/cloud/sysutil/SysCloudClientUtilRuntimeBase.java",
+        "matchesCandidate": true
+      },
+      {
+        "path": "plm/backend/plm-provider/src/main/resources/application-auto.yml",
+        "matchesCandidate": true
+      },
+      {
+        "path": "modelingservice/resources/application-auto.yml",
+        "matchesCandidate": true
+      },
+      {
+        "path": "ibiz-service-hub/ibiz-service-runner/ibizservicerunner-provider/src/main/resources/application-auto.yml",
+        "matchesCandidate": true
+      },
+      {
+        "path": "standalone-uaa/source/uaa-core/src/main/java/cn/ibizlab/api/rest/AbstractOauthClientDetailsResource.java",
+        "matchesCandidate": true
+      },
+      {
+        "path": "standalone-uaa/source/uaa-core/src/main/java/cn/ibizlab/api/dto/OauthClientDetailsDTO.java",
+        "matchesCandidate": true
+      },
+      {
+        "path": "standalone-uaa/source/uaa-core/src/main/java/cn/ibizlab/core/oauth2/domain/OauthClientDetails.java",
+        "matchesCandidate": true
+      },
+      {
+        "path": "standalone-uaa/source/uaa-core/src/main/resources/mapper/oauth2/OauthClientDetails/OauthClientDetailsMapper.xml",
+        "matchesCandidate": true
+      },
+      {
+        "path": "standalone-uaa/source/uaa-user/src/main/java/cn/ibizlab/core/oauth2/service/impl/OauthClientDetailsServiceImpl.java",
+        "matchesCandidate": true
+      },
+      {
+        "path": "standalone-uaa/source/uaa-user/src/main/java/cn/ibizlab/core/oauth2/service/impl/OAuth2TokenService.java",
+        "matchesCandidate": true
+      },
+      {
+        "path": "standalone-uaa/source/uaa-user/src/main/java/cn/ibizlab/core/oauth2/config/OAuth2AuthorizationServerConfig.java",
+        "matchesCandidate": true
+      },
+      {
+        "path": "standalone-uaa/source/uaa-user/src/main/java/cn/ibizlab/core/oauth2/config/OAuth2TokenAdapter.java",
+        "matchesCandidate": true
+      },
+      {
+        "path": "plm/deploy/compose/docker-compose-dev.yml",
+        "matchesCandidate": true
+      },
+      {
+        "path": "plm/deploy/compose/docker-compose-plm-local.yml",
+        "matchesCandidate": true
+      },
+      {
+        "path": "plm/deploy/compose/nacos-configs/cloud-uaa.txt",
+        "matchesCandidate": true
+      },
+      {
+        "path": "plm/deploy/compose/nacos-configs/uaa-api.txt",
+        "matchesCandidate": true
+      },
+      {
+        "path": "plm/deploy/compose/nacos-configs/servicehub-uaa-api.txt",
+        "matchesCandidate": true
+      },
+      {
+        "path": "plm/deploy/compose/nacos-configs/servicehub-ibizplm.txt",
+        "matchesCandidate": true
+      },
+      {
+        "path": "plm/deploy/compose/nacos-configs/servicehub-ibizmodelingservice.txt",
+        "matchesCandidate": true
+      },
+      {
+        "path": "scripts/prepare-owned-service-oauth-candidate.mjs",
+        "matchesCandidate": true
+      },
+      {
+        "path": "scripts/tests/prepare-owned-service-oauth-candidate.test.mjs",
+        "matchesCandidate": true
+      }
+    ],
+    "issues": [
+      {
+        "id": "CLOUD_IDENTITY_NOT_BOUND",
+        "detail": "A native row with empty authorities does not bind the RT bridge prefix and apiuser == 1."
+      },
+      {
+        "id": "TOKEN_CACHE_SIDE_EFFECT_MISSING",
+        "detail": "Cloud token issuance calls generateToken2 and can write authentication caches."
+      },
+      {
+        "id": "RT_BRIDGE_PREFIX_MISSING",
+        "detail": "The native client branch of RTAuthAgent needs oauth__ plus the exact native client ID."
+      },
+      {
+        "id": "CLOUD_WRONG_SECRET_IS_FORM_CONTRACT",
+        "detail": "Cloud reads client_id/client_secret parameters; standalone Basic authentication is a separate boundary."
+      },
+      {
+        "id": "USERINFO_IS_NOT_DOWNSTREAM",
+        "detail": "Cloud userinfo alone does not exercise a downstream service and runtime alias."
+      },
+      {
+        "id": "REVOKE_AFTER_EXPIRY_WITHOUT_RENEWAL",
+        "detail": "Issue and validate a fresh token before testing immediate deletion revocation."
+      },
+      {
+        "id": "REVOCATION_TIMING_UNBOUND",
+        "detail": "Finish old-token rejection before grant start + (expires_in - 1) seconds."
+      },
+      {
+        "id": "SCOPE_POLICY_UNBOUND",
+        "detail": "Persisting scope all does not prove Cloud or downstream scope enforcement."
+      },
+      {
+        "id": "ROTATION_PERSISTENCE_UNBOUND",
+        "detail": "GenerateClientSecret returns a DTO; a separately authorized update and independent readback are needed."
+      },
+      {
+        "id": "ROTATION_CREDENTIAL_CHECKS_UNBOUND",
+        "detail": "Check old-secret refusal, new-secret success, and the explicitly decided old-token policy separately."
+      },
+      {
+        "id": "MULTINODE_INPUTS_UNBOUND",
+        "detail": "Bind every owned UAA/resource node and the LB route, cache topology, deadlines and cleanup authority."
+      }
+    ],
+    "correctedPlanLocation": "new test file only; never executed as HTTP"
+  },
+  "historicalEvidence": {
+    "boundary": "standalone-only; no current runtime revalidation",
+    "nativeStatus": "PASS_NATIVE_CLIENT_EXPIRY_RECOVERY_AND_REVOCATION",
+    "nativeReceiptSha256": "0490939251963f61f624283960d718a7acf1480b5e695c5010f30ad58bb0b323",
+    "currentCloudAcceptance": false
+  },
+  "requiredOwnedCloudInputs": [
+    {
+      "requirement": "Run-owned client identity, exact datasource/realm, create/update/remove authority and collision/readback evidence.",
+      "status": "NOT_COLLECTED_IN_READONLY_TASK"
+    },
+    {
+      "requirement": "Reviewed minimal API authority and oauth__ identity mapping; do not add a human role or change a shared client.",
+      "status": "NOT_COLLECTED_IN_READONLY_TASK"
+    },
+    {
+      "requirement": "Reviewed scope allow/deny resource routes and exact principal; userinfo is a separate identity check.",
+      "status": "NOT_COLLECTED_IN_READONLY_TASK"
+    },
+    {
+      "requirement": "Private memory-only old/new secrets, same-client persisted readback and secret rollback/cleanup authority.",
+      "status": "NOT_COLLECTED_IN_READONLY_TASK"
+    },
+    {
+      "requirement": "Reviewed old-token invalidation or survival policy, grace window, propagation deadline and monotonic timings.",
+      "status": "NOT_COLLECTED_IN_READONLY_TASK"
+    },
+    {
+      "requirement": "At least two independently addressed owned UAA nodes and bound resource nodes, LB/uaa-api route membership and exact node readback.",
+      "status": "NOT_COLLECTED_IN_READONLY_TASK"
+    },
+    {
+      "requirement": "Per-node source/config/model/static hashes, image and mounted input bindings, datasource/realm and cache topology.",
+      "status": "NOT_COLLECTED_IN_READONLY_TASK"
+    },
+    {
+      "requirement": "Expiry plus same-client recovery; old-token/new-grant checks before fresh-token expiry on each node and LB; exact cleanup readback.",
+      "status": "NOT_COLLECTED_IN_READONLY_TASK"
+    }
+  ],
+  "currentVersionEvidence": {
+    "sourceContractAudit": true,
+    "networkRequests": 0,
+    "cloudHttpExecuted": false,
+    "clientCreated": false,
+    "sharedDatabaseWrites": 0,
+    "sharedCacheWrites": 0,
+    "sharedConfigWrites": 0,
+    "dockerOperations": 0,
+    "credentialEnvironmentRead": false,
+    "privateReceiptsRead": false,
+    "credentialsOrTokensPersisted": false,
+    "runtimeOrImageAttested": false,
+    "scopeAccepted": false,
+    "expiryAccepted": false,
+    "revokeAccepted": false,
+    "rotationAccepted": false,
+    "multiNodeAccepted": false,
+    "fullA04Accepted": false
+  },
+  "sourceBindings": [
+    {
+      "path": "ibiz-service-hub/libs/ibiz-plugin-cloud/src/main/resources/sysmodel/cloudclient/PSSUBSYSSERVICEAPIS/CloudClient.json",
+      "bytes": 14935,
+      "sha256": "bd089d6c93a6165d76c97a2edb75c5f98cdea71e1ec3426b45186e929186e6a8"
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-cloud-uaa-core/src/main/java/net/ibizsys/central/cloud/uaa/core/spring/controller/UAARestController.java",
+      "bytes": 33962,
+      "sha256": "d66554fb736cf6b7e63bcd9c6ad262c51ca98f5facfcb50836c5dbc3ba682fd9"
+    },
+    {
+      "path": "ibiz-service-hub/ibiz-ebsx-runtime/src/main/java/net/ibizsys/central/cloud/uaa/core/addin/RTAuthAgent.java",
+      "bytes": 17815,
+      "sha256": "5c379388dc3c0f775548aef5cba2067d151d2c1de4d750750b23ba6838cd4541"
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-plugin-cloud/src/main/java/net/ibizsys/central/plugin/cloud/service/CloudServiceClientRuntime.java",
+      "bytes": 9711,
+      "sha256": "0fcfeda90f1aed32e14f47edbb497e134f90cb3e890a21535e2bd2e0888123ec"
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-plugin-cloud/src/main/java/net/ibizsys/central/plugin/cloud/sysutil/SysCloudClientUtilRuntimeBase.java",
+      "bytes": 10402,
+      "sha256": "f2547d8045d8ab35320768cbc92b095cd9314eafa9ca6147c927460872c48d14"
+    },
+    {
+      "path": "plm/backend/plm-provider/src/main/resources/application-auto.yml",
+      "bytes": 4633,
+      "sha256": "387e7dbbfedc854d089320f9647914e100d291d6a0530e090510dc9453d9b54e"
+    },
+    {
+      "path": "modelingservice/resources/application-auto.yml",
+      "bytes": 5154,
+      "sha256": "2180cec7129abaff2f4d0b20d80fe317ae97920181fd0e5c91c8268104bd31b2"
+    },
+    {
+      "path": "ibiz-service-hub/ibiz-service-runner/ibizservicerunner-provider/src/main/resources/application-auto.yml",
+      "bytes": 4883,
+      "sha256": "ac4a40d30764daf427273e6014617d88e9b045b4d0094256a3ca4c2a8f6f0351"
+    },
+    {
+      "path": "standalone-uaa/source/uaa-core/src/main/java/cn/ibizlab/api/rest/AbstractOauthClientDetailsResource.java",
+      "bytes": 12529,
+      "sha256": "24954dd78e14dea1a3fd628f8ef909c1c6dc68d1b5da83bb98bd65744e3d2d04"
+    },
+    {
+      "path": "standalone-uaa/source/uaa-core/src/main/java/cn/ibizlab/api/dto/OauthClientDetailsDTO.java",
+      "bytes": 7402,
+      "sha256": "6b37036900d7fed6089420ac1018ba3df6bf8e6b7704ed68d2715cb6c77fee95"
+    },
+    {
+      "path": "standalone-uaa/source/uaa-core/src/main/java/cn/ibizlab/core/oauth2/domain/OauthClientDetails.java",
+      "bytes": 9873,
+      "sha256": "6f232b34d8b6b8cb83f9c14af49f9e2c454a08cd8daa92d92117b4bae8b2251a"
+    },
+    {
+      "path": "standalone-uaa/source/uaa-core/src/main/resources/mapper/oauth2/OauthClientDetails/OauthClientDetailsMapper.xml",
+      "bytes": 5447,
+      "sha256": "d888c25c5d791d0655f606cdfcda3bfd0e268f58572bc7bfe82b43f069198005"
+    },
+    {
+      "path": "standalone-uaa/source/uaa-user/src/main/java/cn/ibizlab/core/oauth2/service/impl/OauthClientDetailsServiceImpl.java",
+      "bytes": 7867,
+      "sha256": "3705da52a0a3da8cb2f390bcda70c1f5eeb2edfc825aa15c396f4f08a5cd090b"
+    },
+    {
+      "path": "standalone-uaa/source/uaa-user/src/main/java/cn/ibizlab/core/oauth2/service/impl/OAuth2TokenService.java",
+      "bytes": 33390,
+      "sha256": "5890339dca4b97305ae58b10311646a66ccb9eb7164fda5fb14e46ce4cf3fc93"
+    },
+    {
+      "path": "standalone-uaa/source/uaa-user/src/main/java/cn/ibizlab/core/oauth2/config/OAuth2AuthorizationServerConfig.java",
+      "bytes": 4516,
+      "sha256": "c563ad7846341975ddcc45d1ef7d8472c10ec12b17b41549ad760abdcea6f9a7"
+    },
+    {
+      "path": "standalone-uaa/source/uaa-user/src/main/java/cn/ibizlab/core/oauth2/config/OAuth2TokenAdapter.java",
+      "bytes": 6352,
+      "sha256": "4e2483a12484b5111f49bbb8100ac20bc1bf1845adac7ae66223fbe260b099a2"
+    },
+    {
+      "path": "standalone-uaa/source/uaa-core/src/main/java/cn/ibizlab/core/oauth2/service/impl/AbstractOauthClientDetailsService.java",
+      "bytes": 7086,
+      "sha256": "74936ab8e6da32d6263a650c788fc584c7e731416f10ac72e63f6608c2aa5d2a"
+    },
+    {
+      "path": "standalone-uaa/source/uaa-core/src/main/java/cn/ibizlab/core/oauth2/service/OauthClientDetailsService.java",
+      "bytes": 3926,
+      "sha256": "8a46b05aec4b410fc1b4e7cdad6086ca8775cddb03e9c02d5eed5c3cf8a21983"
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-cloud-uaa-core/src/main/java/net/ibizsys/central/cloud/uaa/core/cloudutil/CloudUAAUtilRuntimeBase.java",
+      "bytes": 44840,
+      "sha256": "c5f22f891cad7551edacdea22a031119dd8515a1fbf9c572e9a2a397e269d474"
+    },
+    {
+      "path": "ibiz-service-hub/ibiz-ebsx-runtime/src/main/java/net/ibizsys/central/cloud/uaa/core/cloudutil/RTJWTCloudUAAUtilRuntime.java",
+      "bytes": 44839,
+      "sha256": "bbef528fb549df0f2bf8e18fed0a370d5551a0c8abef00a9f924641c3e84a362"
+    },
+    {
+      "path": "scripts/provision-native-api-client.mjs",
+      "bytes": 27624,
+      "sha256": "d64e33ac8a6166076f168f290b7305433bd686dfde062d278747fa9d22dd847c"
+    },
+    {
+      "path": "scripts/tests/provision-native-api-client.test.mjs",
+      "bytes": 6561,
+      "sha256": "9e1db1351bfb37b6709ed15c510cdad29ff17b38c2ae14e484cddc2b8deb184f"
+    },
+    {
+      "path": "scripts/prepare-owned-service-oauth-candidate.mjs",
+      "bytes": 23401,
+      "sha256": "d0524d5e33aefdaa8204d2cf76a661a4acde8614842e8d02e28268e3d54af11d"
+    },
+    {
+      "path": "scripts/tests/prepare-owned-service-oauth-candidate.test.mjs",
+      "bytes": 5208,
+      "sha256": "c45e83f428b330ffb6d34b528453a210cba454356f66687e0e74893ec383f8be"
+    },
+    {
+      "path": "scripts/a04-oauth-rotation-audit.mjs",
+      "bytes": 15530,
+      "sha256": "34f1a05894ffeb98e3eebd1d7160488d1f95bb7bb5aebe3136284dbc719ed4c2"
+    },
+    {
+      "path": "scripts/tests/a04-oauth-rotation-audit.test.mjs",
+      "bytes": 9108,
+      "sha256": "b841ccd8899c5af4c5b1b9971d4c9d328ea32f6b004b58b4122f6d8b56971f2e"
+    }
+  ]
+}
