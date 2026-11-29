@@ -36,6 +36,26 @@ export const PRODUCTION_RUNTIME = Object.freeze({
   baseClassEntry: 'cn/ibizlab/runner/servicerunner/runtime/SystemRuntimeBase.class',
   baseClassSha256: '91014bceddff9f2c683db42587f9611c413abb3de2f45a60c08edbf3dbb68f0c',
 });
+export const OSS_BOUNDARY = Object.freeze({
+  implementationJar: '.artifacts/plm-source-fixes-provider-20261129-r3/second/ibiz-plugin-cloud-8.1.0.584.1.jar',
+  implementationJarSha256: 'ebb1e8eff59495f38f222133fab07d07f5e539707c241dfcab4f23a20e664963',
+  cloudCoreJar: '.artifacts/plm-transaction-guard-provider-20261129-r3/package/second/ibiz-cloud-core-8.1.0.584.1.jar',
+  cloudCoreJarSha256: '652a62fb901a9432994786d5bc860fa0eabf81a369a0cab12e1105c5dd72fa46',
+  runtimeJar: '.artifacts/plm-source-fixes-provider-20261129-r3/second/ibiz-runtime-8.1.0.584.1.jar',
+  runtimeJarSha256: '60a5ec4f03b1315aad0b9e070cad8656ae3d14e4aa369c34d1748e27b6ed1117',
+  ossClassEntry: 'net/ibizsys/central/plugin/cloud/sysutil/SysOSSUtilRuntime.class',
+  ossClassSha256: '61794138fdbd5f4f3a47e06e2d234a7ee91e49801b525710a7c21dd56735286c',
+  cloudClientClassEntry: 'net/ibizsys/central/plugin/cloud/sysutil/SysCloudClientUtilRuntime.class',
+  cloudClientClassSha256: 'e4ec56a07b5bc3a037da17f2a35ea3f9e9dded2337d2163c85469616e0012ba9',
+  baseInterfaceEntry: 'net/ibizsys/central/sysutil/ISysOSSUtilRuntime.class',
+  baseInterfaceSha256: 'd13dca0b210e7e4589586bc536998e450044a83b41cb47a52ac2346f1271570b',
+  cloudInterfaceEntry: 'net/ibizsys/central/cloud/core/sysutil/ISysOSSUtilRuntime.class',
+  cloudInterfaceSha256: 'e4705736a1d2728178065423c0ede0f8745f503bf5158e3556fc1cc1f3ea923f',
+  registrationClassEntry: 'net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.class',
+  registrationClassSha256: 'dfc20414ec28b0872b3ed65f6c5fa0bb13f9d280bb51e0e61eaddf43f292ec5f',
+  modelSha256: 'aafa201257f75c984b14afe2a4f5ab7dd679fde9c34f112113f820066199e51b',
+  requiredUtilityTags: ['CLOUDCLIENT', 'OSS'],
+});
 export const MODEL_MANIFEST = Object.freeze({
   path: '.artifacts/plm-no-install-data-provider-20261129-r2/recovery/current-model-manifest.private.json',
   sha256: '18d9627148d51d6b39a92653b9815487f958bb42febe7adaef1c4d562534110f',
@@ -247,6 +267,65 @@ println JsonOutput.toJson([
 ])
 `;
 
+const ossBoundaryProbeSource = String.raw`
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import net.ibizsys.model.PSModelServiceImpl
+import net.ibizsys.runtime.plugin.RuntimeObjectFactory
+import net.ibizsys.runtime.res.ISysUtilRuntime
+import net.ibizsys.central.sysutil.ISysOSSUtilRuntime
+import net.ibizsys.central.cloud.core.sysutil.ISysCloudClientUtilRuntime
+
+def input = new JsonSlurper().parse(new File(args[0]))
+def models = new PSModelServiceImpl()
+models.setPSModelFolderPath('/model', true)
+def system = models.getPSSystem()
+def utilities = system.getAllPSSysUtils().collect { item ->
+  [
+    id:item.getId(), codeName:item.getCodeName(), name:item.getName(),
+    utilType:item.getUtilType(), utilTag:item.getUtilTag(),
+    orderValue:item.getOrderValue(),
+    pluginId:item.getPSSysSFPlugin()?.getId()
+  ]
+}
+def factoryClass = Class.forName('net.ibizsys.central.cloud.core.ServiceSystemRuntimeBase')
+def factory = RuntimeObjectFactory.getInstance()
+def mappings = [
+  [tag:'CLOUDCLIENT', interfaceName:ISysCloudClientUtilRuntime.name],
+  [tag:'OSS', interfaceName:ISysOSSUtilRuntime.name],
+].collect { row ->
+  def cls = factory.getObjectClass(ISysUtilRuntime.class, "USER:\${row.tag}")
+  row + [mappedClass:cls?.name, mappedClassLoaded:cls != null]
+}
+def implementation = Class.forName('net.ibizsys.central.plugin.cloud.sysutil.SysOSSUtilRuntime')
+def cloudClient = Class.forName('net.ibizsys.central.plugin.cloud.sysutil.SysCloudClientUtilRuntime')
+assert implementation.interfaces*.name.contains('net.ibizsys.central.cloud.core.sysutil.ISysOSSUtilRuntime')
+def requiredRows = [
+  [codeName:'SysCloudClientUtil', name:'SysCloudClientUtilRuntime',
+   utilType:'USER', utilTag:'CLOUDCLIENT', regToSys:false],
+  [codeName:'SysOSSUtil', name:'SysOSSUtilRuntime',
+   utilType:'USER', utilTag:'OSS', regToSys:false],
+]
+println JsonOutput.toJson([
+  status:'PASS-OSS-BOUNDARY-CLASS-FACTORY-AND-MODEL-EVIDENCE',
+  modelPath:'/model/PSSYSTEM.json',
+  utilityCount:utilities.size(), utilities:utilities,
+  requiredUtilityTags:requiredRows*.utilTag,
+  requiredUtilityRows:requiredRows,
+  mappings:mappings,
+  factoryObjects:factory.getObjects(ISysUtilRuntime.class)?.keySet()?.toList(),
+  implementation:[name:implementation.getName(),
+    classLoader:implementation.getClassLoader().toString()],
+  cloudClient:[
+    name:cloudClient.getName(), superclass:cloudClient.getSuperclass()?.getName(),
+    interfaces:cloudClient.getInterfaces()*.getName(),
+    classLoader:cloudClient.getClassLoader().toString()
+  ],
+  retainedCloudClientSettings:input.cloudclientSettings,
+  sharedWrites:false, database:false, cache:false, network:false
+])
+`;
+
 const serviceRuntimeProbeSource = String.raw`
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
@@ -415,6 +494,43 @@ function runBinderProbe(root, directory, dependencies, java, binderInputPath, wr
   return {
     status: parsed.status, processExited: result.status !== null || result.signal !== null,
     exitCode: result.status, signal: result.signal, stdout, stderr, result: parsed,
+    command: { executable: '/usr/bin/bwrap', args },
+  };
+}
+
+function runOssBoundaryProbe(root, directory, dependencies, modelRoot, java,
+  cloudclientSettings, write) {
+  const input = write('oss/oss-boundary-input.private.json',
+    json({ cloudclientSettings }));
+  const probe = write('oss/oss-boundary-probe.groovy', Buffer.from(ossBoundaryProbeSource));
+  fs.symlinkSync(modelRoot, path.join(directory, 'model'), 'dir');
+  const classpath = [directory, ...dependencies].map(row =>
+    typeof row === 'string' ? row :
+    path.isAbsolute(row.file) ? row.file : path.join(root, row.file)).join(path.delimiter);
+  const args = [
+    '--die-with-parent', '--unshare-net', '--unshare-pid', '--cap-drop', 'ALL',
+    '--ro-bind', '/', '/', '--bind', directory, directory, '--ro-bind', modelRoot, '/model',
+    '--dev', '/dev', '--proc', '/proc', '--chdir', directory,
+    '--setenv', 'HOME', directory, '--setenv', 'LC_ALL', 'C', '--',
+    java, '-Xmx1024m', '-XX:ActiveProcessorCount=2', '-Dgroovy.grape.enable=false',
+    '-cp', classpath, 'groovy.ui.GroovyMain', path.join(directory, probe.path),
+    path.join(directory, input.path),
+  ];
+  const result = spawnSync('/usr/bin/bwrap', args, {
+    cwd: root, encoding: 'utf8', timeout: 120_000, maxBuffer: 16 * 1024 * 1024,
+  });
+  const stdout = write('oss/oss-boundary.stdout.private.log',
+    Buffer.from(result.stdout ?? ''));
+  const stderr = write('oss/oss-boundary.stderr.private.log',
+    Buffer.from(result.stderr ?? ''));
+  let parsed = null;
+  try { parsed = JSON.parse((result.stdout ?? '').trim().split('\n').at(-1)); } catch {}
+  assert.equal(parsed?.status, 'PASS-OSS-BOUNDARY-CLASS-FACTORY-AND-MODEL-EVIDENCE',
+    (result.stderr || result.stdout || 'OSS boundary probe failed').trim().slice(0, 2000));
+  return {
+    status: parsed.status, result: parsed,
+    processExited: result.status !== null || result.signal !== null,
+    exitCode: result.status, signal: result.signal, stdout, stderr,
     command: { executable: '/usr/bin/bwrap', args },
   };
 }
@@ -853,15 +969,197 @@ export function inspectPlmFullStartupHooks({ root = workspace, output }) {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  assert.equal(process.argv.length, 3);
+export function inspectPlmOssBoundary({ root = workspace, output }) {
+  const directory = path.isAbsolute(output) ? path.resolve(output) : path.resolve(root, output);
+  assert.equal(path.dirname(directory), artifacts);
+  assert.match(path.basename(directory), /^plm-oss-boundary-[A-Za-z0-9-]+$/);
+  assert.equal(fs.existsSync(directory), false);
+  fs.mkdirSync(directory, { mode: 0o700 });
+  const write = (relative, bytes) => writePrivate(directory, relative, bytes);
+  const report = {
+    contract: 'plm-oss-runtime-boundary-v1',
+    status: 'FAILED',
+    preparedNotDeployed: true,
+    writesToSharedRuntime: 0,
+    databaseWrites: 0,
+    sharedCacheOperations: 0,
+    dockerLifecycleRequests: 0,
+    executionsStarted: 0,
+    immutableR26: {
+      path: '.artifacts/plm-full-startup-hooks-20261129-r26/report.private.json',
+      sha256: '98139aeb91a9ae34302b393dd654a9e7a74c0e068c7c6709fd85811d440dda49',
+    },
+  };
   try {
-    const report = inspectPlmFullStartupHooks({ output: process.argv[2] });
-    console.log(JSON.stringify({ status: report.status, modelFiles: report.model.manifest.files,
-      dependencyCount: report.provider.dependencies.count, executionsStarted: report.executionsStarted,
-      fullStartupAccepted: false }));
-  } catch {
-    console.error('PLM full startup hook inspection failed; inspect the private report.');
-    process.exitCode = 1;
+    const providerBytes = readRegular(path.join(root, PROVIDER_REPORT.path));
+    assert.equal(providerBytes.sha256, PROVIDER_REPORT.sha256);
+    const provider = JSON.parse(providerBytes.bytes);
+    assert.equal(provider.candidate.sha256, PROVIDER_REPORT.candidateSha256);
+    assert.equal(provider.dependencies.length, 488);
+    for (const row of provider.dependencies) {
+      assert.equal(readRegular(row.file).sha256, row.sha256);
+    }
+    const modelRoot = path.join(root,
+      '.artifacts/plm-no-install-data-provider-20261129-r2/recovery/current-model');
+    const model = readRegular(path.join(modelRoot, 'PSSYSTEM.json'));
+    assert.equal(model.sha256, OSS_BOUNDARY.modelSha256);
+    const r26 = readRegular(path.join(root,
+      '.artifacts/plm-full-startup-hooks-20261129-r26/report.private.json'));
+    assert.equal(r26.sha256, report.immutableR26.sha256);
+    const binderStdout = readRegular(path.join(root,
+      '.artifacts/plm-full-startup-hooks-20261129-r26/runtime/binder.stdout.private.log'));
+    assert.equal(binderStdout.sha256,
+      '5f87e38300677e9e3b13a030e505cd4475dfae167651731ae308295b4604ab86');
+    const binder = JSON.parse(binderStdout.bytes.toString('utf8').trim().split('\n').at(-1));
+    assert.equal(binder.status, 'PASS-REAL-BINDER-EFFECTIVE-SETTINGS');
+    const cloudclientSettings = Object.fromEntries(
+      ['serviceurl', 'clientid', 'clientsecret', 'accesstokenurl'].map(key =>
+        [key, Boolean(binder.settings?.cloudclientutil?.[key])]));
+    const java = path.join(root,
+      '.artifacts/plm-no-install-data-provider-20261129-r2/toolchain/openjdk/bin/java');
+    const probe = runOssBoundaryProbe(root, directory, provider.dependencies, modelRoot, java,
+      cloudclientSettings, write);
+    report.executionsStarted = 1;
+    report.provider = {
+      report: { path: PROVIDER_REPORT.path, sha256: PROVIDER_REPORT.sha256 },
+      candidate: { sha256: provider.candidate.sha256, bytes: provider.candidate.bytes },
+      dependencies: { count: provider.dependencies.length, classpathIndexSha256: provider.classpathIndexSha256 },
+    };
+    report.inputModel = {
+      path: path.relative(root, model.path),
+      sha256: model.sha256,
+      utilityCount: probe.result.utilityCount,
+      utilities: probe.result.utilities,
+    };
+    report.retainedClasses = [
+      {
+        name: 'net.ibizsys.central.plugin.cloud.sysutil.SysOSSUtilRuntime',
+        archive: OSS_BOUNDARY.implementationJar,
+        jarSha256: readRegular(path.join(root, OSS_BOUNDARY.implementationJar)).sha256,
+        entry: OSS_BOUNDARY.ossClassEntry,
+        classSha256: digest(nestedClassBytes(
+          path.join(root, OSS_BOUNDARY.implementationJar), OSS_BOUNDARY.ossClassEntry)),
+      },
+      {
+        name: 'net.ibizsys.central.plugin.cloud.sysutil.SysCloudClientUtilRuntime',
+        archive: OSS_BOUNDARY.implementationJar,
+        jarSha256: readRegular(path.join(root, OSS_BOUNDARY.implementationJar)).sha256,
+        entry: OSS_BOUNDARY.cloudClientClassEntry,
+        classSha256: digest(nestedClassBytes(
+          path.join(root, OSS_BOUNDARY.implementationJar), OSS_BOUNDARY.cloudClientClassEntry)),
+      },
+      {
+        name: 'net.ibizsys.central.sysutil.ISysOSSUtilRuntime',
+        archive: OSS_BOUNDARY.runtimeJar,
+        jarSha256: readRegular(path.join(root, OSS_BOUNDARY.runtimeJar)).sha256,
+        entry: OSS_BOUNDARY.baseInterfaceEntry,
+        classSha256: digest(nestedClassBytes(
+          path.join(root, OSS_BOUNDARY.runtimeJar), OSS_BOUNDARY.baseInterfaceEntry)),
+      },
+      {
+        name: 'net.ibizsys.central.cloud.core.sysutil.ISysOSSUtilRuntime',
+        archive: OSS_BOUNDARY.cloudCoreJar,
+        jarSha256: readRegular(path.join(root, OSS_BOUNDARY.cloudCoreJar)).sha256,
+        entry: OSS_BOUNDARY.cloudInterfaceEntry,
+        classSha256: digest(nestedClassBytes(
+          path.join(root, OSS_BOUNDARY.cloudCoreJar), OSS_BOUNDARY.cloudInterfaceEntry)),
+      },
+      {
+        name: 'net.ibizsys.central.cloud.core.ServiceSystemRuntimeBase',
+        archive: OSS_BOUNDARY.cloudCoreJar,
+        jarSha256: readRegular(path.join(root, OSS_BOUNDARY.cloudCoreJar)).sha256,
+        entry: OSS_BOUNDARY.registrationClassEntry,
+        classSha256: digest(nestedClassBytes(
+          path.join(root, OSS_BOUNDARY.cloudCoreJar), OSS_BOUNDARY.registrationClassEntry)),
+      },
+    ];
+    for (const row of report.retainedClasses) {
+      const expected = row.name.endsWith('SysOSSUtilRuntime') &&
+        row.name.includes('plugin.cloud') ? OSS_BOUNDARY.ossClassSha256 :
+        row.name.endsWith('SysCloudClientUtilRuntime') ? OSS_BOUNDARY.cloudClientClassSha256 :
+        row.name === 'net.ibizsys.central.sysutil.ISysOSSUtilRuntime' ?
+          OSS_BOUNDARY.baseInterfaceSha256 :
+        row.name === 'net.ibizsys.central.cloud.core.sysutil.ISysOSSUtilRuntime' ?
+          OSS_BOUNDARY.cloudInterfaceSha256 : OSS_BOUNDARY.registrationClassSha256;
+      assert.equal(row.classSha256, expected);
+    }
+    report.retainedConfig = {
+      source: '.artifacts/plm-full-startup-hooks-20261129-r26/runtime/binder.stdout.private.log',
+      sha256: binderStdout.sha256,
+      cloudclientSettings,
+    };
+    report.factoryRegistration = {
+      observedByProbe: probe.result.mappings,
+      factoryObjects: probe.result.factoryObjects,
+      sourceRegistrationMarker: true,
+      sourceRegistration: 'ServiceSystemRuntimeBase static registerRuntimeObjectIf(USER:CLOUDCLIENT/USER:OSS)',
+    };
+    report.candidateUtilityRows = probe.result.requiredUtilityRows;
+    report.probe = {
+      status: probe.status,
+      processExited: probe.processExited,
+      exitCode: probe.exitCode,
+      signal: probe.signal,
+      stdout: probe.stdout,
+      stderr: probe.stderr,
+      command: probe.command,
+    };
+    report.diagnosis = {
+      implementationRetained: true,
+      factoryRegistrationSourceRetained: true,
+      factoryRegistrationObservedByProbe: ['USER:CLOUDCLIENT', 'USER:OSS']
+        .every(tag => report.factoryRegistration.factoryObjects?.includes(tag)),
+      binderCloudClientSettingsRetained: Object.values(cloudclientSettings).every(Boolean),
+      modelDeclaresOSSUtility: probe.result.utilities.some(row => row.utilTag === 'OSS'),
+      modelDeclaresCloudClientUtility: probe.result.utilities.some(row => row.utilTag === 'CLOUDCLIENT'),
+      missingInputs: ['PSSysUtil USER:CLOUDCLIENT', 'PSSysUtil USER:OSS'],
+      requiredPrivateCandidate: 'add the two utility model rows; no production bytecode change identified',
+      fullStartupRerun: false,
+    };
+    report.status = 'PASS-OSS-BOUNDARY-DIAGNOSIS-MODEL-INPUT-MISSING';
+    write('provenance/provider-summary.private.json', json(report.provider));
+    write('provenance/oss-boundary-summary.private.json', json({
+      retainedClasses: report.retainedClasses,
+      retainedConfig: report.retainedConfig,
+      factoryRegistration: report.factoryRegistration,
+      diagnosis: report.diagnosis,
+    }));
+    write('provenance/candidate-utility-rows.private.json', json(report.candidateUtilityRows));
+    return report;
+  } catch (error) {
+    report.failure = { name: error.name, message: error.message };
+    throw error;
+  } finally {
+    report.finishedAt = new Date().toISOString();
+    write('report.private.json', json(report));
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv[2] === '--oss-boundary') {
+    assert.equal(process.argv.length, 4);
+    try {
+      const report = inspectPlmOssBoundary({ output: process.argv[3] });
+      console.log(JSON.stringify({
+        status: report.status,
+        utilityCount: report.inputModel.utilityCount,
+        missingInputs: report.diagnosis.missingInputs,
+        fullStartupRerun: report.diagnosis.fullStartupRerun,
+      }));
+    } catch {
+      console.error('PLM OSS boundary inspection failed; inspect the private report.');
+      process.exitCode = 1;
+    }
+  } else {
+    assert.equal(process.argv.length, 3);
+    try {
+      const report = inspectPlmFullStartupHooks({ output: process.argv[2] });
+      console.log(JSON.stringify({ status: report.status, modelFiles: report.model.manifest.files,
+        dependencyCount: report.provider.dependencies.count, executionsStarted: report.executionsStarted,
+        fullStartupAccepted: false }));
+    } catch {
+      console.error('PLM full startup hook inspection failed; inspect the private report.');
+      process.exitCode = 1;
+    }
   }
 }

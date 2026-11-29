@@ -4,6 +4,7 @@ import test from 'node:test';
 import {
   BINDER_INPUT,
   MODEL_MANIFEST,
+  OSS_BOUNDARY,
   PROVIDER_REPORT,
   PRODUCTION_RUNTIME,
   SOURCE_PATHS,
@@ -65,6 +66,19 @@ test('production runtime probe uses Binder settings, actual subclass and enforce
   assert.match(source, /productionServiceHubSingletonInstalled/);
   assert.match(source, /sysSFPluginRuntimeMap/);
   assert.match(source, /PASS-ACTUAL-PRODUCTION-SERVICERUNTIME-INIT-ONSTART/);
+});
+
+test('OSS boundary audit binds retained classes and model-input diagnosis without startup rerun', () => {
+  const source = fs.readFileSync(new URL('../inspect-plm-full-startup-hooks.mjs', import.meta.url), 'utf8');
+  assert.equal(OSS_BOUNDARY.ossClassSha256,
+    '61794138fdbd5f4f3a47e06e2d234a7ee91e49801b525710a7c21dd56735286c');
+  assert.equal(OSS_BOUNDARY.cloudClientClassSha256,
+    'e4ec56a07b5bc3a037da17f2a35ea3f9e9dded2337d2163c85469616e0012ba9');
+  assert.match(source, /PASS-OSS-BOUNDARY-CLASS-FACTORY-AND-MODEL-EVIDENCE/);
+  assert.match(source, /PSSysUtil USER:CLOUDCLIENT/);
+  assert.match(source, /PSSysUtil USER:OSS/);
+  assert.match(source, /fullStartupRerun: false/);
+  assert.match(source, /--oss-boundary/);
 });
 
 test('startup receipt keeps explicit unresolved gates', () => {

@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 1,
+  "snapshotDate": "2026-11-29",
+  "contract": "k02-k03-native-marketplace-audit-v1",
+  "scope": [
+    "read-only source and receipt audit",
+    "no Docker create/recreate/pull/start/restart",
+    "no shared database/cache/config writes",
+    "no native marketplace registration/install/update/rollback calls"
+  ],
+  "repositories": [
+    "ibiz-service-hub",
+    "modelingservice",
+    "modelingweb",
+    "plm",
+    "plm-web"
+  ],
+  "findings": {
+    "K02": {
+      "classification": "PARTIAL-NATIVE-ENTRY-REUSED-BUT-UNACCEPTED",
+      "nativeContracts": [
+        "GET /extension/core/systems/{key} -> ICloudExtensionClient.getSystem(String key)",
+        "POST /extension/core/systems -> ICloudExtensionClient.createSystem(V2System)",
+        "PUT /extension/core/systems/{key} -> ICloudExtensionClient.updateSystem(String key, V2System)",
+        "POST /extension/core/systems/fetch_default -> ICloudExtensionClient.fetchSystems(ISearchContext)",
+        "GET /extension/core/systems/{pkey}/system_sources/{key} -> getSystemSource(String pkey, String key)",
+        "POST /extension/core/systems/{pkey}/system_sources -> createSystemSource(String pkey, V2SystemSource)",
+        "PUT /extension/core/systems/{pkey}/system_sources/{key} -> updateSystemSource(String pkey, String key, V2SystemSource)",
+        "POST /extension/core/systems/{pkey}/system_sources/fetch_default -> fetchSystemSources(String pkey, ISearchContext)",
+        "GET /extension/core/systems/{pkey}/system_versions/{key} -> getSystemVersion(String pkey, String key)",
+        "DELETE /extension/core/systems/{pkey}/system_versions/{key} -> removeSystemVersion(String pkey, String key)",
+        "POST /extension/core/systems/{pkey}/system_versions -> createSystemVersion(String pkey, V2SystemVersion)",
+        "PUT /extension/core/systems/{pkey}/system_versions/{key} -> updateSystemVersion(String pkey, String key, V2SystemVersion)",
+        "POST /extension/core/systems/{pkey}/system_versions/fetch_default -> fetchSystemVersions(String pkey, ISearchContext)",
+        "POST /extension/core/systems/{pkey}/system_merges -> createSystemMerge(String pkey, V2SystemMerge)",
+        "PUT /extension/core/systems/{pkey}/system_merges/{key} -> updateSystemMerge(String pkey, String key, V2SystemMerge)",
+        "GET /extension/core/systems/{pkey}/system_merges/{key} -> getSystemMerge(String pkey, String key)",
+        "DELETE /extension/core/systems/{pkey}/system_merges/{key} -> removeSystemMerge(String pkey, String key)",
+        "POST /extension/core/systems/{pkey}/system_merges/fetch_default -> fetchSystemMerges(String pkey, ISearchContext)",
+        "GET /extension/core/deploy_systems/{key} -> getDeploySystem(String key)",
+        "POST /extension/core/deploy_systems -> createDeploySystem(V2DeploySystem)",
+        "PUT /extension/core/deploy_systems/{key} -> updateDeploySystem(String key, V2DeploySystem)"
+      ],
+      "dataModels": [
+        "V2System: market_url, product_id, type, http_url_to_repo, default_branch, product_group_id.",
+        "V2SystemSource: system_id, name, oss_file, digest, version.",
+        "V2SystemMerge: system_id, merge_system_id, merge_system_source_id, valid_flag, order_value, settings, dependencies.",
+        "V2SystemVersion: system_id, system_source_id, type, state, oss_file, digest, version, sources, default_flag.",
+        "V2DeploySystem: system_id, system_version_id, oss_file, oss_file_digest, data_sources, settings."
+      ],
+      "reusablePath": [
+        "PSCorePrdFuncRTService.doInstall(PSCorePrdFunc) creates or updates V2SystemMerge records.",
+        "PSCorePrdFuncRTService.doReload(PSCorePrdFunc, V2System) commits NEEDRELOAD statuses and publishes deploy-system version.",
+        "PSCorePrdVerRTService.build(PSCorePrdVer) creates OSS model files and updates V2SystemSource/V2SystemVersion.",
+        "ICloudExtensionClient exposes the native system/source/version/merge/deploy REST mappings."
+      ],
+      "routeOptions": [
+        "POST /devops/dynamodelapi/{id}/{model}/{key}/{method} (platform-superuser gate in DevOpsRestController).",
+        "POST /{id}/extension/dynamodelapi/{model}/{key}/{method} (ExtensionGatewayRestController, extensiongateway=true).",
+        "PLM entity actions POST /install, POST /reload, POST /uninstall carry UPDATE access and a resource key."
+      ],
+      "unexecuted": [
+        "No native system/source/merge registration was executed in this audit.",
+        "No OSS upload, package install, runtime reload, role matrix, or fresh-session readback was executed."
+      ]
+    },
+    "K03": {
+      "classification": "OPEN-NATIVE-UPDATE-ROLLBACK-ENTRY-PARTIAL",
+      "reusablePath": [
+        "PSCorePrdVerRTService.doUpdate(PSCorePrdVer) changes version name/default flag.",
+        "PSCorePrdVerRTService.doRemove(PSCorePrdVer) deletes merge versions; it is not an explicit transactional rollback.",
+        "ISysCloudExtensionUtilRuntime.applySystemVersion and HubSysExtensionUtilRuntimeBase.onApplySystemVersion can point a deploy system at a prior built version.",
+        "Version publication uses deploysystem-{id}-ver and Nacos listener reloads only when reload gates are enabled."
+      ],
+      "missingOrUnsafeForClosure": [
+        "There is no method named rollback in the native marketplace/version service.",
+        "There is no read-only API here that proves previous runtime/data/permission snapshots are restored.",
+        "The local file-store rollback receipts are independent of V2System/V2SystemSource/V2SystemMerge/V2DeploySystem state."
+      ],
+      "unexecuted": [
+        "No previous->next native update was run.",
+        "No fault-injected native update recovery was run.",
+        "No next->previous native rollback or runtime/data/permission readback was run."
+      ]
+    }
+  },
+  "missingOrBlockingEvidence": [
+    {
+      "area": "runtime reload gates",
+      "evidence": [
+        "ServiceHubBase requires ServiceHubSetting.enableReloadSystem and DeploySystem.enableReload=true, and ignores reload while debug or before installation.",
+        "NacosServiceHubSettingBase reads enablereloadsystem; no current live value was read by this audit."
+      ]
+    },
+    {
+      "area": "permissions",
+      "evidence": [
+        "DevOpsRestController.invokeDynaModelAPI rejects callers unless AuthenticationUser.superuser == 1.",
+        "PLM install/reload/uninstall service metadata declares UPDATE and needResourceKey=true.",
+        "The audit did not call either route and did not infer permission from hidden frontend buttons."
+      ]
+    },
+    {
+      "area": "frontend/native market gap",
+      "evidence": [
+        "modelingweb environment.js has marketAddress: \"\" and no native marketplace action contract.",
+        "The PLM frontend has PSCorePrdFunc action metadata, but static metadata is not runtime acceptance."
+      ]
+    },
+    {
+      "area": "source/runtime byte alignment",
+      "evidence": [
+        "The current ibiz-service-hub source and older modelingservice mirror are both bound with independent hashes.",
+        "No build, served-JAR hash, container replacement, or reload was performed in this audit."
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "id": "cloud-extension-client",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/cloudutil/client/ICloudExtensionClient.java",
+      "line": 77,
+      "signature": "V2System getSystem(@PathVariable(\"key\") String key);",
+      "role": "Feign/native contract for system, source, version, merge and deploy registration.",
+      "sha256": "86dc578bec27a0c1c01d2e21a9ae6405ee0ad58ae01935b02a92d9b817649bee",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "v2-system-model",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/util/domain/V2System.java",
+      "line": 11,
+      "signature": "public class V2System extends EntityBase",
+      "role": "System registration data model, including market_url, product_id, repository and branch.",
+      "sha256": "bd9b347b0dfa781ee8ffcafbad3a748b0dea74d167dfab6277321755ce458eaf",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "v2-system-source-model",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/util/domain/V2SystemSource.java",
+      "line": 11,
+      "signature": "public class V2SystemSource extends EntityBase",
+      "role": "Source model with oss_file, digest, version and system_id.",
+      "sha256": "b1092e72826c570a6cd3fe7c993af7ec5c4f69bf33e28a10c21efa18ee4d66a6",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "v2-system-merge-model",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/util/domain/V2SystemMerge.java",
+      "line": 11,
+      "signature": "public class V2SystemMerge extends EntityBase",
+      "role": "Merge registration model with valid_flag, ordering, source selection, settings and dependencies.",
+      "sha256": "5a6b59dacec162299acb9bccae2b96028a15acdaeb10e84ed21d9773ef31d2fb",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "v2-system-version-model",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/util/domain/V2SystemVersion.java",
+      "line": 12,
+      "signature": "public class V2SystemVersion extends EntityBase",
+      "role": "Version model with state, oss_file, digest, sources, default flag and system source.",
+      "sha256": "e058b32a67d44c2332aad7a5bd067be4624b148a3e1c9ffb3b19d1bbd402d0af",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "v2-deploy-system-model",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/util/domain/V2DeploySystem.java",
+      "line": 12,
+      "signature": "public class V2DeploySystem extends EntityBase",
+      "role": "Deployment pointer model with system_version_id, OSS file and reload-related settings.",
+      "sha256": "50dd3296992912fc36cb0e3e9d09ac48378752befe9cd1a7db1dd44ad9b4c899",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "merge-status-enum",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/util/domain/V2SystemMergeStatus.java",
+      "line": 3,
+      "signature": "public enum V2SystemMergeStatus",
+      "role": "Native status machine: NOTINSTALLED=0, INSTALLED=1, INSTALLEDNEEDRELOAD=2, DISABLEDNEEDRELOAD=3.",
+      "sha256": "47a766c6144a971739738b988a28d2a0e50b4e1e052c58237399ad265e5fc002",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "cloud-extension-runtime-contract",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/sysutil/ISysCloudExtensionUtilRuntime.java",
+      "line": 113,
+      "signature": "boolean publishDeploySystemVer(String id);",
+      "role": "Runtime publication and apply/build entry points used by marketplace services.",
+      "sha256": "c9487dcbfe1b4aa827d8ffb63cbc2792584b3ff6f46882d8b2f4d186526a529d",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "market-function-service",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-plugin-extension/src/main/java/net/ibizsys/central/plugin/extension/psmodel/service/PSCorePrdFuncRTService.java",
+      "line": 621,
+      "signature": "protected Object doInstall(PSCorePrdFunc m) throws Exception",
+      "role": "Native install/uninstall/reload status transitions and system-merge registration.",
+      "sha256": "3193344850c96723e5057dc7d2a324302fff4ec7c8988c9edf55d621ec16b6b2",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "market-version-service",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-plugin-extension/src/main/java/net/ibizsys/central/plugin/extension/psmodel/service/PSCorePrdVerRTService.java",
+      "line": 350,
+      "signature": "public Object createMergeVersion(PSCorePrdVer m) throws Exception",
+      "role": "Native merge-version creation, Git source acquisition, model merge, OSS upload and apply/update/remove.",
+      "sha256": "12346ede0c069280ad0febfb7e57b20ce63c999a6b6b44a82bfa1f946082826a",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "hub-runtime-apply",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-plugin-extension/src/main/java/net/ibizsys/central/plugin/extension/sysutil/HubSysExtensionUtilRuntimeBase.java",
+      "line": 1281,
+      "signature": "public V2DeploySystem applySystemVersion(String deploySystemId, String versionId, boolean publishVer)",
+      "role": "Downloads a version OSS file, unpacks it, updates deploy-system state and publishes the version signal.",
+      "sha256": "d986fd0f24d246294d8461e76792df9436c9648b418aa3c701e6f5047ba9d6cc",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "runtime-reload",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-plugin-extension/src/main/java/net/ibizsys/central/plugin/extension/sysutil/SysExtensionUtilRuntimeBase.java",
+      "line": 2064,
+      "signature": "public void reloadExtension(String strExtensionId)",
+      "role": "Reloads extension configuration and system merges into live runtime references.",
+      "sha256": "65da6081ae1898c29b92f6cade7336bbced640f51b21872d9e64d2a18cc26f3f",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "reload-config-gate",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceHubBase.java",
+      "line": 372,
+      "signature": "if (this.getServiceHubSetting().isEnableReloadSystem() && !this.isEnableDebug())",
+      "role": "Runtime reload listener requires service-hub and per-deploy-system reload settings.",
+      "sha256": "cc47e4da9e2df0c4327dc0e185a31aa93311b6431711c78bbb1efa29b84311be",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "reload-config-source",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/spring/configuration/NacosServiceHubSettingBase.java",
+      "line": 305,
+      "signature": "value = config.get(\"enablereloadsystem\");",
+      "role": "Nacos setting that controls enableReloadSystem.",
+      "sha256": "7d067ff8905a3ed3dae391dc1b8245f440c35ae7d2e01f8be2ee67ca7ff3b1f4",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "devops-dynamodel-route",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-cloud-devops-core/src/main/java/net/ibizsys/central/cloud/devops/core/spring/controller/DevOpsRestController.java",
+      "line": 262,
+      "signature": "public ResponseEntity<Object> invokeDynaModelAPIGetMethod",
+      "role": "Native /devops/dynamodelapi route; invokeDynaModelAPI enforces platform-superuser access.",
+      "sha256": "bf4e37c9c5059978fb00f2f26f7ce7648658a6d7b809301e005c1dc540d8774c",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "devops-dynamodel-dispatch",
+      "repo": "ibiz-service-hub",
+      "path": "libs/ibiz-cloud-devops-dynamodelapi/src/main/java/net/ibizsys/central/cloud/devops/dynamodelapi/addin/DefaultDevOpsDynaModelAPI.java",
+      "line": 14,
+      "signature": "public class DefaultDevOpsDynaModelAPI extends DevOpsDynaModelAPIBase",
+      "role": "Dispatches route method names to PSModelRTService.invoke.",
+      "sha256": "e636e870bef8c6800742794c19c6b789d79560497ebc4f5172e10620122d8cae",
+      "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "extension-gateway-route",
+      "repo": "modelingservice",
+      "path": "src/ibiz-cloud-core/net/ibizsys/central/cloud/core/spring/controller/ExtensionGatewayRestController.java",
+      "line": 118,
+      "signature": "public ResponseEntity<Object> invokeDynaModelAPIGetMethod",
+      "role": "Service-runtime gateway route /{id}/extension/dynamodelapi/...; route presence is conditional on extensiongateway.",
+      "sha256": "7b02e0e1319c8d1a792ddb4484fed0d6355a0a7901f482bf98059b73cfae1b9f",
+      "gitHead": "7cac3b95a78da48a017bc13aae574bfcc379d73f",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "modelingservice-market-mirror",
+      "repo": "modelingservice",
+      "path": "src/ibiz-plugin-extension/net/ibizsys/central/plugin/extension/psmodel/service/PSCorePrdFuncRTService.java",
+      "line": 540,
+      "signature": "protected Object doInstall(PSCorePrdFunc m) throws Exception",
+      "role": "Older/decompiled mirror used for comparison; lacks the current source doReload implementation.",
+      "sha256": "cefb23063246468080ccb75500a194448acb8216c046d8823d50ef171f0695cb",
+      "gitHead": "7cac3b95a78da48a017bc13aae574bfcc379d73f",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "modelingservice-version-mirror",
+      "repo": "modelingservice",
+      "path": "src/ibiz-plugin-extension/net/ibizsys/central/plugin/extension/psmodel/service/PSCorePrdVerRTService.java",
+      "line": 325,
+      "signature": "public Object createMergeVersion(PSCorePrdVer m) throws Exception",
+      "role": "Older/decompiled mirror of merge/build/apply/version operations.",
+      "sha256": "da9db15cdaec356316c212719a7b777ec2ab49200dc86ddf1afd7912ceb8ba21",
+      "gitHead": "7cac3b95a78da48a017bc13aae574bfcc379d73f",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "plm-service-api-model",
+      "repo": "plm",
+      "path": "model/PSSYSSERVICEAPIS/ServiceAPI.json",
+      "line": 82341,
+      "signature": "\"uniqueTag\" : \"PSCOREPRDFUNC__DEACTION__INSTALL\"",
+      "role": "Published PSCorePrdFunc install/reload/uninstall request contracts and UPDATE access labels.",
+      "sha256": "a7d1e0969b12490870fb813fbfa62017706e85df035979f819252a214e191f28",
+      "gitHead": "cbde1141ea74f963fb44643114a2d541b635bceb",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "plm-web-market-actions",
+      "repo": "plm-web",
+      "path": "src/publish/model/entities/ps-core-prd-func.ts",
+      "line": 817,
+      "signature": "codeName: 'install'",
+      "role": "Published frontend action metadata: POST /install, /reload and /uninstall with resource keys.",
+      "sha256": "186d7f5ce692057668e61eb57cba3cc446d6df47dd80e1959a855e37bab23dea",
+      "gitHead": "0631cb826d261a1f5c1df530a5f6bfb910aa656f",
+      "gitStatusForPath": ""
+    },
+    {
+      "id": "modelingweb-market-config",
+      "repo": "modelingweb",
+      "path": "app/public/environments/environment.js",
+      "line": 16,
+      "signature": "marketAddress:",
+      "role": "Only marketplace-related modelingweb setting; current value is empty and no native market action is defined here.",
+      "sha256": "cb6db656032ea32d2bc03870efa081d598881be20c62512240e10a759ccec4aa",
+      "gitHead": "0c2a4f7fd9aa4c5cb3f62064b193308c18d24bfd",
+      "gitStatusForPath": ""
+    }
+  ],
+  "receipts": [
+    {
+      "path": "scripts/records/aibiz-real-marketplace-package-20261122.json",
+      "sha256": "5506d65feef9a9481dc8ad0fdbcf55909315601295b785b83f0a7eeb2fad1038",
+      "status": "real-official-source-package-built-and-file-replayed-native-market-not-installed",
+      "nativeMarketplaceAcceptance": false,
+      "nativeOSSUploadExecuted": false,
+      "nativeSystemSourceMergeOrReloadExecuted": false,
+      "registrationExecuted": null,
+      "fullAcceptance": null,
+      "excerpt": {
+        "checkpointDate": "2026-11-22",
+        "topLevelItemsClosed": [],
+        "nativeAcceptance": null
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-offline-implementation-20261122.json",
+      "sha256": "fb1608c9f923dea484f3f185f4efc4bd8355e285dbbafd30024d695245b25e13",
+      "status": "implemented-file-delivery-subset-native-offline-acceptance-blocked",
+      "nativeMarketplaceAcceptance": false,
+      "nativeOSSUploadExecuted": null,
+      "nativeSystemSourceMergeOrReloadExecuted": null,
+      "registrationExecuted": null,
+      "fullAcceptance": null,
+      "excerpt": {
+        "checkpointDate": "2026-11-22",
+        "topLevelItemsClosed": [],
+        "nativeAcceptance": null
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-personal-config-registration-20261122.json",
+      "sha256": "44824876a54ff356d0bcc147b0906d0b09a18b7ec0d03c33ae3f8695b9c90ab1",
+      "status": "missing-native-system-registration-and-unaccepted-native-api-access",
+      "nativeMarketplaceAcceptance": null,
+      "nativeOSSUploadExecuted": null,
+      "nativeSystemSourceMergeOrReloadExecuted": null,
+      "registrationExecuted": false,
+      "fullAcceptance": false,
+      "excerpt": {
+        "checkpointDate": "2026-11-22",
+        "topLevelItemsClosed": null,
+        "nativeAcceptance": false
+      }
+    },
+    {
+      "path": "scripts/docs/K02-K03-O01-CLOSEOUT-PLAN-20261127.md",
+      "sha256": "cafe18f6e291542b13ae0960b1905a06ab59b04bf086d3640441350a4b3874fc",
+      "status": null,
+      "nativeMarketplaceAcceptance": null,
+      "nativeOSSUploadExecuted": null,
+      "nativeSystemSourceMergeOrReloadExecuted": null,
+      "registrationExecuted": null,
+      "fullAcceptance": null,
+      "excerpt": {
+        "requiredLabels": [
+          "BLOCKED-NATIVE-MARKET-UNEXECUTED",
+          "BLOCKED-NATIVE-UPDATE-ROLLBACK-UNEXECUTED"
+        ]
+      }
+    }
+  ],
+  "executionBoundary": {
+    "dockerCreateOrRecreate": false,
+    "imagePull": false,
+    "serviceStartOrRestart": false,
+    "sharedDatabaseOrCacheWrite": false,
+    "nativeMarketplaceRegistration": false,
+    "nativeOSSUpload": false,
+    "nativeInstall": false,
+    "nativeUpdate": false,
+    "nativeRollback": false,
+    "nativeRuntimeReload": false,
+    "realMarketplaceAcceptance": false
+  }
+}

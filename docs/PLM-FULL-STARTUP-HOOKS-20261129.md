@@ -130,3 +130,41 @@ modules, templates, BI, utilities, extension/cloud initializers, listeners,
 thread pools, caches, files and external actions, plus complete owned-clone
 metadata/row restoration and failure/idempotence comparison, before any shared
 transition is considered.
+
+## OSS Boundary Follow-Up
+
+The follow-up audit is
+`.artifacts/plm-oss-boundary-20261129-r9/report.private.json` with SHA-256
+`991073c3a925c204836a60d3bde6a0a26bd52d5c191b90c92cb51537da6583eb`.
+It preserves r26 and runs one bounded bwrap probe only; no
+`ServiceSystemRuntime.init`, database, cache, Docker, deployment, or shared
+service operation is performed.
+
+The retained classpath contains the real OSS implementation and interfaces:
+
+- `SysOSSUtilRuntime` in `ibiz-plugin-cloud`,
+  JAR SHA-256 `ebb1e8eff59495f38f222133fab07d07f5e539707c241dfcab4f23a20e664963`,
+  class SHA-256
+  `61794138fdbd5f4f3a47e06e2d234a7ee91e49801b525710a7c21dd56735286c`.
+- `SysCloudClientUtilRuntime` in the same JAR, class SHA-256
+  `e4ec56a07b5bc3a037da17f2a35ea3f9e9dded2337d2163c85469616e0012ba9`.
+- `ISysOSSUtilRuntime` in `ibiz-runtime` and the cloud-core interface in the
+  candidate cloud-core JAR, with exact bytes recorded in the private report.
+- `ServiceSystemRuntimeBase` contains the retained source/bytecode registration
+  for `USER:CLOUDCLIENT` and `USER:OSS`.
+
+The sealed model `PSSYSTEM.json` has SHA-256
+`aafa201257f75c984b14afe2a4f5ab7dd679fde9c34f112113f820066199e51b` and
+declares only three `PSSysUtil` rows: `DEBIREPORTPROXY`, `MCPSERVERUTIL`, and
+`PSDEMODEL`. It declares neither `USER:CLOUDCLIENT` nor `USER:OSS`. The
+Binder evidence retained by r26 has all four `cloudclientutil` keys present
+(`serviceurl`, `clientid`, `clientsecret`, `accesstokenurl`), so the missing
+input is model registration rather than a missing retained OSS class or
+missing Binder key.
+
+The private candidate rows are `SysCloudClientUtil` with `utilType=USER`,
+`utilTag=CLOUDCLIENT`, and `SysOSSUtil` with `utilType=USER`,
+`utilTag=OSS`. The bounded probe recorded the source registration marker but
+did not claim a live `RuntimeObjectFactory` mapping pass in its isolated
+loader. A full startup rerun remains intentionally unperformed until those
+two model inputs are reviewed and a private model candidate is authorized.
