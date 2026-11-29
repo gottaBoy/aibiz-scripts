@@ -1,0 +1,555 @@
+{
+  "contract": "a04-owned-service-oauth-source-bound-candidate-v1",
+  "generatedAt": "2026-11-29T19:53:03.882Z",
+  "status": "CANDIDATE_BLOCKED_NO_PRIVATE_OWNED_CLOUD_CLIENT",
+  "manualReference": "A04 requires a nonhuman client, client_credentials exchange, exact principal, wrong-credential refusal, downstream use, expiry, revocation, rotation and cleanup; ordinary PASSWORD login is not equivalent.",
+  "localImplementation": {
+    "model": {
+      "authMode": "PASSWORD",
+      "serviceType": "IBIZCLOUD",
+      "accessTokenUrlPresent": true,
+      "authScriptUsesPasswordFields": true
+    },
+    "nativeRegistration": {
+      "create": {
+        "method": "POST",
+        "path": "/oauth_client_details"
+      },
+      "read": {
+        "method": "GET",
+        "path": "/oauth_client_details/{clientId}"
+      },
+      "checkKey": {
+        "method": "POST",
+        "path": "/oauth_client_details/checkkey"
+      },
+      "fetch": {
+        "method": "POST",
+        "path": "/oauth_client_details/fetchdefault"
+      },
+      "remove": {
+        "method": "DELETE",
+        "path": "/oauth_client_details/{clientId}"
+      },
+      "fields": [
+        "client_id",
+        "client_name",
+        "client_secret",
+        "scope",
+        "authorized_grant_types",
+        "authorities",
+        "access_token_validity"
+      ],
+      "recommendedScope": "all",
+      "recommendedGrant": "client_credentials",
+      "recommendedAuthorities": [],
+      "physicalDelete": true,
+      "logicalDeleteFieldObserved": false,
+      "rotationActionObserved": true
+    },
+    "cloudToken": {
+      "method": "POST",
+      "path": "/uaa/oauth/token",
+      "contentType": "application/x-www-form-urlencoded;charset=UTF-8",
+      "acceptedGrant": "client_credentials",
+      "clientMustHaveApiuser": true,
+      "scopeCheckedInController": false,
+      "apiRoleRequiredBeforeGrant": true
+    },
+    "serviceBridge": {
+      "prefix": "oauth__",
+      "tokenPath": "/oauth/token",
+      "clientCredentialsForm": true,
+      "ordinaryConfiguredProtocol": "PASSWORD",
+      "runtimeAlias": "lb://uaa-api"
+    },
+    "cloudRevoke": {
+      "logoutPath": "/uaa/logout",
+      "logoutResetsCurrentUser": true,
+      "clientSpecificRevokeEndpointObserved": false,
+      "status": "unproven"
+    },
+    "rotation": {
+      "nativeGenerateClientSecretAction": true,
+      "cloudGenerateClientSecretEndpoint": false,
+      "status": "blocked-no-cloud-rotation-entry"
+    }
+  },
+  "historicalReceipts": {
+    "existingServiceOAuth": {
+      "path": ".artifacts/existing-service-oauth-20261122-r3/report.private.json",
+      "exists": true,
+      "sha256": "dfd39ff741a25c53f375898a03fc81e59c23f301929401f9244f06ce1805a854",
+      "parseable": true,
+      "contract": "existing-service-authentication-readonly-probe-v1",
+      "status": "completed-existing-service-authentication-probe-not-full-a04-acceptance",
+      "fullA04Acceptance": false,
+      "nativeAcceptance": false,
+      "services": [
+        {
+          "label": "plmservice",
+          "status": "native-token-and-userinfo-read-observed",
+          "oauthExecuted": false
+        },
+        {
+          "label": "modelingservice",
+          "status": "native-token-and-userinfo-read-observed",
+          "oauthExecuted": false
+        }
+      ],
+      "optionalOAuth": {
+        "status": "client-credentials-not-configured",
+        "clientPresent": false,
+        "secretPresent": false,
+        "exchangeAllowed": false
+      }
+    },
+    "existingServiceClassification": {
+      "path": ".artifacts/existing-service-client-credentials-20261123-r1/report.private.json",
+      "exists": true,
+      "sha256": "4f8afca6956098296115eac6ab703c8f260e1e535de9c5d1f230de6b9a39db2a",
+      "parseable": true,
+      "contract": "existing-configured-service-native-client-credentials-v1",
+      "status": "completed-classification-oauth-and-checkkey-without-create",
+      "fullA04Acceptance": false,
+      "nativeAcceptance": false,
+      "services": [
+        {
+          "label": "plmservice",
+          "status": null,
+          "classification": {
+            "personRows": 1,
+            "enabledPersonRows": 1,
+            "nativeApiRoleCount": 0,
+            "nativeSuperRoleCount": 1,
+            "clientCredentialsProbeEligible": false
+          },
+          "oauthExecuted": false
+        },
+        {
+          "label": "modelingservice",
+          "status": null,
+          "classification": {
+            "personRows": 1,
+            "enabledPersonRows": 1,
+            "nativeApiRoleCount": 0,
+            "nativeSuperRoleCount": 1,
+            "clientCredentialsProbeEligible": false
+          },
+          "oauthExecuted": false
+        }
+      ]
+    },
+    "nativeClientFinal": {
+      "path": ".artifacts/native-api-client-final-validation-20261126-r1/report.private.json",
+      "exists": true,
+      "sha256": "0490939251963f61f624283960d718a7acf1480b5e695c5010f30ad58bb0b323",
+      "parseable": true,
+      "contract": "native-api-client-provision-v1",
+      "status": "PASS_NATIVE_CLIENT_EXPIRY_RECOVERY_AND_REVOCATION",
+      "fullA04Acceptance": false,
+      "nativeAcceptance": false
+    }
+  },
+  "currentConfiguration": {
+    "passwordOnlyObserved": true,
+    "configuredServiceCount": 2,
+    "configuredServiceApiRoleMissing": true,
+    "privateServiceOAuthInput": {
+      "status": "absent",
+      "clientPresent": false,
+      "secretPresent": false,
+      "exchangePermittedByThisPlan": false
+    }
+  },
+  "candidatePlan": {
+    "requestCount": 8,
+    "requests": [
+      {
+        "id": "registration",
+        "method": "POST",
+        "path": "/oauth_client_details",
+        "purpose": "Create one run-owned nonhuman native client",
+        "body": {
+          "client_id": "<run-owned-client-id>",
+          "client_name": "<run-owned-client-name>",
+          "client_secret": "<memory-only-secret>",
+          "scope": "all",
+          "authorized_grant_types": "client_credentials",
+          "authorities": "",
+          "access_token_validity": 60
+        },
+        "writesSharedState": true,
+        "permittedOnlyInControlledOwnedBoundary": true
+      },
+      {
+        "id": "registration-readback",
+        "method": "GET",
+        "path": "/oauth_client_details/<run-owned-client-id>",
+        "purpose": "Bind exact client configuration after registration",
+        "writesSharedState": false
+      },
+      {
+        "id": "cloud-token",
+        "method": "POST",
+        "path": "/uaa/oauth/token",
+        "purpose": "Exchange client credentials at Cloud UAA",
+        "form": {
+          "grant_type": "client_credentials",
+          "client_id": "<run-owned-client-id>",
+          "client_secret": "<memory-only-secret>"
+        },
+        "writesSharedState": false
+      },
+      {
+        "id": "wrong-basic",
+        "method": "POST",
+        "path": "/uaa/oauth/token",
+        "purpose": "Prove wrong credentials are refused before any token is accepted",
+        "expectedStatus": [
+          400,
+          401,
+          403
+        ],
+        "writesSharedState": false
+      },
+      {
+        "id": "downstream-userinfo",
+        "method": "GET",
+        "path": "/uaa/oauth/userinfo",
+        "purpose": "Bind the returned principal to the exact nonhuman client",
+        "expectedStatus": [
+          200
+        ],
+        "writesSharedState": false
+      },
+      {
+        "id": "natural-expiry",
+        "method": "POST",
+        "path": "/uaa/oauth/userinfo",
+        "purpose": "Check an old token only after the returned lifetime has elapsed",
+        "expectedStatus": [
+          401,
+          400,
+          403
+        ],
+        "writesSharedState": false
+      },
+      {
+        "id": "registration-delete",
+        "method": "DELETE",
+        "path": "/oauth_client_details/<run-owned-client-id>",
+        "purpose": "Retire only the exact run-owned client",
+        "writesSharedState": true,
+        "permittedOnlyInControlledOwnedBoundary": true
+      },
+      {
+        "id": "post-delete-token",
+        "method": "GET",
+        "path": "/uaa/oauth/userinfo",
+        "purpose": "Check immediate invalidation before conservative natural expiry",
+        "expectedStatus": [
+          401,
+          400,
+          403
+        ],
+        "writesSharedState": false
+      }
+    ],
+    "negativeControls": [
+      {
+        "id": "existing-password-is-not-oauth",
+        "rule": "A CloudClient PASSWORD model or /v7/login response cannot satisfy client_credentials",
+        "expected": "refuse-before-oauth-verdict"
+      },
+      {
+        "id": "missing-api-role",
+        "rule": "Cloud UAA requires apiuser == 1 for the client; ROLE_SUPERADMIN alone is not an API client",
+        "expected": "refuse-before-token-request"
+      },
+      {
+        "id": "partial-native-input",
+        "rule": "Missing either client ID or secret is a refusal, never a guessed default",
+        "expected": "refuse-before-request"
+      },
+      {
+        "id": "wrong-basic",
+        "rule": "A wrong secret must not produce access_token or a positive principal check",
+        "expected": "HTTP 400/401/403 and no token"
+      },
+      {
+        "id": "unsupported-grant",
+        "rule": "password, refresh_token, implicit and authorization_code are not client_credentials evidence",
+        "expected": "refuse-or-negative-http"
+      },
+      {
+        "id": "scope-not-invented",
+        "rule": "Standalone scope all is a source-supported client field; Cloud UAA does not visibly enforce scope",
+        "expected": "downstream scope remains unaccepted until separately observed"
+      },
+      {
+        "id": "late-revocation-check",
+        "rule": "A rejection after the conservative expiry boundary cannot prove immediate revocation",
+        "expected": "CLIENT_REMOVED_REVOCATION_TIMING_UNVERIFIED"
+      },
+      {
+        "id": "logout-is-not-client-revoke",
+        "rule": "Cloud /uaa/logout resets the current authentication user and is not a client-specific revoke contract",
+        "expected": "keep-cloud-revocation-open"
+      },
+      {
+        "id": "rotation-is-not-delete-recreate",
+        "rule": "Standalone GenerateClientSecret exists, but Cloud service rotation has no reviewed native endpoint",
+        "expected": "keep-rotation-open"
+      }
+    ],
+    "requiredOwnedInputs": [
+      "one private native client created through the native management API",
+      "one private client credential pair held in memory only",
+      "apiuser == 1 readback for that exact client before token request",
+      "one private downstream service config or isolated owner for oauth__ bridge testing",
+      "a reviewed Cloud revocation or token invalidation boundary",
+      "a reviewed secret rotation boundary and rollback/cleanup plan"
+    ]
+  },
+  "sourceBindings": [
+    {
+      "kind": "source-or-config",
+      "path": "ibiz-service-hub/libs/ibiz-plugin-cloud/src/main/resources/sysmodel/cloudclient/PSSUBSYSSERVICEAPIS/CloudClient.json",
+      "exists": true,
+      "bytes": 14935,
+      "sha256": "bd089d6c93a6165d76c97a2edb75c5f98cdea71e1ec3426b45186e929186e6a8"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "ibiz-service-hub/libs/ibiz-cloud-uaa-core/src/main/java/net/ibizsys/central/cloud/uaa/core/spring/controller/UAARestController.java",
+      "exists": true,
+      "bytes": 33962,
+      "sha256": "d66554fb736cf6b7e63bcd9c6ad262c51ca98f5facfcb50836c5dbc3ba682fd9"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "ibiz-service-hub/ibiz-ebsx-runtime/src/main/java/net/ibizsys/central/cloud/uaa/core/addin/RTAuthAgent.java",
+      "exists": true,
+      "bytes": 17815,
+      "sha256": "5c379388dc3c0f775548aef5cba2067d151d2c1de4d750750b23ba6838cd4541"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "ibiz-service-hub/libs/ibiz-plugin-cloud/src/main/java/net/ibizsys/central/plugin/cloud/service/CloudServiceClientRuntime.java",
+      "exists": true,
+      "bytes": 9711,
+      "sha256": "0fcfeda90f1aed32e14f47edbb497e134f90cb3e890a21535e2bd2e0888123ec"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "ibiz-service-hub/libs/ibiz-plugin-cloud/src/main/java/net/ibizsys/central/plugin/cloud/sysutil/SysCloudClientUtilRuntimeBase.java",
+      "exists": true,
+      "bytes": 10402,
+      "sha256": "f2547d8045d8ab35320768cbc92b095cd9314eafa9ca6147c927460872c48d14"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "plm/backend/plm-provider/src/main/resources/application-auto.yml",
+      "exists": true,
+      "bytes": 4633,
+      "sha256": "387e7dbbfedc854d089320f9647914e100d291d6a0530e090510dc9453d9b54e"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "modelingservice/resources/application-auto.yml",
+      "exists": true,
+      "bytes": 5154,
+      "sha256": "2180cec7129abaff2f4d0b20d80fe317ae97920181fd0e5c91c8268104bd31b2"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "ibiz-service-hub/ibiz-service-runner/ibizservicerunner-provider/src/main/resources/application-auto.yml",
+      "exists": true,
+      "bytes": 4883,
+      "sha256": "ac4a40d30764daf427273e6014617d88e9b045b4d0094256a3ca4c2a8f6f0351"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "standalone-uaa/source/uaa-core/src/main/java/cn/ibizlab/api/rest/AbstractOauthClientDetailsResource.java",
+      "exists": true,
+      "bytes": 12529,
+      "sha256": "24954dd78e14dea1a3fd628f8ef909c1c6dc68d1b5da83bb98bd65744e3d2d04"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "standalone-uaa/source/uaa-core/src/main/java/cn/ibizlab/api/dto/OauthClientDetailsDTO.java",
+      "exists": true,
+      "bytes": 7402,
+      "sha256": "6b37036900d7fed6089420ac1018ba3df6bf8e6b7704ed68d2715cb6c77fee95"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "standalone-uaa/source/uaa-core/src/main/java/cn/ibizlab/core/oauth2/domain/OauthClientDetails.java",
+      "exists": true,
+      "bytes": 9873,
+      "sha256": "6f232b34d8b6b8cb83f9c14af49f9e2c454a08cd8daa92d92117b4bae8b2251a"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "standalone-uaa/source/uaa-core/src/main/resources/mapper/oauth2/OauthClientDetails/OauthClientDetailsMapper.xml",
+      "exists": true,
+      "bytes": 5447,
+      "sha256": "d888c25c5d791d0655f606cdfcda3bfd0e268f58572bc7bfe82b43f069198005"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "standalone-uaa/source/uaa-user/src/main/java/cn/ibizlab/core/oauth2/service/impl/OauthClientDetailsServiceImpl.java",
+      "exists": true,
+      "bytes": 7867,
+      "sha256": "3705da52a0a3da8cb2f390bcda70c1f5eeb2edfc825aa15c396f4f08a5cd090b"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "standalone-uaa/source/uaa-user/src/main/java/cn/ibizlab/core/oauth2/service/impl/OAuth2TokenService.java",
+      "exists": true,
+      "bytes": 33390,
+      "sha256": "5890339dca4b97305ae58b10311646a66ccb9eb7164fda5fb14e46ce4cf3fc93"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "standalone-uaa/source/uaa-user/src/main/java/cn/ibizlab/core/oauth2/config/OAuth2AuthorizationServerConfig.java",
+      "exists": true,
+      "bytes": 4516,
+      "sha256": "c563ad7846341975ddcc45d1ef7d8472c10ec12b17b41549ad760abdcea6f9a7"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "standalone-uaa/source/uaa-user/src/main/java/cn/ibizlab/core/oauth2/config/OAuth2TokenAdapter.java",
+      "exists": true,
+      "bytes": 6352,
+      "sha256": "4e2483a12484b5111f49bbb8100ac20bc1bf1845adac7ae66223fbe260b099a2"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "plm/deploy/compose/docker-compose-dev.yml",
+      "exists": true,
+      "bytes": 22429,
+      "sha256": "876cc1a9238294c011f3f09dc80fdcaca434c0ebf56de34eea718559bb770453"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "plm/deploy/compose/docker-compose-plm-local.yml",
+      "exists": true,
+      "bytes": 3405,
+      "sha256": "83357081bf66357c75ac560111c5f6c1a132a55cb14cbfdade90240ce5de17db"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "plm/deploy/compose/nacos-configs/cloud-uaa.txt",
+      "exists": true,
+      "bytes": 22,
+      "sha256": "821c8a304d7070b34690871de1b702bbca3a5ea738a0959571548614732d1f2c"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "plm/deploy/compose/nacos-configs/uaa-api.txt",
+      "exists": true,
+      "bytes": 22,
+      "sha256": "821c8a304d7070b34690871de1b702bbca3a5ea738a0959571548614732d1f2c"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "plm/deploy/compose/nacos-configs/servicehub-uaa-api.txt",
+      "exists": true,
+      "bytes": 22,
+      "sha256": "821c8a304d7070b34690871de1b702bbca3a5ea738a0959571548614732d1f2c"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "plm/deploy/compose/nacos-configs/servicehub-ibizplm.txt",
+      "exists": true,
+      "bytes": 1089,
+      "sha256": "441a04a7bde53c15cca4554fccaf53d8a6e2f979e1ef75c18a2770665e023748"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "plm/deploy/compose/nacos-configs/servicehub-ibizmodelingservice.txt",
+      "exists": true,
+      "bytes": 901,
+      "sha256": "a335d56189950c7ec68eef658dcd6475a24b9a630eee5f55d638f542764dd322"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "scripts/prepare-owned-service-oauth-candidate.mjs",
+      "exists": true,
+      "bytes": 23401,
+      "sha256": "d0524d5e33aefdaa8204d2cf76a661a4acde8614842e8d02e28268e3d54af11d"
+    },
+    {
+      "kind": "source-or-config",
+      "path": "scripts/tests/prepare-owned-service-oauth-candidate.test.mjs",
+      "exists": true,
+      "bytes": 5208,
+      "sha256": "c45e83f428b330ffb6d34b528453a210cba454356f66687e0e74893ec383f8be"
+    }
+  ],
+  "jarBindings": [
+    {
+      "kind": "jar",
+      "path": ".artifacts/allinone-local-portal-candidate-20261124-r5/dependencies/ibiz-cloud-uaa-core-8.1.0.584.1.jar",
+      "exists": true,
+      "bytes": 82239,
+      "sha256": "31e651388917a3558df89ac3da3ad84c8f2e73a6dea0686a81331ea01b873b2b"
+    },
+    {
+      "kind": "jar",
+      "path": ".artifacts/allinone-local-portal-candidate-20261124-r5/dependencies/ibiz-cloud-uaa-spring-boot-starter-8.1.0.584.1.jar",
+      "exists": true,
+      "bytes": 3537,
+      "sha256": "ce7649d3107d290424158cb7fbcd712ebe6ed8e203a1452d9918d792516a7860"
+    },
+    {
+      "kind": "jar",
+      "path": ".artifacts/allinone-local-portal-candidate-20261124-r5/dependencies/ibiz-plugin-cloud-8.1.0.584.1.jar",
+      "exists": true,
+      "bytes": 110026,
+      "sha256": "f51a4b9c7e4e778a7df72878c9249c9a9ed3484f73535c0d8d61d1baad561d19"
+    },
+    {
+      "kind": "jar",
+      "path": ".artifacts/allinone-local-portal-candidate-20261124-r5/dependencies/spring-security-oauth2-2.3.8.RELEASE.jar",
+      "exists": true,
+      "bytes": 494448,
+      "sha256": "90a48f7c6244fcb6700aa300a1f42fffcae01b3dd46c722e12476bbc716de4e1"
+    }
+  ],
+  "execution": {
+    "noNetworkRequests": true,
+    "noDockerLifecycleOperation": true,
+    "noSql": true,
+    "noSharedDatabaseWrite": true,
+    "noSharedCacheWrite": true,
+    "noSharedConfigWrite": true,
+    "noClientCreated": true,
+    "noRoleChanged": true,
+    "noTokenRequested": true,
+    "credentialsRead": false,
+    "tokenValuesRead": false,
+    "secretValuesPersisted": false
+  },
+  "blockers": [
+    "Current plmservice and modelingservice identities have nativeApiRoleCount=0; no existing configured client is eligible.",
+    "Current CloudClient and provider settings are PASSWORD; no reviewed private CLIENT_CREDENTIALS service input is configured.",
+    "No Cloud UAA client-specific revoke endpoint or secret-rotation endpoint is present in the bound source.",
+    "No owned downstream service instance has been bound to oauth__ bridge input and lb://uaa-api readback."
+  ],
+  "claims": {
+    "nativeRegistrationContractObserved": true,
+    "standaloneClientCredentialsContractObserved": true,
+    "cloudClientCredentialsControllerObserved": true,
+    "serviceBridgeObserved": true,
+    "sourceBoundReadOnlyCandidate": true,
+    "realNativeCloudHttpExecuted": false,
+    "fullA04HttpAcceptance": false,
+    "cloudDownstreamAccepted": false,
+    "expiryAccepted": false,
+    "revocationAccepted": false,
+    "rotationAccepted": false
+  }
+}
