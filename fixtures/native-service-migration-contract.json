@@ -1,13 +1,15 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "contract": "native-central-published-query-candidate",
   "sourceModelRoot": "vendor-upstream/ibizmodeling-standard/modelapi-core/src/main/resources/model/net/ibizsys/modeling",
-  "sourceCommit": "e6a61c450939fa4afb369fbd368d7200718934d2",
+  "sourceCommit": "82cb9cd192b778544762322839be9fe35409bec7",
+  "sourceRevision": "central-member-vendor-canonical-sql-v1",
   "sourceRevisions": {
-    "maintainedCommit": "e6a61c450939fa4afb369fbd368d7200718934d2",
+    "maintainedCommit": "82cb9cd192b778544762322839be9fe35409bec7",
     "servicePublicationCommit": "87e634326a39a303b253b3ff05659046961e7a9e",
     "memberSQLCommit": "e6a61c450939fa4afb369fbd368d7200718934d2",
-    "localChanges": [{
+    "committedStructuredChange": {
+      "commit": "82cb9cd192b778544762322839be9fe35409bec7",
       "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln.json",
       "baseSha256": "e3be8184e95dc32b011d733416e89b04f746ffc556911ecc50695849839100e9",
       "sha256": "cfdd1b068109b0c08c8c1e0a20ac6f82ab8cb18677932dc3c4b1849433b284e5",
@@ -30,7 +32,30 @@
           }]
         }
       }]
-    }]
+    },
+    "localChanges": [{
+      "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln/PSDEDATAQUERIES/CurDCSLNUser/PSDEDQCODES/MYSQL5.json",
+      "baseSha256": "c57101c8a8a0566a50eaa0bd580e65d827a1bf10aca49c34b2d6eb99bd26ecd3",
+      "sha256": "26e1c583988634c7b8135b149b4f77708158e08ce42d557963d802de149b91bc",
+      "changes": [{
+        "location": "/getPSDEDataQueryCodeConds/0/customCond",
+        "op": "replace",
+        "from": "EXISTS(SELECT * FROM `T_SRFPSDEVSLNUSER` t41 \n WHERE \n t1.`PSDEVSLNID` = t41.`PSDEVSLNID`  AND  t41.`PSDEVUSEROBJID` = #{ctx.sessioncontext.srfpersonid} )",
+        "to": "EXISTS(SELECT * FROM `T_SRFPSDEVSLNUSER` t41 \n WHERE \n t1.`PSDEVSLNID` = t41.`PSDEVSLNID`  AND  ( t41.`PSDEVUSEROBJID` = #{ctx.sessioncontext.srfpersonid} ) )"
+      }]
+    }],
+    "canonicalVendorObservation": {
+      "report": {
+        "path": ".artifacts/m01-current-native-parser-20261129-r4/report.private.json",
+        "sha256": "6466f856e07cee9bab7495219e701423689e630848f9d29613ff9664bcad044e"
+      },
+      "model": {
+        "path": ".artifacts/m01-current-native-parser-20261129-r4/generated/current-CurDCSLNUser.model.private.json",
+        "sha256": "44ea2e462cd10609ff575a13a8afa44f37e15e484371509cb4daf9b9f0d12ebe"
+      },
+      "generatorClass": "net.ibizsys.central.plugin.util.dataentity.ds.util.PSDEDQSQLCodeGenEngine",
+      "use": "Versioned historical uncanonical-source observation; its generated member condition is canonical."
+    }
   },
   "historicalNegativeControl": {
     "sourceCommit": "96e9e54e5a20c0eea7f9ada21bdd1a38177caf9f",
@@ -77,7 +102,7 @@
     },
     "memberSQL": {
       "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln/PSDEDATAQUERIES/CurDCSLNUser/PSDEDQCODES/MYSQL5.json",
-      "sha256": "c57101c8a8a0566a50eaa0bd580e65d827a1bf10aca49c34b2d6eb99bd26ecd3"
+      "sha256": "26e1c583988634c7b8135b149b4f77708158e08ce42d557963d802de149b91bc"
     }
   },
   "changes": [{
@@ -116,7 +141,7 @@
       },
       "memberSQL": {
         "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln/PSDEDATAQUERIES/CurDCSLNUser/PSDEDQCODES/MYSQL5.json",
-        "sha256": "c57101c8a8a0566a50eaa0bd580e65d827a1bf10aca49c34b2d6eb99bd26ecd3"
+        "sha256": "26e1c583988634c7b8135b149b4f77708158e08ce42d557963d802de149b91bc"
       }
     },
     "changes": [],
@@ -141,7 +166,7 @@
     "nativeCondition": {
       "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln/PSDEDATAQUERIES/CurDCSLNUser/PSDEDQCODES/MYSQL5.json",
       "location": "/getPSDEDataQueryCodeConds/0/customCond",
-      "value": "EXISTS(SELECT * FROM `T_SRFPSDEVSLNUSER` t41 \n WHERE \n t1.`PSDEVSLNID` = t41.`PSDEVSLNID`  AND  t41.`PSDEVUSEROBJID` = #{ctx.sessioncontext.srfpersonid} )"
+      "value": "EXISTS(SELECT * FROM `T_SRFPSDEVSLNUSER` t41 \n WHERE \n t1.`PSDEVSLNID` = t41.`PSDEVSLNID`  AND  ( t41.`PSDEVUSEROBJID` = #{ctx.sessioncontext.srfpersonid} ) )"
     },
     "semantics": "Candidate only: validate the current ordinary-member EXISTS and its structured join against trusted SESSIONCONTEXT SRFPERSONID, then copy the backend and all three SQL documents byte-for-byte. Preserve PSDevCenter FetchDefault POST/READ, center scope, both admin branches, READ and both grid fetch references. Identity binding is not complete permission parity: identity mapping, expiry, access mode, target scope and live multi-user results remain unverified. READ is not proof of row isolation.",
     "acceptance": "candidate-only; row isolation, permissions, production and native editor acceptance remain false",

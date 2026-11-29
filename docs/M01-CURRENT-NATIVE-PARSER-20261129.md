@@ -1,5 +1,115 @@
 # M01 当前源原生解析与离线生成
 
+## 当前 Canonical 重放
+
+2026-11-29，source revision：
+`central-member-vendor-canonical-sql-v1`，
+维护基提交 `82cb9cd192b778544762322839be9fe35409bec7` 加唯一 SQL 括号补丁。
+当前 parser 结果 contract 为
+`current-central-native-parser-result-v2-canonical-sql`，
+外层 receipt 为 `current-central-native-parser-inspection-v2-canonical-sql`。
+旧 r1-r4 保留为历史，不被 v2 校验器接受为新通过结果。
+
+### 手册要求
+
+当前修正证明离线生成的字节可重复性；合成 actor、元数据代理和 H2
+不等于生产授权。`parentClosure=false`、`nativeAcceptance=false`，
+全角色、有效期、访问模式与 system access 仍开放。
+
+### 本地实现观察
+
+唯一维护源变化是成员 MYSQL5 的 CUSTOM 条件采用 r4 真实厂商生成的 AND
+组括号，文件 SHA 从已提交 `c57101c8a8a0566a50eaa0bd580e65d827a1bf10aca49c34b2d6eb99bd26ecd3`
+变为 `26e1c583988634c7b8135b149b4f77708158e08ce42d557963d802de149b91bc`。
+PSDevSln `cfdd1b068109b0c08c8c1e0a20ac6f82ab8cb18677932dc3c4b1849433b284e5`
+与 ModelAPI `fa82a0a59c315930448d998f14096cca5c9bb08d0047b5afd69919d2506328ba`
+保持只读。字段、session kind、中心范围、管理员 SQL、其他 JSON 字段和非可选
+条件不变。精确替换与完整对象回退比较证明只有一个字符串改变。
+
+实际库、classpath 顺序和工具链与下方 r4 历史观察相同：488 个依赖、
+452 个工具链文件前后核对，16 个目标 native class entry 与实际 JAR 对齐，
+20 个解析文件按 current/fixed96e 分域记录。
+当前 `frozenParserInputs` 锁定新生成器/测试/fixture 及两个只读关键模型；
+说明文档不作为可执行输入，以避免回执哈希与文档回写形成循环。
+
+Java fixture 已删除原先只允许组括号差异的比较分支。
+每次真实 `generatePSDEDataQueryCode` 返回后必须同时满足：
+
+```text
+source.getQueryCode().equals(generated.getQueryCode())
+conditions(source).equals(conditions(generated))
+querySQL(source).equals(querySQL(generated))
+```
+
+不删除空白、不忽略括号、不做 SQL 归一化，也不允许部分生成失败算作
+canonical 通过。当前成员绑定恰好一次，固定 96e 成员绑定为零。
+MyBatis 原生参数绑定、H2 查询、元数据代理及未验生产边界与原范围相同。
+
+### 当前版本验收证据
+
+r5 时间为 `2026-11-29T16:42:01.396Z` 至 `2026-11-29T16:42:05.619Z`。
+六次实际生成比较全部为 true，15 组合成 actor 的 245 项 native 检查通过：
+
+| 版本/分支 | queryCode | 有序 CUSTOM 条件 | 完整执行 SQL | 完整 SQL SHA-256 |
+| --- | --- | --- | --- | --- |
+| current / CurDCAdmin | 相等 | 相等 | 相等 | `7a5e1111bb5ba77a729d6240da4b7db4f1cfe1344b372b7c1160980d097c12e6` |
+| current / CurDCSLNAdmin | 相等 | 相等 | 相等 | `fde8be34bb7958477fc78f38ab6e046892e4c6acfee4f11699d658fad5194a7e` |
+| current / CurDCSLNUser | 相等 | 相等 | 相等 | `17a8975627e5fd4e9287e0c744e12661a975a015459d177dc0e5865140e14dcd` |
+| fixed96e / CurDCAdmin | 相等 | 相等 | 相等 | `7a5e1111bb5ba77a729d6240da4b7db4f1cfe1344b372b7c1160980d097c12e6` |
+| fixed96e / CurDCSLNAdmin | 相等 | 相等 | 相等 | `fde8be34bb7958477fc78f38ab6e046892e4c6acfee4f11699d658fad5194a7e` |
+| fixed96e / CurDCSLNUser | 相等 | 相等 | 相等 | `eeeeec698879a2d5175b5e4c2b06f2dca310ee2b3b178b3497e7b0c1d503fc7e` |
+
+完整 SQL 仍指探针按原始厂商 queryCode/有序条件组合出的执行文本，
+原始生成模型单独保留，不把组合器称为厂商生成器。
+非成员、匿名、跨中心、错误身份键、null/空值和注入字符串覆盖保留；
+管理员分支及所有 15 组结果没有回退。另将 r5 与不可变 r4 的整个 245 项
+`checks` 数组逐项深比较，结果完全相同，fixture 全列快照也同为
+`f027efb2298cc772123b56bfa4a9d0f05b36a08ea4d97db71cb118e19f490578`。
+匹配身份的过期/ACCMODE=0 样本仍返回，
+不据此关闭权限语义 gate。
+
+```sh
+node scripts/inspect-current-central-member-parser.mjs \
+  --output .artifacts/m01-current-native-parser-20261129-r5-canonical
+M01_PARSER_RECEIPT=.artifacts/m01-current-native-parser-20261129-r5-canonical/report.private.json \
+  node --test scripts/tests/current-central-member-parser.test.mjs
+```
+
+重放必须用新的空输出目录。含真实 r5 回执的 parser 测试 35 项、来源/篡改测试
+209 项、相关契约 74 项，共 318/318，无失败或跳过。
+TAP 为 `.artifacts/m01-canonical-member-focused-20261129-r1.tap`，
+SHA `1a65d9ae2606546ce8fccc78daedb6c9ace2ec6fdc315777553ed5763ef9e2b9`。
+
+| 交付/当前输出 | SHA-256 |
+| --- | --- |
+| runner | `35f1ffcfa050612e9d99400189d9e9d6cd7bd2c90a65eda34eb24c9cac7097fb` |
+| parser 测试 | `94bdd70854b945753d2a50712071e2f5bd1588074b3658902d3c37da0239a1a0` |
+| Java fixture | `aa02e15b77266258f3cc6e53f63742bdd687a0f5d18d4d143c788393e9d24c3d` |
+| r5 report.private.json | `9fa296673128ba42860960523c93d0288b1b294f35f43a27755ef1e5c1cbb698` |
+| r5 native-result.private.json | `378ea1b2cac01ddbf8de90e8eb10e87ff4a76281a4987bfbb378f4db0e740021` |
+
+仍沿用单独 network/mount/PID/user/IPC/UTS namespace、只读宿主根、
+1 GiB MemoryMax、零 swap、CPU `200000/100000` 和 256 MiB runtime tmpfs，
+没有 writable host bind。r5 memory peak `241913856` bytes，约 231 MiB；
+最终私有目录 `16763687` bytes，运行时与保留证据均远低于 1 GiB 磁盘预算。
+H2 已关闭、全部 fixture 列前后相同、runtime 为空，自有 cgroup 已消失，
+unit 为 not-found/inactive。没有操作协调端 A01 r7 资源或共享服务。
+
+### 待决策/阻塞
+
+括号 canonical 修正与六份离线生成字节复现已完成，不再保留原括号决策 gate。
+生产 SystemRuntime/DBDataService、真实 HTTP/session/权限和完整发布流程仍未验，
+元数据代理、合成参数、执行 SQL 组合与 H2 列类型边界仍明确存在；
+父任务与 expiry/access-mode/system-access 不关闭。
+
+当前 runner 前后核对原 r1-r4 四份回执 SHA，原 r4 只被识别为
+`historical-uncanonical-observation-only`，其 `currentCanonicalAcceptance=false`，
+旧输入仍是 c571、旧结果仍为五份字节相等；r5 是新的来源和新的回执。
+以下原版内容来自 scripts `71c9698`，保留为版本化历史说明；
+其中“当前”仅指当时的 c571/r4 来源，旧命令与 30 项结果不代表新版本。
+
+## 历史观察：71c9698 的 r1-r4
+
 2026-11-29。实际缓存的 native model parser、厂商 SQL 生成器和 MyBatis
 参数绑定器均已在自有隔离进程中执行；15 组合成身份输入、245 项原生解析/
 SQL 检查通过，绑定最终回执的专项测试 30/30 通过。
@@ -12,13 +122,13 @@ SQL 检查通过，绑定最终回执的专项测试 30/30 通过。
 上一轮五文件、旧 Java/H2 探针及历史回执均保持原字节。
 没有 Docker、共享 SQL、缓存、注册中心、服务操作、部署、重启或提交操作。
 
-## 手册要求
+### 历史 r4 手册要求
 
 Modeling、Development、Data Model 与 API Reference 仍为独立验收能力。
 本轮 native 类型解析和隔离 SQL 返回不能代替真实认证身份、全角色授权、
 跨中心/系统访问、有效期和编辑保存读回。READ 也不是行隔离的充分证据。
 
-## 本地实现观察
+### 历史 r4 本地实现观察
 
 ### 当前源与固定负控
 
@@ -174,7 +284,7 @@ SHA `843b2f703335c5e1a3007389b24fa52b4aa2fc4b29f9a8767b602129bd7f5b3d`，
 `dd87c2b881cc5113074c3b00f8826bfc90c3dd09eafc1086e081f2b8cb091e0a`。
 完整工具链文件、其余 class、四个编译输出及八份审查源码的 SHA 均在私有回执。
 
-## 当前版本验收证据
+### 历史 r4 验收证据
 
 最终 r4 时间为 `2026-11-29T16:22:28.324Z` 至 `2026-11-29T16:22:32.394Z`。
 运行及检查命令：
@@ -250,7 +360,7 @@ r1-r3 回执 SHA 分别为
 `00876cdfcb28b38b0873e7358615d540ecc41cc0cadcc88ecad6e211d185f5b2`。
 它们保持原样，未把失败改写为成功。
 
-## 待决策/阻塞
+### 历史 r4 待决策/阻塞
 
 本轮证明缓存厂商生成器存在且可离线调用，关闭了“只有字符串投影、没有实际生成”
 这一具体证据缺口；当前成员 SQL 仍有明确括号字节差异，canonical serialization/

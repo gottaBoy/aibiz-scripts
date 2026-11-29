@@ -11,6 +11,16 @@ const filename = fileURLToPath(import.meta.url);
 const workspace = path.resolve(path.dirname(filename), '..');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const encode = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`);
+export const canonicalSourceRevision = 'central-member-vendor-canonical-sql-v1';
+const priorUncanonicalReportSHA = '6466f856e07cee9bab7495219e701423689e630848f9d29613ff9664bcad044e';
+const preservedParserReports = [
+  '4e5af91739d7092be422ca3d2d7070e577bf3eeebcf0c402199f88c985fef94f',
+  '0756e64cbc8b5da437ee7b5f10ac4700ffc8f189c5568da65ce38c6fceeee05a',
+  '00876cdfcb28b38b0873e7358615d540ecc41cc0cadcc88ecad6e211d185f5b2',
+  priorUncanonicalReportSHA,
+].map((sha256, index) => ({
+  path: `.artifacts/m01-current-native-parser-20261129-r${index + 1}/report.private.json`, sha256,
+}));
 export const parserLimits = Object.freeze({
   memory: 1024 ** 3, swap: 0, cpuQuota: '200%', tasks: 128,
   runtimeDisk: 256 * 1024 ** 2, privateDisk: 1024 ** 3, retainedDisk: 64 * 1024 ** 2,
@@ -24,10 +34,11 @@ export const parserPaths = Object.freeze({
   toolchain: '.artifacts/plm-no-install-data-provider-20261129-r2',
 });
 export const frozenParserInputs = Object.freeze({
-  'scripts/prepare-native-service-candidate.mjs': '961daa85795cf0116c8bbbb32115113c5235212ccfc5fb045ba2d116315d7768',
-  'scripts/tests/native-service-candidate.test.mjs': '746a27b76e8a1f967357324a3b8ea61511f7774d3c70feabbb0e7674fc52ff9e',
-  [parserPaths.contract]: 'a1aa98f9d98459554105334d24abb3d2a0e149ccda8033c019409f5ec294c444',
-  'scripts/docs/M01-MODEL-SOURCE-COHERENCE-20261129.md': '133157fd3dc90e4d7c9a701a1cea7c7c1e3285beac7b97401776179c80a3d7ac',
+  'scripts/prepare-native-service-candidate.mjs': '9aa853b27179c67c95ad446b598f708b22284e71471fe647aa636376fdb66c78',
+  'scripts/tests/native-service-candidate.test.mjs': 'e93fcfeba9d823b153308c5b1cd03dc3f3683b4627e94460e12cfb8c55905cea',
+  [parserPaths.contract]: '77ab3dbc59266bb1bc3d0861ce885a5f40cbe1e6487eb90b534a1f08bd3bced4',
+  [`${parserPaths.modelRoot}/PSSYSSERVICEAPIS/ModelAPI.json`]:
+    'fa82a0a59c315930448d998f14096cca5c9bb08d0047b5afd69919d2506328ba',
   [`${parserPaths.modelRoot}/PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln.json`]:
     'cfdd1b068109b0c08c8c1e0a20ac6f82ab8cb18677932dc3c4b1849433b284e5',
 });
@@ -109,7 +120,8 @@ export function collectCurrentParserInputs(root = workspace) {
     return { path: name, sha256, bytes: bytes.length };
   });
   const contract = JSON.parse(readRegular(path.join(root, parserPaths.contract)));
-  assert.equal(contract.sourceCommit, 'e6a61c450939fa4afb369fbd368d7200718934d2');
+  assert.equal(contract.sourceCommit, '82cb9cd192b778544762322839be9fe35409bec7');
+  assert.equal(contract.sourceRevision, canonicalSourceRevision);
   assert.equal(contract.sourceModelRoot, parserPaths.modelRoot);
   assert.equal(contract.historicalNegativeControl.sourceCommit, '96e9e54e5a20c0eea7f9ada21bdd1a38177caf9f');
   const current = Object.entries(contract.files).map(([key, row]) => {
@@ -143,7 +155,8 @@ export function parserIsolationCommand({ directory, unit, nonce, node = process.
 }
 
 export function validateCurrentParserResult(result) {
-  assert.equal(result.contract, 'current-central-native-parser-result-v1');
+  assert.equal(result.contract, 'current-central-native-parser-result-v2-canonical-sql');
+  assert.equal(result.sourceRevision, canonicalSourceRevision);
   assert.equal(result.status, 'PASS-NATIVE-PARSER-AND-PREDICATES');
   assert.equal(result.current.typedIdentity.field, 'PSDEVUSEROBJID');
   assert.equal(result.current.typedIdentity.variableKind, 'SESSIONCONTEXT');
@@ -154,7 +167,7 @@ export function validateCurrentParserResult(result) {
   assert.equal(result.legacy.typedIdentity, null);
   assert.equal(result.current.linkedQueries.length, 7);
   assert.equal(result.actors, 15);
-  assert.ok(result.checks.length >= 130 && result.checks.every(row => row.passed === true));
+  assert.ok(result.checks.length === 245 && result.checks.every(row => row.passed === true));
   assert.equal(result.nativeMyBatisParameterBinding, true);
   assert.equal(result.databaseClosed, true);
   assert.equal(result.allFixtureColumnsUnchanged, true);
@@ -163,20 +176,17 @@ export function validateCurrentParserResult(result) {
   for (const version of ['current', 'legacy']) {
     assert.equal(result[version].generator.attempts.length, 3);
     for (const attempt of result[version].generator.attempts) {
-      assert.ok(['generated', 'failed'].includes(attempt.status));
+      assert.equal(attempt.status, 'generated', 'Canonical acceptance requires all six actual vendor generation calls');
       if (attempt.status === 'generated') {
         assert.equal(attempt.generatorClass, 'net.ibizsys.central.plugin.util.dataentity.ds.util.PSDEDQSQLCodeGenEngine');
         assert.ok(typeof attempt.generated.queryCode === 'string' && attempt.generated.queryCode.startsWith('SELECT'));
         assert.match(attempt.fullSQLSha256, /^[a-f0-9]{64}$/);
-        assert.equal(typeof attempt.wholeQueryCodeEqual, 'boolean');
-        assert.equal(typeof attempt.wholeConditionsEqual, 'boolean');
-        assert.equal(typeof attempt.wholeSQLByteEqual, 'boolean');
+        assert.equal(attempt.wholeQueryCodeEqual, true);
+        assert.equal(attempt.wholeConditionsEqual, true);
+        assert.equal(attempt.wholeSQLByteEqual, true, 'No whitespace or group-parentheses normalization is accepted');
         if (attempt.query === 'CurDCSLNUser') {
           assert.equal(attempt.memberIdentityBindingCount, version === 'current' ? 1 : 0);
-          if (version === 'current') assert.equal(attempt.reviewedMemberGroupParenthesesOnly, true);
         }
-      } else {
-        assert.ok(attempt.error?.type && attempt.error?.message);
       }
     }
   }
@@ -187,6 +197,22 @@ export function validateCurrentParserResult(result) {
     wholeSQLByteMatches: ['current', 'legacy'].flatMap(version => result[version].generator.attempts)
       .filter(row => row.status === 'generated' && row.wholeSQLByteEqual).length,
     nativeParserPassed: true, predicateChecksPassed: true, parentClosure: false,
+  };
+}
+
+export function validatePriorUncanonicalParserObservation(bytes) {
+  assert.equal(hash(bytes), priorUncanonicalReportSHA, 'Only the exact versioned r4 historical observation is accepted');
+  const receipt = JSON.parse(bytes);
+  assert.equal(receipt.contract, 'current-central-native-parser-inspection-v1');
+  assert.equal(receipt.inner.native.contract, 'current-central-native-parser-result-v1');
+  assert.equal(receipt.validation.wholeSQLByteMatches, 5);
+  const member = receipt.inner.native.current.generator.attempts.find(row => row.query === 'CurDCSLNUser');
+  assert.equal(member.wholeSQLByteEqual, false);
+  assert.equal(member.reviewedMemberGroupParenthesesOnly, true);
+  return {
+    status: 'historical-uncanonical-observation-only', sha256: priorUncanonicalReportSHA,
+    previousMemberInputSha256: receipt.current.find(row => row.key === 'memberSQL').sha256,
+    priorWholeSQLByteMatches: 5, currentCanonicalAcceptance: false,
   };
 }
 
@@ -275,7 +301,9 @@ export async function inspectCurrentCentralMemberParser({ output, root = workspa
   const inputs = collectCurrentParserInputs(root);
   process.umask(0o077);
   fs.mkdirSync(directory, { mode: 0o700 });
-  const report = { contract: 'current-central-native-parser-inspection-v1', status: 'FAILED',
+  const report = { contract: 'current-central-native-parser-inspection-v2-canonical-sql', status: 'FAILED',
+    sourceCommit: inputs.contract.sourceCommit, sourceRevision: canonicalSourceRevision,
+    sourceRevisions: inputs.contract.sourceRevisions,
     startedAt: new Date().toISOString(), limits: parserLimits, frozen: inputs.frozen, current: inputs.current,
     parentClosure: false, nativeAcceptance: false, sharedWrites: 0, dockerOperations: 0, sourceChanges: 0,
     dependenciesDownloaded: false, commands: [], cleanup: { processExited: false, runtimeRemoved: false } };
@@ -295,6 +323,20 @@ export async function inspectCurrentCentralMemberParser({ output, root = workspa
       if (historicalToolPins[name]) assert.equal(hash(bytes), historicalToolPins[name]);
       return { path: name, sha256: hash(bytes), bytes: bytes.length };
     });
+    const observation = inputs.contract.sourceRevisions.canonicalVendorObservation;
+    const priorBytes = readRegular(path.join(root, observation.report.path));
+    report.priorUncanonicalObservation = validatePriorUncanonicalParserObservation(priorBytes);
+    report.historicalReceipts = preservedParserReports.map(row => {
+      assert.equal(hash(readRegular(path.join(root, row.path))), row.sha256, 'Historical parser receipt changed');
+      return { ...row };
+    });
+    const generatedBytes = readRegular(path.join(root, observation.model.path));
+    assert.equal(hash(generatedBytes), observation.model.sha256);
+    const currentMember = JSON.parse(readRegular(path.join(root, parserPaths.modelRoot,
+      inputs.contract.files.memberSQL.path)));
+    assert.equal(currentMember.getPSDEDataQueryCodeConds[0].customCond,
+      JSON.parse(generatedBytes).getPSDEDataQueryCodeConds[0].customCond,
+      'Current canonical member condition must equal the exact r4 vendor output');
     const dependencyBytes = readRegular(path.join(root, parserPaths.dependencies));
     assert.equal(hash(dependencyBytes), dependencyReportSHA, 'Sealed classpath report drift');
     const dependencyReceipt = JSON.parse(dependencyBytes);
@@ -329,6 +371,7 @@ export async function inspectCurrentCentralMemberParser({ output, root = workspa
     }
     fs.mkdirSync(`${directory}/runtime`, { mode: 0o700 });
     const input = { directory, nonce: randomUUID(),
+      sourceCommit: inputs.contract.sourceCommit, sourceRevision: canonicalSourceRevision,
       namespaces: Object.fromEntries(['net', 'mnt', 'pid'].map(name => [name, fs.readlinkSync(`/proc/self/ns/${name}`)])),
       modelRoot: path.join(root, parserPaths.modelRoot), legacyRoot: `${directory}/fixed96e`,
       legacyPaths: revision.files, legacyCommit: revision.sourceCommit,
@@ -374,6 +417,11 @@ export async function inspectCurrentCentralMemberParser({ output, root = workspa
       return { name, ...binding };
     });
     collectCurrentParserInputs(root);
+    assert.equal(hash(readRegular(path.join(root, observation.report.path))), observation.report.sha256);
+    assert.equal(hash(readRegular(path.join(root, observation.model.path))), observation.model.sha256);
+    for (const row of report.historicalReceipts) {
+      assert.equal(hash(readRegular(path.join(root, row.path))), row.sha256, 'Historical receipt changed during canonical execution');
+    }
     for (const row of report.sourceBindings) assert.equal(hash(readRegular(path.join(root, row.path))), row.sha256);
     for (const row of report.dependencies) assert.equal(hash(readRegular(row.file)), row.sha256);
     for (const row of report.toolchain) assert.equal(fileDigest(`${toolchainRoot}/${row.path}`), row.sha256);

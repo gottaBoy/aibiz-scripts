@@ -1,18 +1,122 @@
 # M01 当前模型来源与生成一致性
 
+## 当前规范化版本
+
+2026-11-29，source revision：
+`central-member-vendor-canonical-sql-v1`。
+已将实际 r4 厂商生成的当前成员 CUSTOM 条件作为维护源的 canonical 字节。
+这次只在成员 MYSQL5 JSON 的一个字符串中增加显式 AND 组括号，
+不改变字段、SESSIONCONTEXT、中心范围、非可选身份或其他 JSON 路径。
+
+### 手册要求
+
+本次是普通生成可重复性修正，不代表完整权限、真实认证会话、有效期、
+访问模式或 system access 通过；`parentClosure=false`。
+不以 H2、元数据代理或 READ 标记替代生产授权。
+
+### 本地实现观察
+
+维护基提交为 `82cb9cd192b778544762322839be9fe35409bec7`。
+`sourceRevisions.committedStructuredChange` 记录已提交的结构化模型修复；
+`sourceRevisions.localChanges` 独立记录下列本地 SQL delta：
+
+| 项目 | 精确值 |
+| --- | --- |
+| 唯一修改文件 | `PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln/PSDEDATAQUERIES/CurDCSLNUser/PSDEDQCODES/MYSQL5.json` |
+| 唯一 JSON 位置 | `/getPSDEDataQueryCodeConds/0/customCond` |
+| 已提交基线 SHA | `c57101c8a8a0566a50eaa0bd580e65d827a1bf10aca49c34b2d6eb99bd26ecd3` |
+| 当前 canonical SHA | `26e1c583988634c7b8135b149b4f77708158e08ce42d557963d802de149b91bc` |
+| 只读 PSDevSln SHA | `cfdd1b068109b0c08c8c1e0a20ac6f82ab8cb18677932dc3c4b1849433b284e5` |
+| 只读 ModelAPI SHA | `fa82a0a59c315930448d998f14096cca5c9bb08d0047b5afd69919d2506328ba` |
+
+canonical 条件来自原 r4 生成模型
+`.artifacts/m01-current-native-parser-20261129-r4/generated/current-CurDCSLNUser.model.private.json`，
+完整 SHA `44ea2e462cd10609ff575a13a8afa44f37e15e484371509cb4daf9b9f0d12ebe`。
+来源测试验证：用 JSON 字符串原值替换一次就得到新文件的全部字节；
+恢复该值后整份 JSON 与已提交基线相等。两条管理员 SQL、queryCode、
+全部表达式、中心条件及其他字段原样保留。
+
+```sql
+-- c571 已提交值中的身份等式
+AND t41.`PSDEVUSEROBJID` = #{ctx.sessioncontext.srfpersonid}
+-- canonical 厂商生成值
+AND ( t41.`PSDEVUSEROBJID` = #{ctx.sessioncontext.srfpersonid} )
+```
+
+生成器的受控投影采用真实 canonical 括号字节，但仍明确不自称厂商生成器。
+fixture 为 schema 3，候选 receipt 为 schema 4，所有候选均携带显式
+sourceRevision 和单独的 canonical 来源记录；当前七个文件 SHA 必须逐项匹配。
+旧 c571 字节、96e 输入和未知漂移都不能作为当前生成输入。
+
+### 当前版本验收证据
+
+r5 实际 native parser / 厂商 generator / MyBatis / H2 重放得到：
+
+- 当前与固定 96e 各三分支，六次 `queryCode`、有序 CUSTOM 条件和完整执行
+  SQL 比较全部相等，`wholeSQLByteMatches=6`，没有空白归一化或忽略括号。
+- 15 组合成 actor 输入和 245 项原生解析/查询检查通过；当前成员只能有一个
+  可信 session 绑定，固定 96e 负控继续真实重现缺失身份过滤。
+- 来源与篡改测试 209 项、含 r5 回执的 parser 测试 35 项、相关契约 74 项，
+  合计 318/318，无失败或跳过；串行执行测试，没有调用 Docker。
+- 两个新七输入候选只改变两个 grid 引用；完整候选的后台实体和三份 SQL
+  仍是当前输入的逐字节副本，ModelAPI 不作为替换输出。
+
+```sh
+node scripts/prepare-native-service-candidate.mjs --member-binding \
+  --output .artifacts/native-service-migration/canonical-current-input-20261129-r1
+node scripts/prepare-native-service-candidate.mjs --verify-receipt \
+  .artifacts/native-service-migration/canonical-current-input-20261129-r1/receipt.json
+node scripts/prepare-native-service-candidate.mjs \
+  --output .artifacts/native-service-migration/canonical-current-view-20261129-r1
+node scripts/inspect-current-central-member-parser.mjs \
+  --output .artifacts/m01-current-native-parser-20261129-r5-canonical
+```
+
+已封存目录必须保持不变，重放用新的空目录。
+新完整候选回执 SHA 为
+`e92ed3d39c19dd6c53dbffb0b4f1fe9906fcd28e502483f163aa2fec7290773c`；
+view 候选回执 SHA 为
+`0e1e73bc97599408c59077cb7ac169e4187fb48d6e034b76fb9bc602407e45ee`。
+两者均已只读复验，生产/native/权限验收仍为 false。
+r5 回执 SHA 为
+`9fa296673128ba42860960523c93d0288b1b294f35f43a27755ef1e5c1cbb698`；
+318 项 TAP 为 `.artifacts/m01-canonical-member-focused-20261129-r1.tap`，
+SHA `1a65d9ae2606546ce8fccc78daedb6c9ace2ec6fdc315777553ed5763ef9e2b9`。
+
+| 当前工具输入 | SHA-256 |
+| --- | --- |
+| prepare-native-service-candidate.mjs | `9aa853b27179c67c95ad446b598f708b22284e71471fe647aa636376fdb66c78` |
+| tests/native-service-candidate.test.mjs | `e93fcfeba9d823b153308c5b1cd03dc3f3683b4627e94460e12cfb8c55905cea` |
+| fixtures/native-service-migration-contract.json | `77ab3dbc59266bb1bc3d0861ce885a5f40cbe1e6487eb90b534a1f08bd3bced4` |
+
+### 待决策/阻塞
+
+本次 SQL canonical 可重复性问题已修正，无需再以括号取舍作为阻塞。
+仍未执行生产 SystemRuntime/DBDataService、HTTP/真实 session、权限或完整
+发布流程。元数据代理、H2 fixture 类型和合成身份仍是明确受控边界；
+expiry/access-mode/system-access 和全角色 gate 不变。
+没有操作协调端 A01 r7 目录、服务、缓存或数据库，没有 stage/commit/push。
+
+## 历史观察：4d300d0 与 c571 来源
+
+以下保留上一版来源审查内容；其中“当前”仅指该版 c571 输入。
+其候选回执、工具 SHA 和 279 项结果不是当前 canonical 来源的验收。
+r4/v1 原生观察仍为五份字节相等、成员多一组括号，没有被改写成六份相等；
+当前工具只将其识别为 `historical-uncanonical-observation-only`。
+
 日期：2026-11-29。当前七项受控输入、成员结构化条件及引用的 MYSQL5
 谓词已对齐；这是源码与隔离 SQL 验证，不是运行版本、完整权限或 Modeling
 编辑流程验收。没有执行共享数据库、缓存、注册中心、Docker、部署、reload
 或服务重启操作，没有 stage、commit 或 push。
 
-## 手册要求
+### 历史版手册要求
 
 Development、Data Model、API Reference 和 Modeling IDE 是独立能力，
 不由 PLM 手册导航或 READ 标记代替验收。真实身份映射、当前用户行隔离、
 跨中心拒绝、完整角色、有效期和系统访问语义仍须分别验证。
 本轮没有关闭这些能力项，也未修改既有检查表。
 
-## 本地实现观察
+### 历史版本地实现观察
 
 维护源位于
 `vendor-upstream/ibizmodeling-standard/modelapi-core/src/main/resources/model/net/ibizsys/modeling`。
@@ -84,7 +188,7 @@ schema 2，新 receipt 为 schema 3。两种模式均读取、锁定并复核七
 拒绝条件丢失、重复、可选身份或未知字节漂移；未证明任意版本厂商生成器的行为。
 `originalsReadOnly=true` 只说明候选生成/复验不修改其输入，不否认本轮显式源修复。
 
-## 当前版本验收证据
+### 历史版验收证据
 
 使用 Node `v24.21.0`、内置 SQLite `3.53.4`，没有安装依赖。
 专项测试 205/205 通过；相关四个文件的契约回归 74/74 通过，
@@ -143,7 +247,7 @@ SELECT。15 组 actor 输入覆盖普通成员、其他成员、非成员、中�
 scripts 本任务文件和 vendor 模型的 `git diff --check` 均通过。
 既有封存候选/历史回执和上一任务 transaction/Util 文件没有修改。
 
-## 待决策/阻塞
+### 历史版待决策/阻塞
 
 本轮闭合的是七个受控来源、成员条件两种表示和候选生成的来源一致性。
 SQLite 不是生产 MySQL；参数绑定器和结构化关系判定是隔离检查代码，

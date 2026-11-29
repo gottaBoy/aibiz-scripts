@@ -48,6 +48,8 @@ public class CurrentCentralMemberParserProbe {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String ENTITY = "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln.json";
     private static final String SERVICE = "PSSYSSERVICEAPIS/ModelAPI.json";
+    private static final String CURRENT_COMMIT = "82cb9cd192b778544762322839be9fe35409bec7";
+    private static final String SOURCE_REVISION = "central-member-vendor-canonical-sql-v1";
     private static final List<String> BRANCHES = List.of("CurDCAdmin", "CurDCSLNAdmin", "CurDCSLNUser");
     private static final List<String> ALL_A = List.of("a_empty", "a_expired", "a_other", "a_owned");
     private static final List<String> ALL_B = List.of("b_empty", "b_owned");
@@ -186,6 +188,9 @@ public class CurrentCentralMemberParserProbe {
     }
 
     void run(JsonNode input) throws Exception {
+        require(CURRENT_COMMIT.equals(input.path("sourceCommit").asText())
+            && SOURCE_REVISION.equals(input.path("sourceRevision").asText()),
+            "Only the explicit canonical current source revision may execute");
         Path currentRoot = Path.of(input.path("modelRoot").asText());
         Path legacyRoot = Path.of(input.path("legacyRoot").asText());
         Set<String> oldPaths = new LinkedHashSet<>();
@@ -257,7 +262,8 @@ public class CurrentCentralMemberParserProbe {
             SqlSourceBuilder.class, DefaultParameterHandler.class, Configuration.class, org.h2.Driver.class)) bindClass(type);
         Map<String, Map<String, Object>> resolved = new LinkedHashMap<>(current.models.reads);
         resolved.putAll(legacy.models.reads);
-        Map<String, Object> report = row("contract", "current-central-native-parser-result-v1",
+        Map<String, Object> report = row("contract", "current-central-native-parser-result-v2-canonical-sql",
+            "sourceRevision", SOURCE_REVISION,
             "status", "PASS-NATIVE-PARSER-AND-PREDICATES", "current", currentReport, "legacy", legacyReport,
             "actors", actors.size(), "checks", checks, "resolvedInputs", new ArrayList<>(resolved.values()),
             "classes", classBindings, "nativeMyBatisParameterBinding", true,
@@ -337,7 +343,7 @@ public class CurrentCentralMemberParserProbe {
             bindClass(method.getClass());
         }
         check(version.name + ":actual-typed-model-and-linked-references", true);
-        return row("sourceCommit", current ? "e6a61c450939fa4afb369fbd368d7200718934d2-plus-reviewed-structured-patch"
+        return row("sourceCommit", current ? CURRENT_COMMIT
             : "96e9e54e5a20c0eea7f9ada21bdd1a38177caf9f",
             "typedIdentity", identity, "linkedQueries", linked, "datasetUnion", union,
             "centerFetchDefaultPOSTREAD", current);
@@ -359,18 +365,12 @@ public class CurrentCentralMemberParserProbe {
                 boolean currentMember = "current".equals(version.name) && "CurDCSLNUser".equals(branch);
                 String placeholder = "#{ctx.sessioncontext.srfpersonid}";
                 int identityBindings = querySQL(generated).split(java.util.regex.Pattern.quote(placeholder), -1).length - 1;
-                boolean memberGroupParenthesesOnly = false;
-                if (currentMember) {
-                    String bare = "  AND  t41.`PSDEVUSEROBJID` = " + placeholder + " )";
-                    String grouped = "  AND  ( t41.`PSDEVUSEROBJID` = " + placeholder + " ) )";
-                    List<String> expected = new ArrayList<>(conditions(source));
-                    require(expected.get(0).contains(bare), "Reviewed current native member condition changed");
-                    expected.set(0, expected.get(0).replace(bare, grouped));
-                    memberGroupParenthesesOnly = source.getQueryCode().equals(generated.getQueryCode())
-                        && expected.equals(conditions(generated));
-                    require(memberGroupParenthesesOnly && identityBindings == 1,
-                        "Actual vendor member generation must retain exactly one trusted binding; only explicit group parentheses may differ");
-                }
+                require(source.getQueryCode().equals(generated.getQueryCode())
+                    && conditions(source).equals(conditions(generated))
+                    && querySQL(source).equals(querySQL(generated)),
+                    "Whole vendor queryCode and ordered CUSTOM conditions must match byte-for-byte without normalization");
+                if (currentMember) require(identityBindings == 1,
+                    "Actual vendor member generation must retain exactly one trusted binding");
                 if ("fixed96e".equals(version.name) && "CurDCSLNUser".equals(branch)) {
                     require(identityBindings == 0, "Fixed96e generation must reproduce the missing identity predicate");
                 }
@@ -382,7 +382,6 @@ public class CurrentCentralMemberParserProbe {
                     "wholeConditionsEqual", conditions(source).equals(conditions(generated)),
                     "wholeSQLByteEqual", querySQL(source).equals(querySQL(generated)),
                     "memberIdentityBindingCount", identityBindings,
-                    "reviewedMemberGroupParenthesesOnly", memberGroupParenthesesOnly,
                     "firstSQLDifference", firstDifference(querySQL(source), querySQL(generated))));
             } catch (Throwable error) {
                 attempt.putAll(row("status", "failed", "error", row("type", error.getClass().getName(),

@@ -62,9 +62,10 @@ function revisionBytes(commit, path) {
   });
 }
 
-test('reviewed current publication and SQL revisions are retained, with one explicit local structured patch', () => {
+test('canonical member SQL is one exact condition patch over the committed source and actual r4 generation', () => {
   const current = documents();
-  assert.equal(contract.sourceCommit, 'e6a61c450939fa4afb369fbd368d7200718934d2');
+  assert.equal(contract.sourceCommit, '82cb9cd192b778544762322839be9fe35409bec7');
+  assert.equal(contract.sourceRevision, 'central-member-vendor-canonical-sql-v1');
   assert.equal(contract.sourceRevisions.servicePublicationCommit, '87e634326a39a303b253b3ff05659046961e7a9e');
   assert.deepEqual(contract.memberBinding.changes, [], 'Current member sources need validation, not another binding');
   const historical = contract.historicalNegativeControl;
@@ -76,15 +77,37 @@ test('reviewed current publication and SQL revisions are retained, with one expl
   }
   assert.equal(hash(revisionBytes(contract.sourceRevisions.servicePublicationCommit,
     contract.files.service.path)), contract.files.service.sha256);
-  assert.equal(hash(revisionBytes(contract.sourceRevisions.memberSQLCommit,
-    contract.files.memberSQL.path)), contract.files.memberSQL.sha256);
+  const baselineSQLBytes = revisionBytes(contract.sourceRevisions.memberSQLCommit, contract.files.memberSQL.path);
+  const baselineSQL = JSON.parse(baselineSQLBytes);
+  const delta = contract.sourceRevisions.localChanges[0];
+  assert.equal(delta.path, contract.files.memberSQL.path);
+  assert.equal(hash(baselineSQLBytes), delta.baseSha256);
+  assert.equal(delta.baseSha256, 'c57101c8a8a0566a50eaa0bd580e65d827a1bf10aca49c34b2d6eb99bd26ecd3');
+  const change = delta.changes[0];
+  assert.equal(change.from, baselineSQL.getPSDEDataQueryCodeConds[0].customCond);
+  assert.equal(change.to, current.memberSQL.getPSDEDataQueryCodeConds[0].customCond);
+  const sourceSQLBytes = readFileSync(join(WORKSPACE, contract.sourceModelRoot, delta.path));
+  assert.equal(baselineSQLBytes.toString().split(JSON.stringify(change.from)).length - 1, 1);
+  assert.ok(Buffer.from(baselineSQLBytes.toString().replace(JSON.stringify(change.from), JSON.stringify(change.to)))
+    .equals(sourceSQLBytes), 'Only the exact one JSON condition string changes, including all surrounding bytes');
+  const restoredCanonicalSQL = structuredClone(current.memberSQL);
+  restoredCanonicalSQL.getPSDEDataQueryCodeConds[0].customCond = change.from;
+  assert.deepEqual(restoredCanonicalSQL, baselineSQL, 'Every unrelated JSON path and field is unchanged');
+  const observation = contract.sourceRevisions.canonicalVendorObservation;
+  assert.equal(hash(readFileSync(join(WORKSPACE, observation.report.path))), observation.report.sha256);
+  const generatedBytes = readFileSync(join(WORKSPACE, observation.model.path));
+  assert.equal(hash(generatedBytes), observation.model.sha256);
+  assert.equal(JSON.parse(generatedBytes).getPSDEDataQueryCodeConds[0].customCond, change.to,
+    'Canonical bytes are the actual pinned r4 vendor output, not a normalization');
   const baseBackend = revisionBytes(contract.sourceCommit, contract.files.backendEntity.path);
-  assert.equal(hash(baseBackend), contract.sourceRevisions.localChanges[0].baseSha256);
+  assert.equal(hash(baseBackend), contract.files.backendEntity.sha256);
+  assert.deepEqual(JSON.parse(baseBackend), current.backendEntity, 'The committed structured model is read-only');
   const restoredBackend = structuredClone(current.backendEntity);
   delete restoredBackend.getAllPSDEDataQueries[3].getPSDEDQMain.getChildPSDEDQJoins[0]
     .getPSDEDQGroupCondition;
-  assert.deepEqual(restoredBackend, JSON.parse(baseBackend), 'No other authoritative model path changes');
-  assert.deepEqual(JSON.parse(baseBackend), old.backendEntity);
+  assert.deepEqual(restoredBackend, old.backendEntity, 'Only the previously committed structured condition differs from 96e');
+  assert.equal(hash(revisionBytes(contract.sourceRevisions.memberSQLCommit, contract.files.backendEntity.path)),
+    contract.sourceRevisions.committedStructuredChange.baseSha256);
   const restoredService = structuredClone(current.service);
   const center = restoredService.getPSDEServiceAPIs.find(api => api.name === 'PSDEVCENTER');
   center.getPSDEServiceAPIMethods = center.getPSDEServiceAPIMethods
@@ -96,6 +119,19 @@ test('reviewed current publication and SQL revisions are retained, with one expl
   assert.equal(centerFetch(current).requestMethod, 'POST');
   assert.equal(centerFetch(current).dataAccessAction, 'READ');
 });
+
+for (const memberBinding of [false, true]) {
+  test(`current canonical generation rejects committed uncanonical c571 SQL in ${memberBinding ? 'full' : 'view'} mode`, () => {
+    withCandidateWorkspace(({ workspace, output }) => {
+      const bytes = revisionBytes(contract.sourceRevisions.memberSQLCommit, contract.files.memberSQL.path);
+      assert.equal(hash(bytes), contract.sourceRevisions.localChanges[0].baseSha256);
+      writeFileSync(join(workspace, contract.sourceModelRoot, contract.files.memberSQL.path), bytes);
+      assert.throws(() => prepareNativeServiceCandidate({ workspace, output, memberBinding }),
+        /Pinned native source changed/);
+      assert.equal(existsSync(output), false);
+    });
+  });
+}
 
 for (const [key, file] of Object.entries(contract.historicalNegativeControl.files)) {
   for (const memberBinding of [false, true]) {
@@ -430,6 +466,10 @@ for (const [name, mutate] of [
   ['wrong pinned view path', fixture => { fixture.files.view.path = 'OtherGridView.json'; }],
   ['changed source root', fixture => { fixture.sourceModelRoot = '../outside'; }],
   ['changed source commit', fixture => { fixture.sourceCommit = 'other'; }],
+  ['changed canonical source revision', fixture => { fixture.sourceRevision = 'uncanonical-r4'; }],
+  ['changed canonical provenance', fixture => {
+    fixture.sourceRevisions.canonicalVendorObservation.model.sha256 = '0'.repeat(64);
+  }],
   ['concealed local source patch', fixture => { fixture.sourceRevisions.localChanges = []; }],
   ['concealed publication revision', fixture => { fixture.sourceRevisions.servicePublicationCommit = 'other'; }],
   ['historical input reclassified as current', fixture => {
@@ -613,7 +653,8 @@ test('member receipt pins all actual referenced SQL before/after and verifies wi
       .map(file => join(contract.sourceModelRoot, file.path))];
     const originalSnapshot = fileSnapshots(workspace, originals);
     const receipt = prepareNativeServiceCandidate({ workspace, output, memberBinding: true });
-    assert.equal(receipt.schemaVersion, 3);
+    assert.equal(receipt.schemaVersion, 4);
+    assert.equal(receipt.sourceRevision, 'central-member-vendor-canonical-sql-v1');
     assert.equal(receipt.contract, contract.memberBinding.contract);
     assert.equal(receipt.status, 'prepared-member-binding-not-accepted');
     assert.equal(receipt.nativeAccepted, false);

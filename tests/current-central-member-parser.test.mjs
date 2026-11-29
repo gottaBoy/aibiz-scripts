@@ -6,8 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import {
-  collectCurrentParserInputs, frozenParserInputs, parserIsolationCommand,
-  parserLimits, parserPaths, validateCurrentParserResult,
+  canonicalSourceRevision, collectCurrentParserInputs, frozenParserInputs, parserIsolationCommand,
+  parserLimits, parserPaths, validateCurrentParserResult, validatePriorUncanonicalParserObservation,
 } from '../inspect-current-central-member-parser.mjs';
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
@@ -34,19 +34,19 @@ function resultFixture() {
     query, status: 'generated',
     generatorClass: 'net.ibizsys.central.plugin.util.dataentity.ds.util.PSDEDQSQLCodeGenEngine',
     generated: { queryCode: 'SELECT * FROM T' }, fullSQLSha256: 'a'.repeat(64),
-    wholeQueryCodeEqual: false, wholeConditionsEqual: false,
-    wholeSQLByteEqual: !(current && query === 'CurDCSLNUser'),
+    wholeQueryCodeEqual: true, wholeConditionsEqual: true,
+    wholeSQLByteEqual: true,
     memberIdentityBindingCount: current && query === 'CurDCSLNUser' ? 1 : 0,
-    reviewedMemberGroupParenthesesOnly: current && query === 'CurDCSLNUser',
   })) });
   return {
-    contract: 'current-central-native-parser-result-v1', status: 'PASS-NATIVE-PARSER-AND-PREDICATES',
+    contract: 'current-central-native-parser-result-v2-canonical-sql', sourceRevision: canonicalSourceRevision,
+    status: 'PASS-NATIVE-PARSER-AND-PREDICATES',
     current: { typedIdentity: { field: 'PSDEVUSEROBJID', variableKind: 'SESSIONCONTEXT',
       value: 'SRFPERSONID', ignoreEmpty: false, conditions: 1 },
     linkedQueries: Array.from({ length: 7 }, (_, index) => ({ query: `query${index}` })), generator: generation(true) },
     legacy: { sourceCommit: '96e9e54e5a20c0eea7f9ada21bdd1a38177caf9f',
       typedIdentity: null, generator: generation(false) },
-    actors: 15, checks: Array.from({ length: 130 }, (_, index) => ({ name: `check${index}`, passed: true })),
+    actors: 15, checks: Array.from({ length: 245 }, (_, index) => ({ name: `check${index}`, passed: true })),
     nativeMyBatisParameterBinding: true, databaseClosed: true, allFixtureColumnsUnchanged: true,
     nativeAcceptance: false, parentClosure: false,
   };
@@ -61,7 +61,7 @@ test('reviewed current inputs remain source-bound and the fixed96e controls are 
   assert.equal(input.current.find(row => row.key === 'backendEntity').sha256,
     'cfdd1b068109b0c08c8c1e0a20ac6f82ab8cb18677932dc3c4b1849433b284e5');
   assert.equal(input.current.find(row => row.key === 'memberSQL').sha256,
-    'c57101c8a8a0566a50eaa0bd580e65d827a1bf10aca49c34b2d6eb99bd26ecd3');
+    '26e1c583988634c7b8135b149b4f77708158e08ce42d557963d802de149b91bc');
   assert.notEqual(input.contract.sourceCommit, input.contract.historicalNegativeControl.sourceCommit);
 });
 
@@ -100,15 +100,38 @@ test('the execution command grants only bounded tmpfs writes in separate namespa
   assert.ok(parserLimits.runtimeDisk + parserLimits.retainedDisk + 2 * 1024 ** 2 < parserLimits.privateDisk);
 });
 
-test('real generator calls are counted separately from parser/predicate success', () => {
+test('canonical validation requires all six real generation calls and all raw SQL comparisons', () => {
   const input = resultFixture();
   assert.equal(validateCurrentParserResult(input).actualVendorGeneratorCalls, 6);
   input.current.generator.attempts[0] = {
     status: 'failed', error: { type: 'java.lang.UnsupportedOperationException', message: 'Unisolated boundary' },
   };
-  assert.equal(validateCurrentParserResult(input).actualVendorGeneratorCalls, 5);
-  assert.equal(validateCurrentParserResult(input).nativeParserPassed, true);
+  assert.throws(() => validateCurrentParserResult(input), /requires all six/);
 });
+
+test('r4 remains an exact historical uncanonical observation and cannot satisfy the new revision', () => {
+  const file = path.join(workspace, contract.sourceRevisions.canonicalVendorObservation.report.path);
+  const bytes = fs.readFileSync(file);
+  const historical = validatePriorUncanonicalParserObservation(bytes);
+  assert.equal(historical.status, 'historical-uncanonical-observation-only');
+  assert.equal(historical.previousMemberInputSha256, contract.sourceRevisions.localChanges[0].baseSha256);
+  assert.equal(historical.currentCanonicalAcceptance, false);
+  assert.equal(historical.priorWholeSQLByteMatches, 5);
+  assert.throws(() => validateCurrentParserResult(JSON.parse(bytes).inner.native), /contract|result-v/);
+  assert.throws(() => validatePriorUncanonicalParserObservation(Buffer.concat([bytes, Buffer.from('\n')])),
+    /exact versioned r4/);
+});
+
+test('the committed c571 member bytes are rejected before a current canonical parser execution', () => withInputs(root => {
+  const file = path.join(root, parserPaths.modelRoot, contract.files.memberSQL.path);
+  const change = contract.sourceRevisions.localChanges[0].changes[0];
+  const oldBytes = Buffer.from(fs.readFileSync(file, 'utf8')
+    .replace(JSON.stringify(change.to), JSON.stringify(change.from)));
+  assert.equal(digest(oldBytes), contract.sourceRevisions.localChanges[0].baseSha256);
+  fs.writeFileSync(file, oldBytes);
+  assert.throws(() => collectCurrentParserInputs(root), /Current source drift/);
+  assert.equal(fs.existsSync(path.join(root, '.artifacts')), false);
+}));
 
 for (const [name, mutate] of [
   ['identity field', result => { result.current.typedIdentity.field = 'LOGINNAME'; }],
@@ -126,9 +149,10 @@ for (const [name, mutate] of [
   ['invented generator', result => { result.current.generator.attempts[0].generatorClass = 'OurProjection'; }],
   ['hidden generation failure', result => { result.current.generator.attempts[0] = { status: 'failed' }; }],
   ['lost generated identity', result => { result.current.generator.attempts[2].memberIdentityBindingCount = 0; }],
-  ['hidden member SQL difference', result => {
-    result.current.generator.attempts[2].reviewedMemberGroupParenthesesOnly = false;
-  }],
+  ['changed whole queryCode', result => { result.current.generator.attempts[0].wholeQueryCodeEqual = false; }],
+  ['changed ordered CUSTOM conditions', result => { result.current.generator.attempts[1].wholeConditionsEqual = false; }],
+  ['ignored member parentheses difference', result => { result.current.generator.attempts[2].wholeSQLByteEqual = false; }],
+  ['stale source revision', result => { result.sourceRevision = 'uncanonical-r4'; }],
 ]) {
   test(`native result validation rejects ${name}`, () => {
     const result = resultFixture();
@@ -154,6 +178,8 @@ test('the new fixture uses the real parser, generator and MyBatis binder without
 if (process.env.M01_PARSER_RECEIPT) {
   test('completed source-bound native execution has exact input/class hashes and proven cleanup', () => {
     const receipt = JSON.parse(fs.readFileSync(path.resolve(workspace, process.env.M01_PARSER_RECEIPT)));
+    assert.equal(receipt.contract, 'current-central-native-parser-inspection-v2-canonical-sql');
+    assert.equal(receipt.sourceRevision, canonicalSourceRevision);
     assert.equal(receipt.status, 'PASS-NATIVE-PARSER-AND-PREDICATES');
     validateCurrentParserResult(receipt.inner.native);
     assert.equal(receipt.cleanup.processExited, true);
@@ -165,10 +191,15 @@ if (process.env.M01_PARSER_RECEIPT) {
     assert.equal(receipt.resolvedInputHashesVerified, true);
     assert.ok(receipt.classEntriesVerified.length >= 10);
     assert.equal(receipt.validation.actualVendorGeneratorCalls, 6);
-    assert.equal(receipt.validation.wholeSQLByteMatches, 5);
+    assert.equal(receipt.validation.wholeSQLByteMatches, 6);
     assert.equal(receipt.validation.checks, 245);
     assert.equal(receipt.dockerOperations, 0);
     assert.equal(receipt.sharedWrites, 0);
+    assert.equal(receipt.priorUncanonicalObservation.currentCanonicalAcceptance, false);
+    assert.equal(receipt.historicalReceipts.length, 4);
+    for (const row of receipt.historicalReceipts) {
+      assert.equal(digest(fs.readFileSync(path.join(workspace, row.path))), row.sha256);
+    }
     for (const row of receipt.sourceBindings) {
       assert.equal(digest(fs.readFileSync(path.join(workspace, row.path))), row.sha256);
     }
