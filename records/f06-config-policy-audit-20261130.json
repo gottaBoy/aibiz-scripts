@@ -1,0 +1,105 @@
+{
+  "contract": "f06-config-policy-audit-v1",
+  "checkpointDate": "2026-11-30",
+  "status": "PARTIAL_READONLY_SOURCE_AND_RECEIPT_AUDIT",
+  "task": "F06",
+  "ownedFiles": [
+    "scripts/f06-config-policy-audit.mjs",
+    "scripts/tests/f06-config-policy-audit.test.mjs",
+    "scripts/docs/F06-CONFIG-POLICY-AUDIT-20261130.md",
+    "scripts/records/f06-config-policy-audit-20261130.json"
+  ],
+  "execution": {
+    "httpRequests": 0,
+    "sqlWrites": 0,
+    "sqlReads": 0,
+    "dockerOperations": 0,
+    "sharedServicesChanged": false,
+    "businessRecordsCreated": false,
+    "privateCredentialsRead": false
+  },
+  "sourceEvidence": {
+    "appViewTheme": {
+      "contract": "f06-app-view-theme-policy-source-v1",
+      "personalDataset": "cur_user",
+      "systemDataset": "cur_system",
+      "systemReadActions": ["READ"],
+      "personalActions": ["READ", "CREATE", "UPDATE", "DELETE"],
+      "systemWriteGuard": "systemadmin-or-superuser-only",
+      "foreignSystemTagRejected": true,
+      "organizationAdminBranchObserved": false
+    },
+    "psSysSFPub": {
+      "contract": "f06-pssyssfpub-policy-source-v1",
+      "query": "CurSys2",
+      "predicate": "( t1.`PSSYSTEMID` = #{ctx.datacontext.pssystemid}  AND  t1.`PPSSYSSFPUBID` IS NULL )",
+      "crudDeclared": ["CREATE", "UPDATE", "DELETE", "READ"],
+      "accessMode": {
+        "readBit": 1,
+        "writeBit": 2,
+        "adminModeFallback": true,
+        "organizationAdminBranchObserved": false
+      }
+    },
+    "modelingConfig": {
+      "contract": "owned-modeling-config-policy-source-v1",
+      "status": "blocked-no-reviewed-maintenance-path",
+      "defaultRecordActions": {
+        "READ": true,
+        "CREATE": false,
+        "UPDATE": false,
+        "DELETE": false
+      },
+      "loadedRuntimeVerified": false,
+      "pluginOverridesVerified": false
+    }
+  },
+  "historicalReceipts": [
+    {
+      "path": "scripts/records/aibiz-real-acceptance-20261124.json",
+      "status": "bounded-scopes-accepted-parent-gates-open",
+      "sha256": "f1622107cd53dd6b590a4aa481abf659dbb00aacd345b0ba61c721beaa3b037a"
+    },
+    {
+      "path": "scripts/docs/VIEW-THEMES-ACCEPTANCE-20261123.md",
+      "status": "historical-view-theme-source-and-gui-boundary",
+      "sha256": "43240ddb4a43b595faa1e95237ea720b421ceaad66bc50651f03beac042efa4c"
+    },
+    {
+      "path": "scripts/docs/MODELDESIGN-REGISTRY-20261111.md",
+      "status": "native-editor-registry-partial",
+      "sha256": "77ccb5c48ed3d5034fdda22f162d7d557ba162118735efafd33762292e6de43a"
+    },
+    {
+      "path": "scripts/records/m02-m03-native-config-20261129.json",
+      "status": "BLOCKED_LEGITIMATE_CENTER_INITIALIZATION",
+      "sha256": "caa5059bc13bba3132dc192e66a9ccc8d573b35f8502667f08c569e59c4578b8"
+    }
+  ],
+  "gates": {
+    "systemWriteGuard": "source-and-role-bound",
+    "personalGroupSharing": "personal-isolation-observed-system-sharing-observed",
+    "organizationAdmin": "OPEN",
+    "revocation": "OPEN",
+    "crossTenant": "PARTIAL",
+    "physicalSideEffects": "OPEN",
+    "pssysSFPub": "SOURCE_ONLY"
+  },
+  "verification": {
+    "sourceContractChecks": true,
+    "currentRuntimeLoadedBytesVerified": false,
+    "currentNativeHttpReplayed": false,
+    "currentPersistenceReadback": false,
+    "multiRoleFreshSessionAcceptance": false,
+    "focusedTestCommand": "node --test scripts/tests/f06-config-policy-audit.test.mjs",
+    "manualReferenceCommand": "node --test scripts/tests/plm-manual-reference.test.mjs",
+    "gitDiffCheckCommand": "git -C scripts diff --check"
+  },
+  "remaining": [
+    "Current-version organization owner and delegated organization-admin matrix",
+    "Grant removal with old-session and fresh-login revocation checks",
+    "Cross-tenant organization boundary and PSSysSFPub root authorization",
+    "Denied PSSysSFPub write no-side-effect and exact physical cleanup proof",
+    "Loaded runtime/model/archive byte binding before deployment acceptance"
+  ]
+}

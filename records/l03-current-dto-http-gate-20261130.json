@@ -1,0 +1,148 @@
+{
+  "contract": "l03-current-dto-http-gate-summary-v1",
+  "dispatchDateLabel": "2026-11-30",
+  "observedAt": "2026-11-29T23:04:56.293Z",
+  "checkpointLocalDate": "2026-11-29",
+  "timezone": "America/Los_Angeles",
+  "status": "CURRENT-SOURCE-AND-HISTORICAL-EVIDENCE-VERIFIED-HTTP-BLOCKED",
+  "report": "docs/L03-CURRENT-DTO-HTTP-GATE-20261130.md",
+  "implementationBindings": [
+    {
+      "path": "scripts/l03-current-dto-http-gate.mjs",
+      "sha256": "b223af72cd9a0ece629e06859cc975cbb0f9581d95ee69bb5f29b2d75e206f46"
+    },
+    {
+      "path": "scripts/tests/l03-current-dto-http-gate.test.mjs",
+      "sha256": "c867b4e2240bb9973783048b3a8da90532ea5f864418426912cbc637e8aafc21"
+    }
+  ],
+  "repositoryHeads": {
+    "plm/backend": "8f8a82dc6b8f94033d6128d60856fa64b7f91e34",
+    "plm": "cbde1141ea74f963fb44643114a2d541b635bceb",
+    "ibiz-service-hub": "9d6a84cbe18bf6706f80e0aaaf1bdfbccca225b9"
+  },
+  "currentSourceBinding": {
+    "inputCount": 24,
+    "allInputsMatchTheirCommittedHead": true,
+    "inputBytesStable": true,
+    "inventoryEncoding": "JSON.stringify(path-sorted array of {path,sha256})",
+    "inventorySha256": "d07ee5ad65d8db82cd4b24bf204af56628621eaa1bccf44ce88bf5aaf44c52ba",
+    "sourceContractPassed": true,
+    "existingDispatchRepairsAlreadyPresent": true,
+    "keySources": [
+      {
+        "path": "plm/backend/plm-core/src/main/groovy/cn/ibizlab/plm/base/viewthemesetting/logic/FillSearchConds.groovy",
+        "sha256": "13f6c61a28a37ea385fbe5e72d7b1d50549978ec6287e87f4f406c10714e9df1"
+      },
+      {
+        "path": "plm/backend/plm-core/src/main/groovy/cn/ibizlab/plm/prodmgmt/idea/logic/GetCustomerScore.groovy",
+        "sha256": "a7868d0a6f3685cfd19e85c6513c841b930b02257466cddfb2d1db3138456905"
+      },
+      {
+        "path": "plm/backend/plm-core/src/main/groovy/cn/ibizlab/plm/prodmgmt/idea/dto/IdeaDefGroupCommonDTO.groovy",
+        "sha256": "7582597bfedb62e941766243de6bfbd164124e04ccba3c72d8d7204d2b423955"
+      },
+      {
+        "path": "plm/backend/plm-core/src/main/groovy/cn/ibizlab/plm/base/viewthemesetting/dto/ViewThemeSettingUsr1014979662DTO.groovy",
+        "sha256": "ac2c7f02fde6345121a313c0d80464a76d2e23801afb5d0abe1bbd0fbbbb93cb"
+      },
+      {
+        "path": "plm/backend/plm-core/src/main/groovy/cn/ibizlab/plm/base/viewthemesetting/dto/ViewThemeSettingDTO.groovy",
+        "sha256": "0ffb47d9036e05e5014ecccd230bf60d5617dd328d9a0cfe58498dade691526a"
+      },
+      {
+        "path": "plm/backend/plm-util/src/main/groovy/cn/ibizlab/central/plugin/groovy/dataentity/dto/GroovyDTO.groovy",
+        "sha256": "bc5e20199bc43c7a016e7cf580a0f2446d023dc6b97471cf712b219f1852e875"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/util/EntityDTO.java",
+        "sha256": "2ed637b31945b9ba5ca4408dc4a2284df76b281c89c046c714407a4663081b0f"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/service/DEMethodDTORuntime.java",
+        "sha256": "e63a1d2a529e437f53b1a7e25b78d542fd15adf595a5393d7835ee412798293a"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/demap/DEMapRuntimeBase.java",
+        "sha256": "cbba7496de5fb2dfe33292246b0efbc49a9dc0d9a93eece72c8a1a4bc4fe10f2"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/service/util/MethodHandlerBase.java",
+        "sha256": "fd50851ceaaee15fd329127cc92fc90e168bf0c6f4612e039b715028744c79ae"
+      }
+    ]
+  },
+  "historicalEvidence": {
+    "privateFilesVerified": 43,
+    "currentDeploymentProved": false,
+    "nativeCandidateReceiptSha256": "4867c45df06226a6de8a1bbf369cb58e983f2fa01158419f7585720fac58a184",
+    "fiveFixPackageReceiptSha256": "5e605b262c02be4c19bc90b1780bf5d1f26d56da1b89e05fc6edb1eeb134b06b",
+    "fiveFixProviderSha256": "8e6a635af635163635f79f293a3b521de48830f5a889e48272fb9b5817a92b94",
+    "packagedNativeReceiptSha256": "4b4eef08deca47589558c8afd0a0d50f1e0a4b9e996a6e83d3d11a3310c777f3",
+    "sixFixPackageReceiptSha256": "e551e86accffee81336856a23c4df1d66095b1753fb1da2f024c53ce239a4aab",
+    "sixFixProviderSha256": "bfddc5e6c022b8905b7a1e28c38e5ba999a5b24cdca3c871542611e3913263cd",
+    "originalHttpFailureSha256": "f840039d2cb7cf06fe69656f1ead002a84258781199444cef0ac38bbc8860f8a",
+    "originalHttpFailurePromotedToPass": false,
+    "originalReceiptsOverwritten": false
+  },
+  "newNativeReplay": {
+    "path": ".artifacts/l03-dto-runtime-tests-d7806ee4e8e9/report.private.json",
+    "sha256": "49c08a757d35bd5aa4f44b8816ab8b2687163d7ae8f30648437d49b0a63c7be0",
+    "status": "PREPARED-NATIVE-DTO-AND-RESPONSE-VERIFIED-NOT-HTTP",
+    "inputBytesStable": true,
+    "HTTPExecuted": false,
+    "nativeReports": [
+      {
+        "name": "score",
+        "path": ".artifacts/owned-dto-runtime-l03-dae46f22f292/report.private.json",
+        "sha256": "906c358633bdf211cf6068717139a8451f120952212f091f6bf081811269ad2c"
+      },
+      {
+        "name": "nested",
+        "path": ".artifacts/owned-fill-search-conds-l03-dae46f22f292/report.private.json",
+        "sha256": "738d2ece079e691bfc76533cc9963e9cfbc3967892ed550f05f46a3f88617f49"
+      },
+      {
+        "name": "missing-key",
+        "path": ".artifacts/mapped-get-missing-key-l03-dae46f22f292/report.private.json",
+        "sha256": "6e0d98a5306e20b325d48c122071649b67b5ce51eac9ffe30500ddd8a54a89ef"
+      }
+    ]
+  },
+  "verification": {
+    "l03GateTests": { "passed": 8, "failed": 0 },
+    "existingL03SourceTests": { "passed": 7, "failed": 0 },
+    "existingNativeTest": { "passed": 1, "failed": 0 },
+    "manualReferenceTests": { "passed": 10, "failed": 0 },
+    "existingHttpRunnerContractTests": { "passed": 5, "failed": 0 },
+    "skipped": 0,
+    "cancelled": 0,
+    "auditExitCode": 0,
+    "requireHttpExitCode": 2,
+    "unsupportedMutationFlagExitCode": 1,
+    "diffCheckPassed": true
+  },
+  "openHttpGates": [
+    { "capability": "idea_def_group_common_dto", "preservedStatus": 200, "preservedResponseBytes": 0, "passed": false },
+    { "capability": "view_theme_setting_usr1014979662dto", "preservedStatus": 200, "nestedReturned": false, "passed": false },
+    { "capability": "mapped-personal-theme-missing-key", "preservedStatus": 500, "real404Accepted": false, "passed": false }
+  ],
+  "remaining": [
+    "Bind actual released provider/classes, complete models/configuration/mounts and startup/rollback inputs.",
+    "Replay normal owned UI/API persistence, nonempty nested DTO and empty/nonempty customer scoring with exact cleanup.",
+    "Verify current real 404 and 403 codes, role denials, zh-CN/English and desktop/mobile workflows."
+  ],
+  "HTTPGatePassed": false,
+  "HTTPExecuted": false,
+  "databaseExecuted": false,
+  "backendModified": false,
+  "providerGenerated": false,
+  "DockerExecuted": false,
+  "sharedRuntimeModified": false,
+  "deployed": false,
+  "fieldDeclarationsClosed": false,
+  "businessAcceptance": false,
+  "fullL03Acceptance": false,
+  "stageCommitPushExecuted": false,
+  "credentialsOrRawBusinessContentIncluded": false
+}
