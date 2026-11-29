@@ -2,9 +2,9 @@
 
 检查点：2026-11-29，Asia/Singapore。接续
 [失败与重试修复](B02-PERSON-SELECT-20261126.md)，本轮补齐真实维护源码到运行文件的
-可重复构建、四文件差异包及原生四格验收。共享 runtime 的两个生命周期竞态已在
-现有容器内以单文件、零重启热修复处理；通知投递仍未闭合，B02/L02 顶层保持
-未完整验收。
+可重复构建、四文件差异包及原生四格回放。后续审查纠正了自分配通知、recent
+副作用和错误日志降级的解释，详见[当前跟进](ALL25-FOLLOWUP-20261128.md)。
+四格回放不等于完整通知、物理副作用或生命周期验收；B02/L02 顶层保持未完整验收。
 
 ## 现有宿主窄发布与原生回归
 
@@ -28,18 +28,22 @@ inventory 漂移而在写入前拒绝，回执保留，没有插件写入。
 legacy/CSS 实际加载；readonly、nonmember、crossorg 写入拒绝及自有需求恢复/
 删除也执行。
 
-当前 native 回执仍为 **FAILED**，保留真实问题：
+历史 r10 native 回执为 **FAILED**，保留原始结果：
 
 ```text
 .artifacts/current-person-select-20261128-r10/.../person-select-evidence.private.json
 SHA-256 e1948850765e10a4423bcae360758910cb716f40eefc1f6fe0c6e402231d4fe5
 ```
 
-该旧回执的 recent 读取使用了会记录访问的默认数据集，且宿主有
-`srfactiveviewdata` 状态错误。后续改用模型声明的 `fetch_recent_access` 只读投影，
-并发布兼容的单文件 runtime 修复；新的四格回执全部通过业务、权限、清理和
-console/network 门，但目标负责人仍没有产生可按权威模板解析的 owned
-`idea_assignee` 消息。B02/L02 父项保持 PARTIAL。
+该旧回执的 recent 可见快照发生变化，且宿主有 `srfactiveviewdata` 状态错误。
+后续虽然改用模型声明的 `fetch_recent_access`，可见集合仍偶有变化；比较排除了
+recent，不能据此证明物理副作用不变。前批 `form` 热补丁将 error 降为 debug，
+不能把 console 门通过称为根因已解决。
+
+消息未出现的解释也已纠正：真实目标是操作者本人，权威模型抑制自分配通知，
+这不是投递失败的反例。新 runner 改为其他真实成员，严格检查模板/接收者/链接，
+补五表只读物理快照；新的真实回归受 UAA 登录 500 阻塞，尚未创建业务数据。
+B02/L02 父项保持 PARTIAL。
 
 新的私有四格回执位于 `.artifacts/current-person-select-20261129-r7/`：
 
@@ -56,11 +60,12 @@ en-mobile:  PASS-NATIVE-PERSON-SELECT-CELL
 `3eda8651f7cde795ff41c58d4582b496c6e676ad3ddea68d049791bc758dd1bb`；
 zh-desktop r6 回执保留在 `.artifacts/current-person-select-20261129-r6/`。
 四格均记录 `unexpectedConsoleErrors=[]`、`unexpectedFailedRequests=[]`，
-拒绝角色为 readonly/nonmember/crossorg，且 `sqlWriteCount=0` 的物理快照边界仍然
-保留。`assigneeNotification` 均为 `NO-OWNED-MESSAGE-OBSERVED`，所以不能关闭
-通知与完整 B02/L02 父项。
+拒绝角色为 readonly/nonmember/crossorg，但旧人员流程没有物理 SQL 快照，不能
+继承其他 B03 流程的快照证据。`assigneeNotification` 均为
+`NO-OWNED-MESSAGE-OBSERVED`；自分配抑制、日志降级和 recent 比较限制一起保留，
+所以不能关闭完整 B02/L02 父项。
 
-当前宿主 runtime 热修复回执：
+历史宿主 runtime 热补丁回执（活动版本的日志降级已由后续严格三资产发布替换）：
 
 ```text
 .artifacts/runtime-ctrlparam-hotfix-20261129-r1/report.private.json

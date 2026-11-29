@@ -1,0 +1,122 @@
+# 25 项多 Agent 跟进
+
+检查点：2026-11-28，America/Los_Angeles。接续
+[当前清单](REMAINING-25-CURRENT-20261126.md)，状态权威仍为
+[总表](ALL-TASKS-20261111.md)。本轮没有关闭父项，不能将以下子门通过换算成完成率。
+
+## 手册要求
+
+正常角色登录、真实业务流、拒绝无持久化副作用、双语与视口、当前服务字节以及
+自有数据清理分别验收。Development、API Reference、Data Model、Modeling IDE、
+通知与离线交付保持独立门槛。遵守现有 Docker 复用、不拉镜像、不创建或重启容器、
+不直接写业务 SQL 的边界。
+
+## 本地实现观察
+
+### 人员选择器和通知
+
+前批人员选择器四格的正常创建、搜索、故障 Retry、保存与新会话读回证据保留。
+但前批的两个解释需要纠正：
+
+- 实际选择的负责人等于操作者本人。权威 `assignee_onchange` 模型明确要求
+  `ASSIGNEE_ID != update_man` 才发送 `idea_assignee`；这不能作为通知实现失败的证据。
+- `recent` 可见集合仍会变化，旧比较显式排除了该集合；旧人员流程没有物理 SQL
+  快照，不能继承 B03 的 `sqlWriteCount=0` 快照证据。
+
+新 runner 排除操作者本人，固定源事件和模板、接收者与链接，要求恰好一条自有消息、
+接收者新正常会话读回及精确清理。可选的只读 SQL 使用真实五表全部 schema 列，
+对每个拒绝操作前后比较自有范围的行数和完整行哈希；不启用时该副作用门为
+`PARTIAL_VISIBLE_ONLY`。不再以响应本身的 event 作为期望值。
+
+三类负责人通知模板将 21 处 HTML 插值按上下文转义。模型字段、模板 ID、消息类型、
+钉钉/微信纯文本、任务链接等其他内容逐字节不变。工具的逆变换重建原始整文件，
+保留旧模板的负控。
+
+### 视图错误
+
+前批 `ctrlParam` 热补丁将 error 降为 debug，不能作为生命周期问题已经解决的证据。
+本轮恢复维护 runtime 的严格错误日志，并撤回自动给缺失视图状态补 `null` 的代码。
+已声明 `srfactiveviewdata=null` 的合法空态处理保留；缺失、继承属性和无效值仍拒绝。
+
+真正的 `form` 来源是 `create_idea_and_relation_customer` 的 AFTER 逻辑：
+弹窗完成后在原列表视图上执行 `create_and_relation_customer`，其未使用的 `form`
+参数被急切解析。权威应用模型和对应前端输出已只删除该无用声明。
+`node tools/sync-idea-create-logic.mjs --check|--write` 可重复同步该窄输出。
+真实旧 HTTP 模型与新 TS 模型执行后比较，差异严格只有此参数。
+
+三份静态根因修复已按独立精确计划发布到宿主和现有容器：需求模型、严格 null
+组件和恢复 error 日志的既有版本 runtime。六个写入的字节、各自权限及保留树核对
+通过；无恢复动作或传输错误，没有重启容器。两个 scope 的原 index/import map
+分别保持，不宣称宿主启动输入与当前容器整树等价。
+
+三个旧快捷发布工具现仅允许只读操作；旧默认调用、apply、rollback 在 Docker
+调用前拒绝。修正了权限八进制表示问题，并删除缺少可靠恢复约束的写入路径。
+原执行回执没有改写。新的发布回执仅证明这三份文件生效，正常业务仍待登录恢复后验收。
+
+### M02
+
+新 `PSDevCenter.FetchDefault` 路由仍需中心范围保护。当前 provider 的默认 search
+管理器没有该保护，不能仅刷新新 ModelAPI。候选使用现有的实体专用原生插件 tag，
+追加可信中心 EQ 条件，并保留调用者 OR 条件及原 record 权限。该窄插件及其唯一
+注册已落实到权威模型源码，防止未来只加载新路由却没有守卫；当前 registry 未刷新，
+没有把挂载源码字节称为当前 HTTP 授权已生效。
+见 [原生刷新审查](../m02-native-refresh-review.md)。
+
+## 当前版本验收证据
+
+| 范围 | 实际执行结果 | 不能外推的范围 |
+| --- | --- | --- |
+| L03 文档发布 | 宿主 1、现有容器 9 个文档文件精确发布，10 个写入和 HTTP 哈希验证通过；未改 index/runtime/plugin | 真实业务 API、mapper 与角色矩阵 |
+| L03 浏览器 | 中文/English × 桌面/手机 4/4；两个开放 DTO 均通过真实搜索、锚点、渲染 JSON Schema 与未声明字段说明；错误 Retry 通过 | 认证后 Development 宿主操作与序列化 |
+| 通知模板 | 原生 `SysMsgTemplRuntime`/FreeMarker 渲染 6 组通过；原模板 3 个负控失败 | 当前内存模板与完整通知投递 |
+| 无用 form | 实际 runtime 参数解析和两种客户输入脚本执行通过；真正缺少必需 controller 的对照仍记录 error | 认证后新建、关联客户与完整列表生命周期 |
+| 严格 null 与 form | 两次隔离完整构建的 874 文件逐字节一致，含声明和样式；实际 bundle 正负控与 SystemJS 契约通过；三资产已发布，登录页双语桌面/手机 4/4 实际加载严格 runtime 哈希 | 认证、新建需求后的真实生命周期与通知 |
+| M02 | 维护类与候选权限探针各 21/21；旧 provider 有 13 个预期负控失败；原生插件工厂私有构造与公开守卫入口 5/5 | 真实账号、共享 registry、HTTP 和五实体 CRUD |
+
+L03 发布计划：
+`.artifacts/api-documentation-install-prepare-20261129-l03-r1/prepared.private.json`，
+SHA-256 `e876b2e80bfa12444955b32a2938fe15633258228dbb2f86ebe19c7fc411c75d`。
+实际 apply 回执 SHA-256
+`6108077a585747f9ed4a1c36fe42e799699b2c1b2a5c2f872cf7fa3c6790189b`。
+双语/视口及开放 DTO 浏览器回执位于
+`.artifacts/host-api-documentation-20261129-l03-r2/report.private.json`，
+SHA-256 `ddc6086ebce4ee2d77b9341912b0af61ff126d92d53d514c2094860258c01c07`。
+文档 manifest 声明两个开放 DTO、5,373 个具名字段、7,829 个已解析方法引用，
+方法及嵌套未解析引用均为 0；字段类型/可空性/校验规则没有猜补。
+
+最终定向 scripts 组合 88/88、人员验收器契约 15/15、面板/导航相关单测 17/17、
+需求模型生成与实际参数/脚本回归 2/2 通过。计数分别对应各自范围，不相加为父项
+完成数；未运行可能启动服务的 scripts 全量测试或认证后的新通知业务回归。
+
+模板当前源码检查：
+`.artifacts/idea-assignee-template-source-check-20261129-r1/report.private.json`，
+SHA-256 `ef72aaec2d8c6c19ca1f985fdd8f79df21ad3389164dfb3f4d1920c7a780c42b`。
+严格 null 候选：
+`.artifacts/plm-vue3-util-strict-null-20261129-r4/report.private.json`，
+SHA-256 `88452085ec37b936c7a79274ac2977407988723b4b5577e7dfc689d904003d4b`。
+
+三资产实际发布：
+`.artifacts/plm-idea-create-runtime-install-apply-20261129-r1/report.private.json`，
+SHA-256 `26176ff7cb8c0ca6b7835e3e831524926580c083abf696f6de68977fd1737185`。
+其后只访问真实登录页、不提交凭据的四格启动回执：
+`.artifacts/plm-root-fix-login-20261129-r1/report.private.json`，
+SHA-256 `bdb8a0f450e7be38b60ab8e95993bebc3d2ee2b91f13953860a6ebd8cd22728f`。
+状态为 `PASS-FOUR-CELL-BOOTSTRAP-NOT-AUTHENTICATED`，不称正常登录成功。
+
+## 待决策/阻塞
+
+新的非自分配通知回归在首个正常 UI 登录遇到 `/v7/login` HTTP 500，
+`NO-CREATE-ATTEMPT`，没有生成测试业务数据。UAA 日志显示 Redis 旧地址连接失败；
+单次 DNS/PING 成功不足以证明所有地址有效。已在外项目 Redis 实际启动时捕获其
+旧地址和重复 `redis` 别名，未操作该项目。现有 aibiz Redis 的唯一短 DNS 名可从
+UAA 精确解析和 PING。没有叠加运行、重启或改共享网络。无受支持且已验证的连接
+刷新入口，见 [Redis 只读审查](../uaa-redis-reconnect-review.md)。
+仅 UAA 专属配置及同一个 UAA 容器的受控重启方案已具体准备，含日志 tmpfs 权限
+恢复和失败停止条件；仍受本轮不重启约束限制，见
+[待授权恢复计划](../uaa-redis-reconnect-recovery-plan.md)。
+
+待合法恢复登录后，需要按新 manifest 绑定已发布的严格 runtime/需求模型，再重跑非自分配通知、
+只读物理副作用快照、模板渲染及四格；不得复用旧降低错误等级的回执关单。
+M02 还需保护后的原生部署、真实开发者授权与 HTTP 权限矩阵。
+其余 25 项的门槛继续见当前清单；MQTT、原生市场、干净主机重建、整栈恢复
+没有由本轮文档或私有框架探针代替。

@@ -5,6 +5,11 @@
 PARTIAL 16、ACTIVE 3、OPEN 4、BLOCKED 2。以下逐项记录实现入口和剩余门槛，
 不把子步骤、测试数量或源码恢复当作父项完成。
 
+2026-11-28 的新证据和前批解释纠正见
+[多 Agent 跟进](ALL25-FOLLOWUP-20261128.md)：L03 新文档已发布并通过双语四格；
+通知自分配目标、HTML 转义和无用 form 声明已修维护源，新业务回归被 UAA/Redis
+连接阻塞。父项状态没有由这些子证据自动改变。
+
 ## 手册要求
 
 业务范围沿用三个[领域指南](manual/README.md)；Development、API Reference、
@@ -121,12 +126,12 @@ L03 开放 DTO 文档实现已提交并完成 104 项 generator/authority/search
 | A03 | BLOCKED | 完成实际 Servlet 部署、剩余后台调用方、外部/手工事务与后续任务生命周期；保留真实 Spring/JDBC/H2 suspend/resume 和错误处理子范围。 |
 | A04 | PARTIAL | 现有原生非人 client 授权、自然过期、续发、撤销和清理之外，补 Cloud 下游、最小服务 scope、密钥轮换及多节点。 |
 | B01 | PARTIAL | 修真实 Wiki 入口及最小访客读权限，禁止整个通用 ServiceAPI 匿名化；补密码/撤销/过期/子集/附件，再补项目、测试、知识的全角色流程。 |
-| B02 | PARTIAL | 人员选择器 434 已绑定实际三处插件字节；中文/英文、桌面/手机四格真实业务、拒绝、清理和 console/network 门均通过。通知没有产生可按权威模板解析的 owned `idea_assignee` 消息，73 插件完整矩阵和父项通知闭合仍开放。 |
+| B02 | PARTIAL | 人员选择器旧四格保留业务保存/读回证据；目标为操作者本人，未通知符合模型，旧 recent 比较排除了变化集合且 form 错误降为 debug。新非自分配通知、物理快照和真正的 form 根因修复已实现，业务复跑待 UAA 恢复；73 插件完整矩阵仍开放。 |
 | B03 | PARTIAL | 已完成新构建、新发布、新原生四格和六角色需求对象读写/拒绝、只读物理副作用快照；仍缺受限组织管理员与 Modeling IDE/Data Model 独立能力，故父项未关。 |
 | B04 | PARTIAL | Data Model 与 Modeling IDE 各自正常账号原生 CRUD、宿主集成、独立 IDE 实时日志及恢复；PLM MQTT 通过不能替代 IDE。 |
 | L01 | PARTIAL | 将已提交词条绑定实际运行版本，继续业务模型、弹窗、空态、格式化输出及完整语言名册；3209 个工作树候选不是验收完成率。 |
 | L02 | PARTIAL | 补其余插件、错误、导出和嵌入 IDE 的双语；人员错误/重试与动态码表候选需实际发布后原生验收。 |
-| L03 | PARTIAL | 两个精确动态 DTO 已有源码锁定的 open object 文档契约，字段/nullable/校验仍未声明；需实际部署、mapper/序列化、API 和角色读回，再决定是否补具名模型字段。 |
+| L03 | PARTIAL | 两个精确动态 DTO 的 open object 文档已实际发布，双语桌面/手机搜索、锚点、JSON Schema 和未声明字段说明 4/4 通过；字段/nullable/校验不猜补。mapper/序列化、真实 API 与角色读回仍待验收。 |
 | D01 | PARTIAL | 补其余最低 12 组件范围的完整源码构建，以及第三方依赖、编译器和工具链的递归来源与重建。 |
 | D02 | PARTIAL | 把全范围源码、生成输入、构建产物、镜像/挂载和实际 HTTP 连起来；窄 runtime/文档/provider 发布只覆盖明确文件。 |
 | D03 | PARTIAL | 闭合未挂载源码、缓存、动态配置、构建等价及服务输入；继续拒绝实际 Mounts 内容漂移，数组排序变化单独归一化。 |
