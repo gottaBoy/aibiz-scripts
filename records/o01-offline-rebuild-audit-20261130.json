@@ -1,0 +1,673 @@
+{
+  "contract": "o01-offline-rebuild-audit-v1",
+  "generatedAt": "2026-11-29T23:30:07.037Z",
+  "scope": "read-only-clean-host-toolchain-and-twelve-component-offline-reconstruction-gate",
+  "authorities": {
+    "source": {
+      "status": "proved",
+      "role": "source",
+      "path": ".artifacts/delivery-closeout-20261129-current-byte/report.private.json",
+      "bytes": 162161736,
+      "sha256": "692601c7d544ee816224f7a14ef43638c8ec4ec19d30927e39a06169bb399959"
+    },
+    "build": {
+      "status": "proved",
+      "role": "build",
+      "path": "scripts/records/d02-current-byte-binding-audit-20261130.json",
+      "bytes": 48177,
+      "sha256": "c8a82b5b9951899ee4547cb2a8b761761819384df2d1ffad02663a92a7237e4c"
+    },
+    "imageLock": {
+      "status": "proved",
+      "role": "image-lock",
+      "path": "scripts/records/aibiz-runtime-images-20261113.compose.json",
+      "bytes": 1834,
+      "sha256": "107fab3d0b09cc83a4b01266e5ab37ca1e2e49cd33611e271475fc7f0081f8ac"
+    },
+    "imageRetention": {
+      "status": "proved",
+      "role": "image-retention",
+      "path": "scripts/records/aibiz-image-retention-20261113.json",
+      "bytes": 3608,
+      "sha256": "1fbdfae741005285522557aa9b14cee3e397174b6b6b79e624218067c28f5798"
+    }
+  },
+  "components": [
+    {
+      "component": "uaa-standalone",
+      "status": "contradictory",
+      "stages": {
+        "source": {
+          "status": "proved",
+          "reason": "current-source-inventory-observed",
+          "component": "uaa-standalone",
+          "repository": "maintained-reconstructed-source-no-Git-revision",
+          "sourcePath": "standalone-uaa",
+          "revision": null,
+          "tree": null,
+          "dirty": null,
+          "inputFingerprint": "0193ffcc91abdc899d2ee909fc0d303d330402fe859a89ed8ccdfeb9d9514cff",
+          "files": 3209,
+          "bytes": 50747513
+        },
+        "build": {
+          "status": "contradictory",
+          "reason": "receipt-source-fingerprint-differs-from-current-source",
+          "component": "uaa-standalone",
+          "receiptStatus": "contradictory"
+        },
+        "image": {
+          "status": "missing",
+          "reason": "retained-image-id-cannot-prove-current-source-build",
+          "component": "uaa-standalone",
+          "receiptStatus": "missing"
+        },
+        "mount": {
+          "status": "missing",
+          "reason": "no-current-bind-observation-for-component",
+          "component": "uaa-standalone",
+          "receiptStatus": "missing"
+        },
+        "http": {
+          "status": "missing",
+          "reason": "no-current-served-http-receipt",
+          "component": "uaa-standalone",
+          "receiptStatus": "missing"
+        }
+      },
+      "offlineAccepted": false
+    },
+    {
+      "component": "task",
+      "status": "missing",
+      "stages": {
+        "source": {
+          "status": "missing",
+          "reason": "current-source-inventory-is-incomplete",
+          "component": "task",
+          "files": 34157,
+          "unreadableInputs": 16150,
+          "missingTrackedFiles": 0
+        },
+        "build": {
+          "status": "missing",
+          "reason": "historical-receipt-is-not-current-build-binding",
+          "component": "task",
+          "receiptStatus": "missing"
+        },
+        "image": {
+          "status": "missing",
+          "reason": "retained-image-id-cannot-prove-current-source-build",
+          "component": "task",
+          "receiptStatus": "missing"
+        },
+        "mount": {
+          "status": "missing",
+          "reason": "mount-observation-cannot-close-before-current-build",
+          "component": "task",
+          "receiptStatus": "missing"
+        },
+        "http": {
+          "status": "missing",
+          "reason": "no-current-served-http-receipt",
+          "component": "task",
+          "receiptStatus": "missing"
+        }
+      },
+      "offlineAccepted": false
+    },
+    {
+      "component": "modeling-backend",
+      "status": "contradictory",
+      "stages": {
+        "source": {
+          "status": "proved",
+          "reason": "current-source-inventory-observed",
+          "component": "modeling-backend",
+          "repository": "ibiz-service-hub",
+          "sourcePath": "ibiz-service-hub",
+          "revision": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+          "tree": "70b300e486638e1f71ceba39c6274deda5a85e53",
+          "dirty": true,
+          "inputFingerprint": "d1bdd7bf6ccdea9b60ea2b9bb3ca5cc558c6d236f8830feed6e3d85e3e975b45",
+          "files": 18132,
+          "bytes": 146328674
+        },
+        "build": {
+          "status": "contradictory",
+          "reason": "receipt-source-commit-differs-from-current-source",
+          "component": "modeling-backend",
+          "receiptStatus": "contradictory"
+        },
+        "image": {
+          "status": "missing",
+          "reason": "retained-image-id-cannot-prove-current-source-build",
+          "component": "modeling-backend",
+          "receiptStatus": "missing"
+        },
+        "mount": {
+          "status": "missing",
+          "reason": "mount-observation-cannot-close-before-current-build",
+          "component": "modeling-backend",
+          "receiptStatus": "missing"
+        },
+        "http": {
+          "status": "missing",
+          "reason": "no-current-served-http-receipt",
+          "component": "modeling-backend",
+          "receiptStatus": "missing"
+        }
+      },
+      "offlineAccepted": false
+    },
+    {
+      "component": "plm-backend",
+      "status": "missing",
+      "stages": {
+        "source": {
+          "status": "proved",
+          "reason": "current-source-inventory-observed",
+          "component": "plm-backend",
+          "repository": "plm/backend",
+          "sourcePath": "plm/backend",
+          "revision": "8f8a82dc6b8f94033d6128d60856fa64b7f91e34",
+          "tree": "f8483047be70be70d56c1cd8ddadf129210cdcb8",
+          "dirty": true,
+          "inputFingerprint": "6d36a28c46a87e70c42f145f741ecb3d5c3931dbf0b5bb10114b27a5cb520e06",
+          "files": 1441,
+          "bytes": 7047402
+        },
+        "build": {
+          "status": "missing",
+          "reason": "no-retained-build-receipt",
+          "component": "plm-backend",
+          "receiptStatus": "missing"
+        },
+        "image": {
+          "status": "missing",
+          "reason": "retained-image-id-cannot-prove-current-source-build",
+          "component": "plm-backend",
+          "receiptStatus": "missing"
+        },
+        "mount": {
+          "status": "missing",
+          "reason": "mount-observation-cannot-close-before-current-build",
+          "component": "plm-backend",
+          "receiptStatus": "missing"
+        },
+        "http": {
+          "status": "missing",
+          "reason": "no-current-served-http-receipt",
+          "component": "plm-backend",
+          "receiptStatus": "missing"
+        }
+      },
+      "offlineAccepted": false
+    },
+    {
+      "component": "allinone",
+      "status": "contradictory",
+      "stages": {
+        "source": {
+          "status": "proved",
+          "reason": "current-source-inventory-observed",
+          "component": "allinone",
+          "repository": "ibiz-service-hub",
+          "sourcePath": "ibiz-service-hub/ibiz-ebsx-runtime",
+          "revision": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+          "tree": "70b300e486638e1f71ceba39c6274deda5a85e53",
+          "dirty": false,
+          "inputFingerprint": "2a4aef06a51ae0fc775b36ffc8433cf01b59bc6734767392be79318eae69f128",
+          "files": 258,
+          "bytes": 1090736
+        },
+        "build": {
+          "status": "contradictory",
+          "reason": "receipt-source-commit-differs-from-current-source",
+          "component": "allinone",
+          "receiptStatus": "contradictory"
+        },
+        "image": {
+          "status": "missing",
+          "reason": "retained-image-id-cannot-prove-current-source-build",
+          "component": "allinone",
+          "receiptStatus": "missing"
+        },
+        "mount": {
+          "status": "missing",
+          "reason": "mount-observation-cannot-close-before-current-build",
+          "component": "allinone",
+          "receiptStatus": "missing"
+        },
+        "http": {
+          "status": "missing",
+          "reason": "no-current-served-http-receipt",
+          "component": "allinone",
+          "receiptStatus": "missing"
+        }
+      },
+      "offlineAccepted": false
+    },
+    {
+      "component": "gateway",
+      "status": "contradictory",
+      "stages": {
+        "source": {
+          "status": "proved",
+          "reason": "current-source-inventory-observed",
+          "component": "gateway",
+          "repository": "ibiz-service-hub",
+          "sourcePath": "ibiz-service-hub/ibiz-ebsx-gateway",
+          "revision": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+          "tree": "70b300e486638e1f71ceba39c6274deda5a85e53",
+          "dirty": false,
+          "inputFingerprint": "62d23b1df4dc0bed176b13e56fb438982286d506ea85986ab806feed914d91f0",
+          "files": 6,
+          "bytes": 8048
+        },
+        "build": {
+          "status": "contradictory",
+          "reason": "receipt-source-commit-differs-from-current-source",
+          "component": "gateway",
+          "receiptStatus": "contradictory"
+        },
+        "image": {
+          "status": "missing",
+          "reason": "retained-image-id-cannot-prove-current-source-build",
+          "component": "gateway",
+          "receiptStatus": "missing"
+        },
+        "mount": {
+          "status": "missing",
+          "reason": "no-current-bind-observation-for-component",
+          "component": "gateway",
+          "receiptStatus": "missing"
+        },
+        "http": {
+          "status": "missing",
+          "reason": "no-current-served-http-receipt",
+          "component": "gateway",
+          "receiptStatus": "missing"
+        }
+      },
+      "offlineAccepted": false
+    },
+    {
+      "component": "plm-frontend",
+      "status": "missing",
+      "stages": {
+        "source": {
+          "status": "missing",
+          "reason": "current-source-inventory-is-incomplete",
+          "component": "plm-frontend",
+          "files": 19610,
+          "unreadableInputs": 6625,
+          "missingTrackedFiles": 0
+        },
+        "build": {
+          "status": "missing",
+          "reason": "historical-receipt-is-not-current-build-binding",
+          "component": "plm-frontend",
+          "receiptStatus": "missing"
+        },
+        "image": {
+          "status": "missing",
+          "reason": "retained-image-id-cannot-prove-current-source-build",
+          "component": "plm-frontend",
+          "receiptStatus": "missing"
+        },
+        "mount": {
+          "status": "missing",
+          "reason": "mount-measurement-missing-or-budgeted",
+          "component": "plm-frontend",
+          "receiptStatus": "missing"
+        },
+        "http": {
+          "status": "missing",
+          "reason": "empty-http-observation-is-not-current-proof",
+          "component": "plm-frontend",
+          "receiptStatus": "missing"
+        }
+      },
+      "offlineAccepted": false
+    },
+    {
+      "component": "modeling-frontend",
+      "status": "missing",
+      "stages": {
+        "source": {
+          "status": "proved",
+          "reason": "current-source-inventory-observed",
+          "component": "modeling-frontend",
+          "repository": "modelingweb",
+          "sourcePath": "modelingweb/app",
+          "revision": "0c2a4f7fd9aa4c5cb3f62064b193308c18d24bfd",
+          "tree": "f170150d9b0c5b9a728c4812077ae7a715698b35",
+          "dirty": true,
+          "inputFingerprint": "cbf0c09b14a284dda0a19b43f6d06bd1852707db37d858b3d6a715b21dc8e128",
+          "files": 4912,
+          "bytes": 97632275
+        },
+        "build": {
+          "status": "missing",
+          "reason": "no-retained-build-receipt",
+          "component": "modeling-frontend",
+          "receiptStatus": "missing"
+        },
+        "image": {
+          "status": "missing",
+          "reason": "retained-image-id-cannot-prove-current-source-build",
+          "component": "modeling-frontend",
+          "receiptStatus": "missing"
+        },
+        "mount": {
+          "status": "missing",
+          "reason": "mount-observation-cannot-close-before-current-build",
+          "component": "modeling-frontend",
+          "receiptStatus": "missing"
+        },
+        "http": {
+          "status": "missing",
+          "reason": "no-current-served-http-receipt",
+          "component": "modeling-frontend",
+          "receiptStatus": "missing"
+        }
+      },
+      "offlineAccepted": false
+    },
+    {
+      "component": "app-framework",
+      "status": "missing",
+      "stages": {
+        "source": {
+          "status": "missing",
+          "reason": "current-source-inventory-is-incomplete",
+          "component": "app-framework",
+          "files": 15851,
+          "unreadableInputs": 25029,
+          "missingTrackedFiles": 0
+        },
+        "build": {
+          "status": "missing",
+          "reason": "historical-receipt-is-not-current-build-binding",
+          "component": "app-framework",
+          "receiptStatus": "missing"
+        },
+        "image": {
+          "status": "missing",
+          "reason": "retained-image-id-cannot-prove-current-source-build",
+          "component": "app-framework",
+          "receiptStatus": "missing"
+        },
+        "mount": {
+          "status": "missing",
+          "reason": "no-current-bind-observation-for-component",
+          "component": "app-framework",
+          "receiptStatus": "missing"
+        },
+        "http": {
+          "status": "missing",
+          "reason": "no-current-served-http-receipt",
+          "component": "app-framework",
+          "receiptStatus": "missing"
+        }
+      },
+      "offlineAccepted": false
+    },
+    {
+      "component": "modeling-plugins",
+      "status": "contradictory",
+      "stages": {
+        "source": {
+          "status": "proved",
+          "reason": "current-source-inventory-observed",
+          "component": "modeling-plugins",
+          "repository": "modelingweb",
+          "sourcePath": "modelingweb/local-plugins",
+          "revision": "0c2a4f7fd9aa4c5cb3f62064b193308c18d24bfd",
+          "tree": "f170150d9b0c5b9a728c4812077ae7a715698b35",
+          "dirty": true,
+          "inputFingerprint": "cc18076df712487cea9af64612a223a928f6f45cdde2f2cbc0c2af29a05503bb",
+          "files": 142,
+          "bytes": 873235
+        },
+        "build": {
+          "status": "missing",
+          "reason": "no-retained-build-receipt",
+          "component": "modeling-plugins",
+          "receiptStatus": "missing"
+        },
+        "image": {
+          "status": "missing",
+          "reason": "retained-image-id-cannot-prove-current-source-build",
+          "component": "modeling-plugins",
+          "receiptStatus": "missing"
+        },
+        "mount": {
+          "status": "contradictory",
+          "reason": "mount-points-at-retained-migration-artifact-not-current-local-plugin-source",
+          "component": "modeling-plugins",
+          "receiptStatus": "contradictory"
+        },
+        "http": {
+          "status": "missing",
+          "reason": "no-current-served-http-receipt",
+          "component": "modeling-plugins",
+          "receiptStatus": "missing"
+        }
+      },
+      "offlineAccepted": false
+    },
+    {
+      "component": "runtime-model",
+      "status": "contradictory",
+      "stages": {
+        "source": {
+          "status": "proved",
+          "reason": "current-source-inventory-observed",
+          "component": "runtime-model",
+          "repository": "modelingweb",
+          "sourcePath": "modelingweb/local-plugins/runtime-model-next",
+          "revision": "0c2a4f7fd9aa4c5cb3f62064b193308c18d24bfd",
+          "tree": "f170150d9b0c5b9a728c4812077ae7a715698b35",
+          "dirty": true,
+          "inputFingerprint": "23faa93a314b5b534a4992d7840bdc50314849b706fdda0ecece6dcce9da996b",
+          "files": 24,
+          "bytes": 70457
+        },
+        "build": {
+          "status": "contradictory",
+          "reason": "receipt-source-fingerprint-differs-from-current-source",
+          "component": "runtime-model",
+          "receiptStatus": "contradictory"
+        },
+        "image": {
+          "status": "missing",
+          "reason": "retained-image-id-cannot-prove-current-source-build",
+          "component": "runtime-model",
+          "receiptStatus": "missing"
+        },
+        "mount": {
+          "status": "contradictory",
+          "reason": "mount-points-at-retained-migration-artifact-not-current-local-plugin-source",
+          "component": "runtime-model",
+          "receiptStatus": "contradictory"
+        },
+        "http": {
+          "status": "missing",
+          "reason": "empty-http-observation-is-not-current-proof",
+          "component": "runtime-model",
+          "receiptStatus": "missing"
+        }
+      },
+      "offlineAccepted": false
+    },
+    {
+      "component": "native-cli",
+      "status": "missing",
+      "stages": {
+        "source": {
+          "status": "proved",
+          "reason": "current-source-inventory-observed",
+          "component": "native-cli",
+          "repository": "pinned-public-source-materialization",
+          "sourcePath": ".artifacts/native-cli-source-build/build-2b86c020-aa9a-4c8c-9245-a8620bff240d/source",
+          "revision": "2277d0680777d5d147d912fecab779a6747807eb",
+          "tree": "05e1c337cac5dacce68b7a9db704b35fc3cbff87",
+          "dirty": null,
+          "inputFingerprint": "335daecad0a6f2f3c6999fc0019db627ee581596daf9afa0757cd6ee06b81daa",
+          "files": 445,
+          "bytes": 1053671
+        },
+        "build": {
+          "status": "missing",
+          "reason": "independent-readback-is-retained-history-not-current-build-proof",
+          "component": "native-cli",
+          "receiptStatus": "missing"
+        },
+        "image": {
+          "status": "missing",
+          "reason": "no-current-runtime-service-observation",
+          "component": "native-cli",
+          "receiptStatus": "missing"
+        },
+        "mount": {
+          "status": "missing",
+          "reason": "no-current-bind-observation-for-component",
+          "component": "native-cli",
+          "receiptStatus": "missing"
+        },
+        "http": {
+          "status": "missing",
+          "reason": "no-current-served-http-receipt",
+          "component": "native-cli",
+          "receiptStatus": "missing"
+        }
+      },
+      "offlineAccepted": false
+    }
+  ],
+  "gates": {
+    "cleanHost": {
+      "status": "missing",
+      "reason": "clean-host-receipt-is-missing-or-incomplete",
+      "authority": {
+        "status": "missing",
+        "role": "clean-host",
+        "path": ".artifacts/o01-clean-host-rebuild-20261130/report.json",
+        "errorCode": "ENOENT"
+      }
+    },
+    "toolchain": {
+      "status": "missing",
+      "reason": "pinned-toolchain-or-recursive-source-closure-is-unavailable",
+      "authority": {
+        "status": "missing",
+        "role": "toolchain",
+        "path": ".artifacts/o01-clean-host-rebuild-20261130/toolchain.json",
+        "errorCode": "ENOENT"
+      }
+    },
+    "dependencies": {
+      "status": "contradictory",
+      "reason": "cached-dependencies-or-nonrecursive-ledger-cannot-prove-offline-closure",
+      "authority": {
+        "status": "proved",
+        "role": "source",
+        "path": ".artifacts/delivery-closeout-20261129-current-byte/report.private.json",
+        "bytes": 162161736,
+        "sha256": "692601c7d544ee816224f7a14ef43638c8ec4ec19d30927e39a06169bb399959"
+      },
+      "cachedDependencies": 0,
+      "recursiveDependencyClosure": false
+    },
+    "images": {
+      "status": "contradictory",
+      "reason": "historical-image-lock-cannot-prove-clean-host-rebuild",
+      "services": 12,
+      "retainedImages": 18,
+      "imageLock": {
+        "status": "proved",
+        "role": "image-lock",
+        "path": "scripts/records/aibiz-runtime-images-20261113.compose.json",
+        "bytes": 1834,
+        "sha256": "107fab3d0b09cc83a4b01266e5ab37ca1e2e49cd33611e271475fc7f0081f8ac"
+      },
+      "imageRetention": {
+        "status": "proved",
+        "role": "image-retention",
+        "path": "scripts/records/aibiz-image-retention-20261113.json",
+        "bytes": 3608,
+        "sha256": "1fbdfae741005285522557aa9b14cee3e397174b6b6b79e624218067c28f5798"
+      },
+      "acceptedRelease": false
+    },
+    "offlineReplay": {
+      "status": "missing",
+      "reason": "offline-replay-receipt-is-missing-or-incomplete",
+      "authority": {
+        "status": "missing",
+        "role": "offline-replay",
+        "path": ".artifacts/o01-clean-host-rebuild-20261130/offline-replay.json",
+        "errorCode": "ENOENT"
+      }
+    },
+    "components": {
+      "status": "contradictory",
+      "required": 12,
+      "observed": 0,
+      "stageCounts": {
+        "source": {
+          "proved": 9,
+          "missing": 3,
+          "contradictory": 0
+        },
+        "build": {
+          "proved": 0,
+          "missing": 7,
+          "contradictory": 5
+        },
+        "image": {
+          "proved": 0,
+          "missing": 12,
+          "contradictory": 0
+        },
+        "mount": {
+          "proved": 0,
+          "missing": 10,
+          "contradictory": 2
+        },
+        "http": {
+          "proved": 0,
+          "missing": 12,
+          "contradictory": 0
+        }
+      }
+    },
+    "O01": {
+      "status": "blocked",
+      "acceptedRelease": false,
+      "cleanHost": "missing",
+      "toolchain": "missing",
+      "dependencies": "contradictory",
+      "images": "contradictory",
+      "offlineReplay": "missing",
+      "components": "contradictory",
+      "missing": [
+        "clean-host-with-no-preinstalled-dependency-proof",
+        "recursive-pinned-toolchain-source-replay",
+        "recursive-offline-dependency-source-closure",
+        "new-image-provenance-bound-to-offline-build",
+        "offline-startup-readiness-served-byte-and-smoke-replay",
+        "all-twelve-component-source-build-image-mount-http-chain"
+      ]
+    }
+  },
+  "acceptedRelease": false,
+  "fullOfflineReconstruction": false,
+  "cacheDependenciesAccepted": false,
+  "coreOnlyCompilationAccepted": false,
+  "historicalImageLockAccepted": false,
+  "dockerMutations": false,
+  "dependencyDownloads": false
+}

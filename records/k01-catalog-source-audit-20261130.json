@@ -1,0 +1,1731 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-29T23:34:00.188Z",
+  "hostUtcOffsetMinutes": 480,
+  "scriptsGitHead": "cac1562a95e736c142a48578a1ea2f01125f071d",
+  "files": [
+    {
+      "path": "scripts/k01-catalog-source-audit.mjs",
+      "sha256": "bf715da37019e713b2bcbb2d8829c63b2b9a1262707c58e761aaca31fdd43316"
+    },
+    {
+      "path": "scripts/tests/k01-catalog-source-audit.test.mjs",
+      "sha256": "74a3473ca0887f1f14eb83aa01f6dca1a8244a6e7492187bb02606a579b43d77"
+    },
+    {
+      "path": "scripts/docs/K01-CATALOG-SOURCE-AUDIT-20261130.md",
+      "sha256": "e258d4613cf3e22d0489482f0b6ad6fc02b92e656dda76bec77ede2b31cbba1b"
+    }
+  ],
+  "auditSha256": "46f40f32a44531f5c93b5ecf3444b8320ce196a9b10833c2278eaa24f71123a7",
+  "verification": {
+    "command": "node --test scripts/tests/k01-catalog-source-audit.test.mjs scripts/tests/close-owned-marketplace-sources.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+    "newK01Tests": 6,
+    "existingK01Tests": 6,
+    "manualReferenceTests": 10,
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0,
+    "syntaxCheckPassed": true,
+    "gitDiffCheckPassed": true,
+    "auditCliExitCode": 2
+  },
+  "audit": {
+    "contract": "k01-catalog-source-readonly-audit-v1",
+    "schemaVersion": 1,
+    "observedAt": "2026-11-29T23:34:00.174Z",
+    "status": "PARTIAL-K01-CLOSURE-BLOCKED",
+    "scope": "current-checkout-metadata-selected-source-license-and-resource-bytes-not-complete-source-scan",
+    "implementationInputs": [
+      {
+        "path": "scripts/k01-catalog-source-audit.mjs",
+        "bytes": 21908,
+        "sha256": "bf715da37019e713b2bcbb2d8829c63b2b9a1262707c58e761aaca31fdd43316"
+      },
+      {
+        "path": "scripts/native-candidate-files.mjs",
+        "bytes": 8816,
+        "sha256": "87f8459409844bda2c0e049efaf565836fd695c65413c1aee85690a94225aada"
+      },
+      {
+        "path": "scripts/harness-plugin-audit.mjs",
+        "bytes": 14483,
+        "sha256": "6e6a261af07ad701979c00ba93a1933eaaf14cce3c7981f060bb9181aca8df85"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "scripts/docs/MARKETPLACE-SOURCE-INVENTORY-20261103.json",
+        "bytes": 13075,
+        "sha256": "7226ad276eef2f78ee8a984826dfc5ddff9665ab4b461551c7d64ed85b77f4b0"
+      },
+      {
+        "path": ".artifacts/plm-english-expansion-2026-11-03T11-47-28.603Z/marketplace-catalog.json",
+        "bytes": 24763,
+        "sha256": "4d6262ef7c50b5f908f85ecf5e08c514ed0dea6e0341bcc50c8b0f7ca4fb7316"
+      },
+      {
+        "path": "modelingweb/app/src/modeling-plugins/catalog.json",
+        "bytes": 2816,
+        "sha256": "9780115bd083c738fdd611c2797d993f4b1ea34bc4cb6ba06e1d40553248b1cf"
+      },
+      {
+        "path": "modelingweb/app/package.json",
+        "bytes": 6810,
+        "sha256": "25c019cf48c1694ba43c6cae7fba847e58b6cab3a254d690c9ddce2b9bbc89e7"
+      }
+    ],
+    "recoveryReceipt": {
+      "path": ".artifacts/k01-marketplace-source-20261126-r2/report.private.json",
+      "bytes": 1023927,
+      "sha256": "a58d2bfb66711dca4b8689147d73c6c098d541a46daf7ff48ed5500139360332"
+    },
+    "resourceReceipts": {
+      "status": "observed",
+      "catalogId": "EXTENSION.ibizmodeling.modelperspectivetool",
+      "sourceRevision": "d0ef3450691bf8833b51c40bd97001bd2e8aff6e",
+      "versions": [
+        {
+          "version": "1.0.0.0-local.1",
+          "sourceRevision": "d0ef3450691bf8833b51c40bd97001bd2e8aff6e",
+          "manifestSha256": "e7173b600758e1428e9843627c32074db5cabd50a4d7010fab202b2d94164e62",
+          "declaredFiles": 2317,
+          "licenseAndIconBytesRevalidated": 2,
+          "completePayloadRevalidatedThisAudit": false,
+          "nativeInstalledRevision": null,
+          "hostFrontendClosure": false,
+          "dependencyAndLicenseClosure": false
+        },
+        {
+          "version": "1.0.0.0-local.2",
+          "sourceRevision": "d0ef3450691bf8833b51c40bd97001bd2e8aff6e",
+          "manifestSha256": "fc780895f45c7cad50c08932e33c7319a8af787013efcacd9e10ea4973aa6bca",
+          "declaredFiles": 2317,
+          "licenseAndIconBytesRevalidated": 2,
+          "completePayloadRevalidatedThisAudit": false,
+          "nativeInstalledRevision": null,
+          "hostFrontendClosure": false,
+          "dependencyAndLicenseClosure": false
+        }
+      ],
+      "inputs": [
+        {
+          "path": "scripts/records/aibiz-real-marketplace-package-20261122.json",
+          "bytes": 5347,
+          "sha256": "5506d65feef9a9481dc8ad0fdbcf55909315601295b785b83f0a7eeb2fad1038"
+        },
+        {
+          "path": ".artifacts/owned-marketplace-packages/4a9bb362d8c1/package-local-r5/package-report.private.json",
+          "bytes": 227855,
+          "sha256": "01706d488e3e550d890cc13890cdb2a65f52ed1dc4286b3dfa339486c7e4bf35"
+        },
+        {
+          "path": ".artifacts/owned-marketplace-packages/4a9bb362d8c1/package-local-r5/bundle/manifest.json",
+          "bytes": 535462,
+          "sha256": "e7173b600758e1428e9843627c32074db5cabd50a4d7010fab202b2d94164e62"
+        },
+        {
+          "path": ".artifacts/owned-marketplace-packages/4a9bb362d8c1/package-local-r5/bundle/payload/assets/icon.png",
+          "bytes": 7107,
+          "sha256": "d2f34eef6080fee70176575bdc5df2f4db305d6f5b19644da2826c65a81889fd"
+        },
+        {
+          "path": ".artifacts/owned-marketplace-packages/4a9bb362d8c1/package-local-r5/bundle/payload/source/LICENSE",
+          "bytes": 1064,
+          "sha256": "2a1ff0728c3564f2946715d89c3a079df44e2a3120f119b47017aea4a55302b9"
+        },
+        {
+          "path": ".artifacts/owned-marketplace-packages/4a9bb362d8c1/package-local-r6/package-report.private.json",
+          "bytes": 227855,
+          "sha256": "6c9e5b18313d02a218696c5ee18c35d0ddc2794589ccdb00b858a263ba093fe0"
+        },
+        {
+          "path": ".artifacts/owned-marketplace-packages/4a9bb362d8c1/package-local-r6/bundle/manifest.json",
+          "bytes": 535462,
+          "sha256": "fc780895f45c7cad50c08932e33c7319a8af787013efcacd9e10ea4973aa6bca"
+        },
+        {
+          "path": ".artifacts/owned-marketplace-packages/4a9bb362d8c1/package-local-r6/bundle/payload/assets/icon.png",
+          "bytes": 7107,
+          "sha256": "d2f34eef6080fee70176575bdc5df2f4db305d6f5b19644da2826c65a81889fd"
+        },
+        {
+          "path": ".artifacts/owned-marketplace-packages/4a9bb362d8c1/package-local-r6/bundle/payload/source/LICENSE",
+          "bytes": 1064,
+          "sha256": "2a1ff0728c3564f2946715d89c3a079df44e2a3120f119b47017aea4a55302b9"
+        }
+      ],
+      "distinctCatalogs": 1,
+      "nativeInstallationObservedThisAudit": false
+    },
+    "hostFrontend": {
+      "status": "observed",
+      "inputs": [
+        {
+          "path": "modelingweb/app/src/modeling-plugins/catalog.json",
+          "bytes": 2816,
+          "sha256": "9780115bd083c738fdd611c2797d993f4b1ea34bc4cb6ba06e1d40553248b1cf"
+        },
+        {
+          "path": "modelingweb/app/package.json",
+          "bytes": 6810,
+          "sha256": "25c019cf48c1694ba43c6cae7fba847e58b6cab3a254d690c9ddce2b9bbc89e7"
+        }
+      ],
+      "catalogEntries": 23,
+      "productIdentitiesUnmapped": 2,
+      "fullHostSourceOrServedBytesAudited": false,
+      "closureAccepted": false
+    },
+    "summary": {
+      "catalogs": 23,
+      "checkoutMetadataObserved": 20,
+      "gitObjectsOnly": 1,
+      "blockedExpectedCheckouts": 2,
+      "retainedRecoverySelectedBytesRevalidated": 2,
+      "acceptedCatalogs": 0,
+      "installedRevisionsBound": 0,
+      "sourceAuthenticityAccepted": 0,
+      "dependencyLicenseClosures": 0,
+      "hostFrontendClosures": 0
+    },
+    "catalogs": [
+      {
+        "catalogId": "BASE.ibizmodeling.logicdesign.logicdesign",
+        "repository": "https://gitee.com/ibizlab-appstore/logic-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "git-objects-only",
+          "sourcePath": "extensions/upstream/logic-design-standard",
+          "revision": "0f82cebe561fadbe617d8b6d49e2a151d8b149ed",
+          "tree": "ae18fd06a60d7106869d366a221e85d7d32a1c4e",
+          "statusSha256": "f35fddc1f2d021d6643a32f24e04695a14968d41a5d43b3aa60381f2b1ef1ee5",
+          "indexSha256": null,
+          "configSha256": "2dff736df3a072b47e2dd99a6f1378d3ddcba71f59da12492638404da758d6bd",
+          "recordedRevision": "0f82cebe561fadbe617d8b6d49e2a151d8b149ed",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 2950,
+          "presentTrackedPaths": 0,
+          "clean": false,
+          "selectedFiles": 11,
+          "selectedCurrentFilesMatched": 0,
+          "selectedInputsFingerprint": "62f1eca0adb04ce1a8c1dd97cf3066d25457f00c7aaef1ff00398552f11d9b7b",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": {
+          "catalogId": "BASE.ibizmodeling.logicdesign.logicdesign",
+          "revision": "0f82cebe561fadbe617d8b6d49e2a151d8b149ed",
+          "tree": "ae18fd06a60d7106869d366a221e85d7d32a1c4e",
+          "historicalFiles": 2950,
+          "selectedSourceAndRestoredFilesMatched": 11,
+          "selectedInputsFingerprint": "59b0e6c9a3de43dd1bdcb10042cc90dfe70f60cf6985891985b63865c743753b",
+          "license": {
+            "path": "LICENSE",
+            "bytes": 1063,
+            "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+            "observedFirstLine": "MIT License"
+          },
+          "historicalTransportAuthenticated": true,
+          "historicalRefMatched": true,
+          "upstreamObservationAt": "2026-11-26T22:48:44.474Z",
+          "upstreamRequeriedThisAudit": false,
+          "fullSourceTreeRevalidatedThisAudit": false,
+          "sourceBuildExecutedThisAudit": false,
+          "sourceAuthenticityAccepted": false
+        },
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 3,
+          "directPfPackages": [
+            "@ibiz-template-plugin/ai-code@0.0.3-alpha.141",
+            "@ibiz-template-plugin/antv-x6-design@0.0.3-alpha.143",
+            "@ibiz-template-plugin/custom-uiaction-message@0.1.8-alpha.422",
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120",
+            "@ibiz-template-plugin/logic-tree-design@0.0.3-alpha.56",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122"
+          ],
+          "declarationsFingerprint": "4a29fd398d0c6c5f8dc134308c693b60e7bdecc2e10160e1e47d65806d1a3af0",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.logicdesign.logicdesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding",
+            "materialized-current-source-checkout"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.formdesign.formdesign",
+        "repository": "https://gitee.com/ibizlab-appstore/form-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/form-design-standard",
+          "revision": "2a0d5707a55a941eee95514586573749da5517a3",
+          "tree": "c4a11fd0861c808e7d3680859a2abc7ce7064456",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "dee8beae631b9574a7564a5017dede18ebe8c8d6ee0745cf3c72bb70796c24ee",
+          "configSha256": "fdb7c0771de7f958f782608f9d9d143c690d92b9f9e2ecf513f703c56341ff0c",
+          "recordedRevision": "2a0d5707a55a941eee95514586573749da5517a3",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 3249,
+          "presentTrackedPaths": 3249,
+          "clean": true,
+          "selectedFiles": 11,
+          "selectedCurrentFilesMatched": 11,
+          "selectedInputsFingerprint": "d0ae5ea739e2563f2552f924d07a273b18a5265e276d1420f3d402e928fb7a76",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 3,
+          "directPfPackages": [
+            "@ibiz-template-plugin/ai-code@0.0.3-alpha.141",
+            "@ibiz-template-plugin/dnd-design@0.0.3-alpha.141",
+            "@ibiz-template-plugin/dnd-design@0.0.3-alpha.72",
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120",
+            "@ibiz-template-plugin/logic-tree-design@0.0.3-alpha.56",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122"
+          ],
+          "declarationsFingerprint": "ed8199f55f289af0cc80ed646fd5347e1a367c26d41736e12ffc735e82b6bb21",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.formdesign.formdesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.viewdesign.viewdesign",
+        "repository": "https://gitee.com/ibizlab-appstore/view-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/view-design-standard",
+          "revision": "7e0f765c896e1a8a31bc4fc8d3b3f4edc95ffb66",
+          "tree": "fad7bfa00aa9e23b5e7358efabc1de9a90e5a19a",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "8087d95d53492e5d7c58795f64a52b8856eabec3aad9250f9932772a20a293ad",
+          "configSha256": "32c29a4b7d28f230aaace63d62745520873b3ab79ba094731bb246b84d8fa188",
+          "recordedRevision": "7e0f765c896e1a8a31bc4fc8d3b3f4edc95ffb66",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 8825,
+          "presentTrackedPaths": 8825,
+          "clean": true,
+          "selectedFiles": 16,
+          "selectedCurrentFilesMatched": 16,
+          "selectedInputsFingerprint": "f273a858c998c9684786b261486bc71b46df390f8927f3335d4f71cf545f900d",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plugin/ai-code@0.0.3-alpha.120",
+            "@ibiz-template-plugin/ai-code@0.0.3-alpha.141",
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120",
+            "@ibiz-template-plugin/logic-tree-design@0.0.3-alpha.56",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122",
+            "@ibiz-template-plugin/view-design@0.0.3-alpha.115"
+          ],
+          "declarationsFingerprint": "bad76870a7ab8b2f62e027f9bdf92b46d9e2c29f50c212159cd0b446a7b0e35f",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.viewdesign.viewdesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "EXTENSION.ibizmodeling.ibizappviewcreator",
+        "repository": "https://gitee.com/ibizlab-appstore/app-view-creator.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/app-view-creator",
+          "revision": "356a4f2417ac9a4afaf584a0ab70c9f0ff4f9725",
+          "tree": "f235c86dc85b10f1706e10135677145f54c2d011",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "dd8127329028f920f627389f277c1962701e557cd756ac9b2fc183d194686459",
+          "configSha256": "65133060275a551b5f856578799e662979ded9f839baab02c57907b9565d2544",
+          "recordedRevision": "356a4f2417ac9a4afaf584a0ab70c9f0ff4f9725",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 502,
+          "presentTrackedPaths": 502,
+          "clean": true,
+          "selectedFiles": 11,
+          "selectedCurrentFilesMatched": 11,
+          "selectedInputsFingerprint": "408f52c52e9ca8b0576de32885c77edf5d8355f291f00f5fe99326bf53924397",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1064,
+              "sha256": "2a1ff0728c3564f2946715d89c3a079df44e2a3120f119b47017aea4a55302b9",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 3,
+          "directPfPackages": [
+            "@ibiz-template-plugin/view-creator@0.0.3-alpha.71"
+          ],
+          "declarationsFingerprint": "cf34cd41c4865c5ff34944a4bdf929ac2763c5801149e5d09f01f590230da8db",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "EXTENSION.ibizmodeling.ibizappviewcreator",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.workflowdesign.workflowdesign",
+        "repository": "https://gitee.com/ibizlab-appstore/workflow-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/workflow-design-standard",
+          "revision": "e1702fb3bcd4d4a4a8245d70b8b76f4018cf6855",
+          "tree": "38e77d2fdb025133b184df13dcbde3b16cc8bf7d",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "d2840065d1add4bf3fad6ccb45e853cb203605ee2fe933c1d36a261437072afb",
+          "configSha256": "90d8c0069ba7b4533f7d5c1fb41955234b3accd586f99084e62a27aa5a48508c",
+          "recordedRevision": "e1702fb3bcd4d4a4a8245d70b8b76f4018cf6855",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 4576,
+          "presentTrackedPaths": 4576,
+          "clean": true,
+          "selectedFiles": 16,
+          "selectedCurrentFilesMatched": 16,
+          "selectedInputsFingerprint": "03eb0f0d7aa7fb6bb87e257dd1a312d6cca2e1d628144b3b7d9a73602aacb132",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plugin/antv-x6-design@0.0.3-alpha.120",
+            "@ibiz-template-plugin/antv-x6-design@0.0.3-alpha.143",
+            "@ibiz-template-plugin/antv-x6-design@0.0.3-alpha.72",
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120",
+            "@ibiz-template-plugin/logic-tree-design@0.0.3-alpha.56",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122"
+          ],
+          "declarationsFingerprint": "b9a7d9872c0bf65becd4b893c0736b1f02cbabfc1618889ec89b95247c52c2ef",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.workflowdesign.workflowdesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.menudesign.menudesign",
+        "repository": "https://gitee.com/ibizlab-appstore/menu-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/menu-design-standard",
+          "revision": "81107a48be2b822027aaf87c729f3a9de12e4a52",
+          "tree": "d2ad72bbcdd5100744737207f82d55456a64536e",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "a97dd303af929d0c38e5b487498041b82a152e7b80c25aa24cd91a4a97d9aadc",
+          "configSha256": "58e4d66e7103042c6df0f8813aa0e06ec099da44c8bd1213cbaa72e3b5bba306",
+          "recordedRevision": "81107a48be2b822027aaf87c729f3a9de12e4a52",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 4646,
+          "presentTrackedPaths": 4646,
+          "clean": true,
+          "selectedFiles": 16,
+          "selectedCurrentFilesMatched": 16,
+          "selectedInputsFingerprint": "f028a4f5440e925ebcd00b019f3f45c8a345a1e602d594849d598eef9bc98111",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120",
+            "@ibiz-template-plugin/menu-design@0.0.3-alpha.103",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122"
+          ],
+          "declarationsFingerprint": "615810dcaec533c076b202d02c968812b3f5e45a29943523e5eb22561074ddc0",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.menudesign.menudesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.erdesign.erdesign",
+        "repository": "https://gitee.com/ibizlab-appstore/er-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/er-design-standard",
+          "revision": "13d7b692d31ad1b0c0dd426ef43d9da82c0c2358",
+          "tree": "b6cce04ab05b86d18585eaf39e85148f3c00f362",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "e79990e7546006fdc24f8c59b328d6f5240f018b1d038e6a44268102557d1e15",
+          "configSha256": "cfade6fc85fd7237774869288ab515e344360ac3d209b734c48b052a880c0d8e",
+          "recordedRevision": "13d7b692d31ad1b0c0dd426ef43d9da82c0c2358",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 4934,
+          "presentTrackedPaths": 4934,
+          "clean": true,
+          "selectedFiles": 14,
+          "selectedCurrentFilesMatched": 14,
+          "selectedInputsFingerprint": "14a0fcfeb7fc6708dd36f084a9d3d3552120d09d77e35e302548406f36d6cfd2",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plugin/er-design@0.0.3-alpha.103",
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120"
+          ],
+          "declarationsFingerprint": "b8d5b552624e39b619c91fd78b8309828bc4057b00514aea0f490973480b1d05",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.erdesign.erdesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.griddesign.griddesign",
+        "repository": "https://gitee.com/ibizlab-appstore/grid-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/grid-design-standard",
+          "revision": "9fc7009a1485deba4d4e10d12c3288efa1f4d959",
+          "tree": "fa71ee94aacbc38970ffb1fd9799b46691bb1623",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "7f96d72798b20f5d0a8aba0e827915d33b50f6d87b663632a508286eab69be42",
+          "configSha256": "a18a5117c6929fe9c09ecbb24eced5430c2cb38a7eb8b7540a4fd44384362323",
+          "recordedRevision": "9fc7009a1485deba4d4e10d12c3288efa1f4d959",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 5208,
+          "presentTrackedPaths": 5208,
+          "clean": true,
+          "selectedFiles": 16,
+          "selectedCurrentFilesMatched": 16,
+          "selectedInputsFingerprint": "2772c9cc962a830e3af30d44e1a0d263d8a7352b99deba1ced29168defdaaa24",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plugin/ai-code@0.0.3-alpha.120",
+            "@ibiz-template-plugin/ai-code@0.0.3-alpha.141",
+            "@ibiz-template-plugin/grid-design@0.0.3-alpha.118",
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122"
+          ],
+          "declarationsFingerprint": "0c1b912c57a1e699bdae5bc610da4291085eaf494a260ea059fe4a2b90c5f6b5",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.griddesign.griddesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.toolbardesign.toolbardesign",
+        "repository": "https://gitee.com/ibizlab-appstore/toolbar-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/toolbar-design-standard",
+          "revision": "6bd3ba48b9f95e08e9e8889eb56398373d59c7c8",
+          "tree": "ddf0f30f08997333f48ee764e9d30b853def91a5",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "5c90eb9c3b5ea6e36475540e5d06b44c966659bfb00d840790a89a3eaf374a38",
+          "configSha256": "5de1b192cbd709377f45360eb1a857606eb513ae9c94a577e2dbdabf13d67f40",
+          "recordedRevision": "6bd3ba48b9f95e08e9e8889eb56398373d59c7c8",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 4662,
+          "presentTrackedPaths": 4662,
+          "clean": true,
+          "selectedFiles": 16,
+          "selectedCurrentFilesMatched": 16,
+          "selectedInputsFingerprint": "1592eca2889b57e74272c27b00614700d0d2cafb0367c770672c65794c183818",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plugin/ai-code@0.0.3-alpha.137",
+            "@ibiz-template-plugin/ai-code@0.0.3-alpha.141",
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122",
+            "@ibiz-template-plugin/toolbar-design@0.0.3-alpha.103"
+          ],
+          "declarationsFingerprint": "6fcbab089452a67854c9624f660cae1231e8cbf70995f5d781a1a0b12d49659a",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.toolbardesign.toolbardesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.dataquerydesign.dataquerydesign",
+        "repository": "https://gitee.com/ibizlab-appstore/query-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/query-design-standard",
+          "revision": "30ab6eed90a2a08328aedd3d1ed3a5cd97a6ed24",
+          "tree": "985659e8d2d5c20fda45f6c6cf0653331c8cc837",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "5b7f6fae6a2d10958057bc2a442255ea8db9e3affb6cf856d514dd5713b19d5e",
+          "configSha256": "ad3d3006b04d64c958eff3661556df9117e9aaddb8825d14da373ab9265ec2db",
+          "recordedRevision": "30ab6eed90a2a08328aedd3d1ed3a5cd97a6ed24",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 4822,
+          "presentTrackedPaths": 4822,
+          "clean": true,
+          "selectedFiles": 14,
+          "selectedCurrentFilesMatched": 14,
+          "selectedInputsFingerprint": "4bc61cf0aa953fac18d80d283cb54b6d5a3a92d505b780c8ad657236e0dbf2b0",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plugin/data-query-design@0.0.3-alpha.120",
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120",
+            "@ibiz-template-plugin/logic-tree-design@0.0.3-alpha.56",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122"
+          ],
+          "declarationsFingerprint": "3790e91d885e6e052d5d7cc41e1101ddc6caab9b12de6c1cfa752c926f60900d",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.dataquerydesign.dataquerydesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.treeviewdesign.treeviewdesign",
+        "repository": "https://gitee.com/ibizlab-appstore/tree-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/tree-design-standard",
+          "revision": "17b76f0596cff4a91ab6395ac0188a746bc81d0d",
+          "tree": "66f600b7aa8be549437dabffeeafb0dc14fe022b",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "c44bc453a336dadf667cdc8721b876b43754c2f44758c3873b76670c77629589",
+          "configSha256": "c40aa4ddd969f6d0b1c9c87eab8e6a71d08d94c733572f79bd5c31dd519abc28",
+          "recordedRevision": "17b76f0596cff4a91ab6395ac0188a746bc81d0d",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 5738,
+          "presentTrackedPaths": 5738,
+          "clean": true,
+          "selectedFiles": 16,
+          "selectedCurrentFilesMatched": 16,
+          "selectedInputsFingerprint": "5ab02754aa5a6f3b8081bf9e2c0ed56bc944364338f6a5dbea719571c73d37d6",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plugin/ai-code@0.0.3-alpha.120",
+            "@ibiz-template-plugin/ai-code@0.0.3-alpha.141",
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122",
+            "@ibiz-template-plugin/tree-design@0.0.3-alpha.103"
+          ],
+          "declarationsFingerprint": "73661e5545ae32c00a88cd0cd10110b88f2a2279dec97a35c4b03da12819e329",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.treeviewdesign.treeviewdesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.dataflowdesign.dataflowdesign",
+        "repository": "https://gitee.com/ibizlab-appstore/data-flow-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/data-flow-design-standard",
+          "revision": "77dff50518be5c012428deac98b65a134a9c89fd",
+          "tree": "367acf72d04b85b06929460200c41d796b80516a",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "54dabd4622322b2169fa765c7db984239d917621a15afad0fa8a90756b017993",
+          "configSha256": "113897086fbcdb95d6aaf14ddc9cd4cb6bda4f8d00c84b2f9f1ff890c0310bf0",
+          "recordedRevision": "77dff50518be5c012428deac98b65a134a9c89fd",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 4238,
+          "presentTrackedPaths": 4238,
+          "clean": true,
+          "selectedFiles": 14,
+          "selectedCurrentFilesMatched": 14,
+          "selectedInputsFingerprint": "234e9a781d639de7dc012050bcb727e2eeaddc902ebc2feffdcb8f32b975d375",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plugin/antv-x6-design@0.0.3-alpha.120",
+            "@ibiz-template-plugin/antv-x6-design@0.0.3-alpha.143",
+            "@ibiz-template-plugin/logic-tree-design@0.0.3-alpha.56",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122"
+          ],
+          "declarationsFingerprint": "0c1f51d93e51e49e824e798f46d9a28def67666fd38e2b4b4f360b8d633c2727",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.dataflowdesign.dataflowdesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.mddesign.mddesign",
+        "repository": "https://gitee.com/ibizlab-appstore/md-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/md-design-standard",
+          "revision": "636a30f6ab65aa0340a965f29ac6e35c0c6655ea",
+          "tree": "a880f05bd019dd8c69f2cb7700cc6788841235f3",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "606a87a8255806d258a19d491b123189975fbfa08405f8b84a95925402f006fc",
+          "configSha256": "269b9196e5c962686b2bbef9001498387cf95c0d4efb4a558bdd8d6db45d80ec",
+          "recordedRevision": "636a30f6ab65aa0340a965f29ac6e35c0c6655ea",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 9139,
+          "presentTrackedPaths": 9139,
+          "clean": true,
+          "selectedFiles": 16,
+          "selectedCurrentFilesMatched": 16,
+          "selectedInputsFingerprint": "0888e6393a832bb5ec2dd22382f039e6aebaba75e6e8c060288fc26e12caedb1",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plugin/ai-code@0.0.3-alpha.120",
+            "@ibiz-template-plugin/ai-code@0.0.3-alpha.141",
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120",
+            "@ibiz-template-plugin/logic-tree-design@0.0.3-alpha.56",
+            "@ibiz-template-plugin/md-design@0.0.3-alpha.115",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122"
+          ],
+          "declarationsFingerprint": "878465e5b6b84d1be4f44b632863a1f876955e77775bc2e76eed853b38a0fe4a",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.mddesign.mddesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.dashboarddesign.dashboarddesign",
+        "repository": "https://gitee.com/ibizlab-appstore/dashboard-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/dashboard-design-standard",
+          "revision": "feeae45e0b30c46f32bb4f39c0302c1f63d255bc",
+          "tree": "d342b72ced88b5b85c5951415131d24d2a89d1e1",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "76961b3562f6d918b0ff075eba9bff1d4f66ee74d4a57ccdf2c403e9626af817",
+          "configSha256": "1dfdd640eb059ceebf6ebd4eb643f88f9f67fb4d6066d2e778ec8dc32aeec478",
+          "recordedRevision": "feeae45e0b30c46f32bb4f39c0302c1f63d255bc",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 8349,
+          "presentTrackedPaths": 8349,
+          "clean": true,
+          "selectedFiles": 16,
+          "selectedCurrentFilesMatched": 16,
+          "selectedInputsFingerprint": "2a027fca4bb611592c370e2b2f04c6f1842e58464b981d5b6b9cdd26fd79b780",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122",
+            "@ibiz-template-plugin/portal-design@0.0.3-alpha.103"
+          ],
+          "declarationsFingerprint": "2f076fb61ca3da4c31cd27c682cd61b7c3b1d023d7be44ba98ae56844e38ce03",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.dashboarddesign.dashboarddesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.valueruledesign.valueruledesign",
+        "repository": "https://gitee.com/ibizlab-appstore/value-rule-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/value-rule-design-standard",
+          "revision": "6ade65e476619120fa9bd047eefb4dd3ce1c9d1d",
+          "tree": "5d693c0716dae630c6aa0191e02879dd91ffc56c",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "1b5cbf2c3ff33185ddff5f9a8004a59aacab3b645158de15e4210f1bd66837a4",
+          "configSha256": "e9686caaa7ce8c9784fee1d9c16f0288410eac4e16eb0502de2056cb209bbe80",
+          "recordedRevision": "6ade65e476619120fa9bd047eefb4dd3ce1c9d1d",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 3456,
+          "presentTrackedPaths": 3456,
+          "clean": true,
+          "selectedFiles": 14,
+          "selectedCurrentFilesMatched": 14,
+          "selectedInputsFingerprint": "76b552d32ac956c8962dbe96b7297e276f128f1fcab6f241665df8e43efd4341",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122",
+            "@ibiz-template-plugin/valuerule-design@0.0.3-alpha.103"
+          ],
+          "declarationsFingerprint": "1d8f891ba678eacb7517d2216c8885e41830b8ea315ce82ee49304ccfdf81370",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.valueruledesign.valueruledesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.chartdesign.chartdesign",
+        "repository": "https://gitee.com/ibizlab-appstore/chart-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/chart-design-standard",
+          "revision": "0cdb43293b5a8eb993bbcd497fba3bb7ec2ba2fa",
+          "tree": "65cbff92fcd3bebe46bb0335fd6d718186675023",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "00cf6982c05e334ac93e9ee6b485eabe8cfd8059926f692c0b16a0d0c4782e5e",
+          "configSha256": "30618e8ad0174d51eadb10e2435e29e9d44701f5269c5efe680978990e68f275",
+          "recordedRevision": "0cdb43293b5a8eb993bbcd497fba3bb7ec2ba2fa",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 5102,
+          "presentTrackedPaths": 5102,
+          "clean": true,
+          "selectedFiles": 16,
+          "selectedCurrentFilesMatched": 16,
+          "selectedInputsFingerprint": "87dc2666245c75718af2e9ebd8b10e93ef011bae6789c612d047e7542b6d3f8e",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plugin/ai-code@0.0.3-alpha.120",
+            "@ibiz-template-plugin/ai-code@0.0.3-alpha.141",
+            "@ibiz-template-plugin/chart-design@0.0.3-alpha.103",
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122"
+          ],
+          "declarationsFingerprint": "ad7e0df2bda60ed1490e476b59fc8bbf9e48321eccb9e8dd0813e55854e8618f",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.chartdesign.chartdesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "BASE.ibizmodeling.bireportdesign.bireportdesign",
+        "repository": "https://gitee.com/ibizlab-appstore/bi-design-standard.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/bi-design-standard",
+          "revision": "fc4a475e4efcf374a37eb6aad709df2a971fc807",
+          "tree": "fc77c98a03154cd87e41f36b070a16f05a57081c",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "0ad9371ee3de431540d95258ba6d96e345323ba457db148a20864475be16550b",
+          "configSha256": "9dde9fb6b4f9c1759343e241f86a95781df9ad10a713bbb19636d80adf0d2bc8",
+          "recordedRevision": "fc4a475e4efcf374a37eb6aad709df2a971fc807",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 6088,
+          "presentTrackedPaths": 6088,
+          "clean": true,
+          "selectedFiles": 16,
+          "selectedCurrentFilesMatched": 16,
+          "selectedInputsFingerprint": "f8b7dd94266128314e90e814daadfea86a04968f6613155707a0340c9ef2e79d",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1063,
+              "sha256": "c9d67b28c67d1364c934b0cd9012fb36afa781b1e603a9e6faaab52f32f4dde1",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plugin/bi-report-design@0.0.3-alpha.123",
+            "@ibiz-template-plugin/local-version-control@0.0.3-alpha.120",
+            "@ibiz-template-plugin/model-design@0.0.3-alpha.122"
+          ],
+          "declarationsFingerprint": "0b7c41223f3913b4b5cfa30d540056f114f849d3201716d44a854c1b5acd1cff",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "BASE.ibizmodeling.bireportdesign.bireportdesign",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "EXTENSION.ibizmodeling.ibizdbschemaimporter",
+        "repository": "https://gitee.com/ibizlab-appstore/db-schema-importer.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/db-schema-importer",
+          "revision": "5a32ce596f900d6894273fe7375d5ffc84b0e639",
+          "tree": "671665b9015fd39f51c4deb63d33bc74745bebf3",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "07312ad8528693c12d85bad779c3fbb9e10263ee02d89ae5bd9db97f7f80ce92",
+          "configSha256": "83806fab3940d59283268bc437db263139e98be04b1b12be0e312d10a9522566",
+          "recordedRevision": "5a32ce596f900d6894273fe7375d5ffc84b0e639",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 1743,
+          "presentTrackedPaths": 1743,
+          "clean": true,
+          "selectedFiles": 10,
+          "selectedCurrentFilesMatched": 10,
+          "selectedInputsFingerprint": "809caaf40679d2a313336440713fda608dcbe05ec94f428ff4418caa576adc04",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1064,
+              "sha256": "2a1ff0728c3564f2946715d89c3a079df44e2a3120f119b47017aea4a55302b9",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 3,
+          "directPfPackages": [],
+          "declarationsFingerprint": "8335bda9bcecf9ab584096c1f2e53dea948a61afb3804304151c82a433e52dc3",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "EXTENSION.ibizmodeling.ibizdbschemaimporter",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "EXTENSION.ibizmodeling.modelperspectivetool",
+        "repository": "https://gitee.com/ibizlab-appstore/model-perspective-tool.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/model-perspective-tool",
+          "revision": "d0ef3450691bf8833b51c40bd97001bd2e8aff6e",
+          "tree": "0a4f1e18637affb32aff3d5b85c37ff40c0cbdce",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "5759854408f3085739e1eb285194e0364cf613c8411846b7ed18a92343962b79",
+          "configSha256": "a7d6d3679a13fecc9803a1f735caf6789aa9da9250b659adb3705c7ac7a9ed92",
+          "recordedRevision": "d0ef3450691bf8833b51c40bd97001bd2e8aff6e",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 2321,
+          "presentTrackedPaths": 2321,
+          "clean": true,
+          "selectedFiles": 11,
+          "selectedCurrentFilesMatched": 11,
+          "selectedInputsFingerprint": "b712b0f186ef7355b3128108c511ca80e0d9521c8537f467d04fcae0d091afe9",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1064,
+              "sha256": "2a1ff0728c3564f2946715d89c3a079df44e2a3120f119b47017aea4a55302b9",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 3,
+          "directPfPackages": [],
+          "declarationsFingerprint": "e993c01b2dcbd06e0217afdcb37f49806a017915048d7af45583542072f772c7",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "EXTENSION.ibizmodeling.modelperspectivetool",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "EXTENSION.ibizmodeling.plm4modeling",
+        "repository": "https://gitee.com/ibizlab-appstore/modeling-plm-plugin.git",
+        "historicalCatalogState": "2",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/modeling-plm-plugin",
+          "revision": "d04e938964ac6a503a333dd08e508d3e7f41c976",
+          "tree": "475123a125fd5838074846a9effce6132f59eb2c",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "416627ecf6c7aa7ec4ea6d184d4802548a0ee2349a30eaae08c8668f3e860836",
+          "configSha256": "b13394789cea60e740745ce6934b97ee9f4c889a3e581ad2cece00a00eb876f1",
+          "recordedRevision": "d04e938964ac6a503a333dd08e508d3e7f41c976",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 514,
+          "presentTrackedPaths": 514,
+          "clean": true,
+          "selectedFiles": 12,
+          "selectedCurrentFilesMatched": 12,
+          "selectedInputsFingerprint": "80761237e2841ab68b350f52ec09b243fc8ea5bcd17572448bff5f5762878d53",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1064,
+              "sha256": "2a1ff0728c3564f2946715d89c3a079df44e2a3120f119b47017aea4a55302b9",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 6,
+          "directPfPackages": [
+            "@ibiz-template-plm/html-comment@0.0.3-alpha.138"
+          ],
+          "declarationsFingerprint": "58eb8d6df78092843ce9144e9df09d484996cfb3bf35b22d37db98f36c51609a",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "EXTENSION.ibizmodeling.plm4modeling",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "EXTENSION.ibizmodeling.ibizmodelingadvanced",
+        "repository": "https://gitee.com/ibizlab-appstore/modeling-maintenance-tools.git",
+        "historicalCatalogState": "1",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "checkout-metadata-observed",
+          "sourcePath": "extensions/upstream/modeling-maintenance-tools",
+          "revision": "d8364cd4eedd6e764b054979a3e21b3906f41e36",
+          "tree": "36e502017702b8a7018888c99fd0b110319ac999",
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "indexSha256": "8e915fbf5ed98958aa881d667bea2f30f44f06d6c0203878313c69594075ae66",
+          "configSha256": "b65fe7444b252601ad5268715b2388fe3a34e645649cd9ba364b39cd75728ac9",
+          "recordedRevision": "d8364cd4eedd6e764b054979a3e21b3906f41e36",
+          "recordedRevisionMatches": true,
+          "trackedFiles": 606,
+          "presentTrackedPaths": 606,
+          "clean": true,
+          "selectedFiles": 9,
+          "selectedCurrentFilesMatched": 9,
+          "selectedInputsFingerprint": "9963878fb32465306b7e427ec1c2ea257dcd9b5969e728f642e6818bc1c53c33",
+          "fullCurrentSourceBytesRevalidated": false,
+          "originAuthenticatesSource": false,
+          "sourceAndIndexUnchanged": true,
+          "licenses": [
+            {
+              "path": "LICENSE",
+              "bytes": 1064,
+              "sha256": "2a1ff0728c3564f2946715d89c3a079df44e2a3120f119b47017aea4a55302b9",
+              "observedFirstLine": "MIT License",
+              "legalReviewAccepted": false
+            }
+          ]
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 8,
+          "profiles": 1,
+          "exclusions": 0,
+          "appVariants": 3,
+          "directPfPackages": [
+            "@ibiz-template-plugin/image-multiple-preview@0.1.8-alpha.27"
+          ],
+          "declarationsFingerprint": "2de07e73af4a87c8c514361cbd6453a9895c7c82b565dc37dc7803fa16f0bca4",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "EXTENSION.ibizmodeling.ibizmodelingadvanced",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "EXTENSION.ibizmodeling.ibizmodellibrary",
+        "repository": "https://gitee.com/ibizlab-appstore/model-library.git",
+        "historicalCatalogState": "0",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "blocked-input",
+          "errorCode": "ERR_ASSERTION"
+        },
+        "retainedRecovery": {
+          "catalogId": "EXTENSION.ibizmodeling.ibizmodellibrary",
+          "revision": "9b0ffe7abd675767a14881a3524fde0709b97437",
+          "tree": "4cfcfbc48f94c6909de36175952c116d954a9146",
+          "historicalFiles": 443,
+          "selectedSourceAndRestoredFilesMatched": 9,
+          "selectedInputsFingerprint": "b5fa394d38f9aac28dd98fb38bc8cea47e85d010b7117e6330080d6739d767a9",
+          "license": {
+            "path": "LICENSE",
+            "bytes": 1064,
+            "sha256": "2a1ff0728c3564f2946715d89c3a079df44e2a3120f119b47017aea4a55302b9",
+            "observedFirstLine": "MIT License"
+          },
+          "historicalTransportAuthenticated": true,
+          "historicalRefMatched": true,
+          "upstreamObservationAt": "2026-11-26T22:48:44.474Z",
+          "upstreamRequeriedThisAudit": false,
+          "fullSourceTreeRevalidatedThisAudit": false,
+          "sourceBuildExecutedThisAudit": false,
+          "sourceAuthenticityAccepted": false
+        },
+        "dependencyObservation": {
+          "poms": 3,
+          "dependencies": 29,
+          "profiles": 1,
+          "exclusions": 5,
+          "appVariants": 3,
+          "directPfPackages": [],
+          "declarationsFingerprint": "6afcd5b3e503bad748108f8747e6ab3518665f791ec28f93b363de0cf772b6f2",
+          "effectiveGraphResolved": false,
+          "recursiveSourceAndLicenseClosure": false
+        },
+        "gates": {
+          "catalogId": "EXTENSION.ibizmodeling.ibizmodellibrary",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding"
+          ]
+        }
+      },
+      {
+        "catalogId": "EXTENSION.ibizmodeling.ibizmodelincrementpackage",
+        "repository": "http://op.ibizlab.cn/t830bd5396a2c8752a9eeeeb466fbb185/iBizModelIncrementSync.git",
+        "historicalCatalogState": "0",
+        "catalogObservedAt": "2026-11-03T12:26:52.914Z",
+        "nativeInstalledRevision": null,
+        "installedRevisionInferredFromLocalHead": false,
+        "checkout": {
+          "status": "blocked-input",
+          "errorCode": "ERR_ASSERTION"
+        },
+        "retainedRecovery": null,
+        "dependencyObservation": null,
+        "gates": {
+          "catalogId": "EXTENSION.ibizmodeling.ibizmodelincrementpackage",
+          "sourceAuthenticity": false,
+          "installedRevision": false,
+          "transitiveDependenciesAndLicenses": false,
+          "hostFrontend": false,
+          "accepted": false,
+          "missing": [
+            "current-authoritative-source-authenticity",
+            "native-installed-revision-and-artifact-binding",
+            "resolved-transitive-dependency-source-and-license-graph",
+            "exact-PF-and-host-frontend-source-build-binding",
+            "readable-exact-source-and-license"
+          ]
+        }
+      }
+    ],
+    "fullK01Acceptance": false,
+    "topLevelItemsClosed": [],
+    "boundaries": {
+      "networkRequests": false,
+      "repositoryWrites": false,
+      "dependencyInstallation": false,
+      "dockerOperations": false,
+      "sharedWrites": false,
+      "historicalRefsPromotedToCurrent": false,
+      "sourceOrLicenseLegalApproval": false
+    }
+  }
+}

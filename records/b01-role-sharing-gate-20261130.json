@@ -1,0 +1,92 @@
+{
+  "contract": "b01-role-sharing-gate-summary-v1",
+  "checkpointLabel": "2026-11-30",
+  "operatorDate": "2026-11-29",
+  "operatorTimezone": "America/Los_Angeles",
+  "status": "AUDIT_COMPLETE_B01_CURRENT_HTTP_GATES_OPEN",
+  "tool": "scripts/b01-role-sharing-gate.mjs",
+  "report": "scripts/docs/B01-ROLE-SHARING-GATE-20261130.md",
+  "receiptInventory": {
+    "source": "scripts/b01-role-sharing-gate.mjs#HISTORY",
+    "receipts": 17,
+    "nativeActorReceipts": 3,
+    "productRoleReceipts": 1,
+    "knowledgeFailedReceipts": 3,
+    "productLifecycleCells": 4,
+    "notificationCells": 4,
+    "knowledgeMessageCleanupReceipts": 1,
+    "nativeShareDispatchReceipts": 1
+  },
+  "historicalBoundedScope": {
+    "productRoleChecks": 58,
+    "roles": ["ordinary", "readonly", "objectadmin", "nonmember", "crossorg"],
+    "productRoleReceiptSha256": "eaf11d341fbba6b005cab9d67c517f4e7b9ae52d29be8716641abbcf0af83c25",
+    "knowledgeLatestFailureSha256": "c5822ab29a049fe233d2b4219a196401ed83b35661f85782c6dba4ae5a3ae601",
+    "knowledgeAnonymousEntryStatus": 404,
+    "knowledgePasswordRevokeExecuted": false,
+    "knowledgeExpirySubsetAttachmentCovered": false,
+    "knowledgeAssociatedVersionCollectionAccepted": false,
+    "nativeShareDispatchSha256": "9ef11502968b3d79e76b6916db2d7078239de8586e95dcfb7f8a7655c3a056e0",
+    "nativeShareDispatchIsAnonymousHttp": false,
+    "knowledgeMessagesCleaned": 3,
+    "knowledgeMessageCleanupSha256": "c6dcd02b1e2163930bec1b3e84b1e0eeb279f43b6be2d0376ffbf1687e8a0dd7",
+    "knowledgeOriginalFailuresRewritten": false,
+    "fiveNativeActorsHistoricallyRetained": true,
+    "currentFixtureExistenceRechecked": false,
+    "finalFixtureCleanupAccepted": false,
+    "historicalMqttSubstitutesCurrentHttp": false
+  },
+  "currentAcceptance": {
+    "businessHttpExecuted": false,
+    "runtimeBytesVerified": false,
+    "roleMatrixAccepted": false,
+    "anonymousSharingAccepted": false,
+    "fullB01Accepted": false,
+    "topLevelRowsClosed": []
+  },
+  "validation": {
+    "portableB01AndManual": {
+      "command": "node --test scripts/tests/b01-role-sharing-gate.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 1,
+      "skipReason": "Private evidence replay requires explicit local opt-in."
+    },
+    "privateB01": {
+      "command": "B01_VERIFY_PRIVATE_EVIDENCE=1 node --test scripts/tests/b01-role-sharing-gate.test.mjs",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "historicalReceiptHashesVerified": 17
+    },
+    "currentAcceptanceExpectedExitCode": 2,
+    "gitDiffCheck": "PASS",
+    "fullScriptsSuiteExecuted": false,
+    "businessBrowsersExecuted": false
+  },
+  "openGateIds": [
+    "role-lifecycle",
+    "product-workflow",
+    "project-workflow",
+    "test-workflow",
+    "knowledge-roles",
+    "anonymous-entry",
+    "anonymous-password",
+    "anonymous-revoke",
+    "anonymous-expiry",
+    "anonymous-subset",
+    "anonymous-attachment",
+    "draft-version-isolation",
+    "notifications-reports",
+    "owned-cleanup",
+    "current-runtime-matrix"
+  ],
+  "safety": {
+    "networkRequests": 0,
+    "dockerCommands": 0,
+    "sharedServiceWrites": 0,
+    "databaseWrites": 0,
+    "accountOrRoleWrites": 0,
+    "privateEvidenceCommitted": false
+  }
+}
