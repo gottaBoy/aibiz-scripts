@@ -5,6 +5,11 @@
 [当前执行表](REMAINING-25-CURRENT-20261126.md)。仍为 25 项：
 PARTIAL 16、ACTIVE 3、OPEN 4、BLOCKED 2；本轮没有关闭父项。
 
+最新源码构建、登录前双语四格、人员缓存真实类执行及 MCP 原生管线见
+[R6 进展](ALL25-PROGRESS-20261129-R6.md)。保留 postcommit 异常掩盖、
+sysUpdate autocommit 和管理员候选审查缺口，继续精确封包与自有 HTTP；
+通过的限定检查不替代下表完整门槛。
+
 自有 MySQL 持久化、条件恢复和清理见
 [R5 进展](ALL25-PROGRESS-20261129-R5.md)：46 场景及封存证据已核验，
 完整原生数据服务、生产事务入口与其他启动钩子继续推进。

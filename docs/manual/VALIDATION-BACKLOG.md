@@ -192,3 +192,35 @@ Docsify 修复 Markdown 字面值和输入法组合确认；真实四格及错�
 特殊格式文档四格先失败后通过，原始 Markdown/DTO/schema 未改。
 详见 [选择器、码表与检索](../B02-B03-L02-IMPLEMENTATION-20261126.md)，
 仍不关闭原生业务、完整语言或父项。
+
+## 2026-11-29 原生管线与构建补证
+
+- **本地失败与限定修复**：Vite 发布 hook 忽略自定义 outDir，已在维护
+  插件修复并提交；精确已提交应用源码在私有断网环境构建成功。首次 8 GiB
+  OOM、继承旧框架资源导致匿名 UAA 401/navigation-aborted、英文仍显示
+  中文 AppTitle 的回执均保留。仅配对当前源码一致的 core/components，
+  修复原生标题缓存后，登录前中英文桌面/手机四格的切换、取消、刷新、
+  标题和视口适配通过；没有降低错误门槛或冒称完整业务语言验收。
+- **本地失败与源码证据**：真实人员目录 9 行与原生 Employee 查询 13 行
+  不一致，create/remove 缺少 Employee 缓存失效；原始/候选真实类共 20
+  场景验证窄修复。封包类路径顺序尚在修正，真实 Redis/禁用物理映射、
+  多节点、目录和通知读回仍开放。
+- **已复现候选缺陷**：`MCP-NATIVE-POSTCOMMIT-ERROR-MASKING`。
+  自有真实 MySQL commit 成功后注入异常，旧 TransactionalUtil 对 completed
+  状态 rollback，覆盖原异常；独立读回证明已提交。窄 guard 正在封包和重验，
+  不声称共享现场曾发生或候选已发布。
+- **独立事务行为**：`MCP-NATIVE-SYSUPDATE-AUTOCOMMIT`。
+  UNKNOWN execute + sysUpdate 没有 Create 的 REQUIRED 边界，SQL 后异常
+  可能保留写入；此前统一 TransactionTemplate 不能证明该生产路径回滚，
+  此次 guard 不改变这项策略。
+- **管理员候选未接受**：需同时核验旧记录与请求体的组织/DC/关联变化、
+  新绑定的 person/group/role 真实归属、disabled/DC 角色加载和列表范围。
+  仅直接 Java evaluator 或注解反射不能证明 native method-security/HTTP。
+  模型声明 SYS_ROLE_MEMBER.ENABLED，但保留物理表缺列，预演在启动前停止；
+  下一步是自有克隆迁移、元数据/数据/恢复与正常登录 HTTP，不是共享迁移。
+  所有者权威模型与下游 PLM 集成仍独立开放。
+
+完整范围、失败/通过回执哈希和全部剩余门槛见
+[R6 进展](../ALL25-PROGRESS-20261129-R6.md)与
+[25 项执行表](../ALL25-EXECUTION-20261129.md)。MCP 的 46 场景包含缺陷取证，
+`PASS` 不表示候选无缺陷；本批没有新增父项关单或共享发布。

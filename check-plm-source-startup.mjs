@@ -21,14 +21,43 @@ export function startupCells() {
   ]);
 }
 
+export function startupRuntimeEntries(receipt, expected) {
+  const packages = new Set();
+  return (receipt.runtimeOverrides ?? []).map(runtime => {
+    assert.ok(['@ibiz-template/core', '@ibiz-template/vue3-components'].includes(runtime.package));
+    assert.equal(packages.has(runtime.package), false, 'Duplicate runtime override');
+    packages.add(runtime.package);
+    const entry = `extras/js/${runtime.package}/index.system.min.js`;
+    const file = runtime.outputFiles.find(file => file.path === 'index.system.min.js');
+    assert.ok(file, 'A source-built runtime entry is required');
+    assert.equal(expected.get(entry), file.sha256, 'Runtime entry differs from its build');
+    return { path: entry, sha256: file.sha256 };
+  });
+}
+
 export function startupCellPassed(cell) {
   return cell.loginVisible === true && cell.entryIdentityVerified === true &&
     cell.closed === true && cell.pageErrors.length === 0 &&
     cell.consoleErrors.length === 0 && cell.httpErrors.length === 0 &&
     cell.failedRequests.length === 0 && cell.externalRequests.length === 0 &&
     cell.errors.length === 0 &&
+    (cell.applicationTitleRequested !== true || cell.applicationTitleVerified === true) &&
     (cell.languageSwitchRequested !== true ||
       (cell.languageSwitchVerified === true && cell.languageCancelVerified === true));
+}
+
+export async function verifyLoginApplicationTitle(page) {
+  const language = await page.locator('html').getAttribute('lang');
+  const expected = language === 'en' ? 'Product Lifecycle Management' : '软件生命周期管理系统';
+  const title = page.locator('.ibiz-panel-app-title:visible');
+  assert.equal(await title.count(), 1, 'The native application title must be visible once');
+  assert.equal((await title.textContent()).trim(), expected, 'Application title language differs from the UI');
+  const bounds = await title.boundingBox();
+  const viewport = page.viewportSize();
+  assert.ok(bounds && viewport && bounds.x >= 0 && bounds.y >= 0 &&
+    bounds.x + bounds.width <= viewport.width && bounds.y + bounds.height <= viewport.height,
+  'The application title must fit the viewport');
+  return expected;
 }
 
 export async function verifyLoginLanguageCancel(page, initialLanguage, screenshot) {
@@ -89,9 +118,12 @@ export async function verifyLoginLanguageSwitch(page, initialLanguage, screensho
   return transitions;
 }
 
-export async function checkPlmSourceStartup({ candidate, upstream, output, languageSwitch = false }) {
+export async function checkPlmSourceStartup({
+  candidate, upstream, output, languageSwitch = false, applicationTitle = false,
+}) {
   assert.ok(candidate && output && upstream, 'candidate, upstream and output are required');
   assert.equal(typeof languageSwitch, 'boolean');
+  assert.equal(typeof applicationTitle, 'boolean');
   const destination = resolve(output);
   assert.equal(await realpath(dirname(destination)), join(workspace, '.artifacts'));
   const root = await realpath(candidate);
@@ -105,19 +137,13 @@ export async function checkPlmSourceStartup({ candidate, upstream, output, langu
   const entries = receipt.outputFiles.filter(file =>
     file.path === 'index.html' || /^static\/js\/index-legacy-[\w-]+\.js$/.test(file.path));
   assert.equal(entries.length, 2, 'A single generated legacy entry and index are required');
-  for (const runtime of receipt.runtimeOverrides ?? []) {
-    assert.equal(runtime.package, '@ibiz-template/vue3-components');
-    const entry = 'extras/js/@ibiz-template/vue3-components/index.system.min.js';
-    const file = runtime.outputFiles.find(file => file.path === 'index.system.min.js');
-    assert.ok(file, 'A rebuilt runtime entry is required');
-    assert.equal(expected.get(entry), file.sha256, 'Runtime entry differs from its build');
-    entries.push({ path: entry, sha256: file.sha256 });
-  }
+  entries.push(...startupRuntimeEntries(receipt, expected));
   await mkdir(destination, { mode: 0o700 });
   const report = {
     scope: 'Actual PLM source candidate pre-login startup only; no business or deployment acceptance',
     nativeAcceptance: false, sharedDeployment: false, businessWritesExecuted: false,
     languageSwitchRequested: languageSwitch,
+    applicationTitleRequested: applicationTitle,
     sourceBuildReceiptSha256: digest(receiptBytes),
     runnerSha256: digest(await readFile(fileURLToPath(import.meta.url))),
     candidate, node: process.version, cells: [], serverRequests: [], errors: [],
@@ -140,6 +166,7 @@ export async function checkPlmSourceStartup({ candidate, upstream, output, langu
       const cell = { ...config, loginVisible: false, entryIdentityVerified: false,
         languageSwitchRequested: languageSwitch, languageSwitchVerified: false,
         languageCancelVerified: false,
+        applicationTitleRequested: applicationTitle, applicationTitleVerified: false,
         closed: false, servedEntries: [], pageErrors: [], consoleErrors: [],
         warnings: [], httpErrors: [], failedRequests: [], externalRequests: [], errors: [] };
       report.cells.push(cell);
@@ -193,20 +220,28 @@ export async function checkPlmSourceStartup({ candidate, upstream, output, langu
         await Promise.all(tasks);
         cell.entryIdentityVerified = entries.every(entry =>
           cell.servedEntries.some(served => served.path === entry.path && served.sha256 === entry.sha256));
+        if (applicationTitle) await verifyLoginApplicationTitle(page);
         await page.screenshot({
           path: join(destination, `${config.device}-${config.language}.png`),
           fullPage: true, animations: 'disabled',
         });
         if (languageSwitch) {
-          const screenshot = suffix => page.screenshot({
+          const screenshot = async suffix => {
+            if (applicationTitle) await verifyLoginApplicationTitle(page);
+            return page.screenshot({
             path: join(destination, `${config.device}-${config.language}-${suffix}.png`),
             fullPage: true, animations: 'disabled',
-          });
+            });
+          };
           cell.languageCancellation = await verifyLoginLanguageCancel(page, config.language, screenshot);
           cell.languageCancelVerified = true;
           cell.languageTransitions = await verifyLoginLanguageSwitch(page, config.language,
             screenshot);
           cell.languageSwitchVerified = true;
+        }
+        if (applicationTitle) {
+          await verifyLoginApplicationTitle(page);
+          cell.applicationTitleVerified = true;
         }
       } catch (error) {
         cell.errors.push(error.message);
@@ -248,8 +283,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const { values } = parseArgs({ options: {
     candidate: { type: 'string' }, upstream: { type: 'string' }, output: { type: 'string' },
     'language-switch': { type: 'boolean', default: false },
+    'application-title': { type: 'boolean', default: false },
   } });
-  checkPlmSourceStartup({ ...values, languageSwitch: values['language-switch'] }).then(report => {
+  checkPlmSourceStartup({ ...values, languageSwitch: values['language-switch'],
+    applicationTitle: values['application-title'] }).then(report => {
     console.log(JSON.stringify({ status: report.status, output: values.output,
       cases: report.cells.map(cell => ({ language: cell.language, device: cell.device,
         passed: cell.passed, errors: cell.errors, consoleErrors: cell.consoleErrors.length,

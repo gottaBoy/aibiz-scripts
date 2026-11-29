@@ -1,8 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  startupCellPassed, startupCells, verifyLoginLanguageCancel, verifyLoginLanguageSwitch,
+  startupCellPassed, startupCells, startupRuntimeEntries, verifyLoginApplicationTitle,
+  verifyLoginLanguageCancel, verifyLoginLanguageSwitch,
 } from '../check-plm-source-startup.mjs';
+
+test('source-built core and components entries bind exact served hashes without accepting other overrides', () => {
+  const packages = ['@ibiz-template/core', '@ibiz-template/vue3-components'];
+  const overrides = packages.map((name, index) => ({
+    package: name, outputFiles: [{ path: 'index.system.min.js', sha256: String(index + 1).repeat(64) }],
+  }));
+  const expected = new Map(overrides.map(row => [
+    `extras/js/${row.package}/index.system.min.js`, row.outputFiles[0].sha256,
+  ]));
+  assert.equal(startupRuntimeEntries({ runtimeOverrides: overrides }, expected).length, 2);
+  assert.deepEqual(startupRuntimeEntries({}, expected), []);
+  for (const mutate of [
+    value => { value[0].package = '../../unreviewed'; },
+    value => value.push(value[0]),
+    value => { value[0].outputFiles = []; },
+    value => { value[0].outputFiles[0].sha256 = 'f'.repeat(64); },
+  ]) {
+    const changed = structuredClone(overrides);
+    mutate(changed);
+    assert.throws(() => startupRuntimeEntries({ runtimeOverrides: changed }, expected));
+  }
+});
 
 test('startup matrix covers both languages on desktop/mobile without claiming native acceptance', () => {
   const cells = startupCells();
@@ -39,6 +62,33 @@ test('requested language switching cannot pass from a clean startup alone', () =
     ...clean(), languageSwitchRequested: true, languageSwitchVerified: true,
     languageCancelVerified: true,
   }), true);
+});
+
+test('a requested application title check cannot pass from language controls alone', () => {
+  assert.equal(startupCellPassed({ ...clean(), applicationTitleRequested: true }), false);
+  assert.equal(startupCellPassed({
+    ...clean(), applicationTitleRequested: true, applicationTitleVerified: true,
+  }), true);
+});
+
+test('the native title must use the selected language and fit the viewport', async () => {
+  const page = (text, x = 10) => ({
+    locator(selector) {
+      if (selector === 'html') return { getAttribute: async () => 'en' };
+      assert.equal(selector, '.ibiz-panel-app-title:visible');
+      return {
+        count: async () => 1, textContent: async () => text,
+        boundingBox: async () => ({ x, y: 150, width: 330, height: 48 }),
+      };
+    },
+    viewportSize: () => ({ width: 390, height: 844 }),
+  });
+  assert.equal(await verifyLoginApplicationTitle(page('Product Lifecycle Management')),
+    'Product Lifecycle Management');
+  await assert.rejects(verifyLoginApplicationTitle(page('软件生命周期管理系统')),
+    /Application title language differs/);
+  await assert.rejects(verifyLoginApplicationTitle(page('Product Lifecycle Management', 100)),
+    /must fit the viewport/);
 });
 
 function languagePage({
