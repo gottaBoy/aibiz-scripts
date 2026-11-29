@@ -8,8 +8,9 @@
 
 正常角色登录、真实业务流、拒绝无持久化副作用、双语与视口、当前服务字节以及
 自有数据清理分别验收。Development、API Reference、Data Model、Modeling IDE、
-通知与离线交付保持独立门槛。遵守现有 Docker 复用、不拉镜像、不创建或重启容器、
-不直接写业务 SQL 的边界。
+通知与离线交付保持独立门槛。继续复用现有 Docker，不拉镜像、不创建容器、
+不直接写业务 SQL。用户最新确认仅授权 UAA 专属 Redis 配置及同一个 UAA 容器
+的一次受控重启，其他共享服务与外项目资源仍不在本轮恢复范围内。
 
 ## 本地实现观察
 
@@ -62,6 +63,25 @@
 没有把挂载源码字节称为当前 HTTP 授权已生效。
 见 [原生刷新审查](../m02-native-refresh-review.md)。
 
+### M01 当前成员绑定
+
+权威 `PSDevSln/CurDCSLNUser/PSDEDQCODES/MYSQL5.json` 的成员 EXISTS 条件已补
+`t41.PSDEVUSEROBJID = #{ctx.sessioncontext.srfpersonid}`。所选中心条件、所有查询
+输出和关联保持。逆变换除文件结尾新增换行外，逐字节恢复此前
+`d3bd98b9670bab408a9f4f60e41b052574b9bc40a9a99b85bad7ed1935e81844` 输入。
+
+新测试把维护模型的实际条件交给隔离内存 SQLite 执行，仅将框架占位符转换为
+绑定参数；不连接共享数据库。真实非空算例覆盖当前成员、他人成员、双中心、
+重复关系、无身份/无中心及引号注入。旧查询的匿名和他人成员泄露作为负控保留，
+query-only 连接拒绝写入，执行前后完整自有行保持一致。
+
+这只补上当前成员谓词。没有刷新 Modeling registry，未将本地 SQLite 算例冒称
+MySQL 方言/原生 HTTP 验收；过期、访问模式、具体系统授权、合法开发者及完整
+中心切换矩阵仍需分别关闭。定向成员/审计/中心候选测试共 13/13 通过。
+源修复提交为 `e6a61c45`。当前审计回执：
+`.artifacts/m01-current-member-contract-20261128-r1/report.private.json`，
+SHA-256 `ae0aa9ead3e342d753f497cfa763f34afad25c9a342389626a8125f0f44fc8b2`。
+
 ## 当前版本验收证据
 
 | 范围 | 实际执行结果 | 不能外推的范围 |
@@ -72,6 +92,14 @@
 | 无用 form | 实际 runtime 参数解析和两种客户输入脚本执行通过；真正缺少必需 controller 的对照仍记录 error | 认证后新建、关联客户与完整列表生命周期 |
 | 严格 null 与 form | 两次隔离完整构建的 874 文件逐字节一致，含声明和样式；实际 bundle 正负控与 SystemJS 契约通过；三资产已发布，登录页双语桌面/手机 4/4 实际加载严格 runtime 哈希 | 认证、新建需求后的真实生命周期与通知 |
 | M02 | 维护类与候选权限探针各 21/21；旧 provider 有 13 个预期负控失败；原生插件工厂私有构造与公开守卫入口 5/5 | 真实账号、共享 registry、HTTP 和五实体 CRUD |
+| B03/L03 认证宿主复跑 | 恢复正常登录后，当前文档/三资产/移动布局精确回执绑定下，真实中英文桌面/手机 4/4；每格前后 19 项 HTTP 文件字节一致，菜单、iframe、刷新、深链和两个开放 DTO 文档通过，原始 console/page/request/HTTP/capture 错误均为 0。中文桌面另含真实产品创建、Unicode GET/PUT、匿名 GET/PUT 401、拒绝无副作用和产品/成员/通知精确清理；其余三格无写入意图 | 受限组织管理员、完整角色矩阵、两个开放 DTO 本身的业务 HTTP 及完整 B03/L03 |
+
+认证宿主四格的独立脱敏汇总：
+`.artifacts/current-native-api-documentation-20261129-r2/summary.private.json`，
+SHA-256 `e6a119414f4dbd4022125265c4be0023f1a8c90ab88b0b09a71335027c2aa12c`。
+其实现提交 `plm-e2e@34afd37`，状态
+`PASS-FOUR-NATIVE-CELLS-REPRESENTATIVE-API-ONLY`。211 个来源输入及每格 19 项
+HTTP 字节逐项封印。完整角色矩阵及两个开放 DTO 的真实业务 HTTP 仍未通过。
 
 L03 发布计划：
 `.artifacts/api-documentation-install-prepare-20261129-l03-r1/prepared.private.json`，
@@ -105,18 +133,52 @@ SHA-256 `bdb8a0f450e7be38b60ab8e95993bebc3d2ee2b91f13953860a6ebd8cd22728f`。
 
 ## 待决策/阻塞
 
-新的非自分配通知回归在首个正常 UI 登录遇到 `/v7/login` HTTP 500，
+新非自分配通知的前次回归在首个正常 UI 登录遇到 `/v7/login` HTTP 500，
 `NO-CREATE-ATTEMPT`，没有生成测试业务数据。UAA 日志显示 Redis 旧地址连接失败；
 单次 DNS/PING 成功不足以证明所有地址有效。已在外项目 Redis 实际启动时捕获其
 旧地址和重复 `redis` 别名，未操作该项目。现有 aibiz Redis 的唯一短 DNS 名可从
 UAA 精确解析和 PING。没有叠加运行、重启或改共享网络。无受支持且已验证的连接
 刷新入口，见 [Redis 只读审查](../uaa-redis-reconnect-review.md)。
 仅 UAA 专属配置及同一个 UAA 容器的受控重启方案已具体准备，含日志 tmpfs 权限
-恢复和失败停止条件；仍受本轮不重启约束限制，见
-[待授权恢复计划](../uaa-redis-reconnect-recovery-plan.md)。
+恢复和失败停止条件，见[原恢复审查](../uaa-redis-reconnect-recovery-plan.md)。
+用户随后明确确认了该范围，恢复已执行；原失败回执保持。
 
-待合法恢复登录后，需要按新 manifest 绑定已发布的严格 runtime/需求模型，再重跑非自分配通知、
+实际只发布一条 UAA 专属 profile，使用现有 aibiz Redis 的唯一 DNS 名。
+第一次写入已成功，紧接的即时回读遇到传播期 404，因此首轮在重启前停止。
+有界只读等待与精确续接确认原发布后，没有再次 POST，执行同一个 UAA 容器的一次
+重启及原有日志 tmpfs 所有权修复。容器/image/env/HostConfig/mount/network 和
+12 个 JAR 哈希保持；Redis 生命周期保持；未创建容器、拉镜像或修改外项目。
+恢复回执：
+`.artifacts/uaa-redis-recovery-execution-20261128-r2/report.private.json`，
+SHA-256 `c10947954042bb953a8857476dba320158a443f99012ac6ca4eeaa6aab3043f2`。
+状态 `PASS_RESTART_CONFIG_LOG_REPAIR_READINESS_ONLY` 本身不是认证通过。
+
+其后 fresh 正常 UI 登录 1/1 通过，实际工作台可见，无伪造身份头或控制器注入。
+Playwright 回执：
+`.artifacts/uaa-recovery-normal-ui-20261128-r1/reports/test-results.json`，
+SHA-256 `201b58b60e9d4ad766d260a2eed7db5ccff3a547264f7fe9d650834e98ae5ebd`。
+这个结果解除此前登录门，不替代后续业务或授权验收。
+
+恢复后的 Redis 旧地址/连接失败检查为 0；仍有 7 条 Nacos 本地 snapshot/naming
+cache 目录写权限启动错误。这是另一个未关闭的启动输入问题，不计为零错误启动。
+本次没有为消除日志修改 HOME/cache 目录、其他挂载或重启第二次。
+该判断只绑定重启后至就绪的非空 10 秒窗口，不外推到整个运行历史：
+`.artifacts/uaa-redis-recovery-execution-20261128-r2/startup-log-summary-r2.private.json`，
+SHA-256 `91f6ddb63f491e5e98d0e1b12bd22224d75f744b38e4b919e063318d087be935`。
+
+已按新 manifest 绑定已发布的严格 runtime/需求模型，继续重跑非自分配通知、
 只读物理副作用快照、模板渲染及四格；不得复用旧降低错误等级的回执关单。
 M02 还需保护后的原生部署、真实开发者授权与 HTTP 权限矩阵。
 其余 25 项的门槛继续见当前清单；MQTT、原生市场、干净主机重建、整栈恢复
 没有由本轮文档或私有框架探针代替。
+
+新通知中文桌面 r2 进一步完成正常非本人分配，确有 `idea_assignee` 消息到达。
+浏览器加载三资产逐字节匹配、255 来源稳定，原始 console/network 错误为 0；
+消息正文仍来自旧内存模板，未转义的引号使严格 HTML 属性解析失败，因此整格
+保留失败。需求已恢复、删除、404 和三个数据集零结果验证；两条消息因未符合
+当前模板 oracle 暂时保留，不将需求清理的 PASS 外推到消息清理。后续需要单独
+证明旧模板精确输出归属后清理，并在受支持的模板重载后重新验收。
+原始失败回执 SHA-256
+`f363a4206a905fee16792d4d4ad40a71187b15a3fdef7b57b9f7019f454d973f`
+保持；其原 `cleanup=PASS` 只覆盖需求，不覆盖被保留的消息。验收器将进一步区分
+`PARTIAL_RETAINED_UNVERIFIED_NOTIFICATIONS`，后续清理以独立新回执补证，不回写旧失败。

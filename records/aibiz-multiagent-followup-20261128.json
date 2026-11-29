@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "checkpointDate": "2026-11-28",
   "timezone": "America/Los_Angeles",
-  "status": "implemented-bounded-source-and-static-gates-authenticated-replay-blocked",
+  "status": "uaa-normal-ui-restored-native-docs-pass-notification-old-template-failure",
   "canonicalUnacceptedTopLevelItems": 25,
   "topLevelItemsClosedThisWave": [],
   "parentStatus": {
@@ -15,11 +15,57 @@
   "sourceCommits": {
     "plm": "cbde1141e",
     "plm-web": "6ef1db1b",
-    "plm-e2e": "48b28d7",
+    "plm-e2e": "34afd37",
     "ibiz-app-hub": "a4ea1c81",
-    "vendor-upstream/ibizmodeling-standard": "c964578f"
+    "vendor-upstream/ibizmodeling-standard": "e6a61c45"
   },
   "evidence": [
+    {
+      "scope": "authorized-existing-uaa-redis-recovery-readiness",
+      "receipt": ".artifacts/uaa-redis-recovery-execution-20261128-r2/report.private.json",
+      "sha256": "c10947954042bb953a8857476dba320158a443f99012ac6ca4eeaa6aab3043f2",
+      "configurationPostAttempts": 1,
+      "restartAttempts": 1,
+      "normalLoginAcceptance": false
+    },
+    {
+      "scope": "fresh-normal-uaa-ui-login-after-recovery",
+      "receipt": ".artifacts/uaa-recovery-normal-ui-20261128-r1/reports/test-results.json",
+      "sha256": "201b58b60e9d4ad766d260a2eed7db5ccff3a547264f7fe9d650834e98ae5ebd",
+      "testsPassed": 1,
+      "businessWorkflowAcceptance": false
+    },
+    {
+      "scope": "current-authenticated-documentation-four-cells-and-representative-product-api",
+      "receipt": ".artifacts/current-native-api-documentation-20261129-r2/summary.private.json",
+      "sha256": "e6a119414f4dbd4022125265c4be0023f1a8c90ab88b0b09a71335027c2aa12c",
+      "cellsPassed": 4,
+      "exactHttpResourcesPerCell": 19,
+      "fullRoleMatrixAcceptance": false,
+      "openDtoHttpSerializationAcceptance": false
+    },
+    {
+      "scope": "uaa-startup-bounded-log-errors-not-zero-error-acceptance",
+      "receipt": ".artifacts/uaa-redis-recovery-execution-20261128-r2/startup-log-summary-r2.private.json",
+      "sha256": "91f6ddb63f491e5e98d0e1b12bd22224d75f744b38e4b919e063318d087be935",
+      "nacosLocalCacheErrors": 7,
+      "redisConnectionErrorsInWindow": 0
+    },
+    {
+      "scope": "nonself-notification-delivered-old-memory-template-failed-strict-html",
+      "receipt": ".artifacts/current-person-select-notify-20261129-r2/test-results/current-person-select-nati-d1bac-t-and-cleans-its-owned-idea-person-select-zh-desktop/person-select-evidence.private.json",
+      "sha256": "f363a4206a905fee16792d4d4ad40a71187b15a3fdef7b57b9f7019f454d973f",
+      "status": "FAILED",
+      "ideaCleanupPassed": true,
+      "initialUnverifiedNotificationsRetained": 2,
+      "originalCleanupPassDoesNotIncludeNotifications": true
+    },
+    {
+      "scope": "M01-maintained-current-member-predicate-only",
+      "receipt": ".artifacts/m01-current-member-contract-20261128-r1/report.private.json",
+      "sha256": "ae0aa9ead3e342d753f497cfa763f34afad25c9a342389626a8125f0f44fc8b2",
+      "sharedHttpAcceptance": false
+    },
     {
       "scope": "L03-exact-documentation-publication",
       "receipt": ".artifacts/api-documentation-install-apply-20261129-l03-r1/report.private.json",
@@ -65,6 +111,11 @@
     }
   ],
   "verification": {
+    "uaaRecoveryFocusedTestsPassed": 27,
+    "m01QueryAuditAndCenterTestsPassed": 13,
+    "currentDocumentationContractTestsPassed": 14,
+    "currentAuthenticatedDocumentationCellsPassed": 4,
+    "newNonselfNotificationCellPassed": false,
     "focusedScriptsPassed": 88,
     "personSelectContractsPassed": 15,
     "panelNavigationTestsPassed": 17,
@@ -74,14 +125,14 @@
   "boundaries": {
     "containerCreateRequests": 0,
     "imagePullRequests": 0,
-    "containerRestartRequests": 0,
+    "containerRestartRequests": 1,
     "directSqlWriteRequests": 0,
     "otherProjectMutations": 0,
-    "uaaRecoveryExecuted": false,
+    "uaaRecoveryExecuted": true,
     "modelingRegistryReloaded": false,
     "oldFailedReceiptsRewritten": false,
     "oldErrorDowngradeCountsAsFix": false,
     "all25Accepted": false
   },
-  "blockingRecoveryPlan": "uaa-redis-reconnect-recovery-plan.md"
+  "executedRecoveryPlan": "uaa-redis-reconnect-recovery-plan.md"
 }
