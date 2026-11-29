@@ -2,7 +2,9 @@
   "schemaVersion": 1,
   "checkpointDate": "2026-11-28",
   "timezone": "America/Los_Angeles",
-  "status": "uaa-normal-ui-restored-native-docs-pass-notification-old-template-failure",
+  "latestEvidenceDate": "2026-11-29",
+  "latestEvidenceTimezone": "America/New_York",
+  "status": "bounded-runtime-recovery-and-native-replays-complete-all-parents-unaccepted",
   "canonicalUnacceptedTopLevelItems": 25,
   "topLevelItemsClosedThisWave": [],
   "parentStatus": {
@@ -12,14 +14,72 @@
     "BLOCKED": 2
   },
   "followupDocument": "docs/ALL25-FOLLOWUP-20261128.md",
+  "currentRemainingItemsDocument": "docs/ALL25-EXECUTION-20261129.md",
   "sourceCommits": {
     "plm": "cbde1141e",
     "plm-web": "6ef1db1b",
     "plm-e2e": "34afd37",
+    "plm-backend-isolated-source-fix": "d09882b",
+    "ibiz-service-hub": "afb9bde9",
     "ibiz-app-hub": "a4ea1c81",
     "vendor-upstream/ibizmodeling-standard": "e6a61c45"
   },
   "evidence": [
+    {
+      "scope": "PLM-exact-startup-baseline-and-notification-refresh-preparation-only",
+      "receipt": ".artifacts/plm-notification-refresh-20261129-r7/report.private.json",
+      "sha256": "074ee0f490313a49440ea22dad7d764ddbd11ae2fdef4169d18b4011b61726ce",
+      "baselineFiles": 13725,
+      "candidateChangedFiles": 2,
+      "loadedInstallationModeChanged": false,
+      "nativeReloadExecuted": false,
+      "blockedByDefaultInstallationSideEffects": true
+    },
+    {
+      "scope": "native-open-dto-http-failures-with-independent-owned-cleanup",
+      "receipt": ".artifacts/current-open-dto-api-20261129-r1/summary.private.json",
+      "sha256": "f840039d2cb7cf06fe69656f1ead002a84258781199444cef0ac38bbc8860f8a",
+      "businessHttpAcceptance": false,
+      "ownedFixturesAbsentVerified": true,
+      "missingKeyHttpContractAccepted": false
+    },
+    {
+      "scope": "exact-legacy-notification-owned-cleanup-only",
+      "receipt": ".artifacts/person-select-notification-recovery-20261129-r2/report.private.json",
+      "sha256": "90e3374bf598d7820431d8fff7bbd48c8e8b68753eebb29536cd9ec6d07690e6",
+      "deletedMessages": 2,
+      "notificationFeatureAcceptance": false
+    },
+    {
+      "scope": "M02-native-tenant-bound-authority-only",
+      "receipt": ".artifacts/m02-current-authority-20261129-r7/report.private.json",
+      "sha256": "e3a1a02de6ddfa9ff86e09f40f60af1bf11838bde75ad90a2454c1ac240e6ab7",
+      "developerProvisioned": false,
+      "ordinaryDevOpsHttp403Accepted": false
+    },
+    {
+      "scope": "M02-current-native-tenant-physical-prerequisites-only",
+      "receipt": ".artifacts/m02-current-developer-physical-20261129-r4/report.private.json",
+      "sha256": "571199db69aa523748b41fa9dad5f861673e61ad7d2754ef84a19a26c9b955fc",
+      "centerMatches": 0,
+      "developerMatches": 0,
+      "adminMatches": 0,
+      "everyOtherCenterOrAccountClaimedAbsent": false
+    },
+    {
+      "scope": "M02-current-disk-model-and-provider-backup-only",
+      "receipt": ".artifacts/m02-current-input-backup-20261129-r3/report.private.json",
+      "sha256": "33ba1c3402585825b0f23e38243f1909599ef1a1386cd1aa99c23f483c5e4b4a",
+      "modelFiles": 17200,
+      "oldLoadedJvmRuntimeRecoveryProven": false
+    },
+    {
+      "scope": "native-fill-search-conds-source-dispatch-and-serialization",
+      "receipt": ".artifacts/owned-fill-search-conds-tests-db4a2cac68da/report.private.json",
+      "sha256": "b5e0c729fe51477d8f108e6136fdfaa18bcb89c35bfe99b0e50379560965648d",
+      "sharedRuntimePublished": false,
+      "realBusinessHttpAcceptance": false
+    },
     {
       "scope": "authorized-existing-uaa-redis-recovery-readiness",
       "receipt": ".artifacts/uaa-redis-recovery-execution-20261128-r2/report.private.json",
@@ -111,6 +171,11 @@
     }
   ],
   "verification": {
+    "gatewayErrorCodeNativeClassTestsPassed": 3,
+    "fillSearchCondsNativeAndRegenerationTestsPassed": 5,
+    "m02AuthorityBackupAndPhysicalTestsPassed": 9,
+    "notificationRecoveryAndRefreshTestsPassed": 9,
+    "currentOpenDtoBusinessHttpPassed": false,
     "uaaRecoveryFocusedTestsPassed": 27,
     "m01QueryAuditAndCenterTestsPassed": 13,
     "currentDocumentationContractTestsPassed": 14,

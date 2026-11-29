@@ -3,6 +3,8 @@
 检查点：2026-11-28，America/Los_Angeles。接续
 [当前清单](REMAINING-25-CURRENT-20261126.md)，状态权威仍为
 [总表](ALL-TASKS-20261111.md)。本轮没有关闭父项，不能将以下子门通过换算成完成率。
+11 月 29 日的完整剩余门槛及本轮真实失败/修复见
+[25 项执行更新](ALL25-EXECUTION-20261129.md)。
 
 ## 手册要求
 
@@ -182,3 +184,23 @@ M02 还需保护后的原生部署、真实开发者授权与 HTTP 权限矩阵�
 `f363a4206a905fee16792d4d4ad40a71187b15a3fdef7b57b9f7019f454d973f`
 保持；其原 `cleanup=PASS` 只覆盖需求，不覆盖被保留的消息。验收器将进一步区分
 `PARTIAL_RETAINED_UNVERIFIED_NOTIFICATIONS`，后续清理以独立新回执补证，不回写旧失败。
+
+后续两条消息已用原始失败回执和抓包哈希绑定、旧原生模板逐字节复现、同一真实
+只读接收者正常 UI 会话，完成两次全字段集合比对、精确 DELETE 200 和 GET 404；
+其他消息保持。独立清理回执
+`.artifacts/person-select-notification-recovery-20261129-r2/report.private.json`，
+SHA-256 `90e3374bf598d7820431d8fff7bbd48c8e8b68753eebb29536cd9ec6d07690e6`。
+原消息还包含操作者代码表查找失败文字；清理没有把该错误文案或旧模板算作通过。
+
+两开放 DTO 的独立真实 HTTP 均失败：主题 `theme_model` Unicode 持久化通过，
+GET 缺 `search_conds`；客户评分 POST 返回 200 空正文。需求精确清理通过，主题
+DELETE 200 后 PLM GET 500 保留；平台映射 GET 404、当前用户集合零和只读物理
+计数零证明无残留。最终汇总
+`.artifacts/current-open-dto-api-20261129-r1/summary.private.json`，
+SHA-256 `f840039d2cb7cf06fe69656f1ead002a84258781199444cef0ac38bbc8860f8a`。
+`FillSearchConds` 的原生委派已修并通过真实类/END/Mapper 及生成重放 5/5，
+尚未更新共享 provider；客户评分既有候选也未进入共享运行。
+
+M02 的最终身份、原生 tenant 来源、只读物理前置和完整 17,200 文件备份见
+[当前来源审查](M02-CURRENT-READINESS-20261129.md)。普通用户 DevOps 500
+定位为网关错误码被丢弃；维护 handler 已补并通过真实旧/新类 3/3，但未部署。
