@@ -15,6 +15,25 @@
   },
   "followupDocument": "docs/ALL25-FOLLOWUP-20261128.md",
   "currentRemainingItemsDocument": "docs/ALL25-EXECUTION-20261129.md",
+  "deliveryCheckpoint": {
+    "date": "2026-11-29",
+    "timezone": "America/New_York",
+    "observedPushedCommits": {
+      "scripts/main": "588f496",
+      "plm-e2e/main": "256b00e",
+      "ibiz-service-hub/master": "afb9bde9",
+      "plm-backend/fix/fill-search-conds-dispatch-20261129": "d09882b"
+    },
+    "localOnlyCommits": {
+      "vendor-upstream/ibizmodeling-standard/20250421": "e6a61c45"
+    },
+    "modelingPushFailure": "Gitee HTTPS authentication credentials unavailable",
+    "sharedGatewayJarUpdated": false,
+    "sharedDtoProviderUpdated": false,
+    "modelingRegistryReloaded": false,
+    "plmNotificationRegistryReloaded": false,
+    "parentStatusesChangedByDelivery": false
+  },
   "sourceCommits": {
     "plm": "cbde1141e",
     "plm-web": "6ef1db1b",

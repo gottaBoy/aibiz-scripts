@@ -52,6 +52,21 @@ Modeling IDE、MQTT、原生市场及离线恢复各自验收。源码、空数�
 [通知刷新审查](PLM-NOTIFICATION-REFRESH-REVIEW-20261129.md)。13,725 文件和两个
 已审差异均已封存；本地 Spring Binder 的 `FALSE` 对照不冒称运行配置已改变。
 
+### 提交记录
+
+以下是本轮交付已观察到的提交和推送状态，不代表共享运行已更新：
+
+| 仓库 | 提交/分支 | 已观察交付状态 |
+| --- | --- | --- |
+| scripts | `588f496`，`main` | 全部 25 项清单、实现及失败证据摘要已提交并 push。 |
+| plm-e2e | `256b00e`，`main` | 认证文档四格、独立 DTO HTTP 和清理复核工具已提交并 push。 |
+| ibiz-service-hub | `afb9bde9`，`master` | 网关错误码源码修复已提交并 push；共享 JAR 未替换。 |
+| plm/backend | `d09882b`，`fix/fill-search-conds-dispatch-20261129` | 仅包含本次 DTO 委派修复的独立分支已 push；未合并或发布共享 provider。原工作分支提交为 `922a1ff`，其余本地提交和修改保持。 |
+| vendor-upstream/ibizmodeling-standard | `e6a61c45`，`20250421` | 当前成员查询已本地提交；Gitee HTTPS 凭据缺失导致 push 失败，分支仍领先远端 5 个提交。 |
+
+完整原始回执仍保留在私有目录。提交记录不改变 25 个父项状态，不包含账号、令牌、
+业务正文或数据库备份；其他已有工作区修改未混入本轮提交。
+
 ## 待决策/阻塞
 
 | ID | 状态 | 剩余实现或关闭门槛 |
