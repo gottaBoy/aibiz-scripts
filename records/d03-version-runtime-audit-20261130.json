@@ -1,0 +1,52 @@
+{
+  "contract": "aibiz-d03-audit-implementation-validation-v1",
+  "date": "2026-11-30",
+  "timezone": "Asia/Singapore",
+  "status": "IMPLEMENTED_CURRENT_FULL_CAPTURE_INCOMPLETE",
+  "acceptedRelease": false,
+  "runtimePassed": false,
+  "fullSourceClosure": false,
+  "servedHTTPBytesVerified": false,
+  "implementation": [
+    {
+      "path": "scripts/d03-version-runtime-audit.mjs",
+      "sha256": "ab2b0cdd18ae34aadcb46f6c26d1e8df19b67228e951a6473349640e8dbd87e8"
+    },
+    {
+      "path": "scripts/tests/d03-version-runtime-audit.test.mjs",
+      "sha256": "b1a05a71eff89c9e10032f39d60b6b74afcfa3c8fa054105b41436eb60eceb96"
+    }
+  ],
+  "tests": {
+    "command": "node --test scripts/tests/d03-version-runtime-audit.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+    "exitCode": 0,
+    "tests": 22,
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0,
+    "d03Tests": 12,
+    "manualReferenceTests": 10
+  },
+  "fullCapture": {
+    "command": "node scripts/d03-version-runtime-audit.mjs --live-docker --output=.artifacts/d03-audit-20261130-r1",
+    "status": "STOPPED_AT_COORDINATOR_FINALIZE_REQUEST",
+    "exitCode": 143,
+    "ownedAuditProcessExited": true,
+    "privateReportProduced": false,
+    "acceptedAsPassed": false
+  },
+  "remaining": [
+    "completed-current-full-capture-and-independent-verification",
+    "all-effective-ignored-and-unmounted-build-inputs",
+    "recursive-dependency-and-toolchain-source-closure",
+    "generation-input-output-equivalence",
+    "source-artifact-image-mount-served-byte-equivalence",
+    "compose-interpolation-and-autodiscovered-environment",
+    "image-internal-startup-overlay-volume-dynamic-cache-state",
+    "real-business-and-permission-acceptance"
+  ],
+  "sharedResourcesChanged": false,
+  "dockerLifecycleCommandsExecuted": false,
+  "fullScriptsSuiteExecuted": false,
+  "committed": false
+}
