@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-11-30",
+  "timezone": "Asia/Singapore",
+  "status": "multiagent-round-r20-delivered-with-runtime-gates-open",
+  "remainingParents": 25,
+  "parentStatus": {
+    "PARTIAL": 16,
+    "ACTIVE": 3,
+    "OPEN": 4,
+    "BLOCKED": 2
+  },
+  "closedParents": [],
+  "deliveries": [
+    {
+      "items": ["A02", "A03"],
+      "repository": "scripts",
+      "commit": "6b5d456",
+      "status": "AUDIT_COMPLETE_RUNTIME_GATES_BLOCKED",
+      "focusedTests": 4,
+      "manualReferenceTests": 10,
+      "externalCallerFiles": 25,
+      "externalCallerPoints": 127,
+      "productionChanged": false
+    },
+    {
+      "items": ["K02", "K03"],
+      "repository": "scripts",
+      "commit": "6b5d456",
+      "status": "READONLY_LOCAL_FILES_REVALIDATED_NATIVE_K02_K03_BLOCKED",
+      "focusedTests": 39,
+      "manualReferenceTests": 10,
+      "offlineGuardPassed": 4,
+      "offlineGuardSkipped": 1,
+      "nativeMarketplaceAcceptance": false
+    },
+    {
+      "items": ["O02", "O03"],
+      "repository": "scripts",
+      "commit": "d90a69b",
+      "status": "CURRENT_RESOURCE_MATRIX_UNCLOSED",
+      "focusedTests": 19,
+      "proved": 1,
+      "missing": 1,
+      "contradictory": 7,
+      "wholeStackRestoreAccepted": false,
+      "sharedPublishAccepted": false
+    }
+  ],
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": 0,
+    "sharedCacheFlushes": 0,
+    "sharedBrokerPublishes": 0,
+    "historicalReceiptsOverwritten": false,
+    "all25Accepted": false
+  }
+}
