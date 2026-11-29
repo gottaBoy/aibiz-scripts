@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-11-30",
+  "contract": "a03-aftercommit-outcome-source-fix-v1",
+  "repository": "ibiz-service-hub",
+  "commit": "9d6a84cb",
+  "source": {
+    "path": "libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/util/ActionSession.java",
+    "sha256": "4b5de151de0d6960b8dfe62cd1183e7ca8336cfe0499dbfd6303504d1a5c10b2"
+  },
+  "test": {
+    "path": "libs/ibiz-modeling-core/src/test/java/net/ibizsys/runtime/util/ActionSessionAfterCommitOutcomeTest.java",
+    "sha256": "f8ecdbb0ce96fab2d5a10af9e937d6bb9e5f77c9230ee48311b383561628d5b2"
+  },
+  "privateReceipt": {
+    "path": ".artifacts/a03-aftercommit-fix-20261129-r1/report.private.json",
+    "sha256": "0775d22b50969b023fbb677be97166004359a6a3bb510aa0ecba54dca0244f5a"
+  },
+  "focusedTests": {
+    "h2SpringRegression": 18,
+    "springTxCompatibility": 4,
+    "fullCleanReactor": false
+  },
+  "status": "SOURCE_FIXED_RUNTIME_DEPLOYMENT_BLOCKED",
+  "runtimeDeploymentVerified": false,
+  "sharedWrites": false,
+  "dockerLifecycle": false,
+  "remainingGates": [
+    "clean reactor build with current provider inputs",
+    "external and manual transaction callers",
+    "native Servlet and async worker lifecycle",
+    "loaded class/image/mount byte binding"
+  ]
+}

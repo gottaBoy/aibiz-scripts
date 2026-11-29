@@ -68,13 +68,17 @@ test('current audit separates source, pinned history, runtime gates and stale co
   assert.ok(audit.callers.summary.rawHolderReaderFiles.length > 1);
   const old = audit.history.find(row => row.id === HISTORY[0].id);
   assert.equal(old.currentInputBinding, false);
-  assert.deepEqual(old.mismatches.map(row => row.path), [SOURCE_PATHS.filter]);
+  assert.deepEqual(old.mismatches.map(row => row.path).sort(),
+    [SOURCE_PATHS.session, SOURCE_PATHS.filter].sort());
+  assert.equal(audit.knownDefect.status, 'FIXED_SOURCE_REGRESSION_RUNTIME_GATES_OPEN');
   const current = audit.history.find(row => row.id === HISTORY[1].id);
-  assert.equal(current.currentInputBinding, true);
+  assert.equal(current.currentInputBinding, false);
   assert.equal(current.comparedInputs, 52);
   assert.equal(current.counts.successful, 393);
   const servlet = audit.history.find(row => row.id === HISTORY[2].id);
-  assert.equal(servlet.currentInputBinding, true);
+  assert.equal(servlet.currentInputBinding, false);
+  assert.deepEqual(current.mismatches.map(row => row.path), [SOURCE_PATHS.session]);
+  assert.deepEqual(servlet.mismatches.map(row => row.path), [SOURCE_PATHS.session]);
   assert.deepEqual(servlet.nativeDispatches, ['REQUEST', 'ASYNC', 'ERROR']);
   assert.equal(servlet.realIdentityAuthorization, false);
   assert.equal(servlet.businessHttpAcceptance, false);
@@ -85,8 +89,8 @@ test('current audit separates source, pinned history, runtime gates and stale co
   assert.throws(() => main(['--output=unowned.json']));
 });
 
-// This is an expected defect characterization using freshly compiled production
-// classes and an isolated in-memory H2 database. Its success is not acceptance.
+// This is a local regression for the fixed afterCommit outcome classification.
+// It proves only the source-level transaction contract; deployment gates remain open.
 const afterCommitProbe = `
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -139,12 +143,12 @@ public class A02A03AfterCommitDefect {
         result.next();
         rows = result.getInt(1);
       }
-      if (observed != expected || rows != 1 || !events.toString().equals("[future-rollback]"))
-        throw new AssertionError("Known defect behavior changed; review outcome and update audit");
+      if (observed != expected || rows != 1 || !events.toString().equals("[future-commit]"))
+        throw new AssertionError("A03 afterCommit outcome contract regressed");
       if (TransactionSynchronizationManager.isActualTransactionActive()
           || !TransactionSynchronizationManager.getResourceMap().isEmpty())
         throw new AssertionError("Spring resources leaked");
-      System.out.println("KNOWN_DEFECT committedRows=1 futureRollback=1 originalFailurePreserved=true");
+      System.out.println("A03_AFTERCOMMIT_COMMITTED committedRows=1 futureCommit=1 originalFailurePreserved=true");
     } finally {
       ActionSessionManager.clearThreadState();
       ActionSessionManager.setTransactionalUtil(previous);
@@ -156,7 +160,7 @@ public class A02A03AfterCommitDefect {
 }
 `;
 
-test('KNOWN DEFECT A03: committed database followed by afterCommit error runs rollback future', { timeout: 90000 }, () => {
+test('A03 fixed outcome: committed database followed by afterCommit error runs commit future', { timeout: 90000 }, () => {
   const descriptor = HISTORY[1];
   const receiptBytes = fs.readFileSync(path.join(WORKSPACE, descriptor.path));
   assert.equal(sha(receiptBytes), descriptor.sha256);
@@ -193,7 +197,7 @@ test('KNOWN DEFECT A03: committed database followed by afterCommit error runs ro
       '-cp', classpath, 'A02A03AfterCommitDefect']);
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
     assert.match(result.stdout,
-      /KNOWN_DEFECT committedRows=1 futureRollback=1 originalFailurePreserved=true/);
+      /A03_AFTERCOMMIT_COMMITTED committedRows=1 futureCommit=1 originalFailurePreserved=true/);
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true });
     assert.equal(fs.existsSync(temporary), false);
