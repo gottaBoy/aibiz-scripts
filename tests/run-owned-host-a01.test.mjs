@@ -63,6 +63,10 @@ test('owned UAA and gateway login requests bind the actual fixture center', () =
   assert.deepEqual(ownedA01LoginBody(user, 'private-password'), {
     loginname: user.loginname, password: 'private-password', dc: user.centerId,
   });
+  assert.deepEqual(ownedA01LoginBody(user, 'private-password', 'backend'), {
+    loginname: user.loginname, password: 'private-password', domain: user.centerId,
+  });
+  assert.throws(() => ownedA01LoginBody(user, 'private-password', 'unreviewed'));
   for (const value of [
     { ...user, centerId: '' }, { ...user, centerId: undefined },
     { ...user, loginname: '' }, { ...user, loginname: undefined },

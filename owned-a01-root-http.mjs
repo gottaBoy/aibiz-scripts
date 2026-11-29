@@ -24,11 +24,13 @@ export const A01_SOURCE_PATHS = Object.freeze({
   currentAccess: 'libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/security/SystemAccessManagerBase.java',
 });
 
-export function ownedA01LoginBody(user, password) {
+export function ownedA01LoginBody(user, password, peer = 'uaa') {
   assert.ok(user && typeof user.loginname === 'string' && user.loginname);
   assert.ok(typeof user.centerId === 'string' && user.centerId);
   assert.ok(typeof password === 'string' && password);
-  return { loginname: user.loginname, password, dc: user.centerId };
+  assert.ok(['uaa', 'backend'].includes(peer));
+  return { loginname: user.loginname, password,
+    ...(peer === 'uaa' ? { dc: user.centerId } : { domain: user.centerId }) };
 }
 
 export function verifyA01NativeSources(sources) {
@@ -330,6 +332,9 @@ export async function runOwnedA01Checks({
       check.snapshotBoundary = boundaries(before, after);
       check.snapshot = await record(`${String(++serial).padStart(3, '0')}-authentication.private.json`, {
         before: before.value, after: after.value, snapshotBoundary: check.snapshotBoundary,
+        response: { status: response.status, error: response.error,
+          responseSha256: response.responseSha256 ?? hash(json(response.data ?? null)),
+          ...(response.status !== 200 || !spec.path.endsWith('/login') ? { data: response.data } : {}) },
       });
       verifySnapshots(before, after);
       active.stage = 'authentication-response-verification';
@@ -350,11 +355,14 @@ export async function runOwnedA01Checks({
         response => verifyUAAIdentity(response.data, user));
     }
     const backend = await observe('backend-login', { peer: 'backend', method: 'POST', path: '/v7/login',
-      data: ownedA01LoginBody(user, context.credentials.users[user.loginname]) }, tokenOf);
+      data: ownedA01LoginBody(user, context.credentials.users[user.loginname], 'backend') }, tokenOf);
     const token = tokenOf(backend);
+    const expectedSubject = `${user.loginname}|${user.centerId}`;
+    const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
+    assert.equal(claims.sub, expectedSubject, 'Backend token subject must retain the authenticated native domain');
     verifyTokenReadiness(token, `${user.loginname}-${phase}-issued-token`);
     await observe('backend-self', { peer: 'backend', method: 'GET', path: '/uaa/oauth/userinfo', token },
-      response => assert.equal(response.data?.sub, user.loginname));
+      response => assert.equal(response.data?.sub, expectedSubject));
     await observe('appdata', { peer: 'backend', method: 'GET', path: '/appdata', token, applicationContext },
       response => verifyModelingAppData(response, user, applicationContext));
     verifyTokenReadiness(token, `${user.loginname}-${phase}-verified-token`);

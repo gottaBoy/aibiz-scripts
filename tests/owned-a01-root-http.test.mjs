@@ -10,8 +10,9 @@ import {
 const { manifest, credentials } = createFixture({ runId: 'abcdef012345', scenario: 'two-center',
   modelVersion: 816, uaaSchemaMode: 'legacy-views', passwordStorageMode: 'sm3', secret: () => 'a'.repeat(36) });
 const clock = 1_800_000_000_000;
-const jwt = (time = clock, serial = 1) => `e30.${Buffer.from(JSON.stringify({
+const jwt = (time = clock, serial = 1, claims = {}) => `e30.${Buffer.from(JSON.stringify({
   iat: Math.floor(time / 1000), exp: Math.floor(time / 1000) + 20, serial,
+  ...claims,
 })).toString('base64url')}.c2ln`;
 const root = manifest.roots[0];
 const applicationContext = { system: 'ibizmodeling', organization: `${root.centerId}_org` };
@@ -174,7 +175,7 @@ test('denial evidence requires actual HTTP and unchanged full-column data; 404/5
 
 function fixture({ deniedStatus = 403, crossStatus = 403, anonymousStatus = 401, empty = false,
   mutate = false, advanceClock = false, drift = false, snapshotMs = 0,
-  authenticateMs = 0, requestMs = 0 } = {}) {
+  authenticateMs = 0, requestMs = 0, backendSubject } = {}) {
   let time = clock;
   let serial = 0;
   let mutationRequested = false;
@@ -199,9 +200,12 @@ function fixture({ deniedStatus = 403, crossStatus = 403, anonymousStatus = 401,
     if (spec.path.endsWith('/login')) {
       const user = manifest.users.find(user => user.loginname === spec.data.loginname);
       assert.deepEqual(spec.data, { loginname: user.loginname,
-        password: credentials.users[user.loginname], dc: user.centerId },
+        password: credentials.users[user.loginname],
+        ...(spec.peer === 'uaa' ? { dc: user.centerId } : { domain: user.centerId }) },
       'Initial, renewal and parentless logins must all retain the actual actor center');
-      const token = jwt(time, ++serial); tokens.set(token, user);
+      const token = jwt(time, ++serial, { sub: spec.peer === 'backend'
+        ? backendSubject ?? `${user.loginname}|${user.centerId}` : user.loginname });
+      tokens.set(token, user);
       verified.set(token, { self: false, appdata: false });
       return response(200, { token, user: identity(user) });
     }
@@ -209,7 +213,7 @@ function fixture({ deniedStatus = 403, crossStatus = 403, anonymousStatus = 401,
     if (spec.path === '/auths/user-info/self') return response(200, identity(user));
     if (spec.path === '/uaa/oauth/userinfo') {
       verified.get(spec.token).self = true;
-      return response(200, { sub: user.loginname });
+      return response(200, { sub: `${user.loginname}|${user.centerId}` });
     }
     assert.equal(spec.path, '/appdata');
     assert.equal(verified.get(spec.token).self, true);
@@ -302,6 +306,14 @@ test('opt-in lane dispatches all twelve absent-root cases with fresh verified se
   }
   assert.equal(report.snapshotSequence.length, state.requests.length + 2);
   assert.ok(state.records.every(row => row.value.snapshotBoundary));
+});
+
+test('a wrong native token domain is refused before any authenticated model request', async () => {
+  const state = fixture({ backendSubject: 'unexpected-person|foreign-domain' });
+  const report = await runOwnedA01Checks({ ...state, allowDeniedUpdates: true, includeParentlessAbsent: true });
+  assert.equal(report.status, 'failed-owned-a01-http');
+  assert.equal(report.boundedRepresentableRootAcceptance, false);
+  assert.equal(state.requests.filter(row => row.token && row.path.startsWith('/api/')).length, 0);
 });
 
 test('parentless transport still refuses an unselected route before actual fetch', async () => {

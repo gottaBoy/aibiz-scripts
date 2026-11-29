@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import assert from 'node:assert/strict';
+import { ownedReadOnlyInputDigest } from './owned-readonly-input-digest.mjs';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
@@ -579,7 +580,9 @@ export function ownedHostRuntimeWitness(handle) {
     throw error;
   }
   for (const input of proof.inputs) {
-    assert.equal(hash(fs.readFileSync(input.path)), input.sha256, 'Owned host runtime input changed');
+    const digest = fs.realpathSync(input.path) === input.path
+      ? ownedReadOnlyInputDigest(input.path) : hash(fs.readFileSync(input.path));
+    assert.equal(digest, input.sha256, 'Owned host runtime input changed');
   }
   return { contract: 'owned-host-runtime-witness-v1', pid: proof.child.pid, role: proof.command.role,
     port: proof.command.port, directory: proof.command.cwd, startTicks, cmdlineSha256: proof.cmdlineSha256,

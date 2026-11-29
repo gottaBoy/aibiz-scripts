@@ -7,12 +7,14 @@ import fs from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { gzipSync } from 'node:zlib';
+import { ownedReadOnlyInputDigest } from './owned-readonly-input-digest.mjs';
 import {
   buildOwnedHostLoopbackShim, ownedHostRuntimeCommand, ownedHostRuntimeWitness, withOwnedHostRuntime,
 } from './launch-run-owned-native-backend.mjs';
 import { javaProperties, parseJavaProperties, UAA_CONSOLE_LOGGING } from './harness-run-owned-uaa-runtime.mjs';
 import { createApplicationAccounts } from './provision-run-owned-native-application-accounts.mjs';
-import { modelingContextFromIdentity, verifyRead, verifyUAAIdentity } from './run-owned-native-permission-http.mjs';
+import { verifyUAAIdentity } from './run-owned-native-permission-http.mjs';
 import { ownedNacosContent, parseOwnedNacosContent } from './run-owned-backend-configuration.mjs';
 import { publishOwnedNacos } from './launch-run-owned-native-backend.mjs';
 import { workflowGrantSQL, workflowIdentity } from './bootstrap-owned-workflow-schema.mjs';
@@ -22,9 +24,8 @@ import {
 } from './bootstrap-owned-ebsx-schema.mjs';
 import { readTree } from './native-candidate-files.mjs';
 import {
-  a01InvalidRootRequest, A01_PARENTLESS_SOURCE_PATH, A01_SOURCE_PATHS, createA01RootPlan,
-  ownedA01LoginBody, requestOwnedA01, verifyA01BackendToken, verifyA01Denial, verifyA01NativeSources,
-  verifyA01PhysicalBaseline,
+  A01_PARENTLESS_SOURCE_PATH, A01_SOURCE_PATHS, ownedA01LoginBody, runOwnedA01Checks,
+  verifyA01NativeSources,
 } from './owned-a01-root-http.mjs';
 import { verifyA01ParentlessMethods } from './run-owned-a01-root-http.mjs';
 import { readNativeFiveDatasetContract } from './native-five-dataset-contract.mjs';
@@ -225,7 +226,7 @@ export async function executeOwnedHostA01({
       files: executionSnapshot.files.length } } : {}),
   };
   const guard = () => {
-    for (const [path, sha256] of inputHashes) assert.equal(hash(fs.readFileSync(path)), sha256, 'Host A01 input drift');
+    for (const [path, sha256] of inputHashes) assert.equal(ownedReadOnlyInputDigest(path), sha256, 'Host A01 input drift');
     return Object.fromEntries(Object.entries(handles).map(([role, handle]) => [role, ownedHostRuntimeWitness(handle)]));
   };
   const configuration = role => {
@@ -459,7 +460,7 @@ export async function executeOwnedHostA01({
     }
   };
   const boundedA01 = async () => {
-    report.currentStage = 'native-a01-parentless-and-control';
+    report.currentStage = 'native-a01-full-representable-root-matrix';
     const sources = {};
     report.currentSourceMatches = {};
     for (const [key, path] of Object.entries(A01_SOURCE_PATHS)) {
@@ -474,6 +475,10 @@ export async function executeOwnedHostA01({
     const modelAPI = JSON.parse(read(join(directory, 'model-input/PSSYSSERVICEAPIS/ModelAPI.json')));
     verifyA01ParentlessMethods(modelAPI, adapter.toString('utf8'));
     const contract = readNativeFiveDatasetContract({ workspace });
+    for (const input of contract.inputs) {
+      assert.equal(hash(read(join(workspace, input.path))), input.sha256,
+        'The physical snapshot source contract changed');
+    }
     const capture = () => {
       const inventory = sql(editorPhysicalInventorySQL(manifest)).split('\n').filter(Boolean).map(JSON.parse);
       const targets = validateEditorPhysicalInventory(manifest, contract, inventory);
@@ -486,44 +491,22 @@ export async function executeOwnedHostA01({
         return { origins: { backend: `http://127.0.0.1:${OWNED_HOST_A01_PORTS.gateway}`,
           uaa: `http://127.0.0.1:${OWNED_HOST_A01_PORTS.uaa}` } };
       } };
-    const user = manifest.users.find(user => user.role === 'editor');
-    const root = manifest.roots.find(root => root.rootId === user.rootId);
-    const login = await request('uaa', '/auths/login', { method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(ownedA01LoginBody(user, credentials.users[user.loginname])) });
-    assert.equal(login.status, 200);
-    verifyUAAIdentity(login.data.user, user);
-    const applicationContext = modelingContextFromIdentity(login.data.user, user);
-    const backendLogin = async () => {
-      const login = await request('gateway', '/v7/login', { method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(ownedA01LoginBody(user, credentials.users[user.loginname])) });
-      assert.equal(login.status, 200);
-      const token = login.data?.token ?? login.data?.access_token;
-      verifyA01BackendToken(token);
-      return token;
-    };
-    const baseline = capture();
-    verifyA01PhysicalBaseline(manifest, baseline);
-    const control = await requestOwnedA01(context, { peer: 'backend', method: 'GET',
-      path: `/api/ibizmodeling__modeldesign/psdevslnsys/${root.rootId}/psmodules/${root.sentinelId}`,
-      token: await backendLogin(), applicationContext });
-    verifyRead(control, root, 'get');
-    assert.deepEqual(capture(), baseline);
-    report.checks.push({ id: 'native-owned-root-control', status: 'pass',
-      httpStatus: control.status, responseSha256: control.responseSha256, physicalModelsUnchanged: true });
-    const row = createA01RootPlan(manifest, { includeParentlessAbsent: true }).invalidRootCases
-      .find(row => row.rootKind === 'absent' && row.accessAction === 'READ'
-        && row.principal.loginname === user.loginname);
-    assert.ok(row);
-    const invalid = a01InvalidRootRequest(manifest, row, { includeParentlessAbsent: true });
-    const denied = await requestOwnedA01(context, { ...invalid, token: await backendLogin(), applicationContext });
-    verifyA01Denial(manifest, denied, baseline, capture(), { invalidRoot: true });
-    report.checks.push({ id: row.id, status: 'pass', httpStatus: denied.status,
-      responseSha256: denied.responseSha256, physicalModelsUnchanged: true, rootKind: 'absent' });
-    report.boundedParentlessRequestVerified = true;
-    report.snapshotCoverage = { tables: baseline.tables.length,
-      columns: baseline.inventory.length, encoding: baseline.encoding };
+    const evidenceDirectory = join(directory, 'a01-http-evidence');
+    fs.mkdirSync(evidenceDirectory, { mode: 0o700 });
+    report.rootMatrix = await runOwnedA01Checks({
+      context, snapshot: capture, allowDeniedUpdates: true, includeParentlessAbsent: true,
+      record: async (name, value) => {
+        assert.match(name, /^\d{3}-(?:authentication|http)\.private\.json$/);
+        const bytes = gzipSync(Buffer.from(json(value)), { level: 1 });
+        fs.writeFileSync(join(evidenceDirectory, `${name}.gz`), bytes, { mode: 0o600, flag: 'wx' });
+        return { path: `a01-http-evidence/${name}.gz`, encoding: 'gzip',
+          bytes: bytes.length, sha256: hash(bytes) };
+      },
+    });
+    assert.equal(report.rootMatrix.status, 'passed-bounded-native-string-and-absent-roots-partial-a01',
+      'Owned host A01 root matrix failed; inspect its private stage evidence');
+    report.boundedParentlessMatrixVerified = report.rootMatrix.boundedParentlessAbsentAcceptance;
+    report.boundedRepresentableRootAcceptance = report.rootMatrix.boundedRepresentableRootAcceptance;
   };
   try {
     assert.equal(fs.realpathSync(directory), directory);
@@ -614,12 +597,12 @@ export async function executeOwnedHostA01({
           }
           await run(index + 1);
         } finally { delete handles[role]; }
-      }, { timeoutMs: 300000 });
+      }, { timeoutMs: 600000 });
     };
     await run(0);
     for (const pid of pids) assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' });
     report.exactProcessesCleaned = true;
-    report.status = plan.stage === 'a01' ? 'passed-bounded-owned-host-parentless-only'
+    report.status = plan.stage === 'a01' ? 'passed-bounded-owned-host-root-matrix-partial-a01'
       : 'passed-owned-host-authentication-only';
   } catch (error) {
     report.error = error.message;
@@ -633,6 +616,7 @@ export async function executeOwnedHostA01({
       }
     }
     report.sourceBindings = [...inputHashes].map(([path, sha256]) => ({ path: relative(workspace, path), sha256 }));
+    report.sourceDigest = ownedReadOnlyInputDigest.stats();
     report.finishedAt = new Date().toISOString();
     fs.writeFileSync(output, json(report), { mode: 0o600, flag: 'wx' });
   }
