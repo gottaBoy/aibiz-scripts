@@ -1,0 +1,119 @@
+{
+  "contract": "l03-dto-runtime-source-bound-summary-v1",
+  "checkpoint": "2026-11-29",
+  "timezone": "America/Los_Angeles",
+  "status": "SOURCE-CANDIDATE-AND-NATIVE-BOUNDARIES-VERIFIED-HTTP-BLOCKED",
+  "report": "docs/L03-DTO-RUNTIME-CANDIDATE-20261129.md",
+  "implementationBindings": [
+    {
+      "path": "scripts/prepare-l03-dto-runtime-candidate.mjs",
+      "sha256": "27111d7457d45343d61637557d302c1039bd4db088746a1b5e9e4e02908dd869"
+    },
+    {
+      "path": "scripts/tests/prepare-l03-dto-runtime-candidate.test.mjs",
+      "sha256": "514dd1b5b7c31761372255dae4fdf202fb3ca51853cc74253bc378849e2653e7"
+    },
+    {
+      "path": "scripts/tests/prepare-l03-dto-runtime-native.test.mjs",
+      "sha256": "d0173d79591022142d22a868229b20ea4784dc19a14c8a80718e98aceca54c9b"
+    }
+  ],
+  "currentSourceCandidate": {
+    "inputCount": 24,
+    "repairSourceCount": 4,
+    "providerGeneratedByThisTask": false,
+    "sources": [
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/demap/DEMapRuntimeBase.java",
+        "sha256": "cbba7496de5fb2dfe33292246b0efbc49a9dc0d9a93eece72c8a1a4bc4fe10f2"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/service/util/ResponseExceptionHandler.java",
+        "sha256": "671cda849afeb878232dbc38544a786912b7664623eef03a0fbe1028475537e6"
+      },
+      {
+        "path": "plm/backend/plm-core/src/main/groovy/cn/ibizlab/plm/base/viewthemesetting/logic/FillSearchConds.groovy",
+        "sha256": "13f6c61a28a37ea385fbe5e72d7b1d50549978ec6287e87f4f406c10714e9df1"
+      },
+      {
+        "path": "plm/backend/plm-core/src/main/groovy/cn/ibizlab/plm/prodmgmt/idea/logic/GetCustomerScore.groovy",
+        "sha256": "a7868d0a6f3685cfd19e85c6513c841b930b02257466cddfb2d1db3138456905"
+      }
+    ]
+  },
+  "finalPrivateReceipt": {
+    "path": ".artifacts/l03-dto-runtime-tests-2214458dd0cf/report.private.json",
+    "sha256": "4867c45df06226a6de8a1bbf369cb58e983f2fa01158419f7585720fac58a184",
+    "status": "PREPARED-NATIVE-DTO-AND-RESPONSE-VERIFIED-NOT-HTTP",
+    "preparerMatchesCurrentSource": true,
+    "inputBytesStable": true
+  },
+  "nativeReports": [
+    {
+      "name": "score",
+      "path": ".artifacts/owned-dto-runtime-l03-db4c88e89367/report.private.json",
+      "sha256": "3cbe8cdff8858f04d3555b3ab78756424550da97f773d9a754139effc0631b3c"
+    },
+    {
+      "name": "nested",
+      "path": ".artifacts/owned-fill-search-conds-l03-db4c88e89367/report.private.json",
+      "sha256": "610c5079530d3f0f1c863a889369266a3d7992b159b3d086c8ac72655521d68d"
+    },
+    {
+      "name": "missing-key",
+      "path": ".artifacts/mapped-get-missing-key-l03-db4c88e89367/report.private.json",
+      "sha256": "837f07a32974cbac2920a52f9b9d0d1cf7222e3e05c57f9ee523bc4341fa32d6"
+    }
+  ],
+  "preservedFailures": [
+    {
+      "path": ".artifacts/current-open-dto-api-20261129-r1/summary.private.json",
+      "sha256": "f840039d2cb7cf06fe69656f1ead002a84258781199444cef0ac38bbc8860f8a",
+      "kind": "REAL-HTTP-NESTED-MISSING-SCORE-EMPTY-MISSING-KEY-500",
+      "promotedToPass": false
+    },
+    {
+      "path": ".artifacts/l03-dto-runtime-tests-0532e4bc3978/report.private.json",
+      "sha256": "fd8d642616b16f7bec6347f872657529b12c29f61ae7f89fc0446ca6eb678132",
+      "kind": "NEW-PROBE-INCORRECT-STATUS-KEY"
+    },
+    {
+      "path": ".artifacts/l03-dto-runtime-tests-6347d2832751/report.private.json",
+      "sha256": "ba6c928fd451cefe0ae5b702cef07370096f0526af36a369369a7c5cedcc99a7",
+      "kind": "CONCURRENT-RUN-CORRECTLY-REFUSED-PREPARER-DRIFT"
+    }
+  ],
+  "verification": {
+    "focusedSourceTests": { "passed": 7, "failed": 0 },
+    "focusedNativeTest": { "passed": 1, "failed": 0 },
+    "manualReferenceTests": { "passed": 10, "failed": 0 },
+    "existingNativeHttpRunnerContractTests": { "passed": 5, "failed": 0 },
+    "nativeSender": {
+      "sourceCompiled": true,
+      "classSha256": "cefb4775d674889d87c676f53ac74f8663cb106f3543e6e798dc1f4adbc3f9b1",
+      "sealedSenderBehaviorEqual": true,
+      "nullReturnBytes": 0,
+      "emptyOpenDtoJson": "{}",
+      "syntheticScoreBodyBytes": 86,
+      "syntheticNestedBodyBytes": 156,
+      "typedNestedItems": 2,
+      "unicodeAndExplicitNullPreserved": true,
+      "servletSinkOnly": true,
+      "nativeErrorPairs": [[404, 3], [403, 2], [500, 1]]
+    }
+  },
+  "blockers": [
+    "Reviewed source candidates are not deployed by this task; preserved business HTTP failures remain valid.",
+    "Shared release requires independent startup-hook, model/mount, rollback and authorization review.",
+    "Native HTTP writes and full bilingual, viewport, role and nonempty-customer workflows remain unexecuted."
+  ],
+  "HTTPExecuted": false,
+  "databaseExecuted": false,
+  "sharedRuntimeModified": false,
+  "deployed": false,
+  "fieldDeclarationsClosed": false,
+  "businessAcceptance": false,
+  "fullL03Acceptance": false,
+  "stageCommitPushExecuted": false,
+  "credentialsOrRawBusinessContentIncluded": false
+}
