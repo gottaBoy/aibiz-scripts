@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-11-29",
+  "timezone": "America/New_York",
+  "status": "five-fixes-packaged-and-native-compared-uaa-workers-returned-for-real-execution",
+  "remainingParents": 25,
+  "parentStatus": { "PARTIAL": 16, "ACTIVE": 3, "OPEN": 4, "BLOCKED": 2 },
+  "closedParents": [],
+  "progressDocument": "docs/ALL25-PROGRESS-20261129-R4.md",
+  "completeRemainingItemsDocument": "docs/ALL25-EXECUTION-20261129.md",
+  "backendSourceDelivery": {
+    "repository": "plm/backend",
+    "branch": "fix/dto-dispatch-20261129",
+    "commit": "d4af104be9aa4fcc8dda6b2a8b43e3f11a7a543e",
+    "pushObserved": true,
+    "reviewedFiles": 2,
+    "localCustomerScoreCommit": "8f8a82d",
+    "otherLocalCommitsPushed": false
+  },
+  "candidate": {
+    "path": ".artifacts/plm-source-fixes-provider-20261129-r3/plm-provider.candidate.private.jar",
+    "sha256": "8e6a635af635163635f79f293a3b521de48830f5a889e48272fb9b5817a92b94",
+    "bytes": 273856217,
+    "report": ".artifacts/plm-source-fixes-provider-20261129-r3/report.private.json",
+    "reportSha256": "5e605b262c02be4c19bc90b1780bf5d1f26d56da1b89e05fc6edb1eeb134b06b",
+    "changedNestedModules": 3,
+    "changedClasses": 5,
+    "unchangedOuterPayloadsComparedToConfigurationCandidate": 575,
+    "orderedDependencies": 488,
+    "modelFiles": 13725,
+    "archiveReplayByteIdentical": true,
+    "configurationPayloadUnchangedFromBase": true,
+    "modelInputsUnchanged": true,
+    "deployed": false
+  },
+  "packagedNativeEvidence": {
+    "path": ".artifacts/plm-packaged-source-fixes-20261129-r1/report.private.json",
+    "sha256": "4b4eef08deca47589558c8afd0a0d50f1e0a4b9e996a6e83d3d11a3310c777f3",
+    "status": "PASS-PACKAGED-FIVE-FIXES-NATIVE-BEHAVIOR-NOT-HTTP",
+    "oldNewProcessRuns": 8,
+    "mappedCases": 21,
+    "operatorCases": 16,
+    "oldOperatorFailuresRetained": 10,
+    "scoreCases": 4,
+    "fillCases": 1,
+    "gatewayDenialOldStatus": 500,
+    "gatewayDenialCandidateStatus": 403,
+    "allFiveOriginsVerifiedAgainstPackagedModules": true,
+    "inputBytesStable": true,
+    "HTTPExecuted": false,
+    "databaseExecuted": false,
+    "businessAcceptance": false
+  },
+  "focusedTestsPassed": 11,
+  "continuingWorkers": [
+    {
+      "scope": "employee-create-remove-exact-native-execution",
+      "dispatch": "ctx_ffe8fa007340",
+      "previousJsLifecycleMirrorAcceptedAsNativeEvidence": false
+    },
+    {
+      "scope": "scoped-admin-current-uaa-compilation-and-native-execution",
+      "dispatch": "ctx_18b991e2e67a",
+      "previousSourcePolicyMatrixAcceptedAsRuntimeEvidence": false
+    },
+    {
+      "scope": "owned-mcp-real-persistence-with-existing-binaries",
+      "dispatch": "ctx_ba6dbca4c85d",
+      "accepted": false
+    }
+  ],
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": 0,
+    "sharedCacheFlushes": 0,
+    "roleGrantWrites": 0,
+    "historicalReceiptsOverwritten": false,
+    "all25Accepted": false
+  }
+}
