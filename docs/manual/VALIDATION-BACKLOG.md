@@ -239,3 +239,15 @@ PlatformTransactionManager rollback 入口为 0；未完成事务 rollback 一�
 223 条封存记录及清理复核通过，旧 r14 负控保留。sysUpdate UNKNOWN/
 autocommit 没有改变；两套观测不算两份业务能力。完整 Hub、HTTP、权限、
 外部同步和共享部署仍开放，见[R8](../ALL25-PROGRESS-20261129-R8.md)。
+
+R9 已真实完成自有八服务的 48 可表达根请求、16 角色/匿名对照和 102 认证，
+独立复核 166 次完整物理边界（848 表、30660 列）、执行源码和清理。
+实际修复 Cloud domain / standalone dc 及 qualified subject，不再把只传 dc
+的工具回归当真实登录证明。保持 20 秒令牌与全列快照，内核只读文件在稳定
+inode/size/mtime/ctime 下复用摘要，可写输入与已审库别名仍完整读取。
+typed-root 36 项、当前权限源码差异及完整父项保持开放。
+M01 权威结构化成员条件与当前 SQL 对齐，并实际调用 native parser/厂商
+生成器/MyBatis；单一括号字节差异保留，真实身份/权限仍未验收。
+BI 的直接基础类构造和手动关闭 schema gate 未接受为 Cloud 工厂/配置证明，
+worker 继续实际初始化。完整失败/通过与范围见
+[R9](../ALL25-PROGRESS-20261129-R9.md)，没有新增父项关单。

@@ -1,5 +1,13 @@
 # A01 启动跟进
 
+2026-11-29 R9 接续：先前仅加 `dc` 的判断不充分。真实 Cloud DTO 使用
+`domain`，standalone UAA 使用 `dc`；现分别绑定并精确验证 qualified
+JWT/self subject。自有八服务重放完成 48 个可表达根请求、16 对照和
+102 认证请求，协调端复核 166 全列边界及清理。12 absent-root 在该封存
+输入范围通过，36 typed-root 和当前 SystemAccessManagerBase 差异仍开放。
+20 秒令牌与全部快照保持，前六轮失败不覆盖，详见
+[R9](ALL25-PROGRESS-20261129-R9.md)。下文旧回执保留其历史含义。
+
 2026-11-29 接续：单场景宿主的 `dc` 修复原先没有覆盖完整多角色 runner。
 现统一使用共享 `ownedA01LoginBody`，首次、续发和 parentless 登录都绑定
 actor 的实际 center；完整测试替身核对请求体。邻接回归另暴露 R05 的

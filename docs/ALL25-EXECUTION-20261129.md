@@ -5,6 +5,11 @@
 [当前执行表](REMAINING-25-CURRENT-20261126.md)。仍为 25 项：
 PARTIAL 16、ACTIVE 3、OPEN 4、BLOCKED 2；本轮没有关闭父项。
 
+八服务自有命名空间中的真实 A01 矩阵及 M01 厂商生成补证见
+[R9 进展](ALL25-PROGRESS-20261129-R9.md)：48 根请求、16 对照、102 认证、
+166 完整物理边界通过；typed 根与当前源码差异仍开放。M01 生成差异与
+真实权限边界分开保留。
+
 事务 completed guard 源码、第六修复候选及真实管理器入口观测见
 [R8 进展](ALL25-PROGRESS-20261129-R8.md)：原提交异常和 rollback 故障链
 保留，sysUpdate UNKNOWN/autocommit 策略未改变；完整运行门槛继续开放。
@@ -100,7 +105,7 @@ Modeling IDE、MQTT、原生市场及离线恢复各自验收。源码、空数�
 | M02 | ACTIVE | 合法中心/开发者初始化来源、受保护 ModelAPI/registry、五实体 CRUD 和官方配置来源；UAA super 不授予隐式开发者管理权。 |
 | M03 | ACTIVE | 八种编辑器组合正常保存、新会话读回、恢复，消除真实浏览器错误。 |
 | M04 | OPEN | viewer 非空自有数据、完整布局导航与 API 拒写，48 行权限矩阵。 |
-| A01 | PARTIAL | 新源码绑定下网关启动与 12 absent-root、36 typed-root 原生 HTTP；本轮 UAA 恢复不替代该矩阵。 |
+| A01 | PARTIAL | 当前 SystemAccessManagerBase 对应构建与完整 HTTP 复跑、36 typed-root 原生入口；封存输入中的 12 absent/36 string 根已通过，未外推完整维护源码。 |
 | A02 | BLOCKED | 权威 WXMP 角色刷新/撤权，同 token、多节点、事务可见性与延迟。 |
 | A03 | BLOCKED | 实际 Servlet 部署、剩余后台调用方、外部/手工事务及后续任务生命周期。 |
 | A04 | PARTIAL | Cloud 下游服务令牌、最小 scope、密钥轮换及多节点。 |
