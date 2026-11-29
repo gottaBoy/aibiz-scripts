@@ -5,6 +5,10 @@
 [当前执行表](REMAINING-25-CURRENT-20261126.md)。仍为 25 项：
 PARTIAL 16、ACTIVE 3、OPEN 4、BLOCKED 2；本轮没有关闭父项。
 
+事务 completed guard 源码、第六修复候选及真实管理器入口观测见
+[R8 进展](ALL25-PROGRESS-20261129-R8.md)：原提交异常和 rollback 故障链
+保留，sysUpdate UNKNOWN/autocommit 策略未改变；完整运行门槛继续开放。
+
 人员缓存 r11 封包与全部类路径/归档复核、A01 全矩阵登录中心绑定和
 R05 当前 ModelAPI 输入修复见[R7 进展](ALL25-PROGRESS-20261129-R7.md)。
 源/包回归通过没有改写真实 HTTP 或共享目录失败。

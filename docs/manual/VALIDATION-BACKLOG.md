@@ -232,3 +232,10 @@ parentless 请求均校验中心。邻接 12 个 R05 失败定位到已提交的
 FetchDefault 与旧哈希锁冲突；审明唯一结构差异后更新精确锁，额外变更仍拒绝，
 最终 A01/R05 83/83。所有工具回归与真实 HTTP 分开记录，
 详见[R7](../ALL25-PROGRESS-20261129-R7.md)，父项状态保持。
+
+事务异常掩盖已在第六修复私有包解决：completed 状态的真实
+PlatformTransactionManager rollback 入口为 0；未完成事务 rollback 一次，
+原异常对象保持，回滚故障以 suppressed 附着。原生 46 场景和六项控制、
+223 条封存记录及清理复核通过，旧 r14 负控保留。sysUpdate UNKNOWN/
+autocommit 没有改变；两套观测不算两份业务能力。完整 Hub、HTTP、权限、
+外部同步和共享部署仍开放，见[R8](../ALL25-PROGRESS-20261129-R8.md)。
