@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-11-30",
+  "timezone": "Asia/Singapore",
+  "status": "a04-and-l03-candidates-verified-http-gates-open",
+  "remainingParents": 25,
+  "parentStatus": { "PARTIAL": 16, "ACTIVE": 3, "OPEN": 4, "BLOCKED": 2 },
+  "closedParents": [],
+  "progressDocument": "docs/ALL25-PROGRESS-20261130-R17.md",
+  "previousCheckpoint": "records/aibiz-multiagent-progress-20261130-r16.json",
+  "a04": {
+    "candidateStatus": "CANDIDATE_BLOCKED_NO_PRIVATE_OWNED_CLOUD_CLIENT",
+    "focusedTests": 6,
+    "manualReferenceTests": 10,
+    "nativeRegistrationObserved": true,
+    "clientCredentialsPathObserved": true,
+    "privateOwnedClientInput": false,
+    "cloudRevokeRotationEntry": false,
+    "realHttpAcceptance": false
+  },
+  "l03": {
+    "reportPath": ".artifacts/l03-dto-runtime-tests-2214458dd0cf/report.private.json",
+    "reportSha256": "4867c45df06226a6de8a1bbf369cb58e983f2fa01158419f7585720fac58a184",
+    "boundInputs": 24,
+    "focusedNativeManualTests": 18,
+    "sourceDriftFailurePreserved": true,
+    "realBusinessHttp": false,
+    "roleMatrix": false,
+    "sharedPublish": false
+  },
+  "d01D02": {
+    "sourceProved": 9,
+    "sourceMissing": 3,
+    "buildProved": 3,
+    "buildMissing": 5,
+    "buildContradictory": 4,
+    "imageRetainedLockObservations": 8,
+    "imageMissing": 4,
+    "mountProved": 1,
+    "mountMissing": 9,
+    "mountContradictory": 2,
+    "httpProved": 1,
+    "httpMissing": 11,
+    "containerSnapshotCount": 12,
+    "bindMeasurements": "39/40",
+    "currentSourceServedHttpEquivalence": false,
+    "recursiveCurrentBuild": false,
+    "status": "PARTIAL-SOURCE-BUILD-MOUNT-HTTP-CONTRADICTIONS"
+  },
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "dependenciesDownloaded": false,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": 0,
+    "sharedCacheFlushes": 0,
+    "historicalReceiptsOverwritten": false,
+    "all25Accepted": false
+  }
+}

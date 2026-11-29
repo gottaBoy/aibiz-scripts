@@ -1,0 +1,1520 @@
+{
+  "contract": "d01-d02-current-byte-audit-v1",
+  "generatedAt": "2026-11-29T20:03:57.358Z",
+  "scope": "read-only-current-source-to-retained-image-mount-and-served-http-binding",
+  "authorities": {
+    "sourceAudit": {
+      "path": ".artifacts/delivery-closeout-20261129-current-byte/report.private.json",
+      "bytes": 162161736,
+      "sha256": "692601c7d544ee816224f7a14ef43638c8ec4ec19d30927e39a06169bb399959"
+    },
+    "imageLock": {
+      "path": "scripts/records/aibiz-runtime-images-20261113.compose.json",
+      "bytes": 1834,
+      "sha256": "107fab3d0b09cc83a4b01266e5ab37ca1e2e49cd33611e271475fc7f0081f8ac"
+    },
+    "imageRetention": {
+      "path": "scripts/records/aibiz-image-retention-20261113.json",
+      "bytes": 3608,
+      "sha256": "1fbdfae741005285522557aa9b14cee3e397174b6b6b79e624218067c28f5798"
+    },
+    "httpTool": {
+      "path": "scripts/audit-plm-plugin-served-bytes.mjs",
+      "bytes": 17728,
+      "sha256": "8c67431924e5b1ced0186ca443722369aefb6c9b98f3325b462e6a4a8869ee68"
+    }
+  },
+  "sourceAudit": {
+    "path": ".artifacts/delivery-closeout-20261129-current-byte/report.private.json",
+    "sha256": "692601c7d544ee816224f7a14ef43638c8ec4ec19d30927e39a06169bb399959",
+    "generatedAt": "2026-11-29T19:46:00.757Z",
+    "runtimeStatus": "observed",
+    "mountedInputs": 40,
+    "blockedMountedInputs": 1
+  },
+  "components": [
+    {
+      "component": "uaa-standalone",
+      "kind": "maintained-source",
+      "sourcePath": "standalone-uaa",
+      "status": "contradictory",
+      "currentReleaseAccepted": false,
+      "stages": {
+        "source": {
+          "status": "proved",
+          "repository": "maintained-reconstructed-source-no-Git-revision",
+          "sourcePath": "standalone-uaa",
+          "revision": null,
+          "tree": null,
+          "dirty": null,
+          "statusSha256": null,
+          "inputFingerprint": "0193ffcc91abdc899d2ee909fc0d303d330402fe859a89ed8ccdfeb9d9514cff",
+          "files": 3209,
+          "bytes": 50747513,
+          "inventoryComplete": true,
+          "unreadableInputs": 0,
+          "missingTrackedFiles": 0,
+          "currentGit": null,
+          "drift": false,
+          "reason": null
+        },
+        "build": {
+          "status": "contradictory",
+          "path": ".artifacts/standalone-uaa-source-runtime/runtime-Cj0kPo/report.json",
+          "bytes": 109733,
+          "sha256": "bbcc4cfb56015c0ca0bcb2fab98c847080473c97f982b1fee778cbf9a8a88287",
+          "contract": "standalone-uaa-recovered-source-runtime-packaging-v1",
+          "declaredStatus": "runtime-image-byte-bound-not-started-not-native-accepted",
+          "sourceCommit": null,
+          "sourceFingerprint": "b1274dcbdd159396ee0a65e1f7257655b3bdbf1458a16e9d11890f7b0383caee",
+          "imageIds": [],
+          "independentReadback": false,
+          "acceptedAsCurrentBuild": false,
+          "reason": "receipt-source-fingerprint-differs-from-current-maintained-input"
+        },
+        "image": {
+          "status": "proved",
+          "services": [
+            {
+              "name": "ibizlab-uaa-api",
+              "service": "ibizlab-uaa-api",
+              "imageId": "sha256:8f65be60bd121fbf4c300c66698660621ff1ffdfcb7a506f3b958d80f7934c0c",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "source-image-receipt",
+              "provenance": null,
+              "configurationSha256": "5f36b0bd3a18c0044a12c8caf9e0c9158c1765227ba03abed1fd55af4ada8979"
+            }
+          ],
+          "retainedObservationOnly": true,
+          "acceptedAsCurrentRelease": false,
+          "reason": "observed-retained-image-lock; does-not-prove-new-publish",
+          "buildImageIntersection": []
+        },
+        "mount": {
+          "status": "missing",
+          "rows": [],
+          "reason": "no-current-bind-observation-for-component"
+        },
+        "http": {
+          "status": "missing",
+          "reports": [],
+          "reason": "no-current-served-http-receipt"
+        }
+      }
+    },
+    {
+      "component": "task",
+      "kind": "source-image",
+      "sourcePath": "task7",
+      "status": "missing",
+      "currentReleaseAccepted": false,
+      "stages": {
+        "source": {
+          "status": "missing",
+          "repository": "task7",
+          "sourcePath": "task7",
+          "revision": "2798cec3af49f778b0c72d40f4815d262611d8fa",
+          "tree": "f7c8a658a9826f97efc96604e5ab16d13fde50fa",
+          "dirty": false,
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "inputFingerprint": "37edd0565453fe51ffc8c7ba3f916de7d716280afdeff0ee7affe425461ae7cf",
+          "files": 34157,
+          "bytes": 536870912,
+          "inventoryComplete": false,
+          "unreadableInputs": 16150,
+          "missingTrackedFiles": 0,
+          "currentGit": {
+            "status": "observed",
+            "repository": "task7",
+            "prefix": ".",
+            "revision": "2798cec3af49f778b0c72d40f4815d262611d8fa",
+            "tree": "f7c8a658a9826f97efc96604e5ab16d13fde50fa",
+            "dirty": false,
+            "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "drift": false,
+          "reason": null
+        },
+        "build": {
+          "status": "proved",
+          "path": "task7/.artifacts/source-build/source-build.json",
+          "bytes": 21064976,
+          "sha256": "cf4212b75789ef62888ebd6c9e03cd854e542fce9544d0a6bc4d6075e9f257e4",
+          "contract": null,
+          "declaredStatus": "ready",
+          "sourceCommit": "2798cec3af49f778b0c72d40f4815d262611d8fa",
+          "sourceFingerprint": null,
+          "imageIds": [
+            "sha256:aa1bdb6dd01ae35f87c7ee9a6476ddde601a6579a2855527aed63f4e917f43f4"
+          ],
+          "independentReadback": false,
+          "acceptedAsCurrentBuild": false,
+          "reason": null
+        },
+        "image": {
+          "status": "proved",
+          "services": [
+            {
+              "name": "task",
+              "service": "task",
+              "imageId": "sha256:aa1bdb6dd01ae35f87c7ee9a6476ddde601a6579a2855527aed63f4e917f43f4",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "source-image-receipt",
+              "provenance": null,
+              "configurationSha256": "bd41884653fb89c29ea83df8cfdf137000060bb51ad7f2d551e8fce313118761"
+            }
+          ],
+          "retainedObservationOnly": true,
+          "acceptedAsCurrentRelease": false,
+          "reason": "observed-retained-image-lock; does-not-prove-new-publish",
+          "buildImageIntersection": [
+            "sha256:aa1bdb6dd01ae35f87c7ee9a6476ddde601a6579a2855527aed63f4e917f43f4"
+          ]
+        },
+        "mount": {
+          "status": "missing",
+          "rows": [
+            {
+              "container": "task",
+              "destination": "/usr/local/bin/task-entrypoint.sh",
+              "source": "home/my/workspace/ainfra/aibiz/scripts/task-entrypoint.sh",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 1,
+              "bytes": 7452,
+              "fingerprint": "51ff8e027e0a6ac81ae0da954e3a49c36aa6f62a57da79119df043c260cecb0f"
+            }
+          ],
+          "reason": "mounted-input-is-derived-or-different-from-current-component-source"
+        },
+        "http": {
+          "status": "missing",
+          "reports": [],
+          "reason": "no-current-served-http-receipt"
+        }
+      }
+    },
+    {
+      "component": "modeling-backend",
+      "kind": "backend-image",
+      "sourcePath": "ibiz-service-hub",
+      "status": "contradictory",
+      "currentReleaseAccepted": false,
+      "stages": {
+        "source": {
+          "status": "proved",
+          "repository": "ibiz-service-hub",
+          "sourcePath": "ibiz-service-hub",
+          "revision": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+          "tree": "70b300e486638e1f71ceba39c6274deda5a85e53",
+          "dirty": true,
+          "statusSha256": "9aa149e9a99110dfa274bf11ba34c19544d327f2e76d79407a892f0eb3fa2e3d",
+          "inputFingerprint": "d1bdd7bf6ccdea9b60ea2b9bb3ca5cc558c6d236f8830feed6e3d85e3e975b45",
+          "files": 18132,
+          "bytes": 146328674,
+          "inventoryComplete": true,
+          "unreadableInputs": 0,
+          "missingTrackedFiles": 0,
+          "currentGit": {
+            "status": "observed",
+            "repository": "ibiz-service-hub",
+            "prefix": ".",
+            "revision": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+            "tree": "70b300e486638e1f71ceba39c6274deda5a85e53",
+            "dirty": true,
+            "statusSha256": "9aa149e9a99110dfa274bf11ba34c19544d327f2e76d79407a892f0eb3fa2e3d"
+          },
+          "drift": false,
+          "reason": null
+        },
+        "build": {
+          "status": "contradictory",
+          "path": "ibiz-service-hub/scripts/records/backend-local-build-current-20261107.json",
+          "bytes": 2131,
+          "sha256": "dbe3aeb7c60036814df4bf869ed79eb23e193f54b9e17cd146289c9a14586e58",
+          "contract": null,
+          "declaredStatus": null,
+          "sourceCommit": "5ffc8077ebb4c4192f43245d0f5ce5201b91008f",
+          "sourceFingerprint": null,
+          "imageIds": [
+            "sha256:0823e8b5dd2b48f900253ccfc27dbafb4d4ca1b9217881249b58b07c3f203a90",
+            "sha256:256d7e7ade132177672a1c8a038893f6f0ed96c4cf55fc3a3c381b4e828e83d4"
+          ],
+          "independentReadback": false,
+          "acceptedAsCurrentBuild": false,
+          "reason": "receipt-source-commit-differs-from-current-source"
+        },
+        "image": {
+          "status": "missing",
+          "services": [
+            {
+              "name": "modelingservice",
+              "service": "modelingservice",
+              "imageId": "sha256:0a0d4391f55fe2b2b882f65c62e482138ddbcdaa9bff035491e4f4edf3cc2ae9",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "bind-mounted-artifact",
+              "provenance": "unrecorded",
+              "configurationSha256": "00eae7a5ec12827151c9a6256c59defd2cc5bad73e77b1becd856dd9d25c9082"
+            }
+          ],
+          "retainedObservationOnly": true,
+          "acceptedAsCurrentRelease": false,
+          "reason": "image-lock-or-source-provenance-is-incomplete",
+          "buildImageIntersection": []
+        },
+        "mount": {
+          "status": "missing",
+          "rows": [
+            {
+              "container": "modelingservice",
+              "destination": "/ibizservicerunner-provider.jar",
+              "source": "home/my/workspace/ainfra/aibiz/ibiz-service-hub/ibiz-service-runner/ibizservicerunner-provider.jar",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 1,
+              "bytes": 325037966,
+              "fingerprint": "223560a2e76ced61fae59c359ef8e5abaa2bbc774cdad4e687cfb1daa3fa22fe"
+            }
+          ],
+          "reason": "provider-JAR-mount-observed-without-current-source-build-binding"
+        },
+        "http": {
+          "status": "missing",
+          "reports": [],
+          "reason": "no-current-served-http-receipt"
+        }
+      }
+    },
+    {
+      "component": "plm-backend",
+      "kind": "local-image",
+      "sourcePath": "plm/backend",
+      "status": "missing",
+      "currentReleaseAccepted": false,
+      "stages": {
+        "source": {
+          "status": "proved",
+          "repository": "plm/backend",
+          "sourcePath": "plm/backend",
+          "revision": "8f8a82dc6b8f94033d6128d60856fa64b7f91e34",
+          "tree": "f8483047be70be70d56c1cd8ddadf129210cdcb8",
+          "dirty": true,
+          "statusSha256": "05a4e3b564d294ac8f09a899512d5317f1893d5038c2902f5820156834336915",
+          "inputFingerprint": "6d36a28c46a87e70c42f145f741ecb3d5c3931dbf0b5bb10114b27a5cb520e06",
+          "files": 1441,
+          "bytes": 7047402,
+          "inventoryComplete": true,
+          "unreadableInputs": 0,
+          "missingTrackedFiles": 0,
+          "currentGit": {
+            "status": "observed",
+            "repository": "plm/backend",
+            "prefix": ".",
+            "revision": "8f8a82dc6b8f94033d6128d60856fa64b7f91e34",
+            "tree": "f8483047be70be70d56c1cd8ddadf129210cdcb8",
+            "dirty": true,
+            "statusSha256": "05a4e3b564d294ac8f09a899512d5317f1893d5038c2902f5820156834336915"
+          },
+          "drift": false,
+          "reason": null
+        },
+        "build": {
+          "status": "missing",
+          "reason": "no-retained-build-receipt"
+        },
+        "image": {
+          "status": "missing",
+          "services": [
+            {
+              "name": "plmservice",
+              "service": "plmservice",
+              "imageId": "sha256:3988b0d18f23538b7961bea5e8cb1055c2c9f13d258875c99b34ae8a42758329",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "local-image",
+              "provenance": "unrecorded",
+              "configurationSha256": "7aae2f649367156c9288ff41f0403ed16c99984d69170cea72b191b4d36ce881"
+            }
+          ],
+          "retainedObservationOnly": true,
+          "acceptedAsCurrentRelease": false,
+          "reason": "image-lock-or-source-provenance-is-incomplete",
+          "buildImageIntersection": []
+        },
+        "mount": {
+          "status": "missing",
+          "rows": [
+            {
+              "container": "plmweb",
+              "destination": "/app/model",
+              "source": "home/my/workspace/ainfra/aibiz/plm/model",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 13725,
+              "bytes": 304717109,
+              "fingerprint": "0fb6665a6c493bacd69a908c803fa8c3944bd3e42d02bcf82f040e113a66a3e2"
+            },
+            {
+              "container": "plmservice",
+              "destination": "/app/model",
+              "source": "home/my/workspace/ainfra/aibiz/plm/model",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 13725,
+              "bytes": 304717109,
+              "fingerprint": "0fb6665a6c493bacd69a908c803fa8c3944bd3e42d02bcf82f040e113a66a3e2"
+            },
+            {
+              "container": "plmservice",
+              "destination": "/usr/local/bin/modeling-readiness.sh",
+              "source": "home/my/workspace/ainfra/aibiz/scripts/modeling-readiness.sh",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 1,
+              "bytes": 2346,
+              "fingerprint": "5ff784108034bf8a4b8488564412599adb688ceeae99b885f2def0a331fbfe33"
+            },
+            {
+              "container": "modelingweb",
+              "destination": "/app/model",
+              "source": "home/my/workspace/ainfra/aibiz/plm/model",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 13725,
+              "bytes": 304717109,
+              "fingerprint": "0fb6665a6c493bacd69a908c803fa8c3944bd3e42d02bcf82f040e113a66a3e2"
+            }
+          ],
+          "reason": "model-and-readiness-mounts-observed-but-plm-backend-source-is-not-bound"
+        },
+        "http": {
+          "status": "missing",
+          "reports": [],
+          "reason": "no-current-served-http-receipt"
+        }
+      }
+    },
+    {
+      "component": "allinone",
+      "kind": "backend-image",
+      "sourcePath": "ibiz-service-hub/ibiz-ebsx-runtime",
+      "status": "contradictory",
+      "currentReleaseAccepted": false,
+      "stages": {
+        "source": {
+          "status": "proved",
+          "repository": "ibiz-service-hub",
+          "sourcePath": "ibiz-service-hub/ibiz-ebsx-runtime",
+          "revision": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+          "tree": "70b300e486638e1f71ceba39c6274deda5a85e53",
+          "dirty": false,
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "inputFingerprint": "2a4aef06a51ae0fc775b36ffc8433cf01b59bc6734767392be79318eae69f128",
+          "files": 258,
+          "bytes": 1090736,
+          "inventoryComplete": true,
+          "unreadableInputs": 0,
+          "missingTrackedFiles": 0,
+          "currentGit": {
+            "status": "observed",
+            "repository": "ibiz-service-hub",
+            "prefix": "ibiz-ebsx-runtime",
+            "revision": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+            "tree": "70b300e486638e1f71ceba39c6274deda5a85e53",
+            "dirty": false,
+            "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "drift": false,
+          "reason": null
+        },
+        "build": {
+          "status": "contradictory",
+          "path": "ibiz-service-hub/scripts/records/backend-local-build-current-20261107.json",
+          "bytes": 2131,
+          "sha256": "dbe3aeb7c60036814df4bf869ed79eb23e193f54b9e17cd146289c9a14586e58",
+          "contract": null,
+          "declaredStatus": null,
+          "sourceCommit": "5ffc8077ebb4c4192f43245d0f5ce5201b91008f",
+          "sourceFingerprint": null,
+          "imageIds": [
+            "sha256:0823e8b5dd2b48f900253ccfc27dbafb4d4ca1b9217881249b58b07c3f203a90",
+            "sha256:256d7e7ade132177672a1c8a038893f6f0ed96c4cf55fc3a3c381b4e828e83d4"
+          ],
+          "independentReadback": false,
+          "acceptedAsCurrentBuild": false,
+          "reason": "receipt-source-commit-differs-from-current-source"
+        },
+        "image": {
+          "status": "proved",
+          "services": [
+            {
+              "name": "ibiz-ebsx-allinone",
+              "service": "ibiz-ebsx-allinone",
+              "imageId": "sha256:0823e8b5dd2b48f900253ccfc27dbafb4d4ca1b9217881249b58b07c3f203a90",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "image-receipt",
+              "provenance": null,
+              "configurationSha256": "7b800b7b664556d99465b430a21c54d1d560a3737287875cae6988437f35691c"
+            }
+          ],
+          "retainedObservationOnly": true,
+          "acceptedAsCurrentRelease": false,
+          "reason": "observed-retained-image-lock; does-not-prove-new-publish",
+          "buildImageIntersection": [
+            "sha256:0823e8b5dd2b48f900253ccfc27dbafb4d4ca1b9217881249b58b07c3f203a90"
+          ]
+        },
+        "mount": {
+          "status": "missing",
+          "rows": [
+            {
+              "container": "ibiz-ebsx-allinone",
+              "destination": "/usr/local/bin/allinone-entrypoint.sh",
+              "source": "home/my/workspace/ainfra/aibiz/scripts/allinone-entrypoint.sh",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 1,
+              "bytes": 7302,
+              "fingerprint": "2841666b77668caf4b6846a2b18fef1b9ec6b6db1656e2700efde6b4bb03fafc"
+            }
+          ],
+          "reason": "mounted-input-is-derived-or-different-from-current-component-source"
+        },
+        "http": {
+          "status": "missing",
+          "reports": [],
+          "reason": "no-current-served-http-receipt"
+        }
+      }
+    },
+    {
+      "component": "gateway",
+      "kind": "backend-image",
+      "sourcePath": "ibiz-service-hub/ibiz-ebsx-gateway",
+      "status": "contradictory",
+      "currentReleaseAccepted": false,
+      "stages": {
+        "source": {
+          "status": "proved",
+          "repository": "ibiz-service-hub",
+          "sourcePath": "ibiz-service-hub/ibiz-ebsx-gateway",
+          "revision": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+          "tree": "70b300e486638e1f71ceba39c6274deda5a85e53",
+          "dirty": false,
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "inputFingerprint": "62d23b1df4dc0bed176b13e56fb438982286d506ea85986ab806feed914d91f0",
+          "files": 6,
+          "bytes": 8048,
+          "inventoryComplete": true,
+          "unreadableInputs": 0,
+          "missingTrackedFiles": 0,
+          "currentGit": {
+            "status": "observed",
+            "repository": "ibiz-service-hub",
+            "prefix": "ibiz-ebsx-gateway",
+            "revision": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+            "tree": "70b300e486638e1f71ceba39c6274deda5a85e53",
+            "dirty": false,
+            "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "drift": false,
+          "reason": null
+        },
+        "build": {
+          "status": "contradictory",
+          "path": "ibiz-service-hub/scripts/records/backend-local-build-current-20261107.json",
+          "bytes": 2131,
+          "sha256": "dbe3aeb7c60036814df4bf869ed79eb23e193f54b9e17cd146289c9a14586e58",
+          "contract": null,
+          "declaredStatus": null,
+          "sourceCommit": "5ffc8077ebb4c4192f43245d0f5ce5201b91008f",
+          "sourceFingerprint": null,
+          "imageIds": [
+            "sha256:0823e8b5dd2b48f900253ccfc27dbafb4d4ca1b9217881249b58b07c3f203a90",
+            "sha256:256d7e7ade132177672a1c8a038893f6f0ed96c4cf55fc3a3c381b4e828e83d4"
+          ],
+          "independentReadback": false,
+          "acceptedAsCurrentBuild": false,
+          "reason": "receipt-source-commit-differs-from-current-source"
+        },
+        "image": {
+          "status": "proved",
+          "services": [
+            {
+              "name": "ibiz-ebsx-gateway",
+              "service": "ibiz-ebsx-gateway",
+              "imageId": "sha256:256d7e7ade132177672a1c8a038893f6f0ed96c4cf55fc3a3c381b4e828e83d4",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "image-receipt",
+              "provenance": null,
+              "configurationSha256": "bee6aa3a941b248b33d995848ad199a13283515c10b48485eec5eb3af59ccf2f"
+            }
+          ],
+          "retainedObservationOnly": true,
+          "acceptedAsCurrentRelease": false,
+          "reason": "observed-retained-image-lock; does-not-prove-new-publish",
+          "buildImageIntersection": [
+            "sha256:256d7e7ade132177672a1c8a038893f6f0ed96c4cf55fc3a3c381b4e828e83d4"
+          ]
+        },
+        "mount": {
+          "status": "missing",
+          "rows": [],
+          "reason": "no-current-bind-observation-for-component"
+        },
+        "http": {
+          "status": "missing",
+          "reports": [],
+          "reason": "no-current-served-http-receipt"
+        }
+      }
+    },
+    {
+      "component": "plm-frontend",
+      "kind": "frontend-bind",
+      "sourcePath": "plm-web",
+      "status": "missing",
+      "currentReleaseAccepted": false,
+      "stages": {
+        "source": {
+          "status": "missing",
+          "repository": "plm-web",
+          "sourcePath": "plm-web",
+          "revision": "0631cb826d261a1f5c1df530a5f6bfb910aa656f",
+          "tree": "f24e7f9d8a4a4393aadeed3e1cb795f080d6a6e2",
+          "dirty": true,
+          "statusSha256": "5323088ae9486971dcebf824a39772ec06171d2b7e11e3cbb1a1454ae71a8e6c",
+          "inputFingerprint": "c1536cf1c618da3e7f35cd8502873130d5f2fd85ba13e1f8a37a146860205549",
+          "files": 19610,
+          "bytes": 536870903,
+          "inventoryComplete": false,
+          "unreadableInputs": 6625,
+          "missingTrackedFiles": 0,
+          "currentGit": {
+            "status": "observed",
+            "repository": "plm-web",
+            "prefix": ".",
+            "revision": "0631cb826d261a1f5c1df530a5f6bfb910aa656f",
+            "tree": "f24e7f9d8a4a4393aadeed3e1cb795f080d6a6e2",
+            "dirty": true,
+            "statusSha256": "5323088ae9486971dcebf824a39772ec06171d2b7e11e3cbb1a1454ae71a8e6c"
+          },
+          "drift": false,
+          "reason": null
+        },
+        "build": {
+          "status": "missing",
+          "path": ".artifacts/plm-language-combined-20261121-r1/source-build.json",
+          "bytes": 9089317,
+          "sha256": "8b0a1a74f62b8d7ea3412f9495d438e5468ade8f92385b5953ef4c647ffe6555",
+          "contract": null,
+          "declaredStatus": null,
+          "sourceCommit": null,
+          "sourceFingerprint": null,
+          "imageIds": [],
+          "independentReadback": false,
+          "acceptedAsCurrentBuild": false,
+          "reason": "receipt-does-not-bind-current-source"
+        },
+        "image": {
+          "status": "proved",
+          "services": [
+            {
+              "name": "plmweb",
+              "service": "plmweb",
+              "imageId": "sha256:027de06a1f8d8d5e44e17b849d44d39a421c6fe0787433b5e229ba00655ca99c",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "bind-mounted-source",
+              "provenance": null,
+              "configurationSha256": "f4e7b751f7e2d300deadfd159758725ffa6d32b94069cb2265c1ee8955d3ee11"
+            }
+          ],
+          "retainedObservationOnly": true,
+          "acceptedAsCurrentRelease": false,
+          "reason": "observed-retained-image-lock; does-not-prove-new-publish",
+          "buildImageIntersection": []
+        },
+        "mount": {
+          "status": "missing",
+          "rows": [
+            {
+              "container": "plmweb",
+              "destination": "/app/model",
+              "source": "home/my/workspace/ainfra/aibiz/plm/model",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 13725,
+              "bytes": 304717109,
+              "fingerprint": "0fb6665a6c493bacd69a908c803fa8c3944bd3e42d02bcf82f040e113a66a3e2"
+            },
+            {
+              "container": "plmweb",
+              "destination": "/opt/aibiz/local-dist",
+              "source": "home/my/workspace/ainfra/aibiz/plm-web/dist",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 38180,
+              "bytes": 804879400,
+              "fingerprint": "0433ff403623ad37bf30a9c1276b640150d33f3839ea0f70e86857d06d34ee3d"
+            },
+            {
+              "container": "plmweb",
+              "destination": "/opt/aibiz/local-plugins",
+              "source": "home/my/workspace/ainfra/aibiz/plm-web/public/plugins",
+              "writable": false,
+              "measurementStatus": "blocked",
+              "files": null,
+              "bytes": null,
+              "fingerprint": null
+            },
+            {
+              "container": "plmservice",
+              "destination": "/app/model",
+              "source": "home/my/workspace/ainfra/aibiz/plm/model",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 13725,
+              "bytes": 304717109,
+              "fingerprint": "0fb6665a6c493bacd69a908c803fa8c3944bd3e42d02bcf82f040e113a66a3e2"
+            },
+            {
+              "container": "modelingweb",
+              "destination": "/app/model",
+              "source": "home/my/workspace/ainfra/aibiz/plm/model",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 13725,
+              "bytes": 304717109,
+              "fingerprint": "0fb6665a6c493bacd69a908c803fa8c3944bd3e42d02bcf82f040e113a66a3e2"
+            }
+          ],
+          "reason": "mount-measurement-budget-or-read-error"
+        },
+        "http": {
+          "status": "proved",
+          "reports": [
+            {
+              "path": ".artifacts/current-native-api-documentation-20261127-r7/test-results/current-api-documentation--49b58-eserves-refusal-and-cleanup-api-documentation-zh-desktop/api-documentation-evidence.private.json",
+              "bytes": 1233813,
+              "sha256": "b24aa3fa7b8a15a1547187493c0c628d7e8dd870337542c9c11e0f775bffdae5",
+              "contract": "current-native-api-documentation-v1",
+              "declaredStatus": "PASS-CURRENT-NATIVE-CELL",
+              "entry": "http://127.0.0.1:30250/ibizplm-plmweb/",
+              "resourceBindings": 1337,
+              "sourceSnapshotUnavailable": false,
+              "runtimeReleaseSha256": "0ce306170f5fd6ff669c23a52aea6e0e40381d26fec1245e4f4206ab52a669f9",
+              "acceptedCurrentChain": false,
+              "status": "proved"
+            },
+            {
+              "path": ".artifacts/current-native-api-documentation-20261127-r7/test-results/current-api-documentation--49b58-eserves-refusal-and-cleanup-api-documentation-en-desktop/api-documentation-evidence.private.json",
+              "bytes": 380845,
+              "sha256": "a9e52f1983cecf6d0f4248ea6ea481cbc39e23c3f94afd867af545817144d9e4",
+              "contract": "current-native-api-documentation-v1",
+              "declaredStatus": "PASS-CURRENT-NATIVE-CELL",
+              "entry": "http://127.0.0.1:30250/ibizplm-plmweb/",
+              "resourceBindings": 1313,
+              "sourceSnapshotUnavailable": false,
+              "runtimeReleaseSha256": "0ce306170f5fd6ff669c23a52aea6e0e40381d26fec1245e4f4206ab52a669f9",
+              "acceptedCurrentChain": false,
+              "status": "proved"
+            },
+            {
+              "path": ".artifacts/current-native-api-documentation-20261127-r7/test-results/current-api-documentation--49b58-eserves-refusal-and-cleanup-api-documentation-zh-mobile/api-documentation-evidence.private.json",
+              "bytes": 376648,
+              "sha256": "1660654301c9023ee52276d1e5f05de3d54d66fbd91ff487697c0a4f6dff69ad",
+              "contract": "current-native-api-documentation-v1",
+              "declaredStatus": "PASS-CURRENT-NATIVE-CELL",
+              "entry": "http://127.0.0.1:30250/ibizplm-plmweb/",
+              "resourceBindings": 1299,
+              "sourceSnapshotUnavailable": false,
+              "runtimeReleaseSha256": "0ce306170f5fd6ff669c23a52aea6e0e40381d26fec1245e4f4206ab52a669f9",
+              "acceptedCurrentChain": false,
+              "status": "proved"
+            },
+            {
+              "path": ".artifacts/current-native-api-documentation-20261127-r7/test-results/current-api-documentation--49b58-eserves-refusal-and-cleanup-api-documentation-en-mobile/api-documentation-evidence.private.json",
+              "bytes": 376617,
+              "sha256": "815d86bf0c3f95b520270f5dee991c6c19ffed7b45a238e66a481a1dbeccd358",
+              "contract": "current-native-api-documentation-v1",
+              "declaredStatus": "PASS-CURRENT-NATIVE-CELL",
+              "entry": "http://127.0.0.1:30250/ibizplm-plmweb/",
+              "resourceBindings": 1299,
+              "sourceSnapshotUnavailable": false,
+              "runtimeReleaseSha256": "0ce306170f5fd6ff669c23a52aea6e0e40381d26fec1245e4f4206ab52a669f9",
+              "acceptedCurrentChain": false,
+              "status": "proved"
+            }
+          ],
+          "tool": {
+            "path": "scripts/audit-plm-plugin-served-bytes.mjs",
+            "bytes": 17728,
+            "sha256": "8c67431924e5b1ced0186ca443722369aefb6c9b98f3325b462e6a4a8869ee68"
+          },
+          "acceptedCurrentChain": false,
+          "reason": "served-http-observed-but-source-snapshot-or-current-build-chain-is-not-bound"
+        }
+      }
+    },
+    {
+      "component": "modeling-frontend",
+      "kind": "frontend-bind",
+      "sourcePath": "modelingweb/app",
+      "status": "missing",
+      "currentReleaseAccepted": false,
+      "stages": {
+        "source": {
+          "status": "proved",
+          "repository": "modelingweb",
+          "sourcePath": "modelingweb/app",
+          "revision": "0c2a4f7fd9aa4c5cb3f62064b193308c18d24bfd",
+          "tree": "f170150d9b0c5b9a728c4812077ae7a715698b35",
+          "dirty": true,
+          "statusSha256": "f82076ea1bfcdad0530d976eebe59bac432f5a571b94b386f57907bcc9aed082",
+          "inputFingerprint": "cbf0c09b14a284dda0a19b43f6d06bd1852707db37d858b3d6a715b21dc8e128",
+          "files": 4912,
+          "bytes": 97632275,
+          "inventoryComplete": true,
+          "unreadableInputs": 0,
+          "missingTrackedFiles": 0,
+          "currentGit": {
+            "status": "observed",
+            "repository": "modelingweb",
+            "prefix": "app",
+            "revision": "0c2a4f7fd9aa4c5cb3f62064b193308c18d24bfd",
+            "tree": "f170150d9b0c5b9a728c4812077ae7a715698b35",
+            "dirty": true,
+            "statusSha256": "f82076ea1bfcdad0530d976eebe59bac432f5a571b94b386f57907bcc9aed082"
+          },
+          "drift": false,
+          "reason": null
+        },
+        "build": {
+          "status": "missing",
+          "reason": "no-retained-build-receipt"
+        },
+        "image": {
+          "status": "proved",
+          "services": [
+            {
+              "name": "compose-modelingweb-candidate-central-1",
+              "service": "modelingweb-candidate-central",
+              "imageId": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "bind-mounted-source",
+              "provenance": null,
+              "configurationSha256": "f9e03d844a7b8e8cd7adc14439bf618c0ab31578fc4b677a68db572b1ff33bc2"
+            },
+            {
+              "name": "compose-modelingweb-candidate-modeldesign-1",
+              "service": "modelingweb-candidate-modeldesign",
+              "imageId": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "bind-mounted-source",
+              "provenance": null,
+              "configurationSha256": "62c5f428c39ed7bc942317dd6c08aa0ec37f0eae9b4c1188e75f85389b845d98"
+            },
+            {
+              "name": "modelingweb",
+              "service": "modelingweb",
+              "imageId": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "bind-mounted-source",
+              "provenance": null,
+              "configurationSha256": "bf981d79f7846c407994c6b49127c86828d96a127f53265eee4fcaf69388800d"
+            }
+          ],
+          "retainedObservationOnly": true,
+          "acceptedAsCurrentRelease": false,
+          "reason": "observed-retained-image-lock; does-not-prove-new-publish",
+          "buildImageIntersection": []
+        },
+        "mount": {
+          "status": "proved",
+          "rows": [
+            {
+              "container": "compose-modelingweb-candidate-central-1",
+              "destination": "/opt/aibiz/local-dist",
+              "source": "home/my/workspace/ainfra/aibiz/modelingweb/app/dist",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 17414,
+              "bytes": 297428234,
+              "fingerprint": "0fe9dfc658346b8a7d8065ce151f53fa22d289a4be7a7c4723bfde78ba7dce10"
+            },
+            {
+              "container": "compose-modelingweb-candidate-central-1",
+              "destination": "/start.sh",
+              "source": "home/my/workspace/ainfra/aibiz/modelingweb/start.sh",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 1,
+              "bytes": 4130,
+              "fingerprint": "16ca29e72b6531da8d0de5841705fc52d1e4e41922d66da960d967c3bf04e0df"
+            },
+            {
+              "container": "compose-modelingweb-candidate-modeldesign-1",
+              "destination": "/opt/aibiz/local-dist",
+              "source": "home/my/workspace/ainfra/aibiz/modelingweb/app/dist",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 17414,
+              "bytes": 297428234,
+              "fingerprint": "0fe9dfc658346b8a7d8065ce151f53fa22d289a4be7a7c4723bfde78ba7dce10"
+            },
+            {
+              "container": "compose-modelingweb-candidate-modeldesign-1",
+              "destination": "/start.sh",
+              "source": "home/my/workspace/ainfra/aibiz/modelingweb/start.sh",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 1,
+              "bytes": 4130,
+              "fingerprint": "16ca29e72b6531da8d0de5841705fc52d1e4e41922d66da960d967c3bf04e0df"
+            },
+            {
+              "container": "modelingweb",
+              "destination": "/opt/aibiz/local-dist",
+              "source": "home/my/workspace/ainfra/aibiz/modelingweb/app/dist",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 17414,
+              "bytes": 297428234,
+              "fingerprint": "0fe9dfc658346b8a7d8065ce151f53fa22d289a4be7a7c4723bfde78ba7dce10"
+            },
+            {
+              "container": "modelingweb",
+              "destination": "/opt/aibiz/local-start.sh",
+              "source": "home/my/workspace/ainfra/aibiz/modelingweb/start.sh",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 1,
+              "bytes": 4130,
+              "fingerprint": "16ca29e72b6531da8d0de5841705fc52d1e4e41922d66da960d967c3bf04e0df"
+            },
+            {
+              "container": "modelingweb",
+              "destination": "/opt/aibiz/nginx-local.conf",
+              "source": "home/my/workspace/ainfra/aibiz/modelingweb/nginx-local.conf",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 1,
+              "bytes": 19434,
+              "fingerprint": "a492136fbee74db01a46af03e7e8d6cb7cc2a6d7e868e37cbcdc83d8e5ff4a4b"
+            }
+          ],
+          "reason": null
+        },
+        "http": {
+          "status": "missing",
+          "reports": [],
+          "reason": "no-current-served-http-receipt"
+        }
+      }
+    },
+    {
+      "component": "app-framework",
+      "kind": "framework-source-build",
+      "sourcePath": "ibiz-app-hub",
+      "status": "missing",
+      "currentReleaseAccepted": false,
+      "stages": {
+        "source": {
+          "status": "missing",
+          "repository": "ibiz-app-hub",
+          "sourcePath": "ibiz-app-hub",
+          "revision": "a4ea1c81c24d96bf8319cbd4d2068d2b2d6c7ade",
+          "tree": "61e97fec250290eaabaa4e403b4c4c724ca1645e",
+          "dirty": false,
+          "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "inputFingerprint": "e8f2c32fefa7132402cc49724ac3e840ff2da2623b2d4baba6083da64e458bae",
+          "files": 15851,
+          "bytes": 536870904,
+          "inventoryComplete": false,
+          "unreadableInputs": 25029,
+          "missingTrackedFiles": 0,
+          "currentGit": {
+            "status": "observed",
+            "repository": "ibiz-app-hub",
+            "prefix": ".",
+            "revision": "a4ea1c81c24d96bf8319cbd4d2068d2b2d6c7ade",
+            "tree": "61e97fec250290eaabaa4e403b4c4c724ca1645e",
+            "dirty": false,
+            "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "drift": false,
+          "reason": null
+        },
+        "build": {
+          "status": "missing",
+          "path": ".artifacts/d01-frontend-source-20261126-r10/report.private.json",
+          "bytes": 3686497,
+          "sha256": "313220e5677b7f0e4406614841a9d461cdd616bfd89663e60dd139e4a7265d13",
+          "contract": "owned-framework-complete-source-closeout-v1",
+          "declaredStatus": "complete-own-source-built-twice-not-published",
+          "sourceCommit": null,
+          "sourceFingerprint": null,
+          "imageIds": [],
+          "independentReadback": false,
+          "acceptedAsCurrentBuild": false,
+          "reason": "double-build-is-retained-but-current-repository-input-is-not-bound"
+        },
+        "image": {
+          "status": "proved",
+          "services": [
+            {
+              "name": "plmweb",
+              "service": "plmweb",
+              "imageId": "sha256:027de06a1f8d8d5e44e17b849d44d39a421c6fe0787433b5e229ba00655ca99c",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "bind-mounted-source",
+              "provenance": null,
+              "configurationSha256": "f4e7b751f7e2d300deadfd159758725ffa6d32b94069cb2265c1ee8955d3ee11"
+            },
+            {
+              "name": "modelingweb",
+              "service": "modelingweb",
+              "imageId": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "bind-mounted-source",
+              "provenance": null,
+              "configurationSha256": "bf981d79f7846c407994c6b49127c86828d96a127f53265eee4fcaf69388800d"
+            }
+          ],
+          "retainedObservationOnly": true,
+          "acceptedAsCurrentRelease": false,
+          "reason": "observed-retained-image-lock; does-not-prove-new-publish",
+          "buildImageIntersection": []
+        },
+        "mount": {
+          "status": "missing",
+          "rows": [],
+          "reason": "no-current-bind-observation-for-component"
+        },
+        "http": {
+          "status": "missing",
+          "reports": [],
+          "reason": "no-current-served-http-receipt"
+        }
+      }
+    },
+    {
+      "component": "modeling-plugins",
+      "kind": "plugin-image",
+      "sourcePath": "modelingweb/local-plugins",
+      "status": "contradictory",
+      "currentReleaseAccepted": false,
+      "stages": {
+        "source": {
+          "status": "proved",
+          "repository": "modelingweb",
+          "sourcePath": "modelingweb/local-plugins",
+          "revision": "0c2a4f7fd9aa4c5cb3f62064b193308c18d24bfd",
+          "tree": "f170150d9b0c5b9a728c4812077ae7a715698b35",
+          "dirty": true,
+          "statusSha256": "8cbd100b539006bab3c2faca5d0762393965dd398f7d41b7a024a76f594f58bd",
+          "inputFingerprint": "cc18076df712487cea9af64612a223a928f6f45cdde2f2cbc0c2af29a05503bb",
+          "files": 142,
+          "bytes": 873235,
+          "inventoryComplete": true,
+          "unreadableInputs": 0,
+          "missingTrackedFiles": 0,
+          "currentGit": {
+            "status": "observed",
+            "repository": "modelingweb",
+            "prefix": "local-plugins",
+            "revision": "0c2a4f7fd9aa4c5cb3f62064b193308c18d24bfd",
+            "tree": "f170150d9b0c5b9a728c4812077ae7a715698b35",
+            "dirty": true,
+            "statusSha256": "8cbd100b539006bab3c2faca5d0762393965dd398f7d41b7a024a76f594f58bd"
+          },
+          "drift": false,
+          "reason": null
+        },
+        "build": {
+          "status": "missing",
+          "reason": "no-retained-build-receipt"
+        },
+        "image": {
+          "status": "missing",
+          "services": [
+            {
+              "name": "modeling-plugins",
+              "service": "modeling-plugins",
+              "imageId": "sha256:8801449b02e48464fdf783efce4072b245b5bffe66e20902ec4f2293e9260fc6",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "local-image",
+              "provenance": "unrecorded",
+              "configurationSha256": "ea1d1be3b869851f7729de7b97d761946e55c55068366096cd24838aac177ffa"
+            }
+          ],
+          "retainedObservationOnly": true,
+          "acceptedAsCurrentRelease": false,
+          "reason": "image-lock-or-source-provenance-is-incomplete",
+          "buildImageIntersection": []
+        },
+        "mount": {
+          "status": "contradictory",
+          "rows": [
+            {
+              "container": "compose-modelingweb-candidate-central-1",
+              "destination": "/opt/aibiz/native-candidate-plugins",
+              "source": "home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/plugins",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 4643,
+              "bytes": 8818229,
+              "fingerprint": "02e5693576ce42f5ed9830d20dd9462734c5b740d5127abaa68245dbe0dd3ed2"
+            },
+            {
+              "container": "compose-modelingweb-candidate-modeldesign-1",
+              "destination": "/opt/aibiz/native-candidate-plugins",
+              "source": "home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/plugins",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 4643,
+              "bytes": 8818229,
+              "fingerprint": "02e5693576ce42f5ed9830d20dd9462734c5b740d5127abaa68245dbe0dd3ed2"
+            }
+          ],
+          "reason": "runtime-mount-points-at-retained-migration-artifact-not-current-local-plugin-source"
+        },
+        "http": {
+          "status": "missing",
+          "reports": [],
+          "reason": "no-current-served-http-receipt"
+        }
+      }
+    },
+    {
+      "component": "runtime-model",
+      "kind": "reconstructed-source-build",
+      "sourcePath": "modelingweb/local-plugins/runtime-model-next",
+      "status": "contradictory",
+      "currentReleaseAccepted": false,
+      "stages": {
+        "source": {
+          "status": "proved",
+          "repository": "modelingweb",
+          "sourcePath": "modelingweb/local-plugins/runtime-model-next",
+          "revision": "0c2a4f7fd9aa4c5cb3f62064b193308c18d24bfd",
+          "tree": "f170150d9b0c5b9a728c4812077ae7a715698b35",
+          "dirty": true,
+          "statusSha256": "8cbd100b539006bab3c2faca5d0762393965dd398f7d41b7a024a76f594f58bd",
+          "inputFingerprint": "23faa93a314b5b534a4992d7840bdc50314849b706fdda0ecece6dcce9da996b",
+          "files": 24,
+          "bytes": 70457,
+          "inventoryComplete": true,
+          "unreadableInputs": 0,
+          "missingTrackedFiles": 0,
+          "currentGit": {
+            "status": "observed",
+            "repository": "modelingweb",
+            "prefix": "local-plugins/runtime-model-next",
+            "revision": "0c2a4f7fd9aa4c5cb3f62064b193308c18d24bfd",
+            "tree": "f170150d9b0c5b9a728c4812077ae7a715698b35",
+            "dirty": true,
+            "statusSha256": "8cbd100b539006bab3c2faca5d0762393965dd398f7d41b7a024a76f594f58bd"
+          },
+          "drift": false,
+          "reason": null
+        },
+        "build": {
+          "status": "proved",
+          "path": ".artifacts/runtime-model-source-build/build-20261022-current-v1/report.json",
+          "bytes": 470396,
+          "sha256": "158255f297631b9cb64322bd740ef3f21741294246e6b41121a3217526322f6c",
+          "contract": "runtime-model-reconstructed-source-build",
+          "declaredStatus": "source-build-complete-not-accepted",
+          "sourceCommit": null,
+          "sourceFingerprint": "95c7ffeb25a27fbe6d703a7d6fff7d581ef39c0152dc4e5024896cb5fa484887",
+          "imageIds": [],
+          "independentReadback": true,
+          "acceptedAsCurrentBuild": false,
+          "reason": "independently-reverified-retained-receipt"
+        },
+        "image": {
+          "status": "proved",
+          "services": [
+            {
+              "name": "compose-modelingweb-candidate-central-1",
+              "service": "modelingweb-candidate-central",
+              "imageId": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "bind-mounted-source",
+              "provenance": null,
+              "configurationSha256": "f9e03d844a7b8e8cd7adc14439bf618c0ab31578fc4b677a68db572b1ff33bc2"
+            },
+            {
+              "name": "compose-modelingweb-candidate-modeldesign-1",
+              "service": "modelingweb-candidate-modeldesign",
+              "imageId": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "bind-mounted-source",
+              "provenance": null,
+              "configurationSha256": "62c5f428c39ed7bc942317dd6c08aa0ec37f0eae9b4c1188e75f85389b845d98"
+            },
+            {
+              "name": "modelingweb",
+              "service": "modelingweb",
+              "imageId": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+              "imageLockMatches": true,
+              "retainedImage": true,
+              "sourceLedgerMode": "bind-mounted-source",
+              "provenance": null,
+              "configurationSha256": "bf981d79f7846c407994c6b49127c86828d96a127f53265eee4fcaf69388800d"
+            }
+          ],
+          "retainedObservationOnly": true,
+          "acceptedAsCurrentRelease": false,
+          "reason": "observed-retained-image-lock; does-not-prove-new-publish",
+          "buildImageIntersection": []
+        },
+        "mount": {
+          "status": "contradictory",
+          "rows": [
+            {
+              "container": "compose-modelingweb-candidate-central-1",
+              "destination": "/opt/aibiz/native-candidate-plugins",
+              "source": "home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/plugins",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 4643,
+              "bytes": 8818229,
+              "fingerprint": "02e5693576ce42f5ed9830d20dd9462734c5b740d5127abaa68245dbe0dd3ed2"
+            },
+            {
+              "container": "compose-modelingweb-candidate-modeldesign-1",
+              "destination": "/opt/aibiz/native-candidate-plugins",
+              "source": "home/my/workspace/ainfra/aibiz/.artifacts/native-model-migration/current-source-20261107-r7/plugins",
+              "writable": false,
+              "measurementStatus": "observed",
+              "files": 4643,
+              "bytes": 8818229,
+              "fingerprint": "02e5693576ce42f5ed9830d20dd9462734c5b740d5127abaa68245dbe0dd3ed2"
+            }
+          ],
+          "reason": "runtime-mount-points-at-retained-migration-artifact-not-current-local-plugin-source"
+        },
+        "http": {
+          "status": "missing",
+          "reports": [
+            {
+              "path": ".artifacts/runtime-model-next-browser/runtime-model-next-quality-20261006/report.json",
+              "bytes": 74016,
+              "sha256": "4ee958520e7753fcd4ec3e201e2a3302979c1080ba921a3fa10bbaa36169afa6",
+              "contract": "runtime-model-next-fixed-loader-browser",
+              "declaredStatus": "fixed-fixture-passed-not-native-accepted",
+              "entry": null,
+              "resourceBindings": 0,
+              "sourceSnapshotUnavailable": null,
+              "runtimeReleaseSha256": null,
+              "acceptedCurrentChain": false,
+              "status": "missing"
+            }
+          ],
+          "tool": {
+            "path": "scripts/audit-plm-plugin-served-bytes.mjs",
+            "bytes": 17728,
+            "sha256": "8c67431924e5b1ced0186ca443722369aefb6c9b98f3325b462e6a4a8869ee68"
+          },
+          "acceptedCurrentChain": false,
+          "reason": "current-served-http-equivalence-is-not-proved"
+        }
+      }
+    },
+    {
+      "component": "native-cli",
+      "kind": "detached-source-build",
+      "sourcePath": ".artifacts/native-cli-source-build/build-2b86c020-aa9a-4c8c-9245-a8620bff240d/source",
+      "status": "missing",
+      "currentReleaseAccepted": false,
+      "stages": {
+        "source": {
+          "status": "proved",
+          "repository": "pinned-public-source-materialization",
+          "sourcePath": ".artifacts/native-cli-source-build/build-2b86c020-aa9a-4c8c-9245-a8620bff240d/source",
+          "revision": "2277d0680777d5d147d912fecab779a6747807eb",
+          "tree": "05e1c337cac5dacce68b7a9db704b35fc3cbff87",
+          "dirty": null,
+          "statusSha256": null,
+          "inputFingerprint": "335daecad0a6f2f3c6999fc0019db627ee581596daf9afa0757cd6ee06b81daa",
+          "files": 445,
+          "bytes": 1053671,
+          "inventoryComplete": true,
+          "unreadableInputs": 0,
+          "missingTrackedFiles": 0,
+          "currentGit": null,
+          "drift": false,
+          "reason": null
+        },
+        "build": {
+          "status": "proved",
+          "path": ".artifacts/native-cli-source-build/build-2b86c020-aa9a-4c8c-9245-a8620bff240d/report.json",
+          "bytes": 8239449,
+          "sha256": "e82219a864cbd5c514303c3f39601a4e8ceb9b0c79ada2456eaaf908d367b232",
+          "contract": "native-cli-isolated-source-build",
+          "declaredStatus": "cli-source-build-complete-not-accepted",
+          "sourceCommit": "2277d0680777d5d147d912fecab779a6747807eb",
+          "sourceFingerprint": null,
+          "imageIds": [],
+          "independentReadback": true,
+          "acceptedAsCurrentBuild": false,
+          "reason": "independently-reverified-retained-receipt"
+        },
+        "image": {
+          "status": "missing",
+          "services": [],
+          "reason": "component-has-no-running-service-binding"
+        },
+        "mount": {
+          "status": "missing",
+          "rows": [],
+          "reason": "no-current-bind-observation-for-component"
+        },
+        "http": {
+          "status": "missing",
+          "reports": [],
+          "reason": "no-current-served-http-receipt"
+        }
+      }
+    }
+  ],
+  "runtime": {
+    "status": "proved",
+    "expectedCount": 12,
+    "actualCount": 12,
+    "expected": [
+      {
+        "name": "compose-modelingweb-candidate-central-1",
+        "imageId": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+        "service": "modelingweb-candidate-central",
+        "configurationSha256": "f9e03d844a7b8e8cd7adc14439bf618c0ab31578fc4b677a68db572b1ff33bc2"
+      },
+      {
+        "name": "compose-modelingweb-candidate-modeldesign-1",
+        "imageId": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+        "service": "modelingweb-candidate-modeldesign",
+        "configurationSha256": "62c5f428c39ed7bc942317dd6c08aa0ec37f0eae9b4c1188e75f85389b845d98"
+      },
+      {
+        "name": "ibiz-ebsx-allinone",
+        "imageId": "sha256:0823e8b5dd2b48f900253ccfc27dbafb4d4ca1b9217881249b58b07c3f203a90",
+        "service": "ibiz-ebsx-allinone",
+        "configurationSha256": "7b800b7b664556d99465b430a21c54d1d560a3737287875cae6988437f35691c"
+      },
+      {
+        "name": "ibiz-ebsx-gateway",
+        "imageId": "sha256:256d7e7ade132177672a1c8a038893f6f0ed96c4cf55fc3a3c381b4e828e83d4",
+        "service": "ibiz-ebsx-gateway",
+        "configurationSha256": "bee6aa3a941b248b33d995848ad199a13283515c10b48485eec5eb3af59ccf2f"
+      },
+      {
+        "name": "ibizlab-uaa-api",
+        "imageId": "sha256:8f65be60bd121fbf4c300c66698660621ff1ffdfcb7a506f3b958d80f7934c0c",
+        "service": "ibizlab-uaa-api",
+        "configurationSha256": "5f36b0bd3a18c0044a12c8caf9e0c9158c1765227ba03abed1fd55af4ada8979"
+      },
+      {
+        "name": "modeling-plugins",
+        "imageId": "sha256:8801449b02e48464fdf783efce4072b245b5bffe66e20902ec4f2293e9260fc6",
+        "service": "modeling-plugins",
+        "configurationSha256": "ea1d1be3b869851f7729de7b97d761946e55c55068366096cd24838aac177ffa"
+      },
+      {
+        "name": "modelingservice",
+        "imageId": "sha256:0a0d4391f55fe2b2b882f65c62e482138ddbcdaa9bff035491e4f4edf3cc2ae9",
+        "service": "modelingservice",
+        "configurationSha256": "00eae7a5ec12827151c9a6256c59defd2cc5bad73e77b1becd856dd9d25c9082"
+      },
+      {
+        "name": "modelingweb",
+        "imageId": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+        "service": "modelingweb",
+        "configurationSha256": "bf981d79f7846c407994c6b49127c86828d96a127f53265eee4fcaf69388800d"
+      },
+      {
+        "name": "nacos",
+        "imageId": "sha256:45bba63526de64b9bca2e6b9303eee1b56f1c30bf578d40384716d861ca556cd",
+        "service": "nacos",
+        "configurationSha256": "7dd432108c92a0d869802e1fae95eb7b580e062097ec877a6f3a267ed53e281e"
+      },
+      {
+        "name": "plmservice",
+        "imageId": "sha256:3988b0d18f23538b7961bea5e8cb1055c2c9f13d258875c99b34ae8a42758329",
+        "service": "plmservice",
+        "configurationSha256": "7aae2f649367156c9288ff41f0403ed16c99984d69170cea72b191b4d36ce881"
+      },
+      {
+        "name": "plmweb",
+        "imageId": "sha256:027de06a1f8d8d5e44e17b849d44d39a421c6fe0787433b5e229ba00655ca99c",
+        "service": "plmweb",
+        "configurationSha256": "f4e7b751f7e2d300deadfd159758725ffa6d32b94069cb2265c1ee8955d3ee11"
+      },
+      {
+        "name": "task",
+        "imageId": "sha256:aa1bdb6dd01ae35f87c7ee9a6476ddde601a6579a2855527aed63f4e917f43f4",
+        "service": "task",
+        "configurationSha256": "bd41884653fb89c29ea83df8cfdf137000060bb51ad7f2d551e8fce313118761"
+      }
+    ],
+    "actual": [
+      {
+        "name": "compose-modelingweb-candidate-central-1",
+        "imageId": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+        "service": "modelingweb-candidate-central",
+        "configurationSha256": "f9e03d844a7b8e8cd7adc14439bf618c0ab31578fc4b677a68db572b1ff33bc2"
+      },
+      {
+        "name": "compose-modelingweb-candidate-modeldesign-1",
+        "imageId": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+        "service": "modelingweb-candidate-modeldesign",
+        "configurationSha256": "62c5f428c39ed7bc942317dd6c08aa0ec37f0eae9b4c1188e75f85389b845d98"
+      },
+      {
+        "name": "ibiz-ebsx-allinone",
+        "imageId": "sha256:0823e8b5dd2b48f900253ccfc27dbafb4d4ca1b9217881249b58b07c3f203a90",
+        "service": "ibiz-ebsx-allinone",
+        "configurationSha256": "7b800b7b664556d99465b430a21c54d1d560a3737287875cae6988437f35691c"
+      },
+      {
+        "name": "ibiz-ebsx-gateway",
+        "imageId": "sha256:256d7e7ade132177672a1c8a038893f6f0ed96c4cf55fc3a3c381b4e828e83d4",
+        "service": "ibiz-ebsx-gateway",
+        "configurationSha256": "bee6aa3a941b248b33d995848ad199a13283515c10b48485eec5eb3af59ccf2f"
+      },
+      {
+        "name": "ibizlab-uaa-api",
+        "imageId": "sha256:8f65be60bd121fbf4c300c66698660621ff1ffdfcb7a506f3b958d80f7934c0c",
+        "service": "ibizlab-uaa-api",
+        "configurationSha256": "5f36b0bd3a18c0044a12c8caf9e0c9158c1765227ba03abed1fd55af4ada8979"
+      },
+      {
+        "name": "modeling-plugins",
+        "imageId": "sha256:8801449b02e48464fdf783efce4072b245b5bffe66e20902ec4f2293e9260fc6",
+        "service": "modeling-plugins",
+        "configurationSha256": "ea1d1be3b869851f7729de7b97d761946e55c55068366096cd24838aac177ffa"
+      },
+      {
+        "name": "modelingservice",
+        "imageId": "sha256:0a0d4391f55fe2b2b882f65c62e482138ddbcdaa9bff035491e4f4edf3cc2ae9",
+        "service": "modelingservice",
+        "configurationSha256": "00eae7a5ec12827151c9a6256c59defd2cc5bad73e77b1becd856dd9d25c9082"
+      },
+      {
+        "name": "modelingweb",
+        "imageId": "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+        "service": "modelingweb",
+        "configurationSha256": "bf981d79f7846c407994c6b49127c86828d96a127f53265eee4fcaf69388800d"
+      },
+      {
+        "name": "nacos",
+        "imageId": "sha256:45bba63526de64b9bca2e6b9303eee1b56f1c30bf578d40384716d861ca556cd",
+        "service": "nacos",
+        "configurationSha256": "7dd432108c92a0d869802e1fae95eb7b580e062097ec877a6f3a267ed53e281e"
+      },
+      {
+        "name": "plmservice",
+        "imageId": "sha256:3988b0d18f23538b7961bea5e8cb1055c2c9f13d258875c99b34ae8a42758329",
+        "service": "plmservice",
+        "configurationSha256": "7aae2f649367156c9288ff41f0403ed16c99984d69170cea72b191b4d36ce881"
+      },
+      {
+        "name": "plmweb",
+        "imageId": "sha256:027de06a1f8d8d5e44e17b849d44d39a421c6fe0787433b5e229ba00655ca99c",
+        "service": "plmweb",
+        "configurationSha256": "f4e7b751f7e2d300deadfd159758725ffa6d32b94069cb2265c1ee8955d3ee11"
+      },
+      {
+        "name": "task",
+        "imageId": "sha256:aa1bdb6dd01ae35f87c7ee9a6476ddde601a6579a2855527aed63f4e917f43f4",
+        "service": "task",
+        "configurationSha256": "bd41884653fb89c29ea83df8cfdf137000060bb51ad7f2d551e8fce313118761"
+      }
+    ],
+    "reason": null,
+    "sourceAuditSnapshot": 12
+  },
+  "counts": {
+    "source": {
+      "proved": 9,
+      "missing": 3,
+      "contradictory": 0
+    },
+    "build": {
+      "proved": 3,
+      "missing": 5,
+      "contradictory": 4
+    },
+    "image": {
+      "proved": 8,
+      "missing": 4,
+      "contradictory": 0
+    },
+    "mount": {
+      "proved": 1,
+      "missing": 9,
+      "contradictory": 2
+    },
+    "http": {
+      "proved": 1,
+      "missing": 11,
+      "contradictory": 0
+    }
+  },
+  "gates": {
+    "D01": {
+      "status": "blocked",
+      "reason": "complete current twelve-component recursive build and toolchain closure is absent",
+      "missingComponents": [
+        "uaa-standalone",
+        "task",
+        "modeling-backend",
+        "plm-backend",
+        "allinone",
+        "gateway",
+        "plm-frontend",
+        "modeling-frontend",
+        "app-framework",
+        "modeling-plugins"
+      ]
+    },
+    "D02": {
+      "status": "blocked",
+      "reason": "retained image locks and partial mounts do not prove current source-to-served HTTP equivalence",
+      "missingComponents": [
+        "uaa-standalone",
+        "task",
+        "modeling-backend",
+        "plm-backend",
+        "allinone",
+        "gateway",
+        "plm-frontend",
+        "modeling-frontend",
+        "app-framework",
+        "modeling-plugins",
+        "runtime-model",
+        "native-cli"
+      ],
+      "runtimeSnapshot": "proved"
+    }
+  },
+  "acceptedRelease": false,
+  "oldImageLockIsNewRelease": false,
+  "dockerMutations": false,
+  "dependencyDownloads": false
+}
