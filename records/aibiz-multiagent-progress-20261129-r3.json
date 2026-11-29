@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-11-29",
+  "timezone": "America/New_York",
+  "status": "business-locale-delivered-native-mcp-scope-verified-workers-continuing",
+  "baselineInterpretation": "Existing local main capabilities remain; 25 parents track incomplete gaps, optimizations or acceptance gates",
+  "remainingParents": 25,
+  "parentStatus": {
+    "PARTIAL": 16,
+    "ACTIVE": 3,
+    "OPEN": 4,
+    "BLOCKED": 2
+  },
+  "closedParents": [],
+  "progressDocument": "docs/ALL25-PROGRESS-20261129-R3.md",
+  "completeRemainingItemsDocument": "docs/ALL25-EXECUTION-20261129.md",
+  "sourceDelivery": {
+    "repository": "plm-web",
+    "commit": "5c4342bd",
+    "branch": "main",
+    "pushObserved": true,
+    "sharedRuntimePublished": false,
+    "paths": [
+      "src/locale/en.json",
+      "tools/tests/business-label-locale-20261129.test.mjs"
+    ]
+  },
+  "businessLocale": {
+    "newTerms": 40,
+    "newStaticOccurrences": 203,
+    "worktreeAuditModelFiles": 3162,
+    "unmappedCandidatesBefore": 3209,
+    "unmappedCandidatesAfter": 3169,
+    "candidateCountsAreNotAcceptanceOrCompletionRate": true,
+    "modelInputsFingerprint": "92e7442e78c5ffa7e9c0e35b9b9b3364952de5260b962be215a8a04eed602b7f",
+    "modelInputsUnchanged": true,
+    "worktreeFocusedTestsPassed": 11,
+    "cleanCommittedSourceTestsPassed": 19,
+    "oldDictionaryNegativeControlFailures": 5,
+    "newDictionarySha256": "63a76dde1b57e469c4c41c9eaec9e72c8b0a6cc3d31acb6afb511f9deaf4dc14",
+    "testSha256": "9480290b0700b18aa86ab719da59c079f00a76cc2fe016bffc7ad43423667e39",
+    "evidence": [
+      {
+        "path": ".artifacts/l01-business-locale-20261129-r1/before.private.json",
+        "sha256": "5c0a50805f3f32bb0d2583a6b5fe3450fe45b9796ea953d42d176e0097e00b81"
+      },
+      {
+        "path": ".artifacts/l01-business-locale-20261129-r1/after.private.json",
+        "sha256": "bb186d3bc5b88920f37f4ff673f32cc5d7dee9528d240c3819f5c7489befb479"
+      },
+      {
+        "path": ".artifacts/l01-business-locale-20261129-r1/clean-head-tests.private.tap",
+        "sha256": "6d442150c9a9b8bdc0f9ce6aa0c104de59e2d9a304421d658d1c4402a860fe0a"
+      },
+      {
+        "path": ".artifacts/l01-business-locale-20261129-r1/old-dictionary-tests.private.tap",
+        "sha256": "34f1b55d73b4738a85f4f3c0dc386c4f5392b817e011083386c74d09305cf1b0"
+      }
+    ]
+  },
+  "mcp": {
+    "path": ".artifacts/plm-mcp-startup-20261129-r7/report.private.json",
+    "sha256": "ddecde3b1afb04df9ee526d124181e343bc14a209157a65f702f0b775936c536",
+    "sealSha256": "302f1b3ed5517998fc4769281a7cfead24816fc5909d332218a9c127a10d3b93",
+    "sealedFilesVerified": 83,
+    "currentSourceBindingsVerified": 24,
+    "nativeConfigurations": 2,
+    "nativeCasesPerConfiguration": 18,
+    "targetedTestsPassed": 6,
+    "manualReferenceTestsPassed": 10,
+    "baselineRows": 1,
+    "baselineActive": 1,
+    "fullColumns": 23,
+    "modeledReferenceRows": 0,
+    "databaseRowsAndMetadataUnchanged": true,
+    "actualDatabaseRehearsal": false,
+    "fullStartupAccepted": false
+  },
+  "continuingWorkers": [
+    {
+      "scope": "actual-person-create-remove-employee-cache-invalidation",
+      "dispatch": "ctx_e0fc7355482d",
+      "accepted": false
+    },
+    {
+      "scope": "native-scoped-organization-admin-integration-candidate",
+      "dispatch": "ctx_c4aaff3db29c",
+      "accepted": false
+    },
+    {
+      "scope": "owned-mcp-real-persistence-rehearsal-with-existing-binaries",
+      "dispatch": "ctx_ba6dbca4c85d",
+      "accepted": false
+    }
+  ],
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": 0,
+    "sharedCacheFlushes": 0,
+    "roleGrantWrites": 0,
+    "historicalReceiptsOverwritten": false,
+    "all25Accepted": false
+  }
+}
