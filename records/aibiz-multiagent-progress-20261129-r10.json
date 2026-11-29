@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-11-29",
+  "timezone": "America/New_York",
+  "status": "m01-canonical-generation-delivered-private-test-input-regression-under-repair",
+  "remainingParents": 25,
+  "parentStatus": { "PARTIAL": 16, "ACTIVE": 3, "OPEN": 4, "BLOCKED": 2 },
+  "closedParents": [],
+  "progressDocument": "docs/ALL25-PROGRESS-20261129-R10.md",
+  "completeRemainingItemsDocument": "docs/ALL25-EXECUTION-20261129.md",
+  "previousCheckpoint": "records/aibiz-multiagent-progress-20261129-r9.json",
+  "m01": {
+    "sourceRevision": "central-member-vendor-canonical-sql-v1",
+    "toolCommitPushed": "4349803a1ee0648a2a5e554d84f08fee8ba0609a",
+    "modelLocalCommit": "a9871bb3fb688c7eebba3e6b9273ac327f255aa3",
+    "modelPushed": false,
+    "modelPushRetried": false,
+    "modelPushBlocker": "retained-Gitee-HTTPS-credentials-unavailable",
+    "changedModelFiles": 1,
+    "changedModelJSONPaths": ["/getPSDEDataQueryCodeConds/0/customCond"],
+    "previousMemberSQLSha256": "c57101c8a8a0566a50eaa0bd580e65d827a1bf10aca49c34b2d6eb99bd26ecd3",
+    "canonicalMemberSQLSha256": "26e1c583988634c7b8135b149b4f77708158e08ce42d557963d802de149b91bc",
+    "parserReport": ".artifacts/m01-current-native-parser-20261129-r5-canonical/report.private.json",
+    "parserReportSha256": "9fa296673128ba42860960523c93d0288b1b294f35f43a27755ef1e5c1cbb698",
+    "nativeResultSha256": "378ea1b2cac01ddbf8de90e8eb10e87ff4a76281a4987bfbb378f4db0e740021",
+    "actualVendorGeneratorCalls": 6,
+    "wholeQueryCodeMatches": 6,
+    "wholeOrderedConditionMatches": 6,
+    "wholeSqlByteMatches": 6,
+    "sqlNormalizationApplied": false,
+    "actorParameterSets": 15,
+    "nativeParserAndSqlChecks": 245,
+    "entireCheckArrayEqualToImmutableR4": true,
+    "coordinatorSourceBindingsRehashed": 13,
+    "controlledMetadataRuntimeAndH2": true,
+    "targetedTestsWithPrivateInputsPassed": 318,
+    "targetedTestsSkipped": 0,
+    "tapPath": ".artifacts/m01-canonical-member-focused-20261129-r1.tap",
+    "tapSha256": "1a65d9ae2606546ce8fccc78daedb6c9ace2ec6fdc315777553ed5763ef9e2b9",
+    "privateTestInputRegression": {
+      "status": "assigned-for-repair",
+      "ordinaryTestsAffected": 2,
+      "files": [
+        "tests/native-service-candidate.test.mjs",
+        "tests/current-central-member-parser.test.mjs"
+      ],
+      "problem": "ordinary-source-tests-unconditionally-read-uncommitted-r4-private-evidence",
+      "cleanCheckoutWithoutPrivateArtifactsVerified": false,
+      "requiredFix": "default-source-tests-without-private-artifacts-and-explicit-strict-evidence-integration"
+    },
+    "cleanup": {
+      "processExited": true,
+      "runtimeRemoved": true,
+      "cgroupAbsent": true,
+      "unitActiveState": "inactive",
+      "runtimeEmpty": true
+    },
+    "productionPermissionAcceptance": false,
+    "parentClosure": false
+  },
+  "continuingWorkers": [
+    {
+      "scope": "m01-test-portability-then-a01-current-access-package-and-explicit-provenance",
+      "dispatch": "ctx_37902b8dec5e",
+      "a01RuntimeLaunchAuthorizedInThisDispatch": false
+    },
+    {
+      "scope": "actual-cloud-startup-factory-settings-and-clone-rehearsal",
+      "dispatch": "ctx_9b10cb303929"
+    },
+    {
+      "scope": "scoped-admin-fixes-clone-migration-and-real-http",
+      "dispatch": "ctx_d08048771626"
+    }
+  ],
+  "a01": {
+    "previousRealHTTPReceiptUnchanged": true,
+    "currentMaintainedSourceMatrixAccepted": false,
+    "typedRootHttpRemaining": 36,
+    "currentAccessCandidatePackaging": "in-progress",
+    "fullA01Acceptance": false
+  },
+  "coordinatorCloseout": {
+    "manualReferenceTestsPassed": 10,
+    "manualReferenceTestsSkipped": 0,
+    "uniqueParentRowsVerified": 25,
+    "parentStatusTotalsVerified": true,
+    "reportAndTapHashesVerified": true,
+    "diffCheckPassed": true,
+    "fullScriptsSuiteRun": false
+  },
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "dependenciesDownloaded": false,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": 0,
+    "sharedCacheFlushes": 0,
+    "sharedAccountOrRoleWrites": 0,
+    "historicalReceiptsOverwritten": false,
+    "all25Accepted": false
+  }
+}
