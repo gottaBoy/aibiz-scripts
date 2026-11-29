@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-11-30",
+  "timezone": "Asia/Singapore",
+  "status": "multiagent-round-r19-delivered-with-runtime-gates-open",
+  "remainingParents": 25,
+  "parentStatus": {
+    "PARTIAL": 16,
+    "ACTIVE": 3,
+    "OPEN": 4,
+    "BLOCKED": 2
+  },
+  "closedParents": [],
+  "deliveries": [
+    {
+      "item": "B04",
+      "repository": "scripts",
+      "commit": "ccdf2c3",
+      "status": "SOURCE-BOUND-BLOCKED",
+      "tests": 12,
+      "sharedBrokerWrites": false
+    },
+    {
+      "item": "L01-L02",
+      "repository": "plm-web",
+      "commit": "1f4ef949",
+      "status": "SOURCE-FOCUSED-PARTIAL",
+      "localeKeysAdded": 42,
+      "focusedTests": 27,
+      "baselineTests": 12,
+      "browserDeploymentAcceptance": false
+    },
+    {
+      "item": "M01-M02",
+      "repository": "modelingservice",
+      "commit": "624b65d",
+      "status": "SOURCE-CONTRACTS-PRESENT-RUNTIME-UNVERIFIED",
+      "newTests": 13,
+      "existingTargetedTests": 218,
+      "httpExecuted": false,
+      "jvmModelLoadedVerified": false
+    },
+    {
+      "item": "D03",
+      "repository": "scripts",
+      "commit": "e5b4e48",
+      "status": "IMPLEMENTED-CURRENT-FULL-CAPTURE-INCOMPLETE",
+      "focusedTests": 12,
+      "manualReferenceTests": 10,
+      "fullCapturePrivateReceipt": false
+    }
+  ],
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": 0,
+    "sharedCacheFlushes": 0,
+    "sharedBrokerPublishes": 0,
+    "historicalReceiptsOverwritten": false,
+    "all25Accepted": false
+  }
+}
