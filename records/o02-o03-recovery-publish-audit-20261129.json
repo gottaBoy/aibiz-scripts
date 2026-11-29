@@ -1,0 +1,790 @@
+{
+  "contract": "o02-o03-recovery-publish-source-bound-audit-v1",
+  "generatedAt": "2026-11-29T20:26:55.086Z",
+  "scope": "read-only-current-aibiz-recovery-and-shared-publish-boundary",
+  "authorities": [
+    {
+      "status": "proved",
+      "role": "mysqlCloseout",
+      "path": ".artifacts/native-mysql-cold-restore-20261106-r2/closeout-v2.json",
+      "bytes": 37853,
+      "sha256": "c575143dc1fa28553b7c356ea00f5b4943e8da99928b89879d57380dbb5821d7"
+    },
+    {
+      "status": "proved",
+      "role": "mysqlTwoCenter",
+      "path": ".artifacts/native-mysql-cold-restore-20261106-r2/two-center-final.json",
+      "bytes": 2929,
+      "sha256": "d29f8e1a95a35345c36d066728c85f4c27a9737c43e73e87fe910a08b7fd36ed"
+    },
+    {
+      "status": "proved",
+      "role": "mysqlSameCenter",
+      "path": ".artifacts/native-mysql-cold-restore-20261106-r2/same-center-final.json",
+      "bytes": 2930,
+      "sha256": "ec1aa0d77c2613e66545bb24a70fa307c45bfc203fc15e86e65050bdc4811f5c"
+    },
+    {
+      "status": "proved",
+      "role": "mysqlCleanup",
+      "path": ".artifacts/native-mysql-cold-restore-20261106-r2/cleanup-and-integrity-v2.json",
+      "bytes": 10674,
+      "sha256": "42e870e4ad8bcc1cc8baae20114f5f6e42bbdae9f1dc13ff620dd854e3134927"
+    },
+    {
+      "status": "proved",
+      "role": "deliverySummary",
+      "path": ".artifacts/delivery-closeout-20261129-current-byte/summary.json",
+      "bytes": 42741,
+      "sha256": "a0356290eac0f30c45bbd840ee0ceb3cdb4991d73a1933d38d1e94781e4e8a0f"
+    },
+    {
+      "status": "proved",
+      "role": "deliveryRecord",
+      "path": "scripts/records/d01-d02-current-byte-audit-20261129.json",
+      "bytes": 62260,
+      "sha256": "b32680d8fc625b9440b862032cc42fb896bf3734731fe36ccb7776912b6adfa1"
+    },
+    {
+      "status": "proved",
+      "role": "imageLock",
+      "path": "scripts/records/aibiz-runtime-images-20261113.compose.json",
+      "bytes": 1834,
+      "sha256": "107fab3d0b09cc83a4b01266e5ab37ca1e2e49cd33611e271475fc7f0081f8ac"
+    },
+    {
+      "status": "proved",
+      "role": "imageRetention",
+      "path": "scripts/records/aibiz-image-retention-20261113.json",
+      "bytes": 3608,
+      "sha256": "1fbdfae741005285522557aa9b14cee3e397174b6b6b79e624218067c28f5798"
+    },
+    {
+      "status": "proved",
+      "role": "runtimeInputs",
+      "path": ".artifacts/runtime-inputs-20261114-r1/report.json",
+      "bytes": 41180577,
+      "sha256": "f44cd020961b0b487f8fa2d8778cd9e7eea8fd9a7ef40d086a19a11521593927"
+    },
+    {
+      "status": "proved",
+      "role": "plmStartupRecord",
+      "path": "scripts/records/aibiz-plm-startup-20261121.json",
+      "bytes": 2070,
+      "sha256": "cd28eee6655009f5d6fe085be4fd2a36ea1c08fb0f9617ae1f6c38283f439ad8"
+    },
+    {
+      "status": "proved",
+      "role": "plmStartupReport",
+      "path": ".artifacts/plm-source-startup-20261121-r4/report.private.json",
+      "bytes": 190419,
+      "sha256": "05b3feefbe19128149b1362a4f4ab3a2b32cdcfa05c11acb16e1af9bf0419276"
+    },
+    {
+      "status": "proved",
+      "role": "fullStartupReport",
+      "path": ".artifacts/plm-full-startup-hooks-20261129-r26/report.private.json",
+      "bytes": 374054,
+      "sha256": "98139aeb91a9ae34302b393dd654a9e7a74c0e068c7c6709fd85811d440dda49"
+    },
+    {
+      "status": "proved",
+      "role": "mcpPersistenceReport",
+      "path": ".artifacts/plm-mcp-owned-native-20261129-r8/report.private.json",
+      "bytes": 27753,
+      "sha256": "d8ed713144bb86a35511872b4f56c24b318709262a700d8635ca5370b99f23a6"
+    }
+  ],
+  "implementation": [
+    {
+      "status": "proved",
+      "role": "implementation",
+      "path": "scripts/o02-o03-recovery-publish-audit-20261129.mjs",
+      "bytes": 23972,
+      "sha256": "f35e74631b1563a0f5261f0bf3ada7807266f90d57fa691c4906d1818acd8f5e"
+    },
+    {
+      "status": "proved",
+      "role": "implementation",
+      "path": "scripts/owned-mysql-backup-restore.mjs",
+      "bytes": 28215,
+      "sha256": "1a9d49072ab358edfbb2eb5ffb378df73934e0e418bed0b62a6b5952433755c0"
+    },
+    {
+      "status": "proved",
+      "role": "implementation",
+      "path": "scripts/mysql-cold-backup-archive.mjs",
+      "bytes": 5667,
+      "sha256": "6a004ef7ff7b96d43c0319ab7548e52195f4aab3b7c15fed3df322bb3635e47d"
+    },
+    {
+      "status": "proved",
+      "role": "implementation",
+      "path": "scripts/runtime-input-manifest.mjs",
+      "bytes": 14134,
+      "sha256": "bd0ef3ee491569adf4ffa457f9d7edc76e50c7afa1847af8fae77cbcf7bb8d68"
+    },
+    {
+      "status": "proved",
+      "role": "implementation",
+      "path": "scripts/audit-aibiz-docker-inventory.mjs",
+      "bytes": 14365,
+      "sha256": "d80aa8bdec6255495847d7c69518740bac7d3bfcc63727242671ed3e3c63d8c0"
+    },
+    {
+      "status": "proved",
+      "role": "implementation",
+      "path": "scripts/docs/OWNED-MYSQL-COLD-BACKUP-RESTORE-20261106.md",
+      "bytes": 10860,
+      "sha256": "fbd6c3f052108ac2cbd5b7295f9ce01003b21f45a8087d5eef9826255e967ee1"
+    },
+    {
+      "status": "proved",
+      "role": "implementation",
+      "path": "scripts/docs/DELIVERY-CLOSEOUT-20261123.md",
+      "bytes": 13568,
+      "sha256": "a8961e9c57739df659e7e33d6ee1c1deba052410e93837242547c23f1dc5675a"
+    },
+    {
+      "status": "proved",
+      "role": "implementation",
+      "path": "scripts/docs/AIBIZ-RUNTIME-LOCK-20261113.md",
+      "bytes": 15817,
+      "sha256": "d6e336e8b74cc502495268c2871a07a27a8861a1b9c079ee992f6c3cdeb3859c"
+    },
+    {
+      "status": "proved",
+      "role": "implementation",
+      "path": "scripts/docs/RUNTIME-INPUT-MANIFEST-20261114.md",
+      "bytes": 4547,
+      "sha256": "484f33139c50e09f825c6d5bd01e24930f8d18e48532d52a9c4d4001334a0e63"
+    }
+  ],
+  "mysql": {
+    "scope": "owned-MySQL-cold-backup-restore-only",
+    "backupRestore": {
+      "status": "proved",
+      "reason": "two-owned-topologies-each-restored-twice-with-archive-and-row-readback",
+      "scenarios": [
+        "two-center",
+        "same-center"
+      ],
+      "coldRestores": 4,
+      "providerRestarts": 4,
+      "regularFilesPerRestore": [
+        2461,
+        2461
+      ],
+      "directoriesPerRestore": [
+        13,
+        13
+      ],
+      "membershipRowsUnchanged": true,
+      "scopedGrantsUnchanged": true,
+      "nativeProbeCleanupVerified": true
+    },
+    "wholeStack": {
+      "status": "contradictory",
+      "reason": "existing-evidence-explicitly-rejects-whole-stack-production-restore",
+      "productionBackupRestoreAcceptance": false
+    },
+    "currentSharedDatabase": {
+      "status": "missing",
+      "reason": "no-current-shared-database-volume-or-logical-backup-is-bound-to-the-release-input-set"
+    },
+    "nonMysqlDurableState": {
+      "status": "missing",
+      "reason": "Redis-Nacos-ZooKeeper-cache-and-credential-state-are-outside-the-MySQL-cold-drill"
+    },
+    "lifecycleBoundary": {
+      "status": "contradictory",
+      "reason": "historical-closeout-records-unrelated-lifecycle-drift",
+      "unrelatedLifecycleDrift": [
+        "/mattermost",
+        "/sub2api-redis"
+      ],
+      "allPreExistingLifecyclesUnchanged": false
+    },
+    "authorities": [
+      {
+        "status": "proved",
+        "role": "mysql-closeout",
+        "path": ".artifacts/native-mysql-cold-restore-20261106-r2/closeout-v2.json",
+        "bytes": 37853,
+        "sha256": "c575143dc1fa28553b7c356ea00f5b4943e8da99928b89879d57380dbb5821d7",
+        "contract": "owned-mysql-cold-backup-restore-closeout-v1"
+      },
+      {
+        "status": "proved",
+        "role": "mysql-final",
+        "path": ".artifacts/native-mysql-cold-restore-20261106-r2/two-center-final.json",
+        "bytes": 2929,
+        "sha256": "d29f8e1a95a35345c36d066728c85f4c27a9737c43e73e87fe910a08b7fd36ed",
+        "contract": null
+      },
+      {
+        "status": "proved",
+        "role": "mysql-final",
+        "path": ".artifacts/native-mysql-cold-restore-20261106-r2/same-center-final.json",
+        "bytes": 2930,
+        "sha256": "ec1aa0d77c2613e66545bb24a70fa307c45bfc203fc15e86e65050bdc4811f5c",
+        "contract": null
+      },
+      {
+        "status": "proved",
+        "role": "mysql-cleanup",
+        "path": ".artifacts/native-mysql-cold-restore-20261106-r2/cleanup-and-integrity-v2.json",
+        "bytes": 10674,
+        "sha256": "42e870e4ad8bcc1cc8baae20114f5f6e42bbdae9f1dc13ff620dd854e3134927",
+        "contract": null
+      }
+    ]
+  },
+  "sourceMount": {
+    "status": "proved",
+    "reason": "current twelve-component stage matrix is source-bound and remains fail-closed",
+    "authority": {
+      "status": "proved",
+      "role": "source-byte-audit",
+      "path": "scripts/records/d01-d02-current-byte-audit-20261129.json",
+      "bytes": 62260,
+      "sha256": "b32680d8fc625b9440b862032cc42fb896bf3734731fe36ccb7776912b6adfa1",
+      "contract": "d01-d02-current-byte-audit-v1"
+    },
+    "components": [
+      {
+        "component": "uaa-standalone",
+        "status": "contradictory",
+        "stages": {
+          "source": {
+            "status": "proved",
+            "reason": null
+          },
+          "build": {
+            "status": "contradictory",
+            "reason": "receipt-source-fingerprint-differs-from-current-maintained-input"
+          },
+          "image": {
+            "status": "proved",
+            "reason": "observed-retained-image-lock; does-not-prove-new-publish"
+          },
+          "mount": {
+            "status": "missing",
+            "reason": "no-current-bind-observation-for-component"
+          },
+          "http": {
+            "status": "missing",
+            "reason": "no-current-served-http-receipt"
+          }
+        }
+      },
+      {
+        "component": "task",
+        "status": "missing",
+        "stages": {
+          "source": {
+            "status": "missing",
+            "reason": null
+          },
+          "build": {
+            "status": "proved",
+            "reason": null
+          },
+          "image": {
+            "status": "proved",
+            "reason": "observed-retained-image-lock; does-not-prove-new-publish"
+          },
+          "mount": {
+            "status": "missing",
+            "reason": "mounted-input-is-derived-or-different-from-current-component-source"
+          },
+          "http": {
+            "status": "missing",
+            "reason": "no-current-served-http-receipt"
+          }
+        }
+      },
+      {
+        "component": "modeling-backend",
+        "status": "contradictory",
+        "stages": {
+          "source": {
+            "status": "proved",
+            "reason": null
+          },
+          "build": {
+            "status": "contradictory",
+            "reason": "receipt-source-commit-differs-from-current-source"
+          },
+          "image": {
+            "status": "missing",
+            "reason": "image-lock-or-source-provenance-is-incomplete"
+          },
+          "mount": {
+            "status": "missing",
+            "reason": "provider-JAR-mount-observed-without-current-source-build-binding"
+          },
+          "http": {
+            "status": "missing",
+            "reason": "no-current-served-http-receipt"
+          }
+        }
+      },
+      {
+        "component": "plm-backend",
+        "status": "missing",
+        "stages": {
+          "source": {
+            "status": "proved",
+            "reason": null
+          },
+          "build": {
+            "status": "missing",
+            "reason": "no-retained-build-receipt"
+          },
+          "image": {
+            "status": "missing",
+            "reason": "image-lock-or-source-provenance-is-incomplete"
+          },
+          "mount": {
+            "status": "missing",
+            "reason": "model-and-readiness-mounts-observed-but-plm-backend-source-is-not-bound"
+          },
+          "http": {
+            "status": "missing",
+            "reason": "no-current-served-http-receipt"
+          }
+        }
+      },
+      {
+        "component": "allinone",
+        "status": "contradictory",
+        "stages": {
+          "source": {
+            "status": "proved",
+            "reason": null
+          },
+          "build": {
+            "status": "contradictory",
+            "reason": "receipt-source-commit-differs-from-current-source"
+          },
+          "image": {
+            "status": "proved",
+            "reason": "observed-retained-image-lock; does-not-prove-new-publish"
+          },
+          "mount": {
+            "status": "missing",
+            "reason": "mounted-input-is-derived-or-different-from-current-component-source"
+          },
+          "http": {
+            "status": "missing",
+            "reason": "no-current-served-http-receipt"
+          }
+        }
+      },
+      {
+        "component": "gateway",
+        "status": "contradictory",
+        "stages": {
+          "source": {
+            "status": "proved",
+            "reason": null
+          },
+          "build": {
+            "status": "contradictory",
+            "reason": "receipt-source-commit-differs-from-current-source"
+          },
+          "image": {
+            "status": "proved",
+            "reason": "observed-retained-image-lock; does-not-prove-new-publish"
+          },
+          "mount": {
+            "status": "missing",
+            "reason": "no-current-bind-observation-for-component"
+          },
+          "http": {
+            "status": "missing",
+            "reason": "no-current-served-http-receipt"
+          }
+        }
+      },
+      {
+        "component": "plm-frontend",
+        "status": "missing",
+        "stages": {
+          "source": {
+            "status": "missing",
+            "reason": null
+          },
+          "build": {
+            "status": "missing",
+            "reason": "receipt-does-not-bind-current-source"
+          },
+          "image": {
+            "status": "proved",
+            "reason": "observed-retained-image-lock; does-not-prove-new-publish"
+          },
+          "mount": {
+            "status": "missing",
+            "reason": "mount-measurement-budget-or-read-error"
+          },
+          "http": {
+            "status": "proved",
+            "reason": "served-http-observed-but-source-snapshot-or-current-build-chain-is-not-bound"
+          }
+        }
+      },
+      {
+        "component": "modeling-frontend",
+        "status": "missing",
+        "stages": {
+          "source": {
+            "status": "proved",
+            "reason": null
+          },
+          "build": {
+            "status": "missing",
+            "reason": "no-retained-build-receipt"
+          },
+          "image": {
+            "status": "proved",
+            "reason": "observed-retained-image-lock; does-not-prove-new-publish"
+          },
+          "mount": {
+            "status": "proved",
+            "reason": null
+          },
+          "http": {
+            "status": "missing",
+            "reason": "no-current-served-http-receipt"
+          }
+        }
+      },
+      {
+        "component": "app-framework",
+        "status": "missing",
+        "stages": {
+          "source": {
+            "status": "missing",
+            "reason": null
+          },
+          "build": {
+            "status": "missing",
+            "reason": "double-build-is-retained-but-current-repository-input-is-not-bound"
+          },
+          "image": {
+            "status": "proved",
+            "reason": "observed-retained-image-lock; does-not-prove-new-publish"
+          },
+          "mount": {
+            "status": "missing",
+            "reason": "no-current-bind-observation-for-component"
+          },
+          "http": {
+            "status": "missing",
+            "reason": "no-current-served-http-receipt"
+          }
+        }
+      },
+      {
+        "component": "modeling-plugins",
+        "status": "contradictory",
+        "stages": {
+          "source": {
+            "status": "proved",
+            "reason": null
+          },
+          "build": {
+            "status": "missing",
+            "reason": "no-retained-build-receipt"
+          },
+          "image": {
+            "status": "missing",
+            "reason": "image-lock-or-source-provenance-is-incomplete"
+          },
+          "mount": {
+            "status": "contradictory",
+            "reason": "runtime-mount-points-at-retained-migration-artifact-not-current-local-plugin-source"
+          },
+          "http": {
+            "status": "missing",
+            "reason": "no-current-served-http-receipt"
+          }
+        }
+      },
+      {
+        "component": "runtime-model",
+        "status": "contradictory",
+        "stages": {
+          "source": {
+            "status": "proved",
+            "reason": null
+          },
+          "build": {
+            "status": "proved",
+            "reason": "independently-reverified-retained-receipt"
+          },
+          "image": {
+            "status": "proved",
+            "reason": "observed-retained-image-lock; does-not-prove-new-publish"
+          },
+          "mount": {
+            "status": "contradictory",
+            "reason": "runtime-mount-points-at-retained-migration-artifact-not-current-local-plugin-source"
+          },
+          "http": {
+            "status": "missing",
+            "reason": "current-served-http-equivalence-is-not-proved"
+          }
+        }
+      },
+      {
+        "component": "native-cli",
+        "status": "missing",
+        "stages": {
+          "source": {
+            "status": "proved",
+            "reason": null
+          },
+          "build": {
+            "status": "proved",
+            "reason": "independently-reverified-retained-receipt"
+          },
+          "image": {
+            "status": "missing",
+            "reason": "component-has-no-running-service-binding"
+          },
+          "mount": {
+            "status": "missing",
+            "reason": "no-current-bind-observation-for-component"
+          },
+          "http": {
+            "status": "missing",
+            "reason": "no-current-served-http-receipt"
+          }
+        }
+      }
+    ],
+    "counts": {
+      "source": {
+        "proved": 9,
+        "missing": 3,
+        "contradictory": 0
+      },
+      "build": {
+        "proved": 3,
+        "missing": 5,
+        "contradictory": 4
+      },
+      "image": {
+        "proved": 8,
+        "missing": 4,
+        "contradictory": 0
+      },
+      "mount": {
+        "proved": 1,
+        "missing": 9,
+        "contradictory": 2
+      },
+      "http": {
+        "proved": 1,
+        "missing": 11,
+        "contradictory": 0
+      }
+    },
+    "acceptedRelease": false,
+    "oldImageLockIsNewRelease": false
+  },
+  "startup": {
+    "prelogin": {
+      "status": "proved",
+      "reason": "pre-login bilingual startup observation only",
+      "sharedDeployment": false
+    },
+    "fullStartup": {
+      "status": "contradictory",
+      "reason": "actual production startup stopped at a missing runtime prerequisite",
+      "sharedWrites": 0,
+      "databaseWrites": 0,
+      "dockerLifecycleRequests": 0
+    },
+    "mcpPersistence": {
+      "status": "contradictory",
+      "reason": "owned persistence rehearsal failed and is not a release recovery proof",
+      "sharedWrites": 0,
+      "fullSystemInitialization": false
+    },
+    "sourceBindings": [
+      {
+        "status": "proved",
+        "role": "prelogin-startup",
+        "path": ".artifacts/plm-source-startup-20261121-r4/report.private.json",
+        "bytes": 190419,
+        "sha256": "05b3feefbe19128149b1362a4f4ab3a2b32cdcfa05c11acb16e1af9bf0419276"
+      },
+      {
+        "status": "proved",
+        "role": "full-startup",
+        "path": ".artifacts/plm-full-startup-hooks-20261129-r26/report.private.json",
+        "bytes": 374054,
+        "sha256": "98139aeb91a9ae34302b393dd654a9e7a74c0e068c7c6709fd85811d440dda49"
+      },
+      {
+        "status": "proved",
+        "role": "mcp-persistence",
+        "path": ".artifacts/plm-mcp-owned-native-20261129-r8/report.private.json",
+        "bytes": 27753,
+        "sha256": "d8ed713144bb86a35511872b4f56c24b318709262a700d8635ca5370b99f23a6"
+      }
+    ]
+  },
+  "publish": {
+    "lock": {
+      "status": "proved",
+      "reason": "retained image lock enumerates twelve shared services",
+      "serviceCount": 12,
+      "uniqueServiceImageIds": 10,
+      "pullPolicy": "never"
+    },
+    "retention": {
+      "status": "proved",
+      "reason": "image retention enumerates eighteen protected local image IDs",
+      "imageCount": 18,
+      "roles": {
+        "shared-runtime": 10,
+        "development-candidate": 5,
+        "build-toolchain": 3
+      },
+      "acceptedRelease": false
+    },
+    "completeSharedPublishInputSet": {
+      "status": "missing",
+      "reason": "D02 remains blocked: source-to-artifact-image-mount-served-byte closure is incomplete"
+    },
+    "rollbackAuthority": {
+      "status": "missing",
+      "reason": "no written shared change window, release owner, on-call and rollback authority is bound"
+    },
+    "sharedRoleSmoke": {
+      "status": "missing",
+      "reason": "no candidate rollout and rollback real multi-role bilingual service smoke is recorded"
+    },
+    "acceptedRelease": false,
+    "imageIds": [
+      "sha256:0823e8b5dd2b48f900253ccfc27dbafb4d4ca1b9217881249b58b07c3f203a90",
+      "sha256:256d7e7ade132177672a1c8a038893f6f0ed96c4cf55fc3a3c381b4e828e83d4",
+      "sha256:8f65be60bd121fbf4c300c66698660621ff1ffdfcb7a506f3b958d80f7934c0c",
+      "sha256:8801449b02e48464fdf783efce4072b245b5bffe66e20902ec4f2293e9260fc6",
+      "sha256:0a0d4391f55fe2b2b882f65c62e482138ddbcdaa9bff035491e4f4edf3cc2ae9",
+      "sha256:d4728f7032a017e2d8c3ba1ce7f18eb5d2221103a26f3f9c279eb81fafcdc695",
+      "sha256:45bba63526de64b9bca2e6b9303eee1b56f1c30bf578d40384716d861ca556cd",
+      "sha256:3988b0d18f23538b7961bea5e8cb1055c2c9f13d258875c99b34ae8a42758329",
+      "sha256:027de06a1f8d8d5e44e17b849d44d39a421c6fe0787433b5e229ba00655ca99c",
+      "sha256:aa1bdb6dd01ae35f87c7ee9a6476ddde601a6579a2855527aed63f4e917f43f4"
+    ],
+    "authorities": [
+      {
+        "status": "proved",
+        "role": "image-lock",
+        "path": "scripts/records/aibiz-runtime-images-20261113.compose.json",
+        "bytes": 1834,
+        "sha256": "107fab3d0b09cc83a4b01266e5ab37ca1e2e49cd33611e271475fc7f0081f8ac",
+        "contract": null
+      },
+      {
+        "status": "proved",
+        "role": "image-retention",
+        "path": "scripts/records/aibiz-image-retention-20261113.json",
+        "bytes": 3608,
+        "sha256": "1fbdfae741005285522557aa9b14cee3e397174b6b6b79e624218067c28f5798",
+        "contract": "aibiz-reviewed-image-retention-v1"
+      }
+    ]
+  },
+  "liveDocker": {
+    "status": "not-requested",
+    "mutationRequests": 0
+  },
+  "contradictions": [
+    {
+      "area": "database",
+      "reason": "historical-closeout-records-unrelated-lifecycle-drift"
+    },
+    {
+      "area": "uaa-standalone.build",
+      "reason": "receipt-source-fingerprint-differs-from-current-maintained-input"
+    },
+    {
+      "area": "modeling-backend.build",
+      "reason": "receipt-source-commit-differs-from-current-source"
+    },
+    {
+      "area": "allinone.build",
+      "reason": "receipt-source-commit-differs-from-current-source"
+    },
+    {
+      "area": "gateway.build",
+      "reason": "receipt-source-commit-differs-from-current-source"
+    },
+    {
+      "area": "modeling-plugins.mount",
+      "reason": "runtime-mount-points-at-retained-migration-artifact-not-current-local-plugin-source"
+    },
+    {
+      "area": "runtime-model.mount",
+      "reason": "runtime-mount-points-at-retained-migration-artifact-not-current-local-plugin-source"
+    },
+    {
+      "area": "startup",
+      "reason": "actual production startup stopped at a missing runtime prerequisite"
+    },
+    {
+      "area": "mcp-persistence",
+      "reason": "owned persistence rehearsal failed and is not a release recovery proof"
+    },
+    {
+      "area": "publish",
+      "reason": "retention-is-observation-only-and-explicitly-not-an-accepted-release"
+    }
+  ],
+  "gates": {
+    "O02": {
+      "status": "blocked",
+      "proved": false,
+      "missing": [
+        "current-whole-stack-persistent-backup-and-restore",
+        "current-shared-database-or-logical-backup",
+        "Redis-Nacos-ZooKeeper-cache-and-credential-backup"
+      ]
+    },
+    "O03": {
+      "status": "blocked",
+      "proved": false,
+      "missing": [
+        "reviewed-complete-shared-publish-input-set",
+        "written-change-window-and-rollback-authority",
+        "real-multi-role-bilingual-rollout-and-rollback-smoke",
+        "whole-stack-rollback-data-and-permission-readback"
+      ]
+    },
+    "acceptedRelease": false,
+    "sharedPublishExecuted": false,
+    "dockerMutations": false,
+    "sharedDatabaseWrites": false,
+    "sharedCacheWrites": false
+  },
+  "acceptedRelease": false,
+  "wholeStackRestoreAccepted": false,
+  "sharedPublishAccepted": false,
+  "dockerMutations": false,
+  "sharedDatabaseWrites": false,
+  "sharedCacheWrites": false,
+  "dependencyDownloads": false,
+  "sourceBound": true,
+  "limitations": [
+    "Existing MySQL cold evidence covers owned stopped fixtures only; it is not a current shared whole-stack backup.",
+    "Model, JAR, static, config, mount and startup receipts are observations and retain their explicit failed or partial states.",
+    "An image lock or healthy service observation does not prove source-to-served-byte equivalence or release approval.",
+    "Private backup payloads, credentials, database values and raw logs remain outside this record."
+  ]
+}
