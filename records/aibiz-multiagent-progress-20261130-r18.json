@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-11-30",
+  "timezone": "Asia/Singapore",
+  "status": "multiagent-round-closed-with-verified-candidates-and-explicit-open-gates",
+  "remainingParents": 25,
+  "parentStatus": { "PARTIAL": 16, "ACTIVE": 3, "OPEN": 4, "BLOCKED": 2 },
+  "closedParents": [],
+  "progressDocument": "docs/ALL25-PROGRESS-20261130-R18.md",
+  "a04": { "focused": 6, "manual": 10, "status": "CANDIDATE_BLOCKED_NO_PRIVATE_OWNED_CLOUD_CLIENT" },
+  "l03": { "focusedNativeManual": 18, "status": "CANDIDATE_HTTP_OPEN" },
+  "d01D02": { "focusedManual": 14, "status": "PARTIAL-SOURCE-BUILD-MOUNT-HTTP-CONTRADICTIONS" },
+  "m02M03": { "focusedManual": 20, "boundInputs": 114, "mountedFiles": 76, "status": "BLOCKED_NATIVE_CENTER_DEVELOPER_DATA_AND_EDITOR_HTTP" },
+  "o02O03": { "focusedManual": 16, "boundedMysqlRestore": true, "status": "PARTIAL-WHOLE-STACK-RECOVERY-PUBLISH-OPEN" },
+  "a01": { "currentAccess": true, "typedRootsRemaining": 36, "fullAcceptance": false },
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "dependenciesDownloaded": false,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": 0,
+    "sharedCacheFlushes": 0,
+    "historicalReceiptsOverwritten": false,
+    "all25Accepted": false
+  }
+}

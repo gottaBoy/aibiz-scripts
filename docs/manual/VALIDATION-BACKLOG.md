@@ -295,3 +295,7 @@ R16 绑定了 K02/K03 原生市场 contracts、install/reload/apply 路径和 K0
 R17 补充 A04 OAuth、L03 DTO 和 D01/D02 当前字节审计。A04/L03 的真实 HTTP
 和 D01/D02 的递归构建、挂载、source-to-served equivalence 仍未闭合。见
 [R17](../ALL25-PROGRESS-20261130-R17.md)。
+
+R18 汇总 M02/M03 native config/editor、O02/O03 recovery/publish 和本轮所有
+候选审计；这些交付均保留真实运行、共享发布和外部策略阻塞，未关闭父项。
+见[R18](../ALL25-PROGRESS-20261130-R18.md)。

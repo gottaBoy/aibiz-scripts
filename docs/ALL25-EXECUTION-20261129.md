@@ -28,6 +28,8 @@ R16 完成 K02/K03 原生市场入口只读审计和 PLM OSS utility 边界审�
 R17 完成 A04 OAuth candidate、L03 DTO controlled evidence 和 D01/D02 当前
 source-to-byte audit；三者的真实运行闭合仍开放。
 
+R18 汇总本轮所有 worker 交付，M02/M03 和 O02/O03 也已形成可核验诊断；完整
+业务、共享发布和恢复门槛仍保持开放。
 M01 唯一括号差异已收敛为六份完整生成 SQL 逐字节相等，见
 [R10 进展](ALL25-PROGRESS-20261129-R10.md)。318 项本地定向测试不掩盖
 协调端新发现的两条私有输入依赖；普通测试的干净检出复跑正在修复。
