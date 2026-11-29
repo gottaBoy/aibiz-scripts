@@ -134,28 +134,52 @@ export function validateA01Request(manifest, spec, options) {
   return true;
 }
 
-export function verifyA01BackendToken(token, now = Date.now()) {
+function a01BackendTokenClaims(token, now) {
   assert.match(token ?? '', /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
   const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
   assert.ok(Number.isSafeInteger(claims.iat) && Number.isSafeInteger(claims.exp));
   assert.equal(claims.exp - claims.iat, 20, 'Native 20-second JWT lifetime must remain unchanged');
   assert.ok(claims.iat * 1000 <= now + 1000, 'Future-dated tokens cannot bypass renewal');
+  return claims;
+}
+
+export function verifyA01BackendToken(token, now = Date.now()) {
+  a01BackendTokenClaims(token, now);
   assert.equal(requiresFreshBackendLogin(token, now), false);
   return true;
 }
 
-export async function requestOwnedA01(context, spec, { fetchImplementation = fetch, now = Date.now } = {}) {
+class A01PreDispatchTokenError extends Error {
+  constructor(remainingMs) {
+    super('Native backend token needs normal login before dispatch');
+    this.name = 'A01PreDispatchTokenError';
+    this.remainingMs = remainingMs;
+  }
+}
+
+export async function requestOwnedA01(context, spec, {
+  fetchImplementation = fetch, now = Date.now, onPreflight = () => {},
+} = {}) {
+  onPreflight({ stage: 'model-route-validation', requestAttempted: false });
   validateA01Request(context.manifest, spec, { includeParentlessAbsent: context.includeParentlessAbsent ?? false });
+  onPreflight({ stage: 'model-runtime-source-guard', requestAttempted: false });
   const live = context.guard();
-  if (spec.token) verifyA01BackendToken(spec.token, now());
   const origin = live.origins.backend;
   const url = new URL(spec.path, origin);
   assert.equal(url.origin, origin);
   assert.equal(url.pathname, spec.path, 'URL normalization may not change a malformed root');
+  if (spec.token) {
+    const checkedAt = now();
+    const claims = a01BackendTokenClaims(spec.token, checkedAt);
+    const tokenRemainingMs = claims.exp * 1000 - checkedAt;
+    onPreflight({ stage: 'model-pre-dispatch-token-readiness', requestAttempted: false, tokenRemainingMs });
+    if (requiresFreshBackendLogin(spec.token, checkedAt)) throw new A01PreDispatchTokenError(tokenRemainingMs);
+  }
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15_000);
   const result = { status: null, error: null, bytes: 0, data: null, dispatched: false };
   try {
+    onPreflight({ stage: 'model-dispatch', requestAttempted: true });
     result.dispatched = true;
     const response = await fetchImplementation(url.href, {
       method: spec.method, redirect: 'manual', signal: controller.signal,
@@ -254,7 +278,7 @@ export async function runOwnedA01Checks({
     invalidRootCases: plan.invalidRootCases.map(({ appContext, principal, ...row }) => ({
       ...row, actor: principal.personId, role: principal.role,
     })),
-    controls: [], authentication: [], physicalModelsUnchanged: false,
+    controls: [], authentication: [], tokenPreflight: [], physicalModelsUnchanged: false,
     coverage: { ...plan.counts, controlsRequired: 16 },
     boundedRepresentableRootAcceptance: false, fullA01Acceptance: false,
     parentlessAbsentRequested: includeParentlessAbsent,
@@ -372,15 +396,38 @@ export async function runOwnedA01Checks({
     currentSnapshot = await captureSnapshot({ kind: 'initial' });
     baseline = currentSnapshot.value;
     verifyA01PhysicalBaseline(context.manifest, baseline);
-    const observe = async (check, spec, verify) => {
-      const before = beforeOperation(check.id, spec);
-      active.stage = 'model-before-runtime-source-guard';
-      context.guard();
-      active.stage = 'model-dispatch';
-      currentSnapshot = undefined;
-      active.requestAttempted = true;
-      check.executionStatus = 'failed-http';
-      const response = await send(dispatchContext, spec);
+    const observe = async (check, spec, verify, renewBeforeDispatch) => {
+      let request = spec;
+      let before;
+      let response;
+      for (let attempt = 0; ; attempt++) {
+        before = beforeOperation(check.id, request);
+        active.stage = 'model-before-runtime-source-guard';
+        context.guard();
+        active.stage = 'model-dispatch';
+        currentSnapshot = undefined;
+        active.requestAttempted = true;
+        check.executionStatus = 'failed-http';
+        try {
+          response = await send(dispatchContext, request, {
+            now, onPreflight: state => Object.assign(active, state),
+          });
+          break;
+        } catch (error) {
+          if (!(error instanceof A01PreDispatchTokenError)) throw error;
+          active.stage = 'model-pre-dispatch-token-readiness';
+          active.requestAttempted = false;
+          active.tokenRemainingMs = error.remainingMs;
+          // This error is emitted only before fetch, so no HTTP consumed this boundary.
+          currentSnapshot = before;
+          check.executionStatus = 'blocked-before-http';
+          const retryScheduled = attempt === 0 && typeof renewBeforeDispatch === 'function';
+          report.tokenPreflight.push({ operationId: check.id, tokenRemainingMs: error.remainingMs,
+            beforeSnapshotId: before.identity.id, requestAttempted: false, retryScheduled });
+          if (!retryScheduled) throw error;
+          request = { ...spec, ...await renewBeforeDispatch() };
+        }
+      }
       if (Number.isInteger(response.status)) active.httpStatus = response.status;
       const after = await afterOperation(check.id);
       active.stage = 'model-evidence-persistence';
@@ -409,6 +456,14 @@ export async function runOwnedA01Checks({
       let session = await login(user, 'initial');
       let renewal = 0;
       const usedModelTokens = new Set();
+      const renewBeforeDispatch = async () => {
+        const previousToken = session.token;
+        session = await login(user, `renewal-${++renewal}`, session.applicationContext);
+        assert.notEqual(session.token, previousToken, 'Pre-dispatch renewal requires a newly issued native token');
+        assert.ok(!usedModelTokens.has(session.token), 'Pre-dispatch renewal cannot recycle a model token');
+        usedModelTokens.add(session.token);
+        return session;
+      };
       const withSession = async operationId => {
         active = { stage: 'backend-session-renewal-check', operationId, requestAttempted: false };
         if (requiresFreshBackendLogin(session.token, now())) {
@@ -430,7 +485,7 @@ export async function runOwnedA01Checks({
             return verifyA01Denial(context.manifest, response, before, after);
           }
           verifyRead(response, root, 'GET'); return 'allowed-source-sentinel';
-        });
+        }, renewBeforeDispatch);
       }
       // Consume the original logical invalidRootCases, not a disconnected
       // surrogate list. Unrepresentable cases remain explicitly blocked.
@@ -454,7 +509,7 @@ export async function runOwnedA01Checks({
         }
         usedModelTokens.add(session.token);
         await observe(check, { ...spec, ...session }, (response, before, after) =>
-          verifyA01Denial(context.manifest, response, before, after, { invalidRoot: true }));
+          verifyA01Denial(context.manifest, response, before, after, { invalidRoot: true }), renewBeforeDispatch);
       }
     }
     for (const root of context.manifest.roots) {

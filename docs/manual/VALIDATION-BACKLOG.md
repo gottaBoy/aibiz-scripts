@@ -276,3 +276,8 @@ provider 日志出现 fetchcursys 缺少开发系统标识及内部 CloudClient/
 currentAccess 未证明。失败回执、完整清理和原 cold input 保留，正在诊断，未将
 部分请求或候选封包标成通过。见
 [R13](../ALL25-PROGRESS-20261130-R13.md)。
+
+R14 已确认旧 runner 的 fetch 前 JWT freshness race，并以一次正常续登修复；
+57/57 普通聚焦测试和 5/5 私有证据检查通过。修复尚未经过新的八服务候选
+replay，currentAccess 与完整 A01 仍开放。见
+[R14](../ALL25-PROGRESS-20261130-R14.md)。

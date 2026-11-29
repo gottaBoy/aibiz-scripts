@@ -260,8 +260,160 @@ function fixture({ deniedStatus = 403, crossStatus = 403, anonymousStatus = 401,
     return { path: name };
   };
   return { context, snapshot, send, authenticate, record, now: () => time, requests, events, records,
-    guarded: () => guarded };
+    advance: ms => { time += ms; }, guarded: () => guarded };
 }
+
+function preflightFixture(delay, options = {}) {
+  const state = fixture(options);
+  const send = state.send;
+  const preflight = [];
+  const fetched = [];
+  let attempts = 0;
+  state.send = async (context, request, options) => requestOwnedA01({
+    ...context, guard: () => {
+      if (request.token && delay(request, ++attempts)) state.advance(15_200);
+      return context.guard();
+    },
+  }, request, {
+    ...options, now: state.now,
+    onPreflight: value => { preflight.push(value); options.onPreflight(value); },
+    fetchImplementation: async () => {
+      fetched.push(request);
+      const result = await send(context, request);
+      return Response.json(result.data, { status: result.status });
+    },
+  });
+  return { ...state, preflight, fetched };
+}
+
+test('a native source guard crossing the five-second margin cannot fetch or masquerade as an HTTP denial', async () => {
+  let time = clock + 14_600;
+  let fetched = 0;
+  const stages = [];
+  verifyA01BackendToken(spec.token, time);
+  await assert.rejects(requestOwnedA01({
+    manifest, guard() { time += 600; return { origins: { backend: 'http://10.91.0.9:30086' } }; },
+  }, spec, {
+    now: () => time, onPreflight: stage => stages.push(stage),
+    fetchImplementation: async () => { fetched++; assert.fail('Preflight must stop before fetch'); },
+  }), error => error.name === 'A01PreDispatchTokenError' && error.remainingMs === 4800);
+  assert.equal(fetched, 0);
+  assert.deepEqual(stages.at(-1), {
+    stage: 'model-pre-dispatch-token-readiness', requestAttempted: false, tokenRemainingMs: 4800,
+  });
+  assert.ok(!JSON.stringify(stages).includes(spec.token));
+});
+
+test('one pre-dispatch normal login recovers the whitespace UPDATE guard race with contiguous complete boundaries', async () => {
+  let delayed = false;
+  const target = request => request.method === 'PUT' && request.path.includes('%20/');
+  const state = preflightFixture(request => {
+    if (!target(request) || delayed) return false;
+    delayed = true; return true;
+  });
+  const report = await runOwnedA01Checks({ ...state, allowDeniedUpdates: true, includeParentlessAbsent: true });
+  assert.equal(report.status, 'passed-bounded-native-string-and-absent-roots-partial-a01');
+  assert.equal(report.tokenPreflight.length, 1);
+  assert.equal(report.tokenPreflight[0].tokenRemainingMs, 4800);
+  assert.equal(report.tokenPreflight[0].requestAttempted, false);
+  assert.equal(report.tokenPreflight[0].retryScheduled, true);
+  assert.equal(report.invalidRootCases.filter(row => row.executionStatus === 'passed-http').length, 48);
+  assert.equal(report.controls.length, 16);
+  assert.equal(state.fetched.filter(target).length, 6, 'No malformed UPDATE is dispatched twice');
+  assert.equal(state.requests.filter(row => row.path === '/auths/login').length, 6);
+  assert.equal(state.requests.filter(row => row.path === '/v7/login').length, 19);
+  assert.equal(report.authentication.filter(row => row.id.includes('-renewal-')).length, 3);
+  assert.equal(state.records.length, state.fetched.length + report.authentication.length);
+  assert.equal(report.snapshotSequence.length, state.records.length + 2);
+  let previous;
+  for (const [index, { value }] of state.records.entries()) {
+    const { before, after } = value.snapshotBoundary;
+    if (index > 0) assert.deepEqual(before, previous);
+    previous = after;
+  }
+  assert.equal(report.physicalModelsUnchanged, true);
+  assert.equal(report.fullA01Acceptance, false);
+  assert.ok(!JSON.stringify(report).includes('e30.'));
+});
+
+test('a second pre-dispatch stale token stops after one renewal with no invented HTTP or final persistence claim', async () => {
+  const state = preflightFixture(request => request.method === 'PUT' && request.path.includes('%20/'));
+  const report = await runOwnedA01Checks({ ...state, allowDeniedUpdates: true, includeParentlessAbsent: true });
+  assert.equal(report.status, 'failed-owned-a01-http');
+  assert.equal(report.failedStage.stage, 'model-pre-dispatch-token-readiness');
+  assert.equal(report.failedStage.requestAttempted, false);
+  assert.equal(report.failedStage.tokenRemainingMs, 4600, 'Native iat/exp retain whole-second rounding');
+  assert.deepEqual(report.tokenPreflight.map(row => row.retryScheduled), [true, false]);
+  assert.equal(state.fetched.filter(row => row.method === 'PUT' && row.path.includes('%20/')).length, 0);
+  assert.equal(report.authentication.filter(row => row.id.includes('-renewal-')).length, 3);
+  assert.equal(report.physicalModelsUnchanged, false);
+  assert.equal(report.boundedRepresentableRootAcceptance, false);
+  const stopped = report.invalidRootCases.find(row => row.id === report.failedStage.operationId);
+  assert.equal(stopped.executionStatus, 'blocked-before-http');
+  assert.equal(stopped.evidence, undefined);
+});
+
+test('pre-dispatch renewal keeps parentless probes on fresh unused verified native sessions', async () => {
+  let delayed = false;
+  const state = preflightFixture(request => {
+    if (delayed || !request.path.startsWith('/api/ibizmodeling__modeldesign/psmodules/')) return false;
+    delayed = true; return true;
+  });
+  const report = await runOwnedA01Checks({ ...state, allowDeniedUpdates: true, includeParentlessAbsent: true });
+  assert.equal(report.boundedParentlessAbsentAcceptance, true);
+  assert.equal(report.tokenPreflight.length, 1);
+  const probes = state.fetched.filter(row => row.path.startsWith('/api/ibizmodeling__modeldesign/psmodules/'));
+  assert.equal(probes.length, 12);
+  assert.equal(new Set(probes.map(row => row.token)).size, 12);
+  for (const request of probes) {
+    const index = state.requests.indexOf(request);
+    assert.deepEqual(state.requests.slice(index - 3, index).map(row => row.path),
+      ['/v7/login', '/uaa/oauth/userinfo', '/appdata']);
+  }
+});
+
+test('the native preflight distinguishes input and source drift from token aging and never retries actual HTTP 401', async () => {
+  const native = preflightFixture(() => false);
+  const send = native.send;
+  native.send = (context, request, options) => send(context,
+    request.token ? { ...request, path: '/unreviewed' } : request, options);
+  const invalid = await runOwnedA01Checks({ ...native, allowDeniedUpdates: true });
+  assert.equal(invalid.failedStage.stage, 'model-route-validation');
+  assert.equal(invalid.failedStage.requestAttempted, false);
+  assert.equal(invalid.tokenPreflight.length, 0);
+  const changed = preflightFixture(() => false);
+  const guarded = changed.context.guard;
+  changed.context.guard = () => {
+    if (changed.fetched.length >= 2) throw new Error('Changed source');
+    return guarded();
+  };
+  const drift = await runOwnedA01Checks({ ...changed, allowDeniedUpdates: true });
+  assert.equal(drift.status, 'failed-owned-a01-http');
+  assert.equal(drift.tokenPreflight.length, 0);
+  const unauthorized = fixture({ deniedStatus: 401 });
+  const denied = await runOwnedA01Checks({ ...unauthorized, allowDeniedUpdates: true });
+  assert.equal(denied.failedStage.httpStatus, 401);
+  assert.equal(denied.tokenPreflight.length, 0);
+});
+
+test('an actual native-transport 401 after preflight renewal is recorded once and still fails authorization acceptance', async () => {
+  let delayed = false;
+  const target = request => request.method === 'POST' && request.path.includes('%20/');
+  const state = preflightFixture(request => {
+    if (!target(request) || delayed) return false;
+    delayed = true; return true;
+  }, { deniedStatus: 401 });
+  const report = await runOwnedA01Checks({ ...state, allowDeniedUpdates: true });
+  assert.equal(report.status, 'failed-owned-a01-http');
+  assert.equal(report.failedStage.stage, 'model-response-verification');
+  assert.equal(report.failedStage.httpStatus, 401);
+  assert.equal(report.tokenPreflight.length, 1);
+  assert.equal(state.fetched.filter(target).length, 1);
+  assert.equal(report.authentication.filter(row => row.id.includes('-renewal-')).length, 3);
+  assert.equal(report.physicalModelsUnchanged, false);
+  assert.equal(state.records.at(-1).value.response.status, 401);
+  assert.ok(!report.invalidRootCases.some(row => row.outcome === 'authorization-denied'));
+});
 
 test('six actors really dispatch 36 logical invalidRootCases and 16 anonymous/own/foreign controls, never blocked typed cases', async () => {
   const state = fixture();
