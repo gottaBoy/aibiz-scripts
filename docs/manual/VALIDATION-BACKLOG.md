@@ -258,3 +258,9 @@ SQL 比较相等；245 项结果与不可变 r4 整个数组保持。协调端�
 干净检出可移植性；318 项本地测试不掩盖该回归。当前权限源码封包、实际
 Cloud 工厂/配置启动和受限管理员 HTTP 仍独立推进，未关闭父项。
 见[R10](../ALL25-PROGRESS-20261129-R10.md)。
+
+R11 已在实际 Spring Boot/Tomcat 容器中复演 AuthorizationFilter 的 REQUEST、
+ASYNC、ERROR 分派，清理后状态泄漏为 0，源码回归 393/393；受限管理员私有
+schema 迁移及 UAA/MySQL/Redis HTTP 前置已完成到 bootstrap account 之前。
+A03 完整业务与受限管理员真实角色矩阵仍开放，未关闭父项。见
+[R11](../ALL25-PROGRESS-20261130-R11.md)。

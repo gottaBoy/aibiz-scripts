@@ -5,6 +5,11 @@
 [当前执行表](REMAINING-25-CURRENT-20261126.md)。仍为 25 项：
 PARTIAL 16、ACTIVE 3、OPEN 4、BLOCKED 2；本轮没有关闭父项。
 
+R11 补充 A03 的真实 Spring Boot/Tomcat filter 分派和清理证据，并记录受限
+管理员私有 schema/HTTP 前置。REQUEST、ASYNC、ERROR 均覆盖；受限管理员仍
+在 bootstrap account 前阻塞。见
+[R11 进展](ALL25-PROGRESS-20261130-R11.md)。
+
 M01 唯一括号差异已收敛为六份完整生成 SQL 逐字节相等，见
 [R10 进展](ALL25-PROGRESS-20261129-R10.md)。318 项本地定向测试不掩盖
 协调端新发现的两条私有输入依赖；普通测试的干净检出复跑正在修复。
