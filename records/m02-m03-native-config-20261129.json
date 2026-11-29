@@ -1,0 +1,142 @@
+{
+  "contract": "m02-m03-source-bound-native-config-diagnosis-summary-v1",
+  "date": "2026-11-29",
+  "timezone": "America/New_York",
+  "status": "BLOCKED_LEGITIMATE_CENTER_INITIALIZATION",
+  "candidateExecutable": false,
+  "privateReport": {
+    "path": ".artifacts/m02-m03-native-config-20261129-r4/diagnosis.private.json",
+    "sha256": "12ca3e244e7616f3c0a37d098362b352589cde537a0831aaace96fbd6699454a",
+    "generatedAt": "2026-11-29T20:34:06.173Z",
+    "inputs": 114,
+    "inputsManifestSha256": "21cc16e5857326af8572456ea6f7c913ddd1f8699fda26c631475a41c5ef10f4"
+  },
+  "sourceBindings": [
+    {
+      "path": "scripts/prepare-m02-m03-native-config-diagnosis.mjs",
+      "sha256": "92b103464337981c72f4832c122885c321054e2bcd1b65e5e93335e21853dde2"
+    },
+    {
+      "path": "scripts/tests/prepare-m02-m03-native-config-diagnosis.test.mjs",
+      "sha256": "66622d129876cbb02db524d7b16c69f4181deb9557f56a8d4f138d7185816c31"
+    }
+  ],
+  "repositoryHeadsObservedAfterPreparation": {
+    "scripts": "50cca2f7f561a55516dd83c571a7540d4e67dc38",
+    "ibiz-service-hub": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea",
+    "modelingweb": "0c2a4f7fd9aa4c5cb3f62064b193308c18d24bfd",
+    "modelingservice": "7cac3b95a78da48a017bc13aae574bfcc379d73f",
+    "vendor-upstream/ibizmodeling-standard": "a9871bb3fb688c7eebba3e6b9273ac327f255aa3",
+    "cleanWorktreesClaimed": false,
+    "exactWorkspaceBasis": "Selected file hashes in the private report; HEADs alone do not identify dirty mounted bytes"
+  },
+  "runtimeObservation": {
+    "status": "PASS_CURRENT_MOUNTED_DISK_BYTES_ONLY",
+    "imageId": "sha256:0a0d4391f55fe2b2b882f65c62e482138ddbcdaa9bff035491e4f4edf3cc2ae9",
+    "runtimeUnchanged": true,
+    "filesVerified": 76,
+    "mountedHashesSha256": "b5403fa1e57660e3e7f1a891a232b177874ef291e29dfbbdb487c085b0e28dc0",
+    "systemModelSha256": "0600adcfc8bd636fd511aa7836402a401eb84acfc281c1b20c64c42f96e6364f",
+    "modelApiSha256": "fa82a0a59c315930448d998f14096cca5c9bb08d0047b5afd69919d2506328ba",
+    "providerSha256": "b8d04a0fde6bfcfaef15479f0b502e0ec85c065a0b49e9983fc47ded5d6d6a4c",
+    "completeAtomicModelFolderSnapshot": false,
+    "loadedJvmModelVerified": false,
+    "classesExecutedOrSourceEquivalenceVerified": false
+  },
+  "sealedLibraries": [
+    {
+      "entry": "BOOT-INF/lib/ibiz-modeling-core-8.1.0.584.1.jar",
+      "sha256": "a92ca5b0aaed4670c1ee85bf3cfae2c12aea6dd94cb8e0712fd6ea98995998af"
+    },
+    {
+      "entry": "BOOT-INF/lib/ibiz-runtime-8.1.0.584.1.jar",
+      "sha256": "f8f13a41e120617274b2f9ffd54c737d1c33fb26f77ef649f7eb32df75ad0eed"
+    },
+    {
+      "entry": "BOOT-INF/lib/ibiz-cloud-core-8.1.0.584.1.jar",
+      "sha256": "0aff163c9ab25b64f01e2fbeaf2edfcd634a46c1fc992f13ded425a742831c72"
+    }
+  ],
+  "priorReceiptsReread": [
+    {
+      "path": ".artifacts/m02-current-authority-20261129-r7/report.private.json",
+      "sha256": "e3a1a02de6ddfa9ff86e09f40f60af1bf11838bde75ad90a2454c1ac240e6ab7"
+    },
+    {
+      "path": ".artifacts/m02-current-developer-physical-20261129-r4/report.private.json",
+      "sha256": "571199db69aa523748b41fa9dad5f861673e61ad7d2754ef84a19a26c9b955fc"
+    },
+    {
+      "path": ".artifacts/m02-current-input-backup-20261129-r3/report.private.json",
+      "sha256": "33ba1c3402585825b0f23e38243f1909599ef1a1386cd1aa99c23f483c5e4b4a"
+    },
+    {
+      "path": ".artifacts/m02-config-prerequisites-20261128-r4/report.private.json",
+      "sha256": "1e4edbbbc755e94c0497a43ea4ef36e96c6d6bc193c21404b7dbf1a49735d2f0"
+    },
+    {
+      "path": ".artifacts/owned-module-editor-browser/m03-a-zh-desktop-20261115-r6/report.private.json",
+      "sha256": "5b89e77884e4900fe53f1a276cb551ae3855896e5a00b44c1ac973d29ceb71da",
+      "status": "FAILED"
+    },
+    {
+      "path": ".artifacts/owned-module-editor-browser/m03-b-en-desktop-20261115-r7/report.private.json",
+      "sha256": "123aa11bb6e45c5d819643b61d96875717862a93c8100a8792ca890f4a177866",
+      "status": "FAILED"
+    }
+  ],
+  "historicalEvidence": {
+    "runtimeReplayedThisRun": false,
+    "sharedConfigurationCounts": {
+      "PSPF": 3,
+      "PSPFStyle": 10,
+      "PSAppType": 6
+    },
+    "coherentCurrentCenterTripleVerified": false,
+    "nativeEmployeeTenantLoginCounts": {
+      "centerRows": 0,
+      "exactDeveloperRows": 0,
+      "exactDeveloperAdminRows": 0
+    },
+    "allCentersOrAdministratorsCensus": false
+  },
+  "sourceFindings": {
+    "fiveEntityCrudPublished": true,
+    "fiveEntityCrudExecuted": false,
+    "configurationGenericImportFlags": true,
+    "configurationNamedImportersDeclared": false,
+    "configurationDefaultRecordCreateAllowed": false,
+    "configurationMaintenanceChannelVerified": false,
+    "centerCreateClientDeclaredButBackendUnpublished": true,
+    "legitimateAuthenticatedBootstrapEstablished": false,
+    "jsonEditorMissingPublication": [
+      "PSSysSFPub"
+    ],
+    "tamperedAssociationHttpRejectionExecuted": false,
+    "editorSaveRestoreExecuted": false,
+    "allEightEditorCombinationsVerified": false
+  },
+  "verification": {
+    "command": "node --test scripts/tests/prepare-m02-m03-native-config-diagnosis.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "syntaxCheckPassed": true,
+    "diffCheckPassed": true,
+    "fullScriptsSuiteRun": false,
+    "liveBrowserRun": false
+  },
+  "boundaries": {
+    "nativeAcceptance": false,
+    "permissionAcceptance": false,
+    "parentM02M03Accepted": false,
+    "httpRequests": 0,
+    "sqlRequests": 0,
+    "sharedWrites": 0,
+    "dockerLifecycleOperations": 0,
+    "modelReload": false,
+    "controllerInjection": false,
+    "stageCommitPush": false,
+    "cleanup": "No runtime resources or business records created; private diagnostic artifacts retained"
+  }
+}
