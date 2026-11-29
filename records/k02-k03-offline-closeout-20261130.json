@@ -1,0 +1,604 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-29T21:47:37.499Z",
+  "hostUtcOffsetMinutes": 480,
+  "status": "READONLY-LOCAL-FILES-REVALIDATED-NATIVE-K02-K03-BLOCKED",
+  "scriptsGitHead": "12d6c4a799c4336a0d2f0a2b6f8014a60b447345",
+  "files": [
+    {
+      "path": "scripts/k02-k03-offline-closeout.mjs",
+      "sha256": "6e6daa3fe54625263cd2c0a21cac31b199d95fffe5ab99e1a4696e2ade50146b"
+    },
+    {
+      "path": "scripts/tests/k02-k03-offline-closeout.test.mjs",
+      "sha256": "5c07b752594f50e447842e6fe945b4b20202f6b437d8c046cffaed9f90840cf0"
+    },
+    {
+      "path": "scripts/docs/K02-K03-OFFLINE-CLOSEOUT-20261130.md",
+      "sha256": "3293da84697ec1629941699ea915d16e60728acf0d7a6d1d205d4934ac016671"
+    }
+  ],
+  "auditSha256": "d445fd94f02aee3348792336f04c1d82fcdf4e4896e7072561c66f41e2121eea",
+  "audit": {
+    "contract": "k02-k03-offline-closeout-audit-v1",
+    "schemaVersion": 1,
+    "status": "READONLY-LOCAL-FILES-REVALIDATED-NATIVE-K02-K03-BLOCKED",
+    "generator": {
+      "path": "scripts/k02-k03-offline-closeout.mjs",
+      "sha256": "6e6daa3fe54625263cd2c0a21cac31b199d95fffe5ab99e1a4696e2ade50146b"
+    },
+    "manualRequirement": {
+      "nativeMarketplaceSpecifiedByPlmManual": false,
+      "basis": "Development and native marketplace need independent contracts outside the 125-page PLM manual",
+      "permissions": "Organization ownership, delegated administration and object scope require actual role/API readback"
+    },
+    "localImplementationObservation": {
+      "local": {
+        "record": {
+          "path": "scripts/records/aibiz-real-marketplace-package-20261122.json",
+          "sha256": "5506d65feef9a9481dc8ad0fdbcf55909315601295b785b83f0a7eeb2fad1038"
+        },
+        "historicalReplay": {
+          "path": ".artifacts/owned-marketplace-packages/4a9bb362d8c1/real-flow-r2/report.private.json",
+          "sha256": "07e6445b3c361b792ffce8a13174040d10a301a206e34f01ea78d2ebda81df2d",
+          "status": "passed-kernel-isolated-real-package-file-replay-not-native-installed",
+          "executionDate": "2026-11-22",
+          "currentActionsReexecuted": false,
+          "kernelEvidenceHistoricalOnly": true
+        },
+        "sourceBindings": [
+          {
+            "path": "scripts/package-owned-marketplace-offline.mjs",
+            "historicalSha256": "03a68e633104f26f565973ff416fd595a2ed17da7422b747e61705dd99ad9b35",
+            "currentSha256": "03a68e633104f26f565973ff416fd595a2ed17da7422b747e61705dd99ad9b35",
+            "unchanged": true
+          },
+          {
+            "path": "scripts/fixtures/OwnedMarketplaceModelProbe.java",
+            "historicalSha256": "93df5a161e5652445f707ff000fad1ea246a28f7d6cd6fc7ab4854954ad8718e",
+            "currentSha256": "93df5a161e5652445f707ff000fad1ea246a28f7d6cd6fc7ab4854954ad8718e",
+            "unchanged": true
+          },
+          {
+            "path": "scripts/tests/package-owned-marketplace-offline.test.mjs",
+            "historicalSha256": "6e2cec1fe19eda8cd1d0fce3cda72c9e0ea78571b0574276ea6f78f256069f49",
+            "currentSha256": "6e2cec1fe19eda8cd1d0fce3cda72c9e0ea78571b0574276ea6f78f256069f49",
+            "unchanged": true
+          }
+        ],
+        "catalogId": "EXTENSION.ibizmodeling.modelperspectivetool",
+        "runId": "6e0b3a9d582f",
+        "versionRegistry": {
+          "kind": "local-manifest-and-retained-release",
+          "versions": [
+            {
+              "version": "1.0.0.0-local.1",
+              "manifestSha256": "e7173b600758e1428e9843627c32074db5cabd50a4d7010fab202b2d94164e62",
+              "receipt": {
+                "path": ".artifacts/owned-marketplace-packages/4a9bb362d8c1/package-local-r5/package-report.private.json",
+                "sha256": "01706d488e3e550d890cc13890cdb2a65f52ed1dc4286b3dfa339486c7e4bf35"
+              },
+              "sourceRevision": "d0ef3450691bf8833b51c40bd97001bd2e8aff6e",
+              "sourceTree": "0a4f1e18637affb32aff3d5b85c37ff40c0cbdce",
+              "resources": {
+                "files": 2317,
+                "roles": {
+                  "icon": {
+                    "files": 1,
+                    "bytes": 7107
+                  },
+                  "dependency": {
+                    "files": 2,
+                    "bytes": 1316829
+                  },
+                  "changelog": {
+                    "files": 1,
+                    "bytes": 572
+                  },
+                  "readme": {
+                    "files": 1,
+                    "bytes": 6287
+                  },
+                  "model": {
+                    "files": 2302,
+                    "bytes": 17761403
+                  },
+                  "backend": {
+                    "files": 1,
+                    "bytes": 2686120
+                  },
+                  "source": {
+                    "files": 8,
+                    "bytes": 17452
+                  },
+                  "license": {
+                    "files": 1,
+                    "bytes": 1064
+                  }
+                },
+                "fileSetSha256": "7e36227cddd407a126052a7e0eb0dd03b54d4e7414ffd52b1861ce0509441cca"
+              },
+              "retainedReleaseRevalidated": true,
+              "currentSourceBindings": [
+                {
+                  "path": "scripts/package-owned-marketplace-offline.mjs",
+                  "historicalSha256": "03a68e633104f26f565973ff416fd595a2ed17da7422b747e61705dd99ad9b35",
+                  "currentSha256": "03a68e633104f26f565973ff416fd595a2ed17da7422b747e61705dd99ad9b35",
+                  "unchanged": true
+                },
+                {
+                  "path": "scripts/fixtures/OwnedMarketplaceModelProbe.java",
+                  "historicalSha256": "93df5a161e5652445f707ff000fad1ea246a28f7d6cd6fc7ab4854954ad8718e",
+                  "currentSha256": "93df5a161e5652445f707ff000fad1ea246a28f7d6cd6fc7ab4854954ad8718e",
+                  "unchanged": true
+                },
+                {
+                  "path": "ibiz-service-hub/libs/ibiz-plugin-extension/src/main/java/net/ibizsys/central/plugin/extension/sysutil/HubSysExtensionUtilRuntimeBase.java",
+                  "historicalSha256": "d986fd0f24d246294d8461e76792df9436c9648b418aa3c701e6f5047ba9d6cc",
+                  "currentSha256": "d986fd0f24d246294d8461e76792df9436c9648b418aa3c701e6f5047ba9d6cc",
+                  "unchanged": true
+                }
+              ],
+              "nativeRegistrationExecuted": false,
+              "hostFrontendResourcesBound": false,
+              "sourceAuthenticityOrLicenseClosureAccepted": false,
+              "dependencyClosureAccepted": false,
+              "nativeParserReexecuted": false
+            },
+            {
+              "version": "1.0.0.0-local.2",
+              "manifestSha256": "fc780895f45c7cad50c08932e33c7319a8af787013efcacd9e10ea4973aa6bca",
+              "receipt": {
+                "path": ".artifacts/owned-marketplace-packages/4a9bb362d8c1/package-local-r6/package-report.private.json",
+                "sha256": "6c9e5b18313d02a218696c5ee18c35d0ddc2794589ccdb00b858a263ba093fe0"
+              },
+              "sourceRevision": "d0ef3450691bf8833b51c40bd97001bd2e8aff6e",
+              "sourceTree": "0a4f1e18637affb32aff3d5b85c37ff40c0cbdce",
+              "resources": {
+                "files": 2317,
+                "roles": {
+                  "icon": {
+                    "files": 1,
+                    "bytes": 7107
+                  },
+                  "dependency": {
+                    "files": 2,
+                    "bytes": 1316829
+                  },
+                  "changelog": {
+                    "files": 1,
+                    "bytes": 572
+                  },
+                  "readme": {
+                    "files": 1,
+                    "bytes": 6287
+                  },
+                  "model": {
+                    "files": 2302,
+                    "bytes": 17761403
+                  },
+                  "backend": {
+                    "files": 1,
+                    "bytes": 2686120
+                  },
+                  "source": {
+                    "files": 8,
+                    "bytes": 17452
+                  },
+                  "license": {
+                    "files": 1,
+                    "bytes": 1064
+                  }
+                },
+                "fileSetSha256": "c85b16c54ae0dbdced00db797e4b1396e36bc9ae572a8463b0b0f89af6626a72"
+              },
+              "retainedReleaseRevalidated": true,
+              "currentSourceBindings": [
+                {
+                  "path": "scripts/package-owned-marketplace-offline.mjs",
+                  "historicalSha256": "03a68e633104f26f565973ff416fd595a2ed17da7422b747e61705dd99ad9b35",
+                  "currentSha256": "03a68e633104f26f565973ff416fd595a2ed17da7422b747e61705dd99ad9b35",
+                  "unchanged": true
+                },
+                {
+                  "path": "scripts/fixtures/OwnedMarketplaceModelProbe.java",
+                  "historicalSha256": "93df5a161e5652445f707ff000fad1ea246a28f7d6cd6fc7ab4854954ad8718e",
+                  "currentSha256": "93df5a161e5652445f707ff000fad1ea246a28f7d6cd6fc7ab4854954ad8718e",
+                  "unchanged": true
+                },
+                {
+                  "path": "ibiz-service-hub/libs/ibiz-plugin-extension/src/main/java/net/ibizsys/central/plugin/extension/sysutil/HubSysExtensionUtilRuntimeBase.java",
+                  "historicalSha256": "d986fd0f24d246294d8461e76792df9436c9648b418aa3c701e6f5047ba9d6cc",
+                  "currentSha256": "d986fd0f24d246294d8461e76792df9436c9648b418aa3c701e6f5047ba9d6cc",
+                  "unchanged": true
+                }
+              ],
+              "nativeRegistrationExecuted": false,
+              "hostFrontendResourcesBound": false,
+              "sourceAuthenticityOrLicenseClosureAccepted": false,
+              "dependencyClosureAccepted": false,
+              "nativeParserReexecuted": false
+            }
+          ],
+          "sameUpstreamRevision": true,
+          "nativeRegistrationExecuted": false
+        },
+        "lifecycle": {
+          "phases": [
+            {
+              "operation": "install",
+              "generation": 1,
+              "manifestSha256": "e7173b600758e1428e9843627c32074db5cabd50a4d7010fab202b2d94164e62",
+              "stateSha256": "0d5f1db93299545bf4fd9744239a8b32b80c29a2dfb96b6f6ef860fbb256ae03",
+              "journalTransactionId": "ddc425ad-12d1-4835-ad08-be52885c9455",
+              "historicalFreshProcessReadbackMatched": true,
+              "currentJournalMatched": true
+            },
+            {
+              "operation": "update",
+              "generation": 2,
+              "manifestSha256": "fc780895f45c7cad50c08932e33c7319a8af787013efcacd9e10ea4973aa6bca",
+              "stateSha256": "709e3f6f908592d4cbc3b133550f17500944fabfc5b20a262e323e92579342db",
+              "journalTransactionId": "c0087b17-3760-4a4a-be2e-6a1780ebaa1a",
+              "historicalFreshProcessReadbackMatched": true,
+              "currentJournalMatched": true
+            },
+            {
+              "operation": "rollback",
+              "generation": 3,
+              "manifestSha256": "e7173b600758e1428e9843627c32074db5cabd50a4d7010fab202b2d94164e62",
+              "stateSha256": "e7013a02dcb7dcf4d44916a5472fd8770fec424730260eef1a3bd8f08bce0b04",
+              "journalTransactionId": "6792dc5a-42b1-4325-a765-766dbf2e1cf1",
+              "historicalFreshProcessReadbackMatched": true,
+              "currentJournalMatched": true
+            }
+          ],
+          "failedUpdate": {
+            "journalTransactionId": "8af4e06a-d694-4939-bdbb-d59758fbad4a",
+            "currentUncommittedIntentMatched": true,
+            "historicalErrorAndReadbackMatched": true,
+            "oldPointerStillActive": true,
+            "nativeFailureRecoveryExecuted": false
+          },
+          "current": {
+            "generation": 3,
+            "stateSha256": "e7013a02dcb7dcf4d44916a5472fd8770fec424730260eef1a3bd8f08bce0b04",
+            "activeManifestSha256": "e7173b600758e1428e9843627c32074db5cabd50a4d7010fab202b2d94164e62"
+          },
+          "journalFingerprint": "bd08c8cc1b86713dfbe2a86a22d4a70a9ce1a7f5c547f0c5f1b8efff83508556",
+          "readOnlyStateAndJournalRecheckMatched": true,
+          "currentInstallUpdateRollbackExecuted": false
+        },
+        "resourceRetention": {
+          "bothCompleteReleasePayloadsRevalidated": true,
+          "ownedNonbusinessWitness": {
+            "files": 1,
+            "sha256": "8000357cf30b6cbdc90145def54e0c3cba8e018d6f1db7e3783d8f10f025f700",
+            "fingerprint": "abdef04b28325f3acd4bb5a9abaa1067df59489245d720c7e419b484481b5880"
+          },
+          "liveModelJarAndFrontendReadbackExecuted": false,
+          "businessDataReadbackExecuted": false
+        },
+        "permissions": {
+          "currentFilesystem": {
+            "directories": 1461,
+            "files": 6972,
+            "fingerprint": "139b077f6516ff2c8522e8b10856c163a20de958ca32f46918e7c7580f92b93c",
+            "directoryMode": "0700",
+            "fileMode": "0600",
+            "allOwnedByCurrentUser": true
+          },
+          "unchangedDuringReadOnlyAudit": true,
+          "historicalFilesystemModeBaselineAvailable": false,
+          "nativeRoleReadbackExecuted": false,
+          "nativeRelationshipReadbackExecuted": false
+        }
+      },
+      "nativeSourceBindings": [
+        {
+          "id": "cloud-extension-client",
+          "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/cloudutil/client/ICloudExtensionClient.java",
+          "sha256": "86dc578bec27a0c1c01d2e21a9ae6405ee0ad58ae01935b02a92d9b817649bee",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "v2-system-model",
+          "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/util/domain/V2System.java",
+          "sha256": "bd9b347b0dfa781ee8ffcafbad3a748b0dea74d167dfab6277321755ce458eaf",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "v2-system-source-model",
+          "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/util/domain/V2SystemSource.java",
+          "sha256": "b1092e72826c570a6cd3fe7c993af7ec5c4f69bf33e28a10c21efa18ee4d66a6",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "v2-system-merge-model",
+          "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/util/domain/V2SystemMerge.java",
+          "sha256": "5a6b59dacec162299acb9bccae2b96028a15acdaeb10e84ed21d9773ef31d2fb",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "v2-system-version-model",
+          "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/util/domain/V2SystemVersion.java",
+          "sha256": "e058b32a67d44c2332aad7a5bd067be4624b148a3e1c9ffb3b19d1bbd402d0af",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "v2-deploy-system-model",
+          "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/util/domain/V2DeploySystem.java",
+          "sha256": "50dd3296992912fc36cb0e3e9d09ac48378752befe9cd1a7db1dd44ad9b4c899",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "merge-status-enum",
+          "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/util/domain/V2SystemMergeStatus.java",
+          "sha256": "47a766c6144a971739738b988a28d2a0e50b4e1e052c58237399ad265e5fc002",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "cloud-extension-runtime-contract",
+          "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/sysutil/ISysCloudExtensionUtilRuntime.java",
+          "sha256": "c9487dcbfe1b4aa827d8ffb63cbc2792584b3ff6f46882d8b2f4d186526a529d",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "market-function-service",
+          "path": "ibiz-service-hub/libs/ibiz-plugin-extension/src/main/java/net/ibizsys/central/plugin/extension/psmodel/service/PSCorePrdFuncRTService.java",
+          "sha256": "3193344850c96723e5057dc7d2a324302fff4ec7c8988c9edf55d621ec16b6b2",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "market-version-service",
+          "path": "ibiz-service-hub/libs/ibiz-plugin-extension/src/main/java/net/ibizsys/central/plugin/extension/psmodel/service/PSCorePrdVerRTService.java",
+          "sha256": "12346ede0c069280ad0febfb7e57b20ce63c999a6b6b44a82bfa1f946082826a",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "hub-runtime-apply",
+          "path": "ibiz-service-hub/libs/ibiz-plugin-extension/src/main/java/net/ibizsys/central/plugin/extension/sysutil/HubSysExtensionUtilRuntimeBase.java",
+          "sha256": "d986fd0f24d246294d8461e76792df9436c9648b418aa3c701e6f5047ba9d6cc",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "runtime-reload",
+          "path": "ibiz-service-hub/libs/ibiz-plugin-extension/src/main/java/net/ibizsys/central/plugin/extension/sysutil/SysExtensionUtilRuntimeBase.java",
+          "sha256": "65da6081ae1898c29b92f6cade7336bbced640f51b21872d9e64d2a18cc26f3f",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "reload-config-gate",
+          "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceHubBase.java",
+          "sha256": "cc47e4da9e2df0c4327dc0e185a31aa93311b6431711c78bbb1efa29b84311be",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "reload-config-source",
+          "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/spring/configuration/NacosServiceHubSettingBase.java",
+          "sha256": "7d067ff8905a3ed3dae391dc1b8245f440c35ae7d2e01f8be2ee67ca7ff3b1f4",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "devops-dynamodel-route",
+          "path": "ibiz-service-hub/libs/ibiz-cloud-devops-core/src/main/java/net/ibizsys/central/cloud/devops/core/spring/controller/DevOpsRestController.java",
+          "sha256": "bf4e37c9c5059978fb00f2f26f7ce7648658a6d7b809301e005c1dc540d8774c",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "devops-dynamodel-dispatch",
+          "path": "ibiz-service-hub/libs/ibiz-cloud-devops-dynamodelapi/src/main/java/net/ibizsys/central/cloud/devops/dynamodelapi/addin/DefaultDevOpsDynaModelAPI.java",
+          "sha256": "e636e870bef8c6800742794c19c6b789d79560497ebc4f5172e10620122d8cae",
+          "gitHead": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+        },
+        {
+          "id": "extension-gateway-route",
+          "path": "modelingservice/src/ibiz-cloud-core/net/ibizsys/central/cloud/core/spring/controller/ExtensionGatewayRestController.java",
+          "sha256": "7b02e0e1319c8d1a792ddb4484fed0d6355a0a7901f482bf98059b73cfae1b9f",
+          "gitHead": "624b65d3db7691f97f30f76913c6553de40531c3"
+        },
+        {
+          "id": "modelingservice-market-mirror",
+          "path": "modelingservice/src/ibiz-plugin-extension/net/ibizsys/central/plugin/extension/psmodel/service/PSCorePrdFuncRTService.java",
+          "sha256": "cefb23063246468080ccb75500a194448acb8216c046d8823d50ef171f0695cb",
+          "gitHead": "624b65d3db7691f97f30f76913c6553de40531c3"
+        },
+        {
+          "id": "modelingservice-version-mirror",
+          "path": "modelingservice/src/ibiz-plugin-extension/net/ibizsys/central/plugin/extension/psmodel/service/PSCorePrdVerRTService.java",
+          "sha256": "da9db15cdaec356316c212719a7b777ec2ab49200dc86ddf1afd7912ceb8ba21",
+          "gitHead": "624b65d3db7691f97f30f76913c6553de40531c3"
+        },
+        {
+          "id": "plm-service-api-model",
+          "path": "plm/model/PSSYSSERVICEAPIS/ServiceAPI.json",
+          "sha256": "a7d1e0969b12490870fb813fbfa62017706e85df035979f819252a214e191f28",
+          "gitHead": "cbde1141ea74f963fb44643114a2d541b635bceb"
+        },
+        {
+          "id": "plm-web-market-actions",
+          "path": "plm-web/src/publish/model/entities/ps-core-prd-func.ts",
+          "sha256": "186d7f5ce692057668e61eb57cba3cc446d6df47dd80e1959a855e37bab23dea",
+          "gitHead": "1f4ef9490c94e44d7029acc10ae964d96ec488f8"
+        },
+        {
+          "id": "modelingweb-market-config",
+          "path": "modelingweb/app/public/environments/environment.js",
+          "sha256": "cb6db656032ea32d2bc03870efa081d598881be20c62512240e10a759ccec4aa",
+          "gitHead": "0c2a4f7fd9aa4c5cb3f62064b193308c18d24bfd"
+        }
+      ],
+      "nativeRollbackMethodAvailable": false,
+      "priorVersionApplyIsNotTransactionalRollback": true
+    },
+    "currentVersionAcceptanceEvidence": {
+      "scope": "current bytes, retained file transactions and filesystem modes only",
+      "nativeMarketplaceAcceptance": false,
+      "topLevelItemsClosed": [],
+      "roles": [
+        {
+          "role": "organization-owner",
+          "executed": false
+        },
+        {
+          "role": "restricted-organization-admin",
+          "executed": false
+        },
+        {
+          "role": "object-admin",
+          "executed": false
+        },
+        {
+          "role": "member",
+          "executed": false
+        },
+        {
+          "role": "readonly-member",
+          "executed": false
+        },
+        {
+          "role": "nonmember",
+          "executed": false
+        },
+        {
+          "role": "cross-organization-user",
+          "executed": false
+        },
+        {
+          "role": "anonymous",
+          "executed": false
+        }
+      ],
+      "locales": [
+        "zh-CN",
+        "en"
+      ],
+      "browserRoleFlowsExecuted": false,
+      "runtimeImagesMountsAndServedBytesBound": false
+    },
+    "pendingOrBlocked": {
+      "K02": {
+        "taskStatus": "PARTIAL",
+        "gate": "BLOCKED-NATIVE-MARKET-UNEXECUTED",
+        "missing": [
+          "native OSS/system/source/version/merge relationship receipts",
+          "resource merge and runtime reload",
+          "served model/JAR/frontend bytes",
+          "actual business and permission readback"
+        ]
+      },
+      "K03": {
+        "taskStatus": "OPEN",
+        "gate": "BLOCKED-NATIVE-UPDATE-ROLLBACK-UNEXECUTED",
+        "missing": [
+          "native previous-to-next update and injected-failure recovery",
+          "native next-to-previous rollback with runtime reload",
+          "business data, permissions and relationships after rollback",
+          "reviewed transactional rollback policy; no explicit native rollback method found"
+        ]
+      }
+    },
+    "operations": {
+      "network": false,
+      "download": false,
+      "dockerLifecycle": false,
+      "imagePull": false,
+      "sharedServiceWrite": false,
+      "databaseWrite": false,
+      "marketplaceInputWrite": false,
+      "nativeRegistration": false,
+      "nativeOSSUpload": false,
+      "nativeInstall": false,
+      "nativeMerge": false,
+      "nativeReload": false,
+      "nativeUpdate": false,
+      "nativeFailureRecovery": false,
+      "nativeRollback": false
+    }
+  },
+  "verification": [
+    {
+      "name": "focused",
+      "cwd": "scripts",
+      "env": {
+        "AIBIZ_OFFICIAL_MARKETPLACE_PACKAGE": ".artifacts/owned-marketplace-packages/4a9bb362d8c1/package-local-r5"
+      },
+      "args": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/k02-k03-offline-closeout.test.mjs",
+        "tests/k02-k03-native-marketplace-audit.test.mjs",
+        "tests/prepare-marketplace-closeout-plan.test.mjs",
+        "tests/owned-marketplace-offline.test.mjs",
+        "tests/prepare-owned-marketplace-offline.test.mjs",
+        "tests/package-owned-marketplace-offline.test.mjs"
+      ],
+      "tests": 39,
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": {
+        "path": ".artifacts/k02-k03-offline-closeout-20261130-r1/focused.private.tap",
+        "sha256": "31e889a9f936832a0b29e4abbeab38773a95cf3b02a06e46a3b0ebf1f96ab913"
+      }
+    },
+    {
+      "name": "network-guard",
+      "cwd": "scripts",
+      "env": {
+        "AIBIZ_OFFLINE_GUARD_LIVE": "0"
+      },
+      "args": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/offline-network-guard.test.mjs"
+      ],
+      "expectedSkip": "live UAA 401 control disabled; no unguarded shared-service connection",
+      "tests": 5,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 1,
+      "cancelled": 0,
+      "log": {
+        "path": ".artifacts/k02-k03-offline-closeout-20261130-r1/network-guard.private.tap",
+        "sha256": "8419f8e0268549ca0d0246081481dbc7f674d977008f49d6d501f49ed116ef20"
+      }
+    },
+    {
+      "name": "manual-reference",
+      "cwd": "scripts",
+      "env": {},
+      "args": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/plm-manual-reference.test.mjs"
+      ],
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": {
+        "path": ".artifacts/k02-k03-offline-closeout-20261130-r1/manual-reference.private.tap",
+        "sha256": "b51557912574aac981ddd2ff8d7dd8f420a631e3b4449220bbab3029530b16dd"
+      }
+    }
+  ],
+  "checks": {
+    "syntax": true,
+    "gitDiffCheck": true,
+    "newFilesWhitespaceCheck": true,
+    "allTestsPassedWithinDeclaredScope": true
+  },
+  "cleanup": {
+    "temporaryTestFixturesRemoved": true,
+    "historicalMarketplaceInputsWritten": false,
+    "sharedResourcesCreatedOrChanged": false,
+    "privateEvidenceRetained": ".artifacts/k02-k03-offline-closeout-20261130-r1"
+  },
+  "topLevelItemsClosed": []
+}

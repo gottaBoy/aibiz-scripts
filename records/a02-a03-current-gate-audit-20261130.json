@@ -1,0 +1,2272 @@
+{
+  "contract": "a02-a03-current-gate-readonly-audit-v1",
+  "generatedAt": "2026-11-29T21:46:26.976Z",
+  "checkpointLabel": "2026-11-30",
+  "operatorDate": "2026-11-29",
+  "operatorTimezone": "America/Los_Angeles",
+  "dateNote": "20261130 is the requested checkpoint filename; generatedAt is the actual UTC observation time.",
+  "status": "AUDIT_COMPLETE_RUNTIME_GATES_BLOCKED",
+  "items": {
+    "A02": "BLOCKED",
+    "A03": "BLOCKED"
+  },
+  "acceptance": {
+    "sourceInventoryOnly": true,
+    "historicalInputHashesRechecked": true,
+    "javaRegressionRerun": false,
+    "nativeBusinessHttp": false,
+    "sameTokenNativeRevocation": false,
+    "multiNode": false,
+    "sharedLoadedBytes": false,
+    "fullA02": false,
+    "fullA03": false
+  },
+  "boundaries": {
+    "networkRequests": 0,
+    "dockerCommands": 0,
+    "sharedDatabaseWrites": 0,
+    "sharedCacheWrites": 0,
+    "sharedBrokerWrites": 0,
+    "productionEdits": 0
+  },
+  "repositoryHeads": {
+    "scripts": "12d6c4a799c4336a0d2f0a2b6f8014a60b447345",
+    "serviceHub": "e2c37b7f7cbf0e239931aab6c3fb6a7009c39dea"
+  },
+  "auditToolBindings": [
+    {
+      "path": "scripts/a02-a03-current-gate-audit.mjs",
+      "bytes": 18257,
+      "sha256": "521a4864f6681fa58d73bbf74e5e4201194a4e837a2d71829955ed1b6aaee834"
+    },
+    {
+      "path": "scripts/tests/a02-a03-current-gate-audit.test.mjs",
+      "bytes": 10621,
+      "sha256": "3f0fb79099a0eaed6af380e37cee8e067c4ad89e66cd9033221c3c0af9144071"
+    }
+  ],
+  "sourceBindings": [
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/security/SystemAccessManagerBase.java",
+      "bytes": 42181,
+      "sha256": "937e6369c768dcaf0dc0516550a6a075eb719aca80e51d29b969f7fe2856394b"
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/util/PSDevSysUserHolder.java",
+      "bytes": 4842,
+      "sha256": "6c68f12d1ed00c2d2b7fee96f42400c6d49d0a9907525974dc758129f2032f8c"
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/util/ActionSession.java",
+      "bytes": 29880,
+      "sha256": "74ed7e75224dc189daf1a67846fd73a6fb6b191b6c9300dc2b6f43cde74eeaf1"
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/util/ActionSessionManager.java",
+      "bytes": 25073,
+      "sha256": "75a655bf51836c4179ea2712fab515aca8b48daf0ee8cede2bdde2e9a7a4934f"
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/backend/SysBackendTaskRuntimeBase.java",
+      "bytes": 4178,
+      "sha256": "23bae3a73f8643ed3a7d6b5214f07d2ddd145489fa167f07793a482b7d872678"
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/sysutil/ModelServerSysUtilRuntimeBase.java",
+      "bytes": 43939,
+      "sha256": "df314d157c981b1b60f0d7e1b9a05eac2ab52d61aef3f01e60db2d3d5f503b0f"
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/spring/rt/util/TransactionalUtil.java",
+      "bytes": 9646,
+      "sha256": "e11a3a3736134604c0c1ea4777071f9811c466696564687564ad7297627803fb"
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/spring/filter/AuthorizationFilter.java",
+      "bytes": 1743,
+      "sha256": "3788e9826ecdf5887310e9aadec2f70483502b630b9def41b681aeb1ff5cddd0"
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/spring/configuration/ServletAppConfig.java",
+      "bytes": 1241,
+      "sha256": "7e8a76d401ba8bcefc3c2c1481e144f30111f4c284282e2b4c0b351d475774ee"
+    }
+  ],
+  "testBindings": [
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/central/cloud/core/spring/filter/AuthorizationFilterThreadCleanupTest.java",
+      "bytes": 6123,
+      "sha256": "dfafd7843e2989e7e4d5cde25ddb6fa21ef5f19b694b6f707e4f8c0463aec6be",
+      "testMethods": [
+        "reusedWorkerCannotCarrySessionAuthorizationOrResponseStateIntoTheNextRequest",
+        "deniedAndThrowingAuthenticationFiltersStillCleanTheirSessions",
+        "staleEntryStateIsRolledBackBeforeAuthenticationStarts"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/central/cloud/core/spring/rt/util/TransactionalUtilSpringCompletionTest.java",
+      "bytes": 13735,
+      "sha256": "0f9605314a11e446d7c3a2cc4335394348f939a02a63b96baff1d71f0653f844",
+      "testMethods": [
+        "requiresNewCommitsIndependentlyBeforeParentRollbackAndRestoresSpringResources",
+        "requiresNewRollbackCanBeCaughtAndParentCanCommit",
+        "ownedChildInsideAParentTransactionDefersPendingCallbacksUntilParentRollback",
+        "futureCallbackFailureAfterRealCommitDoesNotTriggerRollbackCallbacks",
+        "springAfterCommitFailureRetainsTheOriginalAndDoesNotAttemptASecondRollback",
+        "springUnexpectedRollbackDoesNotBecomeAnAlreadyCompletedTransactionError",
+        "springRollbackFailureIsSuppressedWithoutReplacingTheActionFailure"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/database/ModelSysDBSchemeServiceInjectionTest.java",
+      "bytes": 7123,
+      "sha256": "073c6eead83586d688cbfc5495c7ae1a12538bd63d7acb0906e54636b28c67d9",
+      "testMethods": [
+        "runtimeAutowiringUsesModelServiceInterfacesInsteadOfCollections",
+        "repositoryLookupUsesInjectedTypedService",
+        "repositoryLookupMatchesArgumentTypesAndPrefersSpecificOverload",
+        "commonConcreteOverloadWinsRegardlessOfEnumerationOrder",
+        "trulyIncomparableOverloadsFailInsteadOfSelectingAnArbitraryMethod"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/dataentity/dto/BasicModelDTOTest.java",
+      "bytes": 3360,
+      "sha256": "d3d349d9afb79b8aa1a7bfc74de06d45798cf3d511620bf568cc6fe0b2a1389a",
+      "testMethods": [
+        "systemModelLogSupportsCommonIdentityAndTimestamps",
+        "simpleReferenceDtosConvertBooleanFlagsAndResetFields",
+        "fluentMethodsReturnTheConcreteDtoType"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/dataentity/dto/PSAppDataEntityDTOTest.java",
+      "bytes": 16196,
+      "sha256": "78112cca77af1cde9e85e3125ce0120ead320344cfa6ac1076d9c91d286a437f",
+      "testMethods": [
+        "fieldConstantsMatchJsonSetters",
+        "booleanEnumsAndUserActionUseModelValues",
+        "aliasesStorageAndTimestampsUseExpectedProperties",
+        "relatedConvenienceMethodsCopyAndClearValues"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/dataentity/dto/PSDataEntityDTOTest.java",
+      "bytes": 6517,
+      "sha256": "f3502ee31f140981033390668f92fb649bf12eef1874a0b2b1ee609948bef0f5",
+      "testMethods": [
+        "fieldConstantsMatchJsonSetters",
+        "settersKeepDirtyState",
+        "convenienceMethodsUseModelValues",
+        "aliasesAndTimestampsUseExpectedProperties",
+        "moduleConvenienceMethodCopiesAndClearsRelatedValues"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/dataentity/dto/PSDevCenterDTOTest.java",
+      "bytes": 7157,
+      "sha256": "b72fc21b492837f34a369fbac0c792d729f9a4a11cd205d3048a114362c2f1c4",
+      "testMethods": [
+        "fieldConstantsMatchJsonSetters",
+        "settersKeepDirtyStateAndAliasesUseTheDevCenterIdAndName",
+        "booleanAndEnumConvenienceMethodsUseModelValues",
+        "timestampSettersUseTheExpectedJsonFormat"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/dataentity/dto/PSModuleDTOTest.java",
+      "bytes": 3262,
+      "sha256": "c4ce2068087a0a418595f55ee11ce8c5ad16d91703b5d77898ea21b6d7b5e9b5",
+      "testMethods": [
+        "settersKeepJsonNamesAndDirtyState",
+        "booleanAndEnumConvenienceMethodsUseModelValues",
+        "aliasesAndTimestampUseTheExpectedProperties"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/dataentity/dto/PSSysModelGroupDTOTest.java",
+      "bytes": 5940,
+      "sha256": "78bdc2a6b3c9dacd6e713eb256842db23048e70e95da1eb8db1386e1b19558a7",
+      "testMethods": [
+        "fieldConstantsMatchJsonSetters",
+        "dirtyStateConvenienceMethodsAndAliasesMatchTheModelContract",
+        "timestampsUseExpectedFormat",
+        "moduleConvenienceMethodCopiesAndClearsModelGroupValues"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/dataentity/ModelActionDispatchTest.java",
+      "bytes": 6799,
+      "sha256": "3ed3373ec2949e1b3bffae2bfa2cf79a72d2a33b22ab2d20a72490b3165f7ef1",
+      "testMethods": [
+        "getAndGetDraftUseParentDispatchInsteadOfReturningNull",
+        "mutationsAndCustomActionsReachTheirRuntimeImplementations",
+        "lightModeIsRestoredAfterSuccessWithoutRecursiveRedispatch",
+        "lightModeIsRestoredWhenTheActionFails"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/dataentity/security/PSModelDEAccessManagerTest.java",
+      "bytes": 12543,
+      "sha256": "686c60b7c432919db6b11e88344a041199ec82bc24a7a91515a46590a43e15a9",
+      "testMethods": [
+        "nonAdminViewerCannotWriteOrManage",
+        "nonAdminEditorCanReadAndWriteButCannotManage",
+        "writeBitDoesNotImplicitlyGrantReadOrManage",
+        "zeroAccessAndUnrelatedBitsCannotGrantModelAccess",
+        "adminModeIsAnExplicitSeparateGrant",
+        "missingAuthorizationDeniesBothRecordAndSearchAccess",
+        "missingApplicationOrRootCannotFallBackToDefaultSystem",
+        "rootAuthorizationIsLookedUpForEveryRequest",
+        "malformedRootIsRejectedBeforeAuthorizationLookupOrInputMutation",
+        "foreignOrMissingAuthorizationRootIsDeniedEvenForAdministrator",
+        "missingOrMalformedAuthorizedSystemCannotFallBackToDemoRoot",
+        "differentLibrariesBindTheirOwnAuthorizedModelSystem",
+        "expiredAuthorizationCannotUseCachedReadWriteOrAdministratorGrants",
+        "negativeAccessModesCannotActAsBitmaskGrants"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/dataentity/service/ModelObservationDEServiceAPIRuntimeTest.java",
+      "bytes": 9875,
+      "sha256": "cd857bb80f93469e1db2f895d1d95ead29f4a0d0822396362229a4d42059f639",
+      "testMethods": [
+        "nativeCandidateMethodReturnsOnlyRealCountsAndIgnoresAllCallerSelectionAndCounters",
+        "oldVoidMetadataAndMethodPolicyChangesFailBeforeNativeParsingOrAuthorization",
+        "absentWrongOrConflictingParentRootAndNonSingleInputsAreRejected",
+        "unrelatedMethodDelegatesToExistingApiPathWithOriginalArguments"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/dataentity/service/ModelObservationNativeBoundaryTest.java",
+      "bytes": 19017,
+      "sha256": "100a7e19176a92cf10fe159843918ef2d450643030cf3c7ffc649463d4f80e5d",
+      "testMethods": [
+        "nativeParserLoadsDtoCopiesInputRemovesReadOnlyFieldsAndInjectsRelationshipRoot",
+        "candidateUsesNativeEmptyDtoParsingAndSerializesExactlyFiveLongCounts",
+        "eachPermissionDenialAfterNativeParsingStillPreventsAllCountFetches",
+        "conflictingRootAndBatchBodyFailBeforeNativeFactoryOrAuthorization",
+        "nativeMissingDtoResolutionFailsWithoutCountOrLegacyFallback"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/dataentity/service/ModelObservationOverviewReaderTest.java",
+      "bytes": 15092,
+      "sha256": "fce109c463b572837bbe3b44ee9e29588962b32267d6c6a023bf989698c07753",
+      "testMethods": [
+        "sixReadDecisionsPrecedeFiveIndependentBoundedCountsAndExactSerialization",
+        "everyNativePermissionDenialStopsAllCountFetches",
+        "conflictingAbsentTypedAndMalformedRootsFailBeforeGrantOrPermissionLookup",
+        "expiredWrongPrincipalWrongCenterWrongRootAndUnreadableGrantsFailClosed",
+        "systemRewritesByAnExplicitDestinationManagerCannotSelectAnotherLibrary",
+        "registeredCountEntitiesRetainTheActualRootModelManagerForOrdinaryViewerAndEditor",
+        "absentGrantAndAnonymousUserCannotReachEntityPermissionOrCountCalls",
+        "rootsHaveDifferentServerDerivedNonzeroTotalsAndEmptyAuthorizedRootsAreRealZeroes",
+        "queryFailureNeverReturnsInputCountersOrPartialResults",
+        "invalidPageAndNonPageResultsCannotBecomeZeroes"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/security/PSDevUserCacheCodecTest.java",
+      "bytes": 17343,
+      "sha256": "69cdbbe96c131d94b86161e6999719c6672c3f8b5f891b0db3e33a2f39a14224",
+      "testMethods": [
+        "legacyProductionJsonLosesGrantFieldsDespitePreservingRoutingIdentity",
+        "productionJsonRoundtripPreservesSystemGrantAndAllMetadata",
+        "productionJsonRoundtripPreservesSchemeGrantAndDeadline",
+        "productionJsonRoundtripPreservesCenterIdentityAndAdministratorState",
+        "codecDoesNotUpgradeOrNormalizeDeniedOrLegacyBitmaskModes",
+        "explicitUnboundedExpiryIsPreservedWithoutMutableTimestampAliasing",
+        "expiredGrantRemainsExpiredAfterProductionJsonRoundtrip",
+        "wrongExpectedTypeAndCrossLibraryRootAreRejected",
+        "unknownTypesAndConflictingUserTypesAreRejected",
+        "missingGrantAndExpiryFieldsAreRejectedRatherThanDefaulted",
+        "explicitNullRequiredGrantFieldsAreRejected",
+        "unknownSchemaAndAbsentSystemRootAreRejected",
+        "partialAndInconsistentExpiryCannotBecomeAnUnboundedGrant",
+        "unknownJsonFieldsAndLegacyJsonAreRejected",
+        "absentVariantMetadataCannotSilentlyAcquireDefaultValues",
+        "codecDoesNotChangeTheProductionMapperOrPublicUserJsonBoundary",
+        "versionedKeysIgnoreOldCacheAndConsecutiveHitsUseRealJsonCachePipeline",
+        "versionedKeysKeepScopeAndRejectMissingKeys"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/security/PSDevUserTest.java",
+      "bytes": 2287,
+      "sha256": "90c65c22fd05fe723d076d9dac85674ffae0a5bd134f9d037aa873a70d587de9",
+      "testMethods": [
+        "accessModesUseTheLegacyBitMasks",
+        "userBaseNormalizesOneTrailingTaskServerSlash",
+        "expirationUsesTheConfiguredTimestamp",
+        "systemUserHasTheUninitializedDefaultAndSystemNameFallback"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/security/SystemAccessManagerCacheTest.java",
+      "bytes": 14487,
+      "sha256": "a4f9a2e7f4870da77534d5bf16b58582ac10d120c2891faa89440b56e982c8da",
+      "testMethods": [
+        "freshSchemeAuthorizationRetainsMembershipExpiry",
+        "expiredFreshSchemeAuthorizationCannotPopulateTheCache",
+        "centerAdminDoesNotInheritSchemeMembershipExpiry",
+        "activeCachedSchemeAndSystemCannotBypassFreshGrantLookup",
+        "expiredCachedSchemeAndSystemDoNotOverrideNewAuthoritativeGrants",
+        "zeroCachedAccessIsDeniedForBothScopes",
+        "negativeCachedAccessIsDeniedForBothScopes",
+        "negativeFreshSystemMembershipCannotGrantAccess",
+        "systemGrantIsCappedToEarlierMembershipExpiry",
+        "systemExpiryIsRetainedWhenEarlierThanMembership",
+        "membershipExpiryIsRetainedWithoutSystemExpiry",
+        "unboundedMembershipDoesNotEraseSystemExpiry",
+        "expiredSystemCannotPopulateAuthorizationCache",
+        "expiredMembershipCannotPopulateAuthorizationCache",
+        "cachedAuthorizationIsRecheckedAfterItsExpiryChanges",
+        "centerAdminDoesNotInheritMembershipExpiryButStillRespectsSystemExpiry"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/security/SystemAccessManagerEditorRegistryTest.java",
+      "bytes": 19341,
+      "sha256": "3825c4157abe7547f7c471a8e7a04e5ddb0fe275c0e1047dd6897ac9f4f38acd",
+      "testMethods": [
+        "fiveEditorEntitiesSelectTheActualRootManagerFromNativeModelObjects",
+        "existingModuleEntityConfigurationMetadataAndUnknownBranchesAreUnchanged",
+        "applicationConfigurationEntitiesSelectTheReadOnlyConfigManager",
+        "explicitlyConfiguredEntityPluginStillPrecedesTheRegistryBranch",
+        "factorySelectedManagersKeepOrdinaryEditorReadWriteAndCanonicalSystemRewrite",
+        "factorySelectedManagersKeepViewerReadOnlyWithoutManageOrUnknownFallback",
+        "missingOrdinaryPersonGrantCannotAcquireAccessFromTheRegistryRepair",
+        "crossRootRequestCannotReuseTheSamePersonGrantOrRewriteEitherInput",
+        "authorizationReturningAnotherRootStillFailsTheNativeRootEqualityGate",
+        "zeroNegativeAndExpiredGrantsRemainDeniedForEveryRepairedEditorEntity",
+        "absentNullNumericAndMalformedTypedRootsFailBeforeAnyAuthorizationLookup"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/security/SystemAccessManagerGrantTest.java",
+      "bytes": 5874,
+      "sha256": "3597e7954ec1533ddbf95f0dec583626c797598c30cfe4e4cce01ec1db3c53ea",
+      "testMethods": [
+        "expiredSpecificAndGlobalMembershipsCannotGrantSystemAccess",
+        "expiredSpecificMembershipDoesNotHideAnActiveGlobalGrant",
+        "specificMembershipTakesPriorityOverGlobalRegardlessOfPageOrder",
+        "missingScopeOrAccessModeAndNegativeBitmasksAreNotGrants",
+        "unrelatedUsersSystemsAndTargetTypesCannotGrantAccess",
+        "explicitZeroAccessPreservesSpecificDenyAndFutureExpiryIsAccepted",
+        "requiredLookupWithoutAnActiveMembershipThrows"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/security/SystemAccessManagerJsonCacheTest.java",
+      "bytes": 70164,
+      "sha256": "c7a33cad60e0b0cb305a20c8fde47ffc8efbd7061830e842d8b860f1c4f76677",
+      "testMethods": [
+        "managerVersionsAllAuthorizationKeysWithoutChangingTheirScope",
+        "freshSystemGrantRetainsSerializationButReauthorizesConsecutiveCalls",
+        "earlierLibraryExpiryRemainsTheDeadlineOnSystemCacheHits",
+        "freshSchemeGrantSurvivesConsecutiveProductionJsonCacheHits",
+        "versionedCenterAdministratorRemainsAdministratorOnSystemCacheHits",
+        "versionedCenterAdministratorRemainsAdministratorOnSchemeCacheHits",
+        "freshSystemCannotPromoteAnAdministratorFromAnotherCenterWithoutMembership",
+        "freshSchemeCannotPromoteAnAdministratorFromAnotherCenterWithoutMembership",
+        "foreignCenterAdministratorRetainsOnlyRealMembershipAndItsDeadline",
+        "missingTargetCenterCannotPromoteFreshAdministrator",
+        "sameCenterAdministratorStillWorksWithoutMembership",
+        "cachedAdministratorMustMatchActualTargetCenterNotOnlyItsDeclaration",
+        "cachedAdministratorWithMissingActualCenterIsDenied",
+        "cachedAdministratorCannotForgeCenterOrUserIdentity",
+        "cachedAdministratorRequiresAnActiveCurrentCenterAdministrator",
+        "cachedAdministratorCannotTrustAServiceRowForAnotherRoot",
+        "noRootAppDataPreservesBaseContractAndDoesNotReadSystemServices",
+        "noSessionAppDataAlsoPreservesBaseContractWithoutSystemServices",
+        "deniedOptionalSystemDoesNotAddSystemMetadataToAppData",
+        "authorizedSystemAppDataStillIncludesSystemContextTopicsAndState",
+        "modelContextProjectionUsesOnlyAuthorizedIdentifiersWithoutReadingServices",
+        "modelContextProjectionNeverKeepsAStaleValueForUnreadableExpiredOrMissingGrants",
+        "modelContextProjectionClearsStaleDataForMissingAndMalformedRequestRoots",
+        "modelContextProjectionRejectsForeignAndInvalidCanonicalRootsBeforePublishing",
+        "modelContextProjectionKeepsCaseEquivalentRequestedRootAndCurrentLogicalId",
+        "modelContextProjectionCannotAdoptAnotherPrincipalOrCenterFromAHolder",
+        "versionedCenterSeedIsReadThroughProductionJsonWithItsGrantAndIdentity",
+        "freshCenterEntityWriterUsesVersionedJsonAndAuthenticationTtl",
+        "freshCenterRoleFallbackWriterAlsoUsesVersionedJsonAndAuthenticationTtl",
+        "legacyCenterEntryIsNeverReadOrPromotedWhenTheVersionedKeyIsMissing",
+        "legacyTargetGrantsCannotReplaceFreshAuthorizationOrUpgradeIt",
+        "nonpositiveJsonSnapshotsCannotOverrideFreshAllowedGrants",
+        "expiredJsonSnapshotsCannotReplaceFreshGrantAndIdentityReads",
+        "missingVersionedGrantAndMissingMembershipCannotFallBackToLegacyAllow",
+        "malformedJsonFailsBeforeFreshGrantOrLegacyFallback",
+        "omittedRequiredFieldsFailBeforeFreshGrantOrLegacyFallback",
+        "explicitNullGrantFieldsCannotSilentlyBecomeDefaults",
+        "cachedCrossRootAndAbsentRootAreRejectedBeforeAnyServiceAccess",
+        "cachedTargetTypeCannotBeReinterpretedByTheRequestedKey",
+        "unknownCacheSchemaIsNotDowngradedToLegacyOrReauthorized",
+        "partialOrInconsistentExpiryCannotBecomeAnUnboundedCachedGrant",
+        "legacyPublicUserJsonAtAVersionedKeyIsRejected",
+        "realJsonCacheHitsDoNotExposeGrantFieldsInPublicUserSerialization",
+        "cachedCenterAndSystemAuthorizationCannotCrossAuthenticationTokenCategories",
+        "sameTokenDowngradeAndRemovalAreObservedAtEachSystemAndSchemeEntry",
+        "specificZeroStillOverridesGlobalAndRemovingTheSpecificGrantRestoresOnlyGlobalRead",
+        "ownershipTransferAndCenterAdminDemotionCannotSurviveTheirOldSnapshots",
+        "changedDeveloperMappingAndTargetCenterAreReevaluatedWithTheSameToken",
+        "sourceOutageFailsClosedEvenWhenAPositiveTokenSnapshotExists",
+        "authenticatedHolderAndSessionSnapshotCannotHideSameTokenRevocation",
+        "authenticatedScopeCannotUseAnOldHolderAfterLogoutToImpersonateANewAccount",
+        "roleFallbackIsReevaluatedButDoesNotClaimAnAuthoritativePlatformRoleRefresh",
+        "wxmpRoleWithoutMembershipCannotReadAnotherOrAnUnspecifiedCenter",
+        "explicitForeignCenterMembershipStillUsesItsOwnGrantInsteadOfTheRoleFallback"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/security/SystemAccessManagerRequestCacheTest.java",
+      "bytes": 7841,
+      "sha256": "33921fa77efcf90d28226892abb87ae33ff7a46d3f9a822a7d911ea658fe64f3",
+      "testMethods": [
+        "activeHolderIsReturnedWithoutLookup",
+        "explicitActiveNestedHolderKeepsItsScopedRoot",
+        "expiredHolderIsDeniedInOptionalAndRequiredModes",
+        "nonpositiveHolderCannotGrantAccess",
+        "activeActionSnapshotCannotReplaceFreshAuthorization",
+        "expiredActionCacheIsDeniedInOptionalAndRequiredModes",
+        "nonpositiveActionCacheCannotGrantAccess",
+        "freshAuthorizationIsRecheckedAfterExpiryChanges",
+        "invalidFreshAuthorizationCannotPopulateActionCache",
+        "actionCacheCannotSubstituteAnAuthorizationForAnotherRoot",
+        "freshAuthorizationMustMatchTheRequestedRootBeforeCaching",
+        "malformedRequestRootsAreRejectedWithoutLookup"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/security/SystemAccessManagerRootErrorMappingTest.java",
+      "bytes": 14164,
+      "sha256": "40e32a0ce6426f70937a1cacbb6da5e8a0243a17dceda133a4bc6ccb4873b80f",
+      "testMethods": [
+        "missingModelApplicationContextMapsTo403BeforeLookupOrMutation",
+        "malformedModelRootsMapTo403ForRecordAndSearchReadAndUpdate",
+        "explicitlyNullModelRootMapsTo403ForRecordAndSearchReadAndUpdate",
+        "malformedSystemAndSchemeRootsMapTo403WithoutCacheOrTargetLookup",
+        "absentSystemRootsIncludingLogicalSystemAsRootMapTo403WithoutCaching",
+        "absentSchemeRootsMapTo403WithoutCaching",
+        "genuineSystemServiceFailureRemains500InsteadOfAuthorizationDenial",
+        "genuineSchemeServiceFailureRemains500InsteadOfAuthorizationDenial",
+        "requiredCurrentRootWithoutContextMapsTo403WhileOptionalModeStaysNull",
+        "requiredCurrentMalformedRootMapsTo403WhileOptionalModeStaysNull",
+        "responseMappingIsUnchangedForInternalAndInputErrors"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/security/SystemAccessManagerSchemeGrantTest.java",
+      "bytes": 7066,
+      "sha256": "d9e89755c828938eba882b81e5e81c03a71cae9ed993d6a86ffab300b6680af1",
+      "testMethods": [
+        "negativeAndZeroSpecificMembershipsCannotBecomeSchemeRead",
+        "malformedAndUnknownMembershipsDoNotGrantSchemeRead",
+        "expiredMembershipsCannotGrantEitherScope",
+        "positiveKnownSpecificMembershipsGrantReadWithTheirDeadline",
+        "globalGrantPreservesItsModeAndDeadlineRegardlessOfSpecificOrder",
+        "derivedReadExpiresWhenTheLastSupportingSpecificGrantExpires",
+        "anUnboundedSpecificGrantKeepsDerivedReadUnbounded",
+        "explicitGlobalDenyAndSpecificSystemDenyKeepTheirPrecedence",
+        "schemeOwnerRetainsIndependentOwnerPermission"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/service/ModelOverviewOwnedModelBindingTest.java",
+      "bytes": 21220,
+      "sha256": "984d566cd220bb562c3ac43f652a6d40ba0c2e166713f50d90c475c776c04318",
+      "testMethods": [
+        "diskLoadedOwnedMetadataSelectsCandidateAndResolvesBothApiAndActionReturns",
+        "diskMetadataPolicyChangesPreserveTheExistingRuntimeAfterFreshParsing",
+        "diskDeclaredRuntimePluginRetainsPrecedenceEvenWhenNoPluginInstanceIsAvailable",
+        "diskLoadedAppActionAndMethodResolveTheirActualFiveFieldReturnDtos"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/service/ModelSysServiceAPIRuntimeBaseBindingTest.java",
+      "bytes": 6306,
+      "sha256": "2511d4dbfa4201e4124f080366931a21fb4cddec03214038d86f791185939c43",
+      "testMethods": [
+        "defaultEntityRuntimeRetainsTheExistingModelingPath",
+        "consistentOverviewDtoMetadataSelectsOnlyTheCandidate",
+        "oldVoidOrInconsistentMetadataNeverGloballyActivatesTheCandidate",
+        "anExplicitRuntimePluginKeepsPrecedenceOverAutomaticSelection"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/sysutil/addin/ModelSysUtilRTAddinAuthorizationTest.java",
+      "bytes": 8564,
+      "sha256": "da10ef9e93c36bd442aeee205bcfdc4597395838278b39ec95b3694a55ed68a3",
+      "testMethods": [
+        "activeHolderAndRootAreResolvedThroughTheCentralManager",
+        "expiredHolderCannotBypassOptionalRequiredOrRootResolution",
+        "nonpositiveHolderCannotSupplyAnAuthorizedRoot",
+        "activeSessionSnapshotCannotReplaceTheDelegatedFreshGrant",
+        "expiredSessionCacheCannotBypassCentralValidation",
+        "nonpositiveSessionCacheCannotSupplyAnAuthorizedRoot",
+        "freshUserAndRootAreRecheckedAfterDeadlineChanges",
+        "rawContextRootDoesNotBypassMissingAuthorization",
+        "missingContextRootPreservesCentralTryModeBehavior",
+        "activeHolderStillNeedsANonemptyRoot"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/sysutil/addin/PSDCClusterK8sCompatibilityTest.java",
+      "bytes": 5975,
+      "sha256": "6509411314dedec2407e1db7eaf7964d77cf3316f75628c2b26d2f44683e2546",
+      "testMethods": [
+        "providerRoutesObjectToTypedFactory",
+        "objectHooksRouteToK8sTypedOverrides",
+        "taskUpdatesPersistAndRegistryItemIsLoaded"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/sysutil/addin/PSDCDeployCenterCompatibilityTest.java",
+      "bytes": 4767,
+      "sha256": "19c6a56bb41facae16a5327f12e8d7d3ebfc42c10b29aacfc2eec393da39805b",
+      "testMethods": [
+        "objectOperationsDispatchToTypedHooks",
+        "legacyObjectHookRemainsOverridable",
+        "providerObjectEntryPointDispatchesToTypedFactory"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/sysutil/addin/PSDCMSPlatformTypedHooksTest.java",
+      "bytes": 3355,
+      "sha256": "420e6ca6484955310aaa7b2ab0d5b0cf8058cd350b6323bbb0859b97fe52e619",
+      "testMethods": [
+        "providerDispatchesObjectToTypedFactory",
+        "objectHooksDispatchToTypedPluginMethods"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/sysutil/ModelServerCallbackSessionScopeTest.java",
+      "bytes": 5097,
+      "sha256": "8cda8e033b4b94daea5bbb53a32b2e44bbb17ceca29ab5c44de32f735d9fd7e1",
+      "testMethods": [
+        "realCallbackEntryRestoresCallerSessionAndIdentityOnSuccessAndFailure",
+        "realCallbackEntryClosesItsRootAndRemovesTemporaryCenterOverride"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/sysutil/MSPlatformSysUtilRuntimeBaseTest.java",
+      "bytes": 1450,
+      "sha256": "48d72459445e3829c6625af2ca7dee957dacfcd148f4beafc27f4f21d8b7f4eb",
+      "testMethods": [
+        "uninstallClearsBuiltInAndRuntimeProviderMaps"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/util/Base64HelperTest.java",
+      "bytes": 4020,
+      "sha256": "ec2c9849cf2c1692e5aba351730661c9493902c46251724977acd45806d70487",
+      "testMethods": [
+        "bytesRoundTripWithAndWithoutLineBreaks",
+        "gzipAndObjectRoundTrips",
+        "streamAdaptersEncodeAndDecodeOnClose",
+        "fileAdaptersRoundTripBinaryData"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/util/domain/ModelActionDTOTest.java",
+      "bytes": 19146,
+      "sha256": "b5bfebb2f04d11c65ffad8e6c6777a113c1f3e9168903bc3fd05085a302b0c33",
+      "testMethods": [
+        "compileModelDSLInputSupportsConstructorAndFields",
+        "compileModelDSLInputJsonAnnotations",
+        "compileModelDSLInputDirtyAndReset",
+        "compileModelDSLInputBuildBooleanConversion",
+        "compileModelDSLInputConstants",
+        "compileModelDSLInputKeyWithoutRuntime",
+        "compileModelDSLResultJsonAnnotation",
+        "compileModelDSLResultDirtyAndReset",
+        "copyModelInputJsonAnnotation",
+        "copyModelInputDirtyAndReset",
+        "copyModelInputConstants",
+        "copyModelInputKeyWithoutRuntime",
+        "copyModelResultJsonAnnotations",
+        "copyModelResultDirtyAndReset",
+        "copyModelResultConstants",
+        "copyModelResultKeyWithoutRuntime",
+        "exportModelDSLInputJsonAnnotations",
+        "exportModelDSLInputDirtyAndReset",
+        "exportModelDSLInputConstants",
+        "exportModelDSLInputDataField",
+        "exportModelDSLInputKeyWithoutRuntime",
+        "exportModelDSLResultJsonAnnotation",
+        "exportModelDSLResultDirtyAndReset",
+        "exportModelDSLResultKeyWithoutRuntime",
+        "exportModelV2InputKeyWithoutRuntime",
+        "exportModelV2ResultJsonAnnotation",
+        "exportModelV2ResultDirtyAndReset",
+        "exportModelV2ResultKeyWithoutRuntime",
+        "importModelV2InputJsonAnnotations",
+        "importModelV2InputDirtyAndReset",
+        "importModelV2InputConstants",
+        "importModelV2InputKeyWithoutRuntime",
+        "mergeModelDSLInputJsonAnnotations",
+        "mergeModelDSLInputDirtyAndReset",
+        "mergeModelDSLInputBooleanConversion",
+        "mergeModelDSLInputTimestampConversion",
+        "mergeModelDSLInputConstants",
+        "mergeModelDSLResultJsonAnnotation",
+        "mergeModelDSLResultDirtyAndReset",
+        "mergeModelDSLResultKeyWithoutRuntime",
+        "pasteModelInputJsonAnnotations",
+        "pasteModelInputDirtyAndReset",
+        "pasteModelInputConstants",
+        "pasteModelInputKeyWithoutRuntime",
+        "compileModelDSLResultConstants",
+        "exportModelDSLResultConstants",
+        "mergeModelDSLResultConstants"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/util/PSDevSysUserHolderTest.java",
+      "bytes": 11587,
+      "sha256": "05a6d9cbc04a9d578b87d00096810dab7757c0b8d3796d1c82088a70f584fc01",
+      "testMethods": [
+        "holderBehavesAsAThreadLocalStack",
+        "holderDoesNotCrossThreadBoundaries",
+        "authenticationRequirementIsCapturedByEachStackEntryAndSurvivesLogout",
+        "markerRestoresAfterExceptionUnwindAndCannotCrossThreads",
+        "rawPeekRejectsLogoutAndAnotherAccountWithoutConsumingTheOwnedEntry",
+        "sameAccountTokenRenewalPreservesTheScopeWithoutRetainingTokenSecrets",
+        "rawPeekRejectsEmployeeOrTenantSwitchEvenForTheSameAuthenticatedAccount",
+        "explicitBackgroundScopeWorksWithoutAuthenticationAndCannotBleedIntoALaterLogin"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/util/PSModelDSLCompilerTest.java",
+      "bytes": 11891,
+      "sha256": "17fd7cae9fe47edeb142abb3db3256fb570685ab78dedea16280e9e670a952c6",
+      "testMethods": [
+        "createCompileSession",
+        "toCompileModelDSLResultReturnsEmptyMapWhenNoNodes",
+        "onCreateNodeReturnsPSModelNode",
+        "onCreateNodeRejectsPSSystem",
+        "onCreateNodeRejectsModelWithoutAttributes",
+        "onCreateNodeRejectsUnknownNodeName",
+        "onCreateNodeRegistersNodeWithParent",
+        "optionNodeSetsOptionOnParent",
+        "optionNodeOnNestedParentThrows",
+        "compilerExposesEnhancerRuntime",
+        "compileRejectsNullInput",
+        "compileRejectsEmptyDSL"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/util/PSModelDSLExporterTest.java",
+      "bytes": 6551,
+      "sha256": "7ce862cc215099c02ab4e2a3b6d5e24b92bb7a40045399e30f4a4199b02d4c44",
+      "testMethods": [
+        "createExportSession",
+        "exporterExposesEnhancerRuntime",
+        "exportResultIsCreatedWithEmptyDSL"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/util/PSModelDSLMergerTest.java",
+      "bytes": 12916,
+      "sha256": "c124708341c54dcd9ccdbd7d5c839e8540aba5d5e07ae4a00cce32f4228a4a3a",
+      "testMethods": [
+        "constructorRejectsNullRuntime",
+        "constructorAcceptsValidRuntime",
+        "mergeRejectsNullInput",
+        "mergeChangedModelWithoutFromThrows",
+        "mergeChangedModelWithoutProviderThrows",
+        "mergeChangedModelWithoutProviderReturnsEmptyWhenConfigured",
+        "mergeDirectModeWithEmptyDslThrows",
+        "mergeDirectModeWithNullDslThrows",
+        "setChangelogProviderAndEmptyResultStrategy",
+        "changelogProviderIntegration",
+        "changelogProviderReturnsEmptyEntries",
+        "changelogProviderReturnsOnlyDeletes",
+        "changelogEntryInterfaceAccessors"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/util/PSModelsTest.java",
+      "bytes": 3021,
+      "sha256": "f9d613091ca5cad8240304fffb2132827e85424708427454215a75a152e9dbd6",
+      "testMethods": [
+        "knownModelAndConfigurationEntitiesHaveStableTables",
+        "modelEntityListCannotMutateTheRegistry",
+        "reviewedEditorEntitiesAreModelInstancesAndNeverConfigurationEntities",
+        "appConfigurationEntitiesUseTheReadOnlyConfigurationManagerRegistry"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/runtime/backend/SysBackendTaskSessionScopeTest.java",
+      "bytes": 3780,
+      "sha256": "5d2db2b2e32dc332421643f05e80fcef83d2f1ae6c356e462ef1b8ecec76694c",
+      "testMethods": [
+        "realBackgroundEntryUsesAnIsolatedChildAndRestoresParentAfterFailure",
+        "realBackgroundEntryClosesTheRootItCreated"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/runtime/util/ActionSessionManagerCleanupTest.java",
+      "bytes": 19837,
+      "sha256": "30345d5f0899687728f29978eb36f2b11fc4af59645ba1e9201fd14ddb59baef",
+      "testMethods": [
+        "legacyOpenRemainsIdempotentAndDoesNotRenameOrNestTheSession",
+        "successfulCommitPreservesCallbackContextThenRemovesTheSession",
+        "rollbackRunsOnlyRollbackCallbacksInTheirOriginalOrder",
+        "commitCallbackFailurePropagatesTheSameExceptionAndRemovesTheSession",
+        "rollbackCallbackFailurePropagatesTheSameExceptionAndRemovesTheSession",
+        "callbackErrorAlsoRemovesTheSessionWithoutConvertingTheError",
+        "closingNoSessionOrClosingTwiceDoesNotReplayCallbacks",
+        "failedCloseDoesNotClearTheSeparatelyOwnedRequestUserContext",
+        "aNewSessionOpenedByACommitCallbackSurvivesOuterClose",
+        "aNewSessionOpenedByARollbackCallbackSurvivesOuterClose",
+        "callbackFailureCannotClearItsReplacementSession",
+        "executeReusesAndDoesNotCloseAnExistingLegacySession",
+        "executeOwnedSessionCleansUpWhenItsCloseCallbackFails",
+        "executeFailureRollsBackItsCallbacksThenCleansUpWithoutChangingTheOriginalException",
+        "aReusedWorkerDoesNotInheritIdentityOrCachedPermissionAfterFailedClose",
+        "oneThreadsFailedCloseCannotClearAnotherThreadsSession"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/runtime/util/ActionSessionManagerExecutionTest.java",
+      "bytes": 12270,
+      "sha256": "56faa8998375cfb2026bd989f1ab75503a5583a1e129891196fe8289de0c627b",
+      "testMethods": [
+        "successfulOwnedExecutionClosesOnlyCommitCallbacksAndPreservesTheResult",
+        "actionFailureRetainsTheSameThrowableAfterSuccessfulRollback",
+        "rollbackExceptionIsSuppressedOnTheOriginalActionFailure",
+        "rollbackErrorIsSuppressedOnTheOriginalActionError",
+        "rollbackRethrowingTheActionFailureDoesNotAttemptSelfSuppression",
+        "failedCommitPropagatesWithoutAttemptingRollbackOrRetryingCallbacks",
+        "failedCommitErrorPropagatesWithoutAttemptingRollbackOrRetryingCallbacks",
+        "successfulActionCannotCommitItsReplacementSession",
+        "failedActionCannotRollbackItsReplacementSession",
+        "failedCommitCallbackCannotCloseItsReplacementSession",
+        "failedRollbackCallbackPreservesItsReplacementAndOriginalActionFailure",
+        "reusedLegacySessionIsNotClosedOnSuccessOrFailure"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/runtime/util/ActionSessionManagerNestedTest.java",
+      "bytes": 18438,
+      "sha256": "3227737578bc6ff4a3cce0adc18d287d7f0328e27d2efa5ccf14aca5dacda377",
+      "testMethods": [
+        "explicitNestedScopeRequiresAnExistingParent",
+        "rootCommitCallbacksCannotOpenAChildOrChangeLaterCallbackContext",
+        "rootRollbackCallbacksCannotOpenAChildOrChangeLaterCallbackContext",
+        "uncaughtNestedOpenFailureCannotReviveAClosedRootOrPoisonTheNextScope",
+        "closingGuardPreservesLegacyReplacementAndDoesNotMarkItsNewScopeAsClosing",
+        "nestedContextIsCopiedWithoutPermissionParametersOrBypassFlags",
+        "grandchildrenRestoreEachParentInOrderAndCannotCloseAnAncestor",
+        "childCallbacksRunOnceWithChildContextAndDoNotConsumeParentCallbacks",
+        "childRollbackFailureRestoresParentAndPreservesTheSameError",
+        "childCommitFailureRestoresParentWithoutRunningRollback",
+        "closingCallbackCannotRecursivelyCloseOrOpenAnotherChild",
+        "nestedExecutorPreservesResultAndChildCommitOwnership",
+        "nestedExecutorPreservesActionFailureAndSuppressesRollbackFailure",
+        "unclosedGrandchildIsRolledBackAndCannotLeakAcrossExecutorBoundary",
+        "actionFailureUnwindsEveryOwnedDescendantBeforeRestoringParent",
+        "executorCannotCloseAReplacementScopeOpenedByItsAction",
+        "anotherThreadCannotCloseAnOwnedChildAndItsOwnScopesAreIsolated"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/runtime/util/ActionSessionOwnedScopeTest.java",
+      "bytes": 5671,
+      "sha256": "0f36fcb264e79824f2c420a4dd1e981a8bb86b9284e877da969c81a775b6b608",
+      "testMethods": [
+        "ownsAndClosesARootWithoutConsumingAReplacement",
+        "nestedInvocationRestoresParentAndKeepsItsCallbacksPending",
+        "leakedDescendantsRollbackInOrderAndPreserveTheActionFailure",
+        "successfulActionWithALeakedChildFailsAndRollsBackBothScopes",
+        "rollbackFailureDoesNotReplaceTheOriginalOrLeakTheRoot"
+      ]
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/runtime/util/ActionSessionRequiresNewTest.java",
+      "bytes": 6140,
+      "sha256": "a3a8058e15d221bc8c823d2e09af563e39872e65b0b424cb885b8976f4319119",
+      "testMethods": [
+        "successfulRequiresNewCommitsItsCallbacksAndRetainsTheParentsList",
+        "callbackFailureAfterTransactionCommitDoesNotRunRollbackAndRestoresParentsList",
+        "actionFailurePreservesOriginalAndSuppressesRollbackCallbackFailure",
+        "rollbackErrorStillRestoresParentsListWithoutSelfSuppression"
+      ]
+    }
+  ],
+  "observations": {
+    "freshDeveloperLookup": true,
+    "tokenDecodeAsGrantAuthorityObserved": false,
+    "sessionGrantRestoreObserved": false,
+    "authenticatedHolderReauthorizes": true,
+    "wxmpChecksNonemptySameCenter": true,
+    "holderBindsIdentity": true,
+    "noAuthenticationCapabilityRetained": true,
+    "legacyOpenStillIdempotent": true,
+    "explicitOwnedScopesPresent": true,
+    "childDeferralUsesRuntimeTransactionFlag": true,
+    "requestCleanupCallCount": 2,
+    "redispatchSkipsHubAuthentication": true,
+    "manualTransactionBypassesAutomaticPropagation": true
+  },
+  "callers": {
+    "scope": "ibiz-service-hub/libs/**/src/main/java/**/*.java",
+    "coverage": "Lexical source occurrences after masking comments/literals; includes static-import candidates and method references. No reflection, generated binaries, external plugins or runtime reachability proof.",
+    "scannedJavaFiles": 13110,
+    "sourceInventorySha256": "73956b1419f3cdecc276547869a39ec10edfb5773010e4efb06ca48261218298",
+    "callerBindings": [
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/dataentity/DataEntityRuntime.java",
+        "bytes": 61932,
+        "sha256": "fb0d2ed1a67d8be8a023de541a9fe58c1513cff1f634adceb5865534bf3f0a04"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "bytes": 58367,
+        "sha256": "6f3e310028c3b7014f02597afd0576189d3a1d995f6c5d14a26759409078a755"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/spring/filter/AuthorizationFilter.java",
+        "bytes": 1743,
+        "sha256": "3788e9826ecdf5887310e9aadec2f70483502b630b9def41b681aeb1ff5cddd0"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-devops-ebsx/src/main/java/net/ibizsys/central/cloud/devops/ebsx/cloudutil/EBSXCloudDevOpsUtilRuntime.java",
+        "bytes": 118784,
+        "sha256": "04e3a970fc890ec4f4506691f4c6328167beeb02b78531f25760775f58aafa40"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/database/ModelSysDBSchemeRuntimeBase.java",
+        "bytes": 13424,
+        "sha256": "9205cff6780f2e4463b5518ad331404fa4906c1284d8cda45bf010b759801b2d"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/dataentity/DataEntityRuntimeBase.java",
+        "bytes": 175098,
+        "sha256": "557e473d3443aeeac703aeedf0ad0b9d365a25f06b555e6ddd85b41b822249a7"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/security/SystemAccessManagerBase.java",
+        "bytes": 42181,
+        "sha256": "937e6369c768dcaf0dc0516550a6a075eb719aca80e51d29b969f7fe2856394b"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/service/V5CoreAPIClientRuntimeBase.java",
+        "bytes": 8544,
+        "sha256": "43a53b6467573e469b7606e7c459c9dae94007feae9d1d3476907f33e2bb2965"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/sysutil/ModelServerSysUtilRuntimeBase.java",
+        "bytes": 43939,
+        "sha256": "df314d157c981b1b60f0d7e1b9a05eac2ab52d61aef3f01e60db2d3d5f503b0f"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/util/PSDevSlnSysIdHolder.java",
+        "bytes": 842,
+        "sha256": "edfe350199361a4ad80220def49dba7830d4dd231ec18269d97ffe2e7f5464f2"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/util/PSModelDSLMerger.java",
+        "bytes": 14533,
+        "sha256": "53a5f54320b8be41adfc26810d3028c18a05da4e670b22bcb119cbce279d8c39"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/agent/DefaultSysAIFactoryRuntimeBase.java",
+        "bytes": 87320,
+        "sha256": "444caaa0b432ae40b888989ca7da0178f7466794ffadb31834e9a65d71e852cd"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/agent/ProxySysAIChatAgentRuntimeBase.java",
+        "bytes": 33017,
+        "sha256": "8f25e2059ed0b95b2e47f4419247f10ab9bd8c7c19fcbb46136abb5a25b5a968"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/addin/GraphRAGChunkRetrieverBase.java",
+        "bytes": 8253,
+        "sha256": "d0da7e2489a9057938c5a8a77acb32a3417c5f7d4aee84e2f3b64c3bbb76e312"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/addin/OpenAIAdapterBase.java",
+        "bytes": 24404,
+        "sha256": "880f21b3a352875d8e60568fb29b5e22f16a4bf9e93e2afc16861423288815bc"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/SysChatMemoryUtilRuntimeBase.java",
+        "bytes": 88865,
+        "sha256": "c20c23436cc6b065557553ae72a71dc562fe091e2ffd9f744a26e50df4875b4f"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/SysChatSkillUtilRuntimeBase.java",
+        "bytes": 19947,
+        "sha256": "7388dc4f3373fc1d44da3fc0db15e54cb70c4b951bf36da5d2fbe84b2a58ae24"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/SysKnowledgeBaseUtilRuntimeBase.java",
+        "bytes": 197601,
+        "sha256": "ae5b8ba41dd672534a5670dcf4da6c46c2ef8c0fed4f5ace0598e3e6702a5e18"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-util/src/main/java/net/ibizsys/central/plugin/util/dataentity/ds/util/PSDEDQSQLCodeGenEngine.java",
+        "bytes": 177748,
+        "sha256": "7e06a78d49a595ed8b1329341b6885a942ddb5b7d8450d5b0f60daf5ac74e6c2"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/database/SysDBSchemeRuntimeBase.java",
+        "bytes": 43798,
+        "sha256": "7f8443c0afa194517a12649712fa598057086250b821d0d5b3ac8cf0de6c4933"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "bytes": 446656,
+        "sha256": "f4692884930737a1909d3f1349afba95a703b3742b4d713fc0e2c74c8a980f41"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/util/DEVersionControlUtilRuntimeBase.java",
+        "bytes": 35191,
+        "sha256": "4a9ff03f49a3b9d44ede2f129c2c60d4e4b5b90195a66013d42936dd1b3f8c6b"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/backend/SysBackendTaskRuntimeBase.java",
+        "bytes": 4178,
+        "sha256": "23bae3a73f8643ed3a7d6b5214f07d2ddd145489fa167f07793a482b7d872678"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "bytes": 253313,
+        "sha256": "3d29b299d21b26a9a56f1a1bcb88ba25afb6c9a9f4366afcebdf124338a5e645"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/res/SysDESequenceRuntime.java",
+        "bytes": 8265,
+        "sha256": "39b84f7012390dbe70904d9921ea0d6184621fea0b3815885d60e04e996f783a"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/util/ActionSessionManager.java",
+        "bytes": 25073,
+        "sha256": "75a655bf51836c4179ea2712fab515aca8b48daf0ee8cede2bdde2e9a7a4934f"
+      }
+    ],
+    "occurrences": [
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/dataentity/DataEntityRuntime.java",
+        "line": 608,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/dataentity/DataEntityRuntime.java",
+        "line": 634,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/dataentity/DataEntityRuntime.java",
+        "line": 650,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/dataentity/DataEntityRuntime.java",
+        "line": 674,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/dataentity/DataEntityRuntime.java",
+        "line": 700,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/dataentity/DataEntityRuntime.java",
+        "line": 716,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 535,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 538,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 660,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 669,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 744,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 747,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 906,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 913,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 967,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 1170,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 1177,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 1251,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 1254,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 1314,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "line": 1325,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/spring/filter/AuthorizationFilter.java",
+        "line": 40,
+        "owner": "ActionSessionManager",
+        "method": "clearThreadState",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/spring/filter/AuthorizationFilter.java",
+        "line": 51,
+        "owner": "ActionSessionManager",
+        "method": "clearThreadState",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-cloud-devops-ebsx/src/main/java/net/ibizsys/central/cloud/devops/ebsx/cloudutil/EBSXCloudDevOpsUtilRuntime.java",
+        "line": 1261,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/database/ModelSysDBSchemeRuntimeBase.java",
+        "line": 71,
+        "owner": "PSDevSysUserHolder",
+        "method": "peek",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/dataentity/DataEntityRuntimeBase.java",
+        "line": 963,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/dataentity/DataEntityRuntimeBase.java",
+        "line": 985,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/dataentity/DataEntityRuntimeBase.java",
+        "line": 994,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/security/SystemAccessManagerBase.java",
+        "line": 667,
+        "owner": "PSDevSysUserHolder",
+        "method": "peek",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/service/V5CoreAPIClientRuntimeBase.java",
+        "line": 105,
+        "owner": "PSDevSysUserHolder",
+        "method": "peek",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/sysutil/ModelServerSysUtilRuntimeBase.java",
+        "line": 252,
+        "owner": "PSDevSysUserHolder",
+        "method": "peek",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/sysutil/ModelServerSysUtilRuntimeBase.java",
+        "line": 348,
+        "owner": "ActionSessionManager",
+        "method": "executeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/util/PSDevSlnSysIdHolder.java",
+        "line": 19,
+        "owner": "PSDevSysUserHolder",
+        "method": "peek",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/util/PSModelDSLMerger.java",
+        "line": 203,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/util/PSModelDSLMerger.java",
+        "line": 289,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/agent/DefaultSysAIFactoryRuntimeBase.java",
+        "line": 2189,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/agent/DefaultSysAIFactoryRuntimeBase.java",
+        "line": 2201,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/agent/ProxySysAIChatAgentRuntimeBase.java",
+        "line": 171,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/addin/GraphRAGChunkRetrieverBase.java",
+        "line": 55,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/addin/GraphRAGChunkRetrieverBase.java",
+        "line": 79,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/addin/OpenAIAdapterBase.java",
+        "line": 272,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/addin/OpenAIAdapterBase.java",
+        "line": 275,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/addin/OpenAIAdapterBase.java",
+        "line": 567,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/addin/OpenAIAdapterBase.java",
+        "line": 574,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/SysChatMemoryUtilRuntimeBase.java",
+        "line": 459,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/SysChatSkillUtilRuntimeBase.java",
+        "line": 381,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/SysChatSkillUtilRuntimeBase.java",
+        "line": 499,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/SysKnowledgeBaseUtilRuntimeBase.java",
+        "line": 1766,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/SysKnowledgeBaseUtilRuntimeBase.java",
+        "line": 1780,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/SysKnowledgeBaseUtilRuntimeBase.java",
+        "line": 1965,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/SysKnowledgeBaseUtilRuntimeBase.java",
+        "line": 1997,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-util/src/main/java/net/ibizsys/central/plugin/util/dataentity/ds/util/PSDEDQSQLCodeGenEngine.java",
+        "line": 3194,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-util/src/main/java/net/ibizsys/central/plugin/util/dataentity/ds/util/PSDEDQSQLCodeGenEngine.java",
+        "line": 3205,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-util/src/main/java/net/ibizsys/central/plugin/util/dataentity/ds/util/PSDEDQSQLCodeGenEngine.java",
+        "line": 3210,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-util/src/main/java/net/ibizsys/central/plugin/util/dataentity/ds/util/PSDEDQSQLCodeGenEngine.java",
+        "line": 4670,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-util/src/main/java/net/ibizsys/central/plugin/util/dataentity/ds/util/PSDEDQSQLCodeGenEngine.java",
+        "line": 4694,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-plugin-util/src/main/java/net/ibizsys/central/plugin/util/dataentity/ds/util/PSDEDQSQLCodeGenEngine.java",
+        "line": 4698,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/database/SysDBSchemeRuntimeBase.java",
+        "line": 792,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/database/SysDBSchemeRuntimeBase.java",
+        "line": 904,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/database/SysDBSchemeRuntimeBase.java",
+        "line": 939,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/database/SysDBSchemeRuntimeBase.java",
+        "line": 975,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/database/SysDBSchemeRuntimeBase.java",
+        "line": 1009,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/database/SysDBSchemeRuntimeBase.java",
+        "line": 1043,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 4382,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 4439,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 4455,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 4477,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 4510,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 4526,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 7346,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 7370,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 7383,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 7858,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 7884,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 7900,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 9159,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 9188,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 9202,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 9249,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 9274,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 9287,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 10372,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 10399,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 10410,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 10420,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 10422,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 10433,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 10441,
+        "owner": "ActionSessionManager",
+        "method": "beginTrans",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 10461,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 10472,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 10477,
+        "owner": "ActionSessionManager",
+        "method": "rollbackTrans",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 11060,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 11069,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 11075,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 11232,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 11258,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "line": 11274,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/util/DEVersionControlUtilRuntimeBase.java",
+        "line": 302,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/util/DEVersionControlUtilRuntimeBase.java",
+        "line": 440,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/util/DEVersionControlUtilRuntimeBase.java",
+        "line": 483,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/util/DEVersionControlUtilRuntimeBase.java",
+        "line": 696,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/backend/SysBackendTaskRuntimeBase.java",
+        "line": 111,
+        "owner": "ActionSessionManager",
+        "method": "executeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 2065,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 2099,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 2114,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 4117,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 4143,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 4159,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 4189,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 4217,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 4233,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 4538,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 4574,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 4590,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 6002,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 6031,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 6045,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 6087,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 6112,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 6126,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 6168,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 6193,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 6209,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 6251,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 6276,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java",
+        "line": 6290,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/res/SysDESequenceRuntime.java",
+        "line": 86,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/util/ActionSessionManager.java",
+        "line": 625,
+        "owner": "ActionSessionManager",
+        "method": "openSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/util/ActionSessionManager.java",
+        "line": 635,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/util/ActionSessionManager.java",
+        "line": 638,
+        "owner": "ActionSessionManager",
+        "method": "closeSession",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/util/ActionSessionManager.java",
+        "line": 693,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/util/ActionSessionManager.java",
+        "line": 720,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/util/ActionSessionManager.java",
+        "line": 747,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      },
+      {
+        "path": "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/util/ActionSessionManager.java",
+        "line": 776,
+        "owner": "ActionSessionManager",
+        "method": "execute",
+        "kind": "qualified-call"
+      }
+    ],
+    "summary": {
+      "externalCallSites": 127,
+      "externalCallerFiles": 25,
+      "legacyOpenFiles": [
+        "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/dataentity/DataEntityRuntime.java",
+        "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceSystemRuntimeBase.java",
+        "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/dataentity/DataEntityRuntimeBase.java",
+        "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/agent/DefaultSysAIFactoryRuntimeBase.java",
+        "ibiz-service-hub/libs/ibiz-plugin-ai/src/main/java/net/ibizsys/central/plugin/ai/sysutil/addin/OpenAIAdapterBase.java",
+        "ibiz-service-hub/libs/ibiz-plugin-util/src/main/java/net/ibizsys/central/plugin/util/dataentity/ds/util/PSDEDQSQLCodeGenEngine.java",
+        "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/DataEntityRuntime.java",
+        "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java"
+      ],
+      "ownedScopeFiles": [
+        "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/sysutil/ModelServerSysUtilRuntimeBase.java",
+        "ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/backend/SysBackendTaskRuntimeBase.java"
+      ],
+      "requestCleanupFiles": [
+        "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/spring/filter/AuthorizationFilter.java"
+      ],
+      "rawHolderReaderFiles": [
+        "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/database/ModelSysDBSchemeRuntimeBase.java",
+        "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/security/SystemAccessManagerBase.java",
+        "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/service/V5CoreAPIClientRuntimeBase.java",
+        "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/sysutil/ModelServerSysUtilRuntimeBase.java",
+        "ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/util/PSDevSlnSysIdHolder.java"
+      ],
+      "byMethod": {
+        "ActionSessionManager.openSession": 33,
+        "ActionSessionManager.closeSession": 57,
+        "ActionSessionManager.execute": 26,
+        "ActionSessionManager.executeSession": 2,
+        "ActionSessionManager.openNestedSession": 0,
+        "ActionSessionManager.closeNestedSession": 0,
+        "ActionSessionManager.executeNestedSession": 0,
+        "ActionSessionManager.clearThreadState": 2,
+        "ActionSessionManager.beginTrans": 1,
+        "ActionSessionManager.commitTrans": 0,
+        "ActionSessionManager.rollbackTrans": 1,
+        "PSDevSysUserHolder.peek": 5,
+        "PSDevSysUserHolder.push": 0,
+        "PSDevSysUserHolder.poll": 0,
+        "PSDevSysUserHolder.clear": 0
+      }
+    }
+  },
+  "history": [
+    {
+      "id": "closeout-20261123-r5",
+      "kind": "java",
+      "path": ".artifacts/authorization-closeout-20261123-r5/report.private.json",
+      "sha256": "eb6e65a10738e3d32348b12803fb89c337046e259910d73bcab326f58aa10957",
+      "status": "PINNED_HISTORY_READ",
+      "currentInputBinding": false,
+      "comparedInputs": 52,
+      "mismatches": [
+        {
+          "path": "ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/spring/filter/AuthorizationFilter.java",
+          "receiptSha256": "ec887cf5f4ac067b43dab6f5c65142ae89478ed0dc7e8b8708f3964b851df627",
+          "currentSha256": "3788e9826ecdf5887310e9aadec2f70483502b630b9def41b681aeb1ff5cddd0",
+          "matches": false
+        }
+      ],
+      "rerunByThisAudit": false,
+      "businessHttpAcceptance": false,
+      "sharedRuntimeAcceptance": false,
+      "compileExit": 0,
+      "testExit": 0,
+      "suiteCount": 44,
+      "suites": [
+        "net.ibizsys.central.cloud.core.spring.filter.AuthorizationFilterThreadCleanupTest",
+        "net.ibizsys.central.cloud.core.spring.rt.util.TransactionalUtilSpringCompletionTest",
+        "net.ibizsys.modeling.core.database.ModelSysDBSchemeServiceInjectionTest",
+        "net.ibizsys.modeling.core.dataentity.ModelActionDispatchTest",
+        "net.ibizsys.modeling.core.dataentity.dto.BasicModelDTOTest",
+        "net.ibizsys.modeling.core.dataentity.dto.PSAppDataEntityDTOTest",
+        "net.ibizsys.modeling.core.dataentity.dto.PSDataEntityDTOTest",
+        "net.ibizsys.modeling.core.dataentity.dto.PSDevCenterDTOTest",
+        "net.ibizsys.modeling.core.dataentity.dto.PSModuleDTOTest",
+        "net.ibizsys.modeling.core.dataentity.dto.PSSysModelGroupDTOTest",
+        "net.ibizsys.modeling.core.dataentity.security.PSModelDEAccessManagerTest",
+        "net.ibizsys.modeling.core.dataentity.service.ModelObservationDEServiceAPIRuntimeTest",
+        "net.ibizsys.modeling.core.dataentity.service.ModelObservationNativeBoundaryTest",
+        "net.ibizsys.modeling.core.dataentity.service.ModelObservationOverviewReaderTest",
+        "net.ibizsys.modeling.core.security.PSDevUserCacheCodecTest",
+        "net.ibizsys.modeling.core.security.PSDevUserTest",
+        "net.ibizsys.modeling.core.security.SystemAccessManagerCacheTest",
+        "net.ibizsys.modeling.core.security.SystemAccessManagerEditorRegistryTest",
+        "net.ibizsys.modeling.core.security.SystemAccessManagerGrantTest",
+        "net.ibizsys.modeling.core.security.SystemAccessManagerJsonCacheTest",
+        "net.ibizsys.modeling.core.security.SystemAccessManagerRequestCacheTest",
+        "net.ibizsys.modeling.core.security.SystemAccessManagerRootErrorMappingTest",
+        "net.ibizsys.modeling.core.security.SystemAccessManagerSchemeGrantTest",
+        "net.ibizsys.modeling.core.service.ModelOverviewOwnedModelBindingTest",
+        "net.ibizsys.modeling.core.service.ModelSysServiceAPIRuntimeBaseBindingTest",
+        "net.ibizsys.modeling.core.sysutil.MSPlatformSysUtilRuntimeBaseTest",
+        "net.ibizsys.modeling.core.sysutil.ModelServerCallbackSessionScopeTest",
+        "net.ibizsys.modeling.core.sysutil.addin.ModelSysUtilRTAddinAuthorizationTest",
+        "net.ibizsys.modeling.core.sysutil.addin.PSDCClusterK8sCompatibilityTest",
+        "net.ibizsys.modeling.core.sysutil.addin.PSDCDeployCenterCompatibilityTest",
+        "net.ibizsys.modeling.core.sysutil.addin.PSDCMSPlatformTypedHooksTest",
+        "net.ibizsys.modeling.core.util.Base64HelperTest",
+        "net.ibizsys.modeling.core.util.PSDevSysUserHolderTest",
+        "net.ibizsys.modeling.core.util.PSModelDSLCompilerTest",
+        "net.ibizsys.modeling.core.util.PSModelDSLExporterTest",
+        "net.ibizsys.modeling.core.util.PSModelDSLMergerTest",
+        "net.ibizsys.modeling.core.util.PSModelsTest",
+        "net.ibizsys.modeling.core.util.domain.ModelActionDTOTest",
+        "net.ibizsys.runtime.backend.SysBackendTaskSessionScopeTest",
+        "net.ibizsys.runtime.util.ActionSessionManagerCleanupTest",
+        "net.ibizsys.runtime.util.ActionSessionManagerExecutionTest",
+        "net.ibizsys.runtime.util.ActionSessionManagerNestedTest",
+        "net.ibizsys.runtime.util.ActionSessionOwnedScopeTest",
+        "net.ibizsys.runtime.util.ActionSessionRequiresNewTest"
+      ],
+      "counts": {
+        "found": 393,
+        "skipped": 0,
+        "started": 393,
+        "aborted": 0,
+        "successful": 393,
+        "failed": 0
+      },
+      "countsBasis": "Historical JUnit console summary, independently hashed; not structured testcase XML.",
+      "logBinding": {
+        "path": ".artifacts/authorization-closeout-20261123-r5/test.private.log",
+        "bytes": 42177,
+        "sha256": "d1d43b465873912db78aa533d30975e20c42ee337f8afc0e567e9ed186b72a5a"
+      },
+      "cleanReactorBuild": false,
+      "supportingClassesAreCurrentSourceBuild": false,
+      "database": "per-test-in-memory-H2-only"
+    },
+    {
+      "id": "closeout-20261130-r12",
+      "kind": "java",
+      "path": ".artifacts/authorization-closeout-20261130-r12/report.private.json",
+      "sha256": "d8d232394273921d47e99c496cdd268b58e6adb5cc47acc3084e696b23962503",
+      "status": "PINNED_HISTORY_READ",
+      "currentInputBinding": true,
+      "comparedInputs": 52,
+      "mismatches": [],
+      "rerunByThisAudit": false,
+      "businessHttpAcceptance": false,
+      "sharedRuntimeAcceptance": false,
+      "compileExit": 0,
+      "testExit": 0,
+      "suiteCount": 44,
+      "suites": [
+        "net.ibizsys.central.cloud.core.spring.filter.AuthorizationFilterThreadCleanupTest",
+        "net.ibizsys.central.cloud.core.spring.rt.util.TransactionalUtilSpringCompletionTest",
+        "net.ibizsys.modeling.core.database.ModelSysDBSchemeServiceInjectionTest",
+        "net.ibizsys.modeling.core.dataentity.ModelActionDispatchTest",
+        "net.ibizsys.modeling.core.dataentity.dto.BasicModelDTOTest",
+        "net.ibizsys.modeling.core.dataentity.dto.PSAppDataEntityDTOTest",
+        "net.ibizsys.modeling.core.dataentity.dto.PSDataEntityDTOTest",
+        "net.ibizsys.modeling.core.dataentity.dto.PSDevCenterDTOTest",
+        "net.ibizsys.modeling.core.dataentity.dto.PSModuleDTOTest",
+        "net.ibizsys.modeling.core.dataentity.dto.PSSysModelGroupDTOTest",
+        "net.ibizsys.modeling.core.dataentity.security.PSModelDEAccessManagerTest",
+        "net.ibizsys.modeling.core.dataentity.service.ModelObservationDEServiceAPIRuntimeTest",
+        "net.ibizsys.modeling.core.dataentity.service.ModelObservationNativeBoundaryTest",
+        "net.ibizsys.modeling.core.dataentity.service.ModelObservationOverviewReaderTest",
+        "net.ibizsys.modeling.core.security.PSDevUserCacheCodecTest",
+        "net.ibizsys.modeling.core.security.PSDevUserTest",
+        "net.ibizsys.modeling.core.security.SystemAccessManagerCacheTest",
+        "net.ibizsys.modeling.core.security.SystemAccessManagerEditorRegistryTest",
+        "net.ibizsys.modeling.core.security.SystemAccessManagerGrantTest",
+        "net.ibizsys.modeling.core.security.SystemAccessManagerJsonCacheTest",
+        "net.ibizsys.modeling.core.security.SystemAccessManagerRequestCacheTest",
+        "net.ibizsys.modeling.core.security.SystemAccessManagerRootErrorMappingTest",
+        "net.ibizsys.modeling.core.security.SystemAccessManagerSchemeGrantTest",
+        "net.ibizsys.modeling.core.service.ModelOverviewOwnedModelBindingTest",
+        "net.ibizsys.modeling.core.service.ModelSysServiceAPIRuntimeBaseBindingTest",
+        "net.ibizsys.modeling.core.sysutil.MSPlatformSysUtilRuntimeBaseTest",
+        "net.ibizsys.modeling.core.sysutil.ModelServerCallbackSessionScopeTest",
+        "net.ibizsys.modeling.core.sysutil.addin.ModelSysUtilRTAddinAuthorizationTest",
+        "net.ibizsys.modeling.core.sysutil.addin.PSDCClusterK8sCompatibilityTest",
+        "net.ibizsys.modeling.core.sysutil.addin.PSDCDeployCenterCompatibilityTest",
+        "net.ibizsys.modeling.core.sysutil.addin.PSDCMSPlatformTypedHooksTest",
+        "net.ibizsys.modeling.core.util.Base64HelperTest",
+        "net.ibizsys.modeling.core.util.PSDevSysUserHolderTest",
+        "net.ibizsys.modeling.core.util.PSModelDSLCompilerTest",
+        "net.ibizsys.modeling.core.util.PSModelDSLExporterTest",
+        "net.ibizsys.modeling.core.util.PSModelDSLMergerTest",
+        "net.ibizsys.modeling.core.util.PSModelsTest",
+        "net.ibizsys.modeling.core.util.domain.ModelActionDTOTest",
+        "net.ibizsys.runtime.backend.SysBackendTaskSessionScopeTest",
+        "net.ibizsys.runtime.util.ActionSessionManagerCleanupTest",
+        "net.ibizsys.runtime.util.ActionSessionManagerExecutionTest",
+        "net.ibizsys.runtime.util.ActionSessionManagerNestedTest",
+        "net.ibizsys.runtime.util.ActionSessionOwnedScopeTest",
+        "net.ibizsys.runtime.util.ActionSessionRequiresNewTest"
+      ],
+      "counts": {
+        "found": 393,
+        "skipped": 0,
+        "started": 393,
+        "aborted": 0,
+        "successful": 393,
+        "failed": 0
+      },
+      "countsBasis": "Historical JUnit console summary, independently hashed; not structured testcase XML.",
+      "logBinding": {
+        "path": ".artifacts/authorization-closeout-20261130-r12/test.private.log",
+        "bytes": 42177,
+        "sha256": "eac04e16b028a1400233a6e495148dd1d89a6128685969776e660185329a9ea6"
+      },
+      "cleanReactorBuild": false,
+      "supportingClassesAreCurrentSourceBuild": false,
+      "database": "per-test-in-memory-H2-only"
+    },
+    {
+      "id": "servlet-20261130-r6",
+      "kind": "servlet",
+      "path": ".artifacts/authorization-servlet-20261130-r6/report.private.json",
+      "sha256": "3989e87af214a268c3ab4e14717156360ff0d93ca096bca64fd267d8de77cdca",
+      "status": "PINNED_HISTORY_READ",
+      "currentInputBinding": true,
+      "comparedInputs": 6,
+      "mismatches": [],
+      "rerunByThisAudit": false,
+      "businessHttpAcceptance": false,
+      "sharedRuntimeAcceptance": false,
+      "historicalStatus": "PASS-BOUNDED-SERVLET-LIFECYCLE",
+      "startedAt": "2026-11-29T17:33:56.923Z",
+      "finishedAt": "2026-11-29T17:34:00.515Z",
+      "realIdentityAuthorization": false,
+      "nativeDispatches": [
+        "REQUEST",
+        "ASYNC",
+        "ERROR"
+      ],
+      "authorizationAsyncDispatchObserved": true,
+      "authorizationErrorDispatchObserved": true,
+      "afterDispatchStateLeaks": 0,
+      "rollbackCallbacks": 16,
+      "cleanupRecorded": {
+        "processExited": true,
+        "runtimeEmpty": true,
+        "cgroupAbsent": true
+      },
+      "cleanupRecheckedNow": false
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "OLD-CACHE-FACTS",
+      "basis": "scripts/docs/AUTHORIZATION-A02-20261114.md",
+      "observation": "November 14 token/session cache early-return descriptions are historical; current maintained manager rereads grants. This does not prove native runtime revocation."
+    },
+    {
+      "id": "OLD-NO-SERVLET",
+      "basis": "scripts/docs/AUTHORIZATION-CLOSEOUT-20261123.md",
+      "observation": "No-Servlet statement applied to that run; November 30 bounded Servlet history exists, still with realIdentityAuthorization=false."
+    },
+    {
+      "id": "STALE-R5-INPUT",
+      "basis": ".artifacts/authorization-closeout-20261123-r5/report.private.json",
+      "observation": "November 23 r5 no longer matches every current source input; mismatches are enumerated, never silently bridged."
+    }
+  ],
+  "knownDefect": {
+    "id": "A03-AFTERCOMMIT-OUTCOME",
+    "status": "OPEN_CHARACTERIZED_NOT_FIXED",
+    "test": "scripts/tests/a02-a03-current-gate-audit.test.mjs",
+    "trigger": "Spring REQUIRES_NEW database commit succeeds, then its afterCommit observer throws before TransactionalUtil returns.",
+    "consequence": "ActionSession catch invokes rollback future actions for a committed database operation.",
+    "productionAcceptance": false
+  },
+  "gates": [
+    {
+      "id": "A02-SAME-TOKEN",
+      "item": "A02",
+      "status": "BLOCKED",
+      "evidence": "Fixture regressions reread SYS/SLN grants, owner/admin and authenticated holder on consecutive same-token entries.",
+      "required": "Native root/nested/internal grant mutations with the original valid token; READ/UPDATE denial, independent persistent readback, no model/version/audit side effects."
+    },
+    {
+      "id": "A02-ROLE-CAPABILITY",
+      "item": "A02",
+      "status": "BLOCKED",
+      "evidence": "WXMP fallback is limited to a nonempty same center; unauthenticated holders retain scoped capability.",
+      "required": "Authoritative role refresh/revocation, capability issuer/expiry/revocation policy and raw-holder consumer ownership."
+    },
+    {
+      "id": "A02-MULTINODE",
+      "item": "A02",
+      "status": "MISSING",
+      "evidence": "No bound multi-node request or authoritative-store visibility run in the selected receipts.",
+      "required": "Two actual nodes with the same token; commit/rollback and replica visibility races, dependency outage, concurrent operation policy, query counts and latency budget."
+    },
+    {
+      "id": "A03-CALLERS",
+      "item": "A03",
+      "status": "PARTIAL",
+      "evidence": "Two executeSession production entry files; other source callers retain flat open/close and execute.",
+      "required": "Review each inventoried legacy caller for ownership, original/suppressed failure, replacement scope, callbacks, identity/data-source restore; migrate only under a reviewed contract."
+    },
+    {
+      "id": "A03-TRANSACTION",
+      "item": "A03",
+      "status": "BLOCKED",
+      "evidence": "Existing real Spring/JDBC/H2 tests cover REQUIRES_NEW suspension, independent readback and completion failures.",
+      "required": "External/manual transactions and future-action outcome contract; committed database with Spring afterCommit exception must not be classified as rollback."
+    },
+    {
+      "id": "A03-LIFECYCLE",
+      "item": "A03",
+      "status": "PARTIAL",
+      "evidence": "Pinned bounded Tomcat/Spring lifecycle history covers REQUEST, ASYNC, ERROR with no measured ActionSession response-state leak.",
+      "required": "Native business Servlet/authentication and actual registration/proxy byte binding; pooled identity/holder/manual-transaction cleanup, async worker bodies and nested ERROR lifecycle."
+    },
+    {
+      "id": "DEPLOYED-BYTES",
+      "item": "A02/A03",
+      "status": "MISSING",
+      "evidence": "Current source hashes can match private historical inputs; no current shared loaded-byte verification was performed.",
+      "required": "Reviewed build and actual loaded classes, image/mount/config/model/static hashes, role/language/viewport matrix and owned fixture cleanup."
+    }
+  ],
+  "documentsRead": [
+    {
+      "path": "scripts/docs/manual/ADMIN-INTEGRATION-METRICS.md",
+      "bytes": 23025,
+      "sha256": "c4e0bc6eb97870cf95ee995d678aaed4701b459123555c8cb6352fe57aad60bd"
+    },
+    {
+      "path": "scripts/docs/ALL-TASKS-20261111.md",
+      "bytes": 44551,
+      "sha256": "30f4b5ee082fb1d05dc102fe44ce1ab157628eac9508ec96760043bc0b6a9849"
+    },
+    {
+      "path": "scripts/docs/AUTHORIZATION-A02-20261114.md",
+      "bytes": 13778,
+      "sha256": "3fdb447e0e1da44ce1f700696060b71f85dc561b58bbbcd939eeb65ec84b84d8"
+    },
+    {
+      "path": "scripts/docs/AUTHORIZATION-A03-EXECUTION-20261114.md",
+      "bytes": 6931,
+      "sha256": "92b20181bd54019a1b334902920d7818560d33bcdb0db1551c13fb389338b5e8"
+    },
+    {
+      "path": "scripts/docs/AUTHORIZATION-IMPLEMENTATION-20261122.md",
+      "bytes": 10674,
+      "sha256": "0cb73f7f908e66d213414304ea02a73163836cbe5167820041eba222eaf341c9"
+    },
+    {
+      "path": "scripts/docs/AUTHORIZATION-CLOSEOUT-20261123.md",
+      "bytes": 8852,
+      "sha256": "ed7589c2b5bf60539527477aec82142ab51886ced2fba4b2b1f482366d67abbb"
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r11.json",
+      "bytes": 2767,
+      "sha256": "68838c89dca32208d4db020103d9ecf3d66d99622ae945bc888172fc5a8eb014"
+    }
+  ],
+  "validation": {
+    "focused": {
+      "command": "node --test scripts/tests/a02-a03-current-gate-audit.test.mjs",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "includesExpectedDefectCharacterization": true
+    },
+    "manualReference": {
+      "command": "node --test scripts/tests/plm-manual-reference.test.mjs",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "knownDefect": {
+      "id": "A03-AFTERCOMMIT-OUTCOME",
+      "freshProductionSourcesCompiled": 3,
+      "committedRows": 1,
+      "futureRollback": 1,
+      "originalFailurePreserved": true,
+      "productionAcceptance": false,
+      "cleanup": "unique temporary directory removed; H2 shutdown; session cleared; source hashes unchanged"
+    }
+  }
+}
