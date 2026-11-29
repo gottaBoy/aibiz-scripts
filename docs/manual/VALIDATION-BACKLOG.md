@@ -270,3 +270,9 @@ R12 已将当前 A01 权限源码按实际 496 依赖封装成精确 provider �
 ServiceRuntime 已解析 80 个插件运行时，在缺少 `ISysOSSUtilRuntime` 的默认
 大数据初始化边界失败，未被改写为成功。见
 [R12](../ALL25-PROGRESS-20261130-R12.md)。
+
+R13 的 A01 候选 replay 在 whitespace-root UPDATE 的 model dispatch 处真实失败，
+provider 日志出现 fetchcursys 缺少开发系统标识及内部 CloudClient/日志服务错误；
+currentAccess 未证明。失败回执、完整清理和原 cold input 保留，正在诊断，未将
+部分请求或候选封包标成通过。见
+[R13](../ALL25-PROGRESS-20261130-R13.md)。

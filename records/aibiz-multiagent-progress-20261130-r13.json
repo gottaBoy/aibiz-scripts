@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-11-30",
+  "timezone": "Asia/Singapore",
+  "status": "a01-current-access-replay-failed-at-whitespace-update-diagnosis-open",
+  "remainingParents": 25,
+  "parentStatus": { "PARTIAL": 16, "ACTIVE": 3, "OPEN": 4, "BLOCKED": 2 },
+  "closedParents": [],
+  "progressDocument": "docs/ALL25-PROGRESS-20261130-R13.md",
+  "previousCheckpoint": "records/aibiz-multiagent-progress-20261130-r12.json",
+  "replay": {
+    "path": ".artifacts/owned-a01-host-replay-20261130-current-access-r1/report.private.json",
+    "reportSha256": "bbf53de6158c89c0e2d93d423253a165b473a08948ae9be6d483a2d3196b65ea",
+    "campaignSha256": "e1fe21afc6d8d3e4af1cee086d24d1c12edeffe0b73123ef458cb8cd5ef74623",
+    "status": "FAILED-NATIVE-CAMPAIGN",
+    "currentStage": "native-a01-full-representable-root-matrix",
+    "failedOperation": "nf_6189aef47735_a_e-whitespace-UPDATE",
+    "failedStage": "model-dispatch",
+    "currentAccess": false,
+    "runtimeOriginsVerified": false,
+    "originalCurrentAccess": false,
+    "memoryPeakBytes": 7253913600,
+    "swapBytes": 0,
+    "ownedUnitExited": true,
+    "privateTmpfsUnmounted": true,
+    "originalColdInputUnchanged": true,
+    "providerLogSignals": [
+      "fetchcursys-missing-development-system-id",
+      "CloudClient-login-500",
+      "ibizcloud-log-503"
+    ],
+    "diagnosisStatus": "assigned-to-a01-worker",
+    "replayRerunAuthorized": false
+  },
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "dependenciesDownloaded": false,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": 0,
+    "sharedCacheFlushes": 0,
+    "historicalReceiptsOverwritten": false,
+    "all25Accepted": false
+  }
+}

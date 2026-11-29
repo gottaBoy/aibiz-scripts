@@ -14,6 +14,9 @@ R12 继续推进 A01 当前权限 provider 封包和 PLM Cloud 实际 ServiceRun
 A01 候选尚未执行 HTTP；PLM 在缺失 OSS utility 处真实失败，仍保留全部父项状态。
 见[R12 进展](ALL25-PROGRESS-20261130-R12.md)。
 
+R13 的候选 A01 replay 已真实启动并在 whitespace UPDATE 处失败；currentAccess
+仍为 false，失败和清理证据保留，先诊断不叠加重放。
+
 M01 唯一括号差异已收敛为六份完整生成 SQL 逐字节相等，见
 [R10 进展](ALL25-PROGRESS-20261129-R10.md)。318 项本地定向测试不掩盖
 协调端新发现的两条私有输入依赖；普通测试的干净检出复跑正在修复。
