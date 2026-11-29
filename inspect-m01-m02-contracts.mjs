@@ -111,8 +111,12 @@ export function auditM01M02ModelContracts() {
         hasCenterContext,
         hasCurrentPersonPredicate,
       },
-      implication: 'The published query requires a selected center context and only checks that any member row exists for a solution; a 200 empty array is not proof of current-user membership isolation.',
-      safeCandidate: 'Keep the exact POST route and add a reviewed current-person predicate bound to the native session context, then test same-center member, same-center nonmember, cross-center and anonymous reads with persistence/no-side-effect checks. Do not add person headers in the client or treat a nonempty response as permission proof.',
+      implication: hasCurrentPersonPredicate
+        ? 'The maintained query now binds solution membership to the native current person and retains the selected-center condition. The current JVM query, expired/specific grants and real HTTP authorization remain unverified.'
+        : 'The published query requires a selected center context and only checks that any member row exists for a solution; a 200 empty array is not proof of current-user membership isolation.',
+      safeCandidate: hasCurrentPersonPredicate
+        ? 'Keep the exact POST route and verify the maintained current-person predicate with native member, nonmember, cross-center and anonymous sessions after a reviewed runtime reload. Expiry, access modes and specific-system grants remain separate gates. Do not add person headers in the client or treat a nonempty response as permission proof.'
+        : 'Keep the exact POST route and add a reviewed current-person predicate bound to the native session context, then test same-center member, same-center nonmember, cross-center and anonymous reads with persistence/no-side-effect checks. Do not add person headers in the client or treat a nonempty response as permission proof.',
       nativeRequest: {
         method: 'POST',
         path: '/api/ibizmodeling__central/psdevslns/fetchcurdcslnuser',
@@ -152,6 +156,7 @@ export function auditM01M02ModelContracts() {
     dockerOperations: 0,
     status: findings.every(finding =>
       finding.status === 'SOURCE-CONTRACT-IMPLEMENTED-RUNTIME-PENDING' ||
+      finding.status === 'PARTIAL-CURRENT-PERSON-PREDICATE' ||
       finding.status === 'CONFIRMED' ||
       finding.status === 'CONFIRMED-MISSING-CURRENT-PERSON-PREDICATE')
       ? 'SOURCE-CONTRACT-PARTIAL-RUNTIME-PENDING' : 'PARTIAL-CONTRACT-AUDIT',

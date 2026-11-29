@@ -14,9 +14,9 @@ test('M01/M02 audit binds the published model files and identifies both contract
   assert.equal(center.evidence.serviceFetchDefault.length, 1);
   assert.equal(center.nativeRequest.path, '/api/ibizmodeling__modeldesign/psdevcenters/fetchdefault');
   const member = report.findings.find(finding => finding.id === 'M01-CURDCSLNUSER-MEMBER-ISOLATION');
-  assert.equal(member.status, 'CONFIRMED-MISSING-CURRENT-PERSON-PREDICATE');
+  assert.equal(member.status, 'PARTIAL-CURRENT-PERSON-PREDICATE');
   assert.equal(member.evidence.hasCenterContext, true);
-  assert.equal(member.evidence.hasCurrentPersonPredicate, false);
+  assert.equal(member.evidence.hasCurrentPersonPredicate, true);
   assert.equal(member.nativeRequest.path, '/api/ibizmodeling__central/psdevslns/fetchcurdcslnuser');
 });
 
