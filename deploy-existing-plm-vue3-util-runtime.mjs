@@ -1,177 +1,198 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const workspace = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const artifacts = path.join(workspace, '.artifacts');
-const hostFile = path.join(workspace, 'plm-web/dist/extras/js/@ibiz-template/vue3-util/index.system.min.js');
-const relative = 'extras/js/@ibiz-template/vue3-util/index.system.min.js';
-const target = `/dist/${relative}`;
-const defaultContainer = process.env.PLMWEB_CONTAINER || 'plmweb';
-const defaultBaseUrl = process.env.PLM_E2E_BASE_URL || 'http://127.0.0.1:30250/ibizplm-plmweb/';
-const digest = value => createHash('sha256').update(value).digest('hex');
-const json = value => `${JSON.stringify(value, null, 2)}\n`;
+export const runtimeContainerId = '70327c269425370bed8648bcaa90feadf441ff7a6c5f75b975889cf4c5416612';
+const imageId = 'sha256:027de06a1f8d8d5e44e17b849d44d39a421c6fe0787433b5e229ba00655ca99c';
+export const runtimeAssetPaths = Object.freeze({
+  vue3Util: 'extras/js/@ibiz-template/vue3-util/index.system.min.js',
+  runtime: 'extras/js/@ibiz-template/runtime/index.system.min.js',
+  lifecycle: 'extras/js/@ibiz-template/runtime/lifecycle-529c247dced450f2/index.system.min.js',
+});
+const targets = Object.values(runtimeAssetPaths).map(relative => `/dist/${relative}`);
+const baseUrl = 'http://127.0.0.1:30250/ibizplm-plmweb/';
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const json = value => Buffer.from(`${JSON.stringify(value, null, 2)}\n`);
+const statFormat = '%d:%i:%u:%g:%a:%s';
+const contract = 'aibiz-existing-plm-vue3-util-readonly-v2';
 
-function docker(args, input) {
-  return execFileSync('docker', args, { input, encoding: input ? undefined : 'utf8',
-    maxBuffer: 64 * 1024 * 1024 });
+export function refuseRuntimeMutation(command) {
+  const error = new Error(`Runtime mutation command "${command ?? '(default)'}" is retired; use the reviewed deployment executor with a new sealed candidate.`);
+  error.code = 'ERR_RUNTIME_MUTATION_RETIRED';
+  throw error;
 }
 
-function inspect(container) {
-  const raw = docker(['inspect', container]);
-  const row = JSON.parse(raw)[0];
-  return {
-    name: container,
-    id: row.Id,
-    image: row.Image,
-    status: row.State.Status,
-    startedAt: row.State.StartedAt,
-    restartCount: row.RestartCount,
-  };
+export function runtimeAssetMode(value) {
+  assert.equal(typeof value, 'string');
+  assert.match(value, /^[0-7]{3,4}$/, 'File mode must be an octal string');
+  const bits = Number.parseInt(value, 8);
+  assert.ok(bits <= 0o7777);
+  return { bits, mode: bits.toString(8).padStart(3, '0') };
 }
 
-function remoteFile(container) {
-  const output = docker(['exec', container, 'sh', '-c',
-    `set -eu
-     stat -c '%d:%i:%u:%g:%a:%s' '${target}'
-     sha256sum '${target}' | awk '{print $1}'`]).trim().split(/\r?\n/);
-  assert.equal(output.length, 2);
-  const [deviceInode, sha256] = output;
-  const [device, inode, uid, gid, mode, bytes] = deviceInode.split(':').map(Number);
-  return { device, inode, uid, gid, mode, bytes, sha256 };
+export function parseRuntimeAssetMetadata(raw, bytes) {
+  assert.ok(Buffer.isBuffer(bytes));
+  const fields = raw.toString('utf8').trim().split(':');
+  assert.equal(fields.length, 6);
+  for (const index of [0, 1, 2, 3, 5]) assert.match(fields[index], /^\d+$/);
+  assert.equal(Number(fields[5]), bytes.length);
+  return { device: fields[0], inode: fields[1], uid: fields[2], gid: fields[3],
+    mode: runtimeAssetMode(fields[4]).mode, bytes: bytes.length, sha256: digest(bytes) };
 }
 
-function writePrivate(filename, value) {
-  fs.mkdirSync(path.dirname(filename), { recursive: true, mode: 0o700 });
-  fs.writeFileSync(filename, value, { flag: 'wx', mode: 0o600 });
+export function validateReadOnlyRuntimeDockerArgs(args) {
+  assert.ok(Array.isArray(args));
+  if (args.length === 2 && args[0] === 'inspect' && args[1] === runtimeContainerId) return;
+  assert.equal(args[0], 'exec');
+  assert.equal(args[1], runtimeContainerId);
+  assert.ok(
+    (args.length === 4 && args[2] === 'cat' && targets.includes(args[3])) ||
+    (args.length === 6 && args[2] === 'stat' && args[3] === '-c' &&
+      args[4] === statFormat && targets.includes(args[5])),
+    'Only exact runtime inspect, stat and cat commands are allowed',
+  );
 }
 
-function assertOutputDirectory(directory, prefix) {
+export function readOnlyRuntimeDocker(args, execute = execFileSync) {
+  validateReadOnlyRuntimeDockerArgs(args);
+  return Buffer.from(execute('docker', args, { timeout: 15_000, maxBuffer: 64 * 1024 * 1024 }));
+}
+
+function runtimeWitness(value) {
+  assert.equal(value.Id, runtimeContainerId);
+  assert.equal(value.Image, imageId);
+  assert.equal(value.Name, '/plmweb');
+  assert.equal(value.State.Status, 'running');
+  const mounts = [...value.Mounts].sort((a, b) => a.Destination.localeCompare(b.Destination));
+  for (const [source, destination] of [
+    ['plm-web/dist', '/opt/aibiz/local-dist'],
+    ['plm-web/public/plugins', '/opt/aibiz/local-plugins'],
+    ['plm/model', '/app/model'],
+  ]) {
+    const rows = mounts.filter(row => row.Destination === destination);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].Type, 'bind');
+    assert.equal(rows[0].Source, path.join(workspace, source));
+    assert.equal(rows[0].RW, false);
+  }
+  return { id: value.Id, image: value.Image, startedAt: value.State.StartedAt,
+    restartCount: value.RestartCount, configurationSha256: digest(json(value.Config)),
+    mountsSha256: digest(json(mounts)) };
+}
+
+export async function inspectExistingRuntimeAsset(relative, {
+  dockerRead = readOnlyRuntimeDocker,
+  httpGet = async url => {
+    const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(15_000) });
+    return { status: response.status, bytes: Buffer.from(await response.arrayBuffer()) };
+  },
+} = {}) {
+  assert.ok(Object.values(runtimeAssetPaths).includes(relative));
+  const target = `/dist/${relative}`;
+  const inspect = () => runtimeWitness(JSON.parse(dockerRead(['inspect', runtimeContainerId]))[0]);
+  const before = inspect();
+  const metadata = dockerRead(['exec', runtimeContainerId, 'stat', '-c', statFormat, target]);
+  const bytes = dockerRead(['exec', runtimeContainerId, 'cat', target]);
+  assert.deepEqual(dockerRead(['exec', runtimeContainerId, 'stat', '-c', statFormat, target]), metadata,
+    'Runtime asset changed while being read');
+  const current = parseRuntimeAssetMetadata(metadata, bytes);
+  const response = await httpGet(new URL(relative, baseUrl).href);
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.bytes, bytes, 'HTTP and container runtime bytes differ');
+  assert.deepEqual(dockerRead(['exec', runtimeContainerId, 'stat', '-c', statFormat, target]), metadata,
+    'Runtime asset metadata changed during HTTP readback');
+  assert.deepEqual(inspect(), before, 'Container identity or lifetime changed during observation');
+  return { contract, status: 'OBSERVED-READONLY-NOT-FUNCTIONALLY-ACCEPTED',
+    runtime: before, target: { relative, path: target, current },
+    http: { status: response.status, bytes: bytes.length, sha256: digest(bytes) },
+    sharedOutputChanged: false, functionalAcceptance: false, sourceEquivalenceClaimed: false,
+    restartRequests: 0, imagePullRequests: 0, containerCreateRequests: 0 };
+}
+
+function regularRead(filename, privateFile = false) {
+  assert.equal(fs.realpathSync(filename), filename);
+  const before = fs.lstatSync(filename);
+  assert.ok(before.isFile() && before.nlink === 1);
+  if (privateFile) assert.ok(before.uid === process.geteuid() && (before.mode & 0o077) === 0);
+  const bytes = fs.readFileSync(filename);
+  const after = fs.lstatSync(filename);
+  for (const key of ['dev', 'ino', 'mtimeMs', 'ctimeMs', 'size']) assert.equal(after[key], before[key]);
+  return bytes;
+}
+
+function sourceSeal() {
+  return [
+    'scripts/deploy-existing-plm-vue3-util-runtime.mjs',
+    'ibiz-app-hub/packages/vue3-util/src/panel-component/single-data-container/single-data-container.controller.ts',
+    'ibiz-app-hub/packages/vue3-util/src/panel-component/multi-data-container/multi-data-container.controller.ts',
+    'ibiz-app-hub/packages/vue3-util/src/panel-component/multi-data-container-raw/multi-data-container-raw.controller.ts',
+  ].map(relative => ({ path: relative, sha256: digest(regularRead(path.join(workspace, relative))) }));
+}
+
+function candidateDirectory(directory, mustBeNew = false) {
+  assert.equal(typeof directory, 'string');
   const resolved = path.resolve(directory);
   assert.equal(path.dirname(resolved), artifacts);
-  assert.match(path.basename(resolved), new RegExp(`^${prefix}-[a-z0-9-]+$`));
-  assert.equal(fs.existsSync(resolved), false);
+  assert.match(path.basename(resolved), /^vue3-util-runtime-prepare-[a-z0-9-]+$/);
+  for (let current = artifacts; ; current = path.dirname(current)) {
+    const stat = fs.lstatSync(current);
+    assert.ok(stat.isDirectory() && !stat.isSymbolicLink());
+    if (current === path.dirname(current)) break;
+  }
+  if (mustBeNew) assert.equal(fs.existsSync(resolved), false);
+  else assert.equal(fs.realpathSync(resolved), resolved);
   return resolved;
 }
 
-function prepare(directory, container = defaultContainer) {
-  const output = assertOutputDirectory(directory, 'vue3-util-runtime-prepare');
-  const runtime = inspect(container);
-  assert.equal(runtime.status, 'running');
-  const original = remoteFile(container);
-  const payload = fs.readFileSync(hostFile);
-  const candidate = { bytes: payload.length, sha256: digest(payload) };
-  assert.notEqual(candidate.sha256, original.sha256, 'The candidate must change the current runtime');
-  fs.mkdirSync(path.join(output, 'payload', path.dirname(relative)), { recursive: true, mode: 0o700 });
-  fs.mkdirSync(path.join(output, 'rollback', path.dirname(relative)), { recursive: true, mode: 0o700 });
-  writePrivate(path.join(output, 'payload', relative), payload);
-  writePrivate(path.join(output, 'rollback', relative), docker(['exec', container, 'cat', target]));
-  writePrivate(path.join(output, 'plan.private.json'), Buffer.from(json({
-    contract: 'aibiz-existing-plm-vue3-util-runtime-v1',
-    status: 'PREPARED-NOT-PUBLISHED',
-    container: { name: container, ...runtime },
-    target: { relative, path: target, original, candidate },
-    hostSource: { path: 'plm-web/dist/extras/js/@ibiz-template/vue3-util/index.system.min.js',
-      sha256: candidate.sha256, bytes: candidate.bytes },
-    restartRequests: 0, imagePullRequests: 0, containerCreateRequests: 0,
-  })));
-  return output;
+async function prepare(directory, dependencies) {
+  const output = candidateDirectory(directory, true);
+  const sources = sourceSeal();
+  const candidate = regularRead(path.join(workspace, 'plm-web/dist', runtimeAssetPaths.vue3Util));
+  const observation = await inspectExistingRuntimeAsset(runtimeAssetPaths.vue3Util, dependencies);
+  assert.deepEqual(sourceSeal(), sources);
+  fs.mkdirSync(output, { mode: 0o700 });
+  fs.writeFileSync(path.join(output, 'candidate.private.js'), candidate, { flag: 'wx', mode: 0o600 });
+  const plan = { contract, status: 'PREPARED-READONLY-NOT-DEPLOYABLE', sources, observation,
+    candidate: { path: 'candidate.private.js', bytes: candidate.length, sha256: digest(candidate) },
+    sharedOutputChanged: false, executableMutationToolProvided: false,
+    inputClosureClaimed: false, functionalAcceptance: false };
+  const bytes = json(plan);
+  fs.writeFileSync(path.join(output, 'plan.private.json'), bytes, { flag: 'wx', mode: 0o600 });
+  return { status: plan.status, directory: output, planSha256: digest(bytes), sharedOutputChanged: false };
 }
 
-async function served(baseUrl, expected) {
-  const response = await fetch(new URL(relative, baseUrl));
-  const body = Buffer.from(await response.arrayBuffer());
-  assert.equal(response.status, 200);
-  assert.equal(digest(body), expected.sha256);
-  assert.equal(body.length, expected.bytes);
-  return { status: response.status, sha256: digest(body), bytes: body.length };
+async function observe(directory, expectedSha256, dependencies) {
+  const output = candidateDirectory(directory);
+  assert.match(expectedSha256 ?? '', /^[a-f0-9]{64}$/);
+  const bytes = regularRead(path.join(output, 'plan.private.json'), true);
+  assert.equal(digest(bytes), expectedSha256);
+  const plan = JSON.parse(bytes);
+  assert.equal(plan.contract, contract, 'Historical mutation plans cannot authorize this observer');
+  assert.equal(plan.status, 'PREPARED-READONLY-NOT-DEPLOYABLE');
+  assert.deepEqual(sourceSeal(), plan.sources);
+  const candidate = regularRead(path.join(output, 'candidate.private.js'), true);
+  assert.equal(candidate.length, plan.candidate.bytes);
+  assert.equal(digest(candidate), plan.candidate.sha256);
+  const result = await inspectExistingRuntimeAsset(runtimeAssetPaths.vue3Util, dependencies);
+  assert.deepEqual(result.runtime, plan.observation.runtime);
+  return { ...result, planSha256: expectedSha256,
+    matchesPreparedCandidate: result.target.current.sha256 === plan.candidate.sha256 };
 }
 
-function loadPlan(directory) {
-  const resolved = path.resolve(directory);
-  assert.equal(path.dirname(resolved), artifacts);
-  const plan = JSON.parse(fs.readFileSync(path.join(resolved, 'plan.private.json')));
-  assert.equal(plan.contract, 'aibiz-existing-plm-vue3-util-runtime-v1');
-  assert.equal(plan.status, 'PREPARED-NOT-PUBLISHED');
-  return { resolved, plan };
+export async function main(argv = process.argv.slice(2), dependencies) {
+  const [command, directory, expectedSha256] = argv;
+  if (command === 'prepare' && argv.length === 2) return prepare(directory, dependencies);
+  if (command === 'observe' && argv.length === 3) return observe(directory, expectedSha256, dependencies);
+  return refuseRuntimeMutation(command);
 }
 
-async function mutate(command, directory, container = defaultContainer, baseUrl = defaultBaseUrl) {
-  const { resolved, plan } = loadPlan(directory);
-  assert.equal(plan.container.name, container);
-  const runtime = inspect(container);
-  assert.deepEqual(runtime, plan.container, 'Container identity or lifetime drifted');
-  const before = remoteFile(container);
-  assert.deepEqual(before, plan.target.original, 'Current target drifted before publication');
-  const payload = fs.readFileSync(path.join(resolved, 'payload', relative));
-  assert.equal(digest(payload), plan.target.candidate.sha256);
-  const original = fs.readFileSync(path.join(resolved, 'rollback', relative));
-  assert.equal(digest(original), plan.target.original.sha256);
-  const pending = `/tmp/aibiz-${randomUUID()}.pending`;
-  const install = `set -eu
-    trap 'rm -f "${pending}" "${target}.aibiz-pending"' EXIT
-    cat > "${pending}"
-    install -o ${plan.target.original.uid} -g ${plan.target.original.gid} -m ${plan.target.original.mode.toString(8)} "${pending}" "${target}.aibiz-pending"
-    mv -f "${target}.aibiz-pending" "${target}"`;
-  const bytes = command === 'apply' ? payload : original;
-  docker(['exec', '-i', container, 'sh', '-c', install], bytes);
-  const after = remoteFile(container);
-  const expected = command === 'apply' ? plan.target.candidate : plan.target.original;
-  assert.equal(after.sha256, expected.sha256);
-  const http = await served(baseUrl, expected);
-  const report = {
-    contract: 'aibiz-existing-plm-vue3-util-runtime-v1',
-    status: command === 'apply' ? 'APPLIED-NO-RESTART' : 'ROLLED-BACK-NO-RESTART',
-    container: { name: container, ...inspect(container) },
-    target: { path: target, before, after, expected, http },
-    restartRequests: 0, imagePullRequests: 0, containerCreateRequests: 0,
-  };
-  writePrivate(path.join(artifacts,
-    `vue3-util-runtime-${command}-${randomUUID().replaceAll('-', '')}`), Buffer.from(json(report)));
-  return report;
-}
-
-async function observe(directory, container = defaultContainer, baseUrl = defaultBaseUrl) {
-  const { resolved, plan } = loadPlan(directory);
-  assert.equal(plan.container.name, container);
-  const runtime = inspect(container);
-  assert.deepEqual(runtime, plan.container, 'Container identity or lifetime drifted');
-  const current = remoteFile(container);
-  assert.deepEqual(current, {
-    ...plan.target.candidate,
-    device: current.device,
-    inode: current.inode,
-    uid: plan.target.original.uid,
-    gid: plan.target.original.gid,
-    mode: plan.target.original.mode,
-  }, 'The candidate is not the current target');
-  const http = await served(baseUrl, plan.target.candidate);
-  const report = {
-    contract: 'aibiz-existing-plm-vue3-util-runtime-v1',
-    status: 'OBSERVED-CANDIDATE-SERVED-NO-RESTART',
-    container: { name: container, ...runtime },
-    target: { path: target, current, http, original: plan.target.original,
-      candidate: plan.target.candidate },
-    restartRequests: 0, imagePullRequests: 0, containerCreateRequests: 0,
-  };
-  const reportPath = path.join(resolved, 'observed.private.json');
-  writePrivate(reportPath, Buffer.from(json(report)));
-  return report;
-}
-
-const [command, directory, container = defaultContainer, baseUrl = defaultBaseUrl] = process.argv.slice(2);
-if (command === 'prepare') {
-  console.log(JSON.stringify({ status: 'PREPARED-NOT-PUBLISHED',
-    directory: prepare(directory, container) }));
-} else if (command === 'observe') {
-  observe(directory, container, baseUrl).then(report => console.log(JSON.stringify(report)));
-} else if (command === 'apply' || command === 'rollback') {
-  mutate(command, directory, container, baseUrl).then(report => console.log(JSON.stringify(report)));
-} else {
-  console.error('Usage: deploy-existing-plm-vue3-util-runtime.mjs prepare|observe|apply|rollback <candidate-dir> [container] [base-url]');
-  process.exitCode = 2;
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().then(report => console.log(JSON.stringify(report)))
+    .catch(error => { console.error(error.message); process.exitCode = 1; });
 }
