@@ -198,7 +198,9 @@ function fixture({ deniedStatus = 403, crossStatus = 403, anonymousStatus = 401,
     time += authenticateMs;
     if (spec.path.endsWith('/login')) {
       const user = manifest.users.find(user => user.loginname === spec.data.loginname);
-      assert.equal(spec.data.password, credentials.users[user.loginname]);
+      assert.deepEqual(spec.data, { loginname: user.loginname,
+        password: credentials.users[user.loginname], dc: user.centerId },
+      'Initial, renewal and parentless logins must all retain the actual actor center');
       const token = jwt(time, ++serial); tokens.set(token, user);
       verified.set(token, { self: false, appdata: false });
       return response(200, { token, user: identity(user) });

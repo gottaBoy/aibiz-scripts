@@ -24,7 +24,7 @@ export const r05InputHashes = Object.freeze({
   action: 'bdf2807e6b2f670b96400fd2b6c77b3d1d50935ca14f3635dfe1199e86263c11',
   entity: 'ce71f4d6a034ca54a0e2b20dbaf3bc03431c963e0d7c0aa8d1fd487ae5525023',
   app: 'b73fe05b07dd3a27f6f236b0c862e697b850ddc1fcc7ab14448d628839520eaf',
-  api: '9d149f310a527954d003dc7eff669a9cb34cf85e9d6c6b7b7c67233f99684428',
+  api: 'fa82a0a59c315930448d998f14096cca5c9bb08d0047b5afd69919d2506328ba',
 });
 export const r05Counters = Object.freeze([
   'sysappcnt', 'sysdecnt', 'serviceapicnt', 'pfplugincnt', 'sfplugincnt',

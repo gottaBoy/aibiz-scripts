@@ -24,6 +24,13 @@ export const A01_SOURCE_PATHS = Object.freeze({
   currentAccess: 'libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/security/SystemAccessManagerBase.java',
 });
 
+export function ownedA01LoginBody(user, password) {
+  assert.ok(user && typeof user.loginname === 'string' && user.loginname);
+  assert.ok(typeof user.centerId === 'string' && user.centerId);
+  assert.ok(typeof password === 'string' && password);
+  return { loginname: user.loginname, password, dc: user.centerId };
+}
+
 export function verifyA01NativeSources(sources) {
   for (const key of Object.keys(A01_SOURCE_PATHS)) assert.equal(typeof sources[key], 'string');
   assert.ok(sources.handler.includes('pfetch(@PathVariable(name = "pkey") String pkey'));
@@ -336,14 +343,14 @@ export async function runOwnedA01Checks({
     let applicationContext = verifiedApplicationContext;
     if (!applicationContext) {
       const uaa = await observe('uaa-login', { peer: 'uaa', method: 'POST', path: '/auths/login',
-        data: { loginname: user.loginname, password: context.credentials.users[user.loginname], dc: user.centerId } },
+        data: ownedA01LoginBody(user, context.credentials.users[user.loginname]) },
       response => { tokenOf(response); verifyUAAIdentity(response.data.user, user); });
       applicationContext = modelingContextFromIdentity(uaa.data.user, user);
       await observe('uaa-self', { peer: 'uaa', method: 'GET', path: '/auths/user-info/self', token: tokenOf(uaa) },
         response => verifyUAAIdentity(response.data, user));
     }
     const backend = await observe('backend-login', { peer: 'backend', method: 'POST', path: '/v7/login',
-      data: { loginname: user.loginname, password: context.credentials.users[user.loginname] } }, tokenOf);
+      data: ownedA01LoginBody(user, context.credentials.users[user.loginname]) }, tokenOf);
     const token = tokenOf(backend);
     verifyTokenReadiness(token, `${user.loginname}-${phase}-issued-token`);
     await observe('backend-self', { peer: 'backend', method: 'GET', path: '/uaa/oauth/userinfo', token },

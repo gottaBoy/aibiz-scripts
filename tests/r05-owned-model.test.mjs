@@ -82,6 +82,22 @@ test('rewrites all six return declarations and two exact five-field DTOs without
   assert.deepEqual(result, originals);
 });
 
+test('the current center FetchDefault publication survives the unrelated observation overlay', () => {
+  const result = compileR05OwnedModel(originals);
+  const service = api => api.getPSDEServiceAPIs.find(item => item.codeName === 'PSDevCenter');
+  const center = service(originals.api);
+  assert.deepEqual(service(result.api), center);
+  const methods = center.getPSDEServiceAPIMethods.filter(item => item.codeName === 'FetchDefault');
+  assert.equal(methods.length, 1);
+  const method = methods[0];
+  assert.deepEqual([method.methodType, method.requestMethod, method.dataAccessAction],
+    ['FETCH', 'POST', 'READ']);
+  assert.deepEqual(method.getPSDEDataSet, { modelref: true, id: 'Default' });
+  assert.equal(method.getPSDEServiceAPIMethodInput.getPSDEMethodDTO.id, 'PSDevCenterFilterDTO');
+  assert.equal(method.getPSDEServiceAPIMethodReturn.type, 'PAGE');
+  assert.equal(method.getPSDEServiceAPIMethodReturn.getPSDEMethodDTO.id, 'PSDevCenterDTO');
+});
+
 test('rejects duplicate, missing and inconsistent overview declarations', () => {
   const variants = [
     value => value.entity.getAllPSDEActions.push(value.entity.getAllPSDEActions.find(overview)),
@@ -168,6 +184,16 @@ test('requires explicit new output under the private R05 root and never overwrit
 test('input hash drift fails before creating any candidate output', t => {
   const options = fixture(t);
   writeFileSync(join(options.workspace, r05ModelRoot, r05Files.action), '{}\n');
+  assert.throws(() => prepareR05OwnedModel(options), /Reviewed R05 input drift/);
+  assert.equal(existsSync(options.output), false);
+});
+
+test('an extra center method permission change cannot pass the refreshed exact input lock', t => {
+  const options = fixture(t);
+  const api = structuredClone(originals.api);
+  api.getPSDEServiceAPIs.find(item => item.codeName === 'PSDevCenter')
+    .getPSDEServiceAPIMethods.find(item => item.codeName === 'FetchDefault').dataAccessAction = 'UPDATE';
+  writeFileSync(join(options.workspace, r05ModelRoot, r05Files.api), JSON.stringify(api));
   assert.throws(() => prepareR05OwnedModel(options), /Reviewed R05 input drift/);
   assert.equal(existsSync(options.output), false);
 });

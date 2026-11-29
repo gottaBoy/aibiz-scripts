@@ -5,6 +5,10 @@
 [当前执行表](REMAINING-25-CURRENT-20261126.md)。仍为 25 项：
 PARTIAL 16、ACTIVE 3、OPEN 4、BLOCKED 2；本轮没有关闭父项。
 
+人员缓存 r11 封包与全部类路径/归档复核、A01 全矩阵登录中心绑定和
+R05 当前 ModelAPI 输入修复见[R7 进展](ALL25-PROGRESS-20261129-R7.md)。
+源/包回归通过没有改写真实 HTTP 或共享目录失败。
+
 最新源码构建、登录前双语四格、人员缓存真实类执行及 MCP 原生管线见
 [R6 进展](ALL25-PROGRESS-20261129-R6.md)。保留 postcommit 异常掩盖、
 sysUpdate autocommit 和管理员候选审查缺口，继续精确封包与自有 HTTP；

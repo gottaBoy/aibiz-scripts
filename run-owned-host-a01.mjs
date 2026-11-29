@@ -23,7 +23,8 @@ import {
 import { readTree } from './native-candidate-files.mjs';
 import {
   a01InvalidRootRequest, A01_PARENTLESS_SOURCE_PATH, A01_SOURCE_PATHS, createA01RootPlan,
-  requestOwnedA01, verifyA01BackendToken, verifyA01Denial, verifyA01NativeSources, verifyA01PhysicalBaseline,
+  ownedA01LoginBody, requestOwnedA01, verifyA01BackendToken, verifyA01Denial, verifyA01NativeSources,
+  verifyA01PhysicalBaseline,
 } from './owned-a01-root-http.mjs';
 import { verifyA01ParentlessMethods } from './run-owned-a01-root-http.mjs';
 import { readNativeFiveDatasetContract } from './native-five-dataset-contract.mjs';
@@ -45,12 +46,7 @@ const originalPorts = {
   allinone: 30000, provider: 32002, gateway: 30086,
 };
 
-export function ownedA01LoginBody(user, password) {
-  assert.ok(user && typeof user.loginname === 'string' && user.loginname);
-  assert.ok(typeof user.centerId === 'string' && user.centerId);
-  assert.ok(typeof password === 'string' && password);
-  return { loginname: user.loginname, password, dc: user.centerId };
-}
+export { ownedA01LoginBody } from './owned-a01-root-http.mjs';
 
 export function validateOwnedHostA01Plan(plan, workspace = workspaceDefault) {
   assert.equal(plan?.contract, 'owned-host-a01-plan-v1');

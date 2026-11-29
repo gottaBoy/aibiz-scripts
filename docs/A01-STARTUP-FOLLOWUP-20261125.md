@@ -1,5 +1,13 @@
 # A01 启动跟进
 
+2026-11-29 接续：单场景宿主的 `dc` 修复原先没有覆盖完整多角色 runner。
+现统一使用共享 `ownedA01LoginBody`，首次、续发和 parentless 登录都绑定
+actor 的实际 center；完整测试替身核对请求体。邻接回归另暴露 R05 的
+ModelAPI 旧锁；核实维护提交 `87e63432` 仅增加 PSDevCenter.FetchDefault
+后更新确切锁，保留额外变更拒绝。六组定向回归 83/83 通过。
+尚未重跑八服务宿主或真实根矩阵，以下历史失败和 12 absent/36 typed
+剩余数量不变。详见[R7 进展](ALL25-PROGRESS-20261129-R7.md)。
+
 检查点：2026-11-26，Asia/Singapore；沿用原文件名。
 状态：自有宿主八服务、schema 初始化、Nacos alias 和六个 actor 的 UAA
 登录/self 已真实通过；业务 gateway 登录仍在前置阶段返回 403，A01 不关单。
