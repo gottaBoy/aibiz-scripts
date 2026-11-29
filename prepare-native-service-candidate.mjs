@@ -38,15 +38,15 @@ const permissionAcceptance = {
   rowIsolationVerified: false,
   readActionProvesRowIsolation: false,
 };
-const semantics = "Candidate only: Central's two grid fetch references use the existing published CurDCSLNUser query without changing the backend or its READ action. Current-user visibility and permissions are not accepted: the existing member SQL checks EXISTS of any scheme member, not SRFPERSONID. READ is not proof of row isolation.";
+const semantics = "Candidate only: Central's two grid fetch references use the current published CurDCSLNUser query. Current structured and native member predicates both bind trusted SESSIONCONTEXT SRFPERSONID; no SQL rewrite is needed. Preserve PSDevCenter FetchDefault POST/READ, center scope and both admin branches. Runtime current-user visibility and permissions remain unaccepted. READ is not proof of row isolation.";
 const acceptance = 'candidate-only; real browser navigation and published query response required; current-user visibility, row isolation and permissions are not accepted; READ action is not row-isolation proof; does not approve plugin sources or editor/save/readback';
 const sourceModelRoot = 'vendor-upstream/ibizmodeling-standard/modelapi-core/src/main/resources/model/net/ibizsys/modeling';
-const sourceCommit = '96e9e54e5a20c0eea7f9ada21bdd1a38177caf9f';
-const pinnedFiles = {
+const sourceCommit = 'e6a61c450939fa4afb369fbd368d7200718934d2';
+const pinnedModelFiles = {
   view: { path: viewPath, sha256: 'b4c04b664cbcd1508edcaa684fd510de7b2a885139367d6fe02b834b77c1e5ce' },
   entity: { path: entityPath, sha256: '7a447b9b968aad98c62e358418d5eaa17a7b37d0007222cb89762e6a53f21f4b' },
-  service: { path: 'PSSYSSERVICEAPIS/ModelAPI.json', sha256: '9d149f310a527954d003dc7eff669a9cb34cf85e9d6c6b7b7c67233f99684428' },
-  backendEntity: { path: backendEntityPath, sha256: 'e3be8184e95dc32b011d733416e89b04f746ffc556911ecc50695849839100e9' },
+  service: { path: 'PSSYSSERVICEAPIS/ModelAPI.json', sha256: 'fa82a0a59c315930448d998f14096cca5c9bb08d0047b5afd69919d2506328ba' },
+  backendEntity: { path: backendEntityPath, sha256: 'cfdd1b068109b0c08c8c1e0a20ac6f82ab8cb18677932dc3c4b1849433b284e5' },
 };
 const sqlPath = query => `PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln/PSDEDATAQUERIES/${query}/PSDEDQCODES/MYSQL5.json`;
 const queryBaselines = [
@@ -59,13 +59,13 @@ const queryBaselines = [
     sqlObjectSha256: '7b0d2c9c1870ed43f9ad1c4a0b96d89d66f0465a7eca2ac1f77501a2d617598d',
     structuredSha256: '529d752e505452ea1ecbdb4a172a41dc6ce58bd8dc5c71033b816b3243e74c60' },
   { key: 'memberSQL', codeName: 'CurDCSLNUser', index: 3,
-    sha256: 'd3bd98b9670bab408a9f4f60e41b052574b9bc40a9a99b85bad7ed1935e81844',
-    sqlObjectSha256: '28572a59e94869a950fa35c7a98f7a3ef82d65ccf642bf0994d3a31512f7f2a6',
-    structuredSha256: '1bbb86e03e6a1e22df27dedf075f40b7c84b6681e45afb24b54afa877d60811c' },
+    sha256: 'c57101c8a8a0566a50eaa0bd580e65d827a1bf10aca49c34b2d6eb99bd26ecd3',
+    sqlObjectSha256: '51f6cb5f250e56868ce5178f08b8633d82507763b83d73d8a1a3075e7e41bd3a',
+    structuredSha256: '1bb866e73a692a3e737fd332b838f640d35d47d0fc72fb4ae77964b4188a204b' },
 ];
 const pinnedSQLFiles = Object.fromEntries(queryBaselines.map(query =>
   [query.key, { path: sqlPath(query.codeName), sha256: query.sha256 }]));
-const originalMemberSQL = 'EXISTS(SELECT * FROM `T_SRFPSDEVSLNUSER` t41 \n WHERE \n t1.`PSDEVSLNID` = t41.`PSDEVSLNID` )';
+const pinnedFiles = { ...pinnedModelFiles, ...pinnedSQLFiles };
 const boundMemberSQL = 'EXISTS(SELECT * FROM `T_SRFPSDEVSLNUSER` t41 \n WHERE \n t1.`PSDEVSLNID` = t41.`PSDEVSLNID`  AND  t41.`PSDEVUSEROBJID` = #{ctx.sessioncontext.srfpersonid} )';
 const memberCondition = {
   condOp: 'AND', condType: 'GROUP', name: 'Member session binding',
@@ -76,21 +76,36 @@ const memberCondition = {
     getPSVARTypeId: 'SESSIONCONTEXT',
   }],
 };
+const memberConditionLocation = '/getAllPSDEDataQueries/3/getPSDEDQMain/getChildPSDEDQJoins/0/getPSDEDQGroupCondition';
+const sourceRevisions = {
+  maintainedCommit: sourceCommit,
+  servicePublicationCommit: '87e634326a39a303b253b3ff05659046961e7a9e',
+  memberSQLCommit: sourceCommit,
+  localChanges: [{
+    path: backendEntityPath,
+    baseSha256: 'e3be8184e95dc32b011d733416e89b04f746ffc556911ecc50695849839100e9',
+    sha256: pinnedFiles.backendEntity.sha256,
+    changes: [{ location: memberConditionLocation, op: 'add', fromExists: false, to: memberCondition }],
+  }],
+};
+const historicalNegativeControl = {
+  sourceCommit: '96e9e54e5a20c0eea7f9ada21bdd1a38177caf9f',
+  files: {
+    service: { path: pinnedFiles.service.path, sha256: '9d149f310a527954d003dc7eff669a9cb34cf85e9d6c6b7b7c67233f99684428' },
+    backendEntity: { path: backendEntityPath, sha256: sourceRevisions.localChanges[0].baseSha256 },
+    memberSQL: { path: sqlPath('CurDCSLNUser'), sha256: 'd3bd98b9670bab408a9f4f60e41b052574b9bc40a9a99b85bad7ed1935e81844' },
+  },
+  use: 'Explicit historical negative control only; never an accepted current generation input.',
+};
 const memberBindingContract = {
   contract: 'native-central-member-session-binding-candidate',
   files: pinnedSQLFiles,
-  changes: [
-    {
-      path: backendEntityPath,
-      location: '/getAllPSDEDataQueries/3/getPSDEDQMain/getChildPSDEDQJoins/0/getPSDEDQGroupCondition',
-      op: 'add', fromExists: false, to: memberCondition,
-    },
-    {
-      path: sqlPath('CurDCSLNUser'), location: '/getPSDEDataQueryCodeConds/0/customCond',
-      op: 'replace', from: originalMemberSQL, to: boundMemberSQL,
-    },
-  ],
-  semantics: 'Candidate only: bind the ordinary-member EXISTS to trusted SESSIONCONTEXT SRFPERSONID and synchronize its structured join. Preserve center scope, both admin branches, READ and both grid fetch references. Identity binding is not complete permission parity: identity mapping, expiry, access mode, target scope and live multi-user results remain unverified. READ is not proof of row isolation.',
+  changes: [],
+  structuredCondition: { path: backendEntityPath, location: memberConditionLocation, value: memberCondition },
+  nativeCondition: {
+    path: sqlPath('CurDCSLNUser'), location: '/getPSDEDataQueryCodeConds/0/customCond', value: boundMemberSQL,
+  },
+  semantics: 'Candidate only: validate the current ordinary-member EXISTS and its structured join against trusted SESSIONCONTEXT SRFPERSONID, then copy the backend and all three SQL documents byte-for-byte. Preserve PSDevCenter FetchDefault POST/READ, center scope, both admin branches, READ and both grid fetch references. Identity binding is not complete permission parity: identity mapping, expiry, access mode, target scope and live multi-user results remain unverified. READ is not proof of row isolation.',
   acceptance: 'candidate-only; row isolation, permissions, production and native editor acceptance remain false',
   trustBoundary: 'Trusted artifact ancestors, owning UID, writable-group actors and same-UID/root processes; cooperative single writer. Symlink checks and pinned readbacks are not an atomic multi-file snapshot or protection against a malicious ancestor rename. Preserve failed candidates and retry in a fresh destination.',
 };
@@ -224,6 +239,18 @@ export function rewriteCentralSchemeFetch({ view, entity, service, backendEntity
   assert.equal(target.getPSAppDEMethodReturn?.type, 'PAGE');
 
   assert.equal(service.serviceCodeName, 'ModelAPI');
+  const centers = (service.getPSDEServiceAPIs ?? []).filter(api => api.name === 'PSDEVCENTER');
+  assert.equal(centers.length, 1, 'The maintained center publication must remain unique');
+  const centerDefaults = (centers[0].getPSDEServiceAPIMethods ?? [])
+    .filter(method => method.codeName === 'FetchDefault');
+  assert.equal(centerDefaults.length, 1, 'Preserve the current PSDevCenter FetchDefault publication');
+  assert.equal(centerDefaults[0].methodType, 'FETCH');
+  assert.equal(centerDefaults[0].requestMethod, 'POST');
+  assert.equal(centerDefaults[0].dataAccessAction, 'READ');
+  assert.equal(centerDefaults[0].getPSDEDataSet?.id, 'Default');
+  assert.equal(centerDefaults[0].getPSDEServiceAPIMethodInput?.getPSDEMethodDTO?.id, 'PSDevCenterFilterDTO');
+  assert.equal(centerDefaults[0].getPSDEServiceAPIMethodReturn?.getPSDEMethodDTO?.id, 'PSDevCenterDTO');
+  assert.equal(centerDefaults[0].getPSDEServiceAPIMethodReturn?.type, 'PAGE');
   const apis = (service.getPSDEServiceAPIs ?? []).filter(api => api.name === 'PSDEVSLN');
   assert.equal(apis.length, 1, 'Backend service entity must be unique');
   assert.equal(apis[0].codeName, 'PSDevSln');
@@ -252,8 +279,7 @@ export function rewriteCentralSchemeFetch({ view, entity, service, backendEntity
   return candidate;
 }
 
-export function rewriteCentralMemberSessionBinding(documents) {
-  const view = rewriteCentralSchemeFetch(documents);
+export function validateCentralMemberSourceCoherence(documents) {
   const queries = documents.backendEntity.getAllPSDEDataQueries;
   for (const baseline of queryBaselines) {
     assert.equal(queries.filter(query => query.codeName === baseline.codeName).length, 1,
@@ -264,33 +290,52 @@ export function rewriteCentralMemberSessionBinding(documents) {
       [{ modelref: true, path: sqlPath(baseline.codeName) }],
       'The actual SQL reference must match its pinned source');
     assert.equal(hash(JSON.stringify(query)), baseline.structuredSha256,
-      `Original structured query changed: ${baseline.codeName}`);
+      `Reviewed current structured query changed: ${baseline.codeName}`);
     const sql = documents[baseline.key];
     assert.equal(sql?.id, sqlPath(baseline.codeName), 'SQL identity must match its actual reference');
     assert.equal(sql.dBType, 'MYSQL5', 'Only the audited MYSQL5 query is supported');
     assert.equal(hash(JSON.stringify(sql)), baseline.sqlObjectSha256,
-      `Original SQL document changed: ${baseline.codeName}`);
+      `Reviewed current SQL document changed: ${baseline.codeName}`);
   }
   const join = queries[3].getPSDEDQMain.getChildPSDEDQJoins[0];
-  assert.equal(Object.hasOwn(join, 'getPSDEDQGroupCondition'), false,
-    'Original member join must have no group condition');
-  assert.equal(documents.memberSQL.getPSDEDataQueryCodeConds[0].customCond, originalMemberSQL,
-    'Original member SQL must match exactly before binding');
-  const backendEntity = structuredClone(documents.backendEntity);
-  backendEntity.getAllPSDEDataQueries[3].getPSDEDQMain.getChildPSDEDQJoins[0]
-    .getPSDEDQGroupCondition = structuredClone(memberCondition);
-  const memberSQL = structuredClone(documents.memberSQL);
-  memberSQL.getPSDEDataQueryCodeConds[0].customCond = boundMemberSQL;
-  return { view, backendEntity, memberSQL };
+  assert.deepEqual(join.getPSDEDQGroupCondition, memberCondition,
+    'Current member join must bind exactly one non-optional trusted session person');
+  const [field] = join.getPSDEDQGroupCondition.getPSDEDQConditions;
+  // This projection covers this pinned member predicate, not the vendor's full SQL generator.
+  const projected = 'EXISTS(SELECT * FROM `T_SRFPSDEVSLNUSER` t41 \n WHERE \n'
+    + ' t1.`PSDEVSLNID` = t41.`PSDEVSLNID`  AND  t41.`'
+    + field.fieldName + '` = #{ctx.' + field.getPSVARTypeId.toLowerCase()
+    + '.' + field.condValue.toLowerCase() + '} )';
+  const actual = documents.memberSQL.getPSDEDataQueryCodeConds[0].customCond;
+  assert.equal(projected, boundMemberSQL, 'Structured identity projection must match the reviewed binding');
+  assert.equal(actual, projected, 'Native SQL and structured member predicates must agree exactly');
+  assert.equal(actual.split('#{ctx.sessioncontext.srfpersonid}').length - 1, 1,
+    'The member identity binding must occur exactly once');
+  return {
+    status: 'validated-current-source', structuredNativePredicateMatch: true,
+    memberIdentityBindingCount: 1, sqlRewritten: false, vendorSQLGeneratorExecuted: false,
+  };
 }
 
-function loadContract(workspace, memberBinding) {
+export function rewriteCentralMemberSessionBinding(documents) {
+  const view = rewriteCentralSchemeFetch(documents);
+  validateCentralMemberSourceCoherence(documents);
+  return {
+    view, backendEntity: structuredClone(documents.backendEntity),
+    memberSQL: structuredClone(documents.memberSQL),
+  };
+}
+
+function loadContract(workspace) {
   const contractBytes = readRegularFile(join(workspace, fixturePath));
   const contract = JSON.parse(contractBytes);
-  assert.equal(contract.schemaVersion, 1);
+  assert.equal(contract.schemaVersion, 2);
   assert.equal(contract.contract, contractName);
-  assert.equal(contract.sourceModelRoot, sourceModelRoot, 'The original model root is pinned');
-  assert.equal(contract.sourceCommit, sourceCommit, 'The original model commit is pinned');
+  assert.equal(contract.sourceModelRoot, sourceModelRoot, 'The current model root is pinned');
+  assert.equal(contract.sourceCommit, sourceCommit, 'The reviewed maintained model commit is pinned');
+  assert.deepEqual(contract.sourceRevisions, sourceRevisions, 'Reviewed commits and local source patch are pinned');
+  assert.deepEqual(contract.historicalNegativeControl, historicalNegativeControl,
+    'Historical inputs are explicitly bounded negative controls only');
   assert.equal(contract.change, undefined, 'The obsolete single-reference change is not supported');
   assert.deepEqual(contract.changes, fetchChanges, 'Both exact fetch changes must be declared');
   assert.deepEqual(contract.request, requestContract, 'The published query request must match');
@@ -298,12 +343,10 @@ function loadContract(workspace, memberBinding) {
     'This candidate must not claim permission or row-isolation acceptance');
   assert.equal(contract.semantics, semantics, 'Candidate semantics must disclose unverified permissions');
   assert.equal(contract.acceptance, acceptance, 'Candidate acceptance boundaries must not change');
-  assert.deepEqual(contract.files, pinnedFiles, 'The four original source paths and hashes are pinned');
-  if (memberBinding) {
-    assert.deepEqual(contract.memberBinding, memberBindingContract,
-      'The separate member-binding paths, original values and non-acceptance contract are pinned');
-  }
-  const files = { ...contract.files, ...(memberBinding ? contract.memberBinding.files : {}) };
+  assert.deepEqual(contract.files, pinnedFiles, 'All seven reviewed current source paths and hashes are pinned');
+  assert.deepEqual(contract.memberBinding, memberBindingContract,
+    'Current structured/native coherence and non-acceptance contract are pinned in both modes');
+  const files = contract.files;
   const documents = {};
   const sourceBytes = {};
   const inputs = [];
@@ -314,27 +357,28 @@ function loadContract(workspace, memberBinding) {
     sourceBytes[key] = bytes;
     inputs.push({ path: file.path, sha256: hash(bytes) });
   }
-  return { contract, contractBytes, documents, sourceBytes, inputs };
+  const sourceCoherence = validateCentralMemberSourceCoherence(documents);
+  return { contract, contractBytes, documents, sourceBytes, inputs, sourceCoherence };
 }
 
 function expectedCandidate(workspace, memberBinding, generatedAt) {
-  const { contract, contractBytes, documents, sourceBytes, inputs } = loadContract(workspace, memberBinding);
+  const { contract, contractBytes, documents, sourceBytes, inputs, sourceCoherence } = loadContract(workspace);
   const candidate = memberBinding ? rewriteCentralMemberSessionBinding(documents)
     : { view: rewriteCentralSchemeFetch(documents) };
   const outputs = [{ path: viewPath, bytes: jsonBytes(candidate.view) }];
   if (memberBinding) {
-    outputs.push({ path: backendEntityPath, bytes: jsonBytes(candidate.backendEntity) });
+    outputs.push({ path: backendEntityPath, bytes: sourceBytes.backendEntity });
     for (const query of queryBaselines) {
-      outputs.push({ path: sqlPath(query.codeName), bytes: query.key === 'memberSQL'
-        ? jsonBytes(candidate.memberSQL) : sourceBytes[query.key] });
+      outputs.push({ path: sqlPath(query.codeName), bytes: sourceBytes[query.key] });
     }
   }
   const originalReferences = fetchMethodReferences(documents.view);
   const candidateReferences = fetchMethodReferences(candidate.view);
   const receipt = {
-    schemaVersion: 1, contract: contract.contract,
+    schemaVersion: 3, contract: contract.contract,
     status: 'prepared-not-accepted', acceptedForProduction: false,
     sourceCommit: contract.sourceCommit, sourceModelRoot: contract.sourceModelRoot,
+    sourceRevisions: structuredClone(sourceRevisions), sourceCoherence,
     fixture: { path: fixturePath, sha256: hash(contractBytes) },
     inputs, outputs: outputs.map(file => ({ path: file.path, sha256: hash(file.bytes) })),
     changes: fetchChanges.map((change, index) => ({
@@ -350,7 +394,7 @@ function expectedCandidate(workspace, memberBinding, generatedAt) {
       && Number.isFinite(Date.parse(generatedAt))
       && new Date(generatedAt).toISOString() === generatedAt, 'A canonical UTC generation timestamp is required');
     Object.assign(receipt, {
-      schemaVersion: 2, contract: memberBindingContract.contract,
+      schemaVersion: 3, contract: memberBindingContract.contract,
       status: 'prepared-member-binding-not-accepted', generatedAt,
       nativeAccepted: false,
       originalsReadOnly: true,
@@ -368,7 +412,7 @@ function expectedCandidate(workspace, memberBinding, generatedAt) {
         },
         sourceSha256: hash(sourceBytes[query.key]),
         candidateSha256: hash(outputs.find(file => file.path === sqlPath(query.codeName)).bytes),
-        changed: query.key === 'memberSQL',
+        changed: false,
       })),
       remainingAcceptance: [...remainingAcceptance,
         'trusted session identity equals the current development-user identity',
@@ -432,6 +476,8 @@ export function verifyNativeServiceCandidate({
     status: memberBinding ? 'verified-member-binding-candidate-not-accepted'
       : 'verified-published-query-candidate-not-accepted',
     contract: receipt.contract, acceptedForProduction: false, nativeAccepted: false,
+    sourceCommit: receipt.sourceCommit, sourceRevisions: receipt.sourceRevisions,
+    sourceCoherence: receipt.sourceCoherence,
     permissionAcceptance: { ...permissionAcceptance }, inputs: receipt.inputs, outputs: receipt.outputs,
   };
 }

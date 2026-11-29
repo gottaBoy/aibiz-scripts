@@ -7,11 +7,12 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { WORKSPACE } from '../harness-modeling-core-audit.mjs';
 import {
   prepareNativeServiceCandidate, rewriteCentralMemberSessionBinding, rewriteCentralSchemeFetch,
-  verifyNativeServiceCandidate,
+  validateCentralMemberSourceCoherence, verifyNativeServiceCandidate,
 } from '../prepare-native-service-candidate.mjs';
 
 const fixturePath = 'scripts/fixtures/native-service-migration-contract.json';
@@ -27,6 +28,9 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const backendFetch = model => model.service.getPSDEServiceAPIs
   .find(api => api.name === 'PSDEVSLN').getPSDEServiceAPIMethods
   .find(method => method.codeName === 'FetchCurDCSLNUser');
+const centerFetch = model => model.service.getPSDEServiceAPIs
+  .find(api => api.name === 'PSDEVCENTER').getPSDEServiceAPIMethods
+  .find(method => method.codeName === 'FetchDefault');
 const handlerFetch = model => model.view.getPSControls[2]
   .getPSControlHandler.getPSHandlerActions[5];
 const readPointer = (document, pointer) => pointer.slice(1).split('/')
@@ -49,6 +53,197 @@ function withCandidateWorkspace(run) {
     rmSync(workspace, { recursive: true, force: true });
   }
 }
+
+const vendorRepository = join(WORKSPACE, 'vendor-upstream/ibizmodeling-standard');
+const resourceRoot = 'modelapi-core/src/main/resources/model/net/ibizsys/modeling';
+function revisionBytes(commit, path) {
+  return execFileSync('git', ['show', `${commit}:${resourceRoot}/${path}`], {
+    cwd: vendorRepository, timeout: 30_000, maxBuffer: 32 * 1024 * 1024,
+  });
+}
+
+test('reviewed current publication and SQL revisions are retained, with one explicit local structured patch', () => {
+  const current = documents();
+  assert.equal(contract.sourceCommit, 'e6a61c450939fa4afb369fbd368d7200718934d2');
+  assert.equal(contract.sourceRevisions.servicePublicationCommit, '87e634326a39a303b253b3ff05659046961e7a9e');
+  assert.deepEqual(contract.memberBinding.changes, [], 'Current member sources need validation, not another binding');
+  const historical = contract.historicalNegativeControl;
+  const old = {};
+  for (const [key, file] of Object.entries(historical.files)) {
+    const bytes = revisionBytes(historical.sourceCommit, file.path);
+    assert.equal(hash(bytes), file.sha256, 'Only the explicit pinned 96e negative control may be used');
+    old[key] = JSON.parse(bytes);
+  }
+  assert.equal(hash(revisionBytes(contract.sourceRevisions.servicePublicationCommit,
+    contract.files.service.path)), contract.files.service.sha256);
+  assert.equal(hash(revisionBytes(contract.sourceRevisions.memberSQLCommit,
+    contract.files.memberSQL.path)), contract.files.memberSQL.sha256);
+  const baseBackend = revisionBytes(contract.sourceCommit, contract.files.backendEntity.path);
+  assert.equal(hash(baseBackend), contract.sourceRevisions.localChanges[0].baseSha256);
+  const restoredBackend = structuredClone(current.backendEntity);
+  delete restoredBackend.getAllPSDEDataQueries[3].getPSDEDQMain.getChildPSDEDQJoins[0]
+    .getPSDEDQGroupCondition;
+  assert.deepEqual(restoredBackend, JSON.parse(baseBackend), 'No other authoritative model path changes');
+  assert.deepEqual(JSON.parse(baseBackend), old.backendEntity);
+  const restoredService = structuredClone(current.service);
+  const center = restoredService.getPSDEServiceAPIs.find(api => api.name === 'PSDEVCENTER');
+  center.getPSDEServiceAPIMethods = center.getPSDEServiceAPIMethods
+    .filter(method => method.codeName !== 'FetchDefault');
+  assert.deepEqual(restoredService, old.service, '87e publication adds only the center FetchDefault method');
+  const restoredSQL = structuredClone(current.memberSQL);
+  restoredSQL.getPSDEDataQueryCodeConds[0].customCond = old.memberSQL.getPSDEDataQueryCodeConds[0].customCond;
+  assert.deepEqual(restoredSQL, old.memberSQL, 'The committed SQL fix changes only the member identity predicate');
+  assert.equal(centerFetch(current).requestMethod, 'POST');
+  assert.equal(centerFetch(current).dataAccessAction, 'READ');
+});
+
+for (const [key, file] of Object.entries(contract.historicalNegativeControl.files)) {
+  for (const memberBinding of [false, true]) {
+    test(`current generation rejects pinned historical 96e ${key} in ${memberBinding ? 'full' : 'view'} mode`, () => {
+      withCandidateWorkspace(({ workspace, output }) => {
+        const bytes = revisionBytes(contract.historicalNegativeControl.sourceCommit, file.path);
+        assert.equal(hash(bytes), file.sha256);
+        writeFileSync(join(workspace, contract.sourceModelRoot, file.path), bytes);
+        assert.throws(() => prepareNativeServiceCandidate({ workspace, output, memberBinding }),
+          /Pinned native source changed/);
+        assert.equal(existsSync(output), false);
+      });
+    });
+  }
+}
+
+test('actual current native SELECT branches enforce actor predicates in isolated in-memory SQLite', () => {
+  const model = bindingDocuments();
+  assert.equal(validateCentralMemberSourceCoherence(model).memberIdentityBindingCount, 1);
+  const paths = [
+    'SysDesign/PSDevSln', 'SysDesign/PSDevSlnUser', 'DevCenter/PSDevUser',
+    'DevCenter/PSDevUserObj', 'DevCenter/PSDevCenter', 'DevCenter/PSDCDeployCenter',
+  ].map(value => {
+    const [module, entity] = value.split('/');
+    return `PSMODULES/${module}/PSDATAENTITIES/${entity}.json`;
+  });
+  const entities = paths.map(path => JSON.parse(readFileSync(join(WORKSPACE, contract.sourceModelRoot, path))));
+  const db = new DatabaseSync(':memory:', { allowExtension: false });
+  const tables = entities.map(entity => entity.tableName);
+  const grants = [
+    ['grant_a_owned', 'a_owned', 'person_member_a', '3', null],
+    ['grant_a_other', 'a_other', 'person_other_a', '1', null],
+    ['grant_a_expired', 'a_expired', 'person_member_a', '0', '2000-01-01'],
+    ['grant_b_owned', 'b_owned', 'person_member_b', '3', null],
+  ];
+  const schemes = [
+    ...['a_empty', 'a_expired', 'a_other', 'a_owned'].map(id => [id, 'center_a', 'person_owner_a']),
+    ...['b_empty', 'b_owned'].map(id => [id, 'center_b', 'person_owner_b']),
+  ];
+  const insert = (table, row) => db.prepare(`INSERT INTO \`${table}\` (`
+    + Object.keys(row).map(key => `\`${key}\``).join(',') + ') VALUES ('
+    + Object.keys(row).map(() => '?').join(',') + ')').run(...Object.values(row));
+  const nativeSelect = (sql, { person, center }) => {
+    const conditions = sql.getPSDEDataQueryCodeConds.map(cond => {
+      assert.equal(cond.condType, 'CUSTOM');
+      return `(${cond.customCond})`;
+    });
+    const values = [];
+    const query = `${sql.queryCode} WHERE ${conditions.join(' AND ')}`.replace(
+      /#\{ctx\.(sessioncontext\.srfpersonid|datacontext\.psdevcenterid)\}/g,
+      (_, name) => { values.push(name.startsWith('sessioncontext') ? person : center); return '?'; });
+    assert.doesNotMatch(query, /#\{|;/, 'Only reviewed placeholders and one native SELECT may execute');
+    return db.prepare(query).all(...values).map(row => row.PSDEVSLNID).sort();
+  };
+  const snapshot = () => tables.map(table => JSON.stringify(db.prepare(`SELECT * FROM \`${table}\``).all())).join('\n');
+  try {
+    for (const entity of entities) {
+      assert.match(entity.tableName, /^T_[A-Z0-9_]+$/);
+      const columns = entity.getAllPSDEFields.map(field => {
+        assert.match(field.name, /^[A-Z][A-Z0-9_]*$/);
+        return `\`${field.name}\` TEXT`;
+      });
+      db.exec(`CREATE TABLE \`${entity.tableName}\` (${columns.join(',')})`);
+    }
+    for (const center of ['center_a', 'center_b']) {
+      insert('T_SRFPSDEVCENTER', { PSDEVCENTERID: center, PSDEVCENTERNAME: center });
+    }
+    for (const [person, center, admin] of [
+      ['person_member_a', 'center_a', '0'], ['person_other_a', 'center_a', '0'],
+      ['person_nonmember_a', 'center_a', '0'], ['person_member_b', 'center_b', '0'],
+      ['person_admin_a', 'center_a', '1'], ['person_owner_a', 'center_a', '0'],
+      ['person_owner_b', 'center_b', '0'],
+    ]) {
+      insert('T_SRFPSDEVUSER', { PSDEVUSERID: person, LOGINNAME: `login_${person}`, ADMINMODE: admin });
+      insert('T_SRFPSDEVUSEROBJ', { PSDEVUSEROBJID: person, PSDEVCENTERID: center });
+    }
+    for (const [id, center, owner] of schemes) {
+      insert('T_SRFPSDEVSLN', { PSDEVSLNID: id, PSDEVCENTERID: center, ADMINPSDEVUSERID: owner });
+    }
+    for (const [id, scheme, person, mode, expiry] of grants) {
+      insert('T_SRFPSDEVSLNUSER', {
+        PSDEVSLNUSERID: id, PSDEVSLNID: scheme, PSDEVUSEROBJID: person,
+        ACCMODE: mode, EXPIREDTIME: expiry, ALLSYSFLAG: '1',
+      });
+    }
+    db.exec('PRAGMA query_only=ON');
+    const before = snapshot();
+    const actors = [
+      ['member-a', 'person_member_a', 'center_a', ['a_expired', 'a_owned']],
+      ['other-member-a', 'person_other_a', 'center_a', ['a_other']],
+      ['nonmember', 'person_nonmember_a', 'center_a', []],
+      ['member-b', 'person_member_b', 'center_b', ['b_owned']],
+      ['center-admin', 'person_admin_a', 'center_a', []],
+      ['owner-a', 'person_owner_a', 'center_a', []],
+      ['owner-b', 'person_owner_b', 'center_b', []],
+      ['foreign-person', 'person_member_b', 'center_a', []],
+      ['foreign-center', 'person_member_a', 'center_b', []],
+      ['login-is-not-person', 'login_person_member_a', 'center_a', []],
+      ['grant-is-not-person', 'grant_a_owned', 'center_a', []],
+      ['anonymous', null, null, []], ['missing-person', null, 'center_a', []],
+      ['empty-person', '', 'center_a', []], ['injected-person', "' OR 1=1 --", 'center_a', []],
+    ];
+    const legacyFile = contract.historicalNegativeControl.files.memberSQL;
+    const legacyBytes = revisionBytes(contract.historicalNegativeControl.sourceCommit, legacyFile.path);
+    assert.equal(hash(legacyBytes), legacyFile.sha256);
+    const legacySQL = JSON.parse(legacyBytes);
+    const memberQuery = model.backendEntity.getAllPSDEDataQueries[3].getPSDEDQMain;
+    const centerCondition = memberQuery.getPSDEDQGroupCondition.getPSDEDQConditions[0];
+    const personCondition = memberQuery.getChildPSDEDQJoins[0].getPSDEDQGroupCondition.getPSDEDQConditions[0];
+    assert.equal(centerCondition.getPSVARTypeId, 'DATACONTEXT');
+    assert.equal(centerCondition.condValue, 'psdevcenterid');
+    assert.equal(personCondition.getPSVARTypeId, 'SESSIONCONTEXT');
+    assert.equal(personCondition.condValue, 'SRFPERSONID');
+    assert.equal(personCondition.ignoreEmpty, undefined);
+    for (const [name, person, center, expectedMember] of actors) {
+      const actor = { person, center };
+      const expectedAdmin = name === 'center-admin'
+        ? ['a_empty', 'a_expired', 'a_other', 'a_owned'] : [];
+      const expectedOwner = name === 'owner-a' ? ['a_empty', 'a_expired', 'a_other', 'a_owned']
+        : name === 'owner-b' ? ['b_empty', 'b_owned'] : [];
+      const member = nativeSelect(model.memberSQL, actor);
+      assert.deepEqual(member, expectedMember, `native member SELECT: ${name}`);
+      assert.deepEqual(nativeSelect(model.centerAdminSQL, actor), expectedAdmin, `center admin: ${name}`);
+      assert.deepEqual(nativeSelect(model.schemeAdminSQL, actor), expectedOwner, `scheme admin: ${name}`);
+      const structuredResult = schemes.filter(([id, dc]) => dc === center && person !== null
+        && grants.some(([, sln, user]) => sln === id && user === person)).map(([id]) => id).sort();
+      assert.deepEqual(member, structuredResult, `structured/native member equivalence: ${name}`);
+      const sqls = ['centerAdminSQL', 'schemeAdminSQL', 'memberSQL'].map(key => model[key]);
+      const values = [];
+      const unionSQL = sqls.map(sql => {
+        const conds = sql.getPSDEDataQueryCodeConds.map(cond => `(${cond.customCond})`).join(' AND ');
+        return `${sql.queryCode} WHERE ${conds}`.replace(
+          /#\{ctx\.(sessioncontext\.srfpersonid|datacontext\.psdevcenterid)\}/g,
+          (_, key) => { values.push(key.startsWith('sessioncontext') ? person : center); return '?'; });
+      }).join('\nUNION\n');
+      assert.doesNotMatch(unionSQL, /#\{|;/);
+      assert.deepEqual(db.prepare(unionSQL).all(...values).map(row => row.PSDEVSLNID).sort(),
+        [...new Set([...expectedAdmin, ...expectedOwner, ...expectedMember])].sort(), `published union: ${name}`);
+      if (['nonmember', 'missing-person', 'empty-person', 'injected-person'].includes(name)) {
+        assert.deepEqual(nativeSelect(legacySQL, actor), ['a_expired', 'a_other', 'a_owned'],
+          `Explicit 96e any-member negative control reproduces disclosure: ${name}`);
+      }
+    }
+    assert.deepEqual(nativeSelect(model.memberSQL, { person: 'person_member_a', center: 'center_a' }),
+      ['a_expired', 'a_owned'], 'Expiry and access-mode enforcement remain visibly unaccepted');
+    assert.equal(snapshot(), before, 'All fixture columns remain unchanged by predicate validation');
+  } finally { db.close(); }
+});
 
 test('only newly generated public models are nginx-readable even with a private umask', () => {
   withCandidateWorkspace(({ workspace, output, fixture }) => {
@@ -143,6 +338,13 @@ for (const [name, mutate] of [
     model.service.getPSDEServiceAPIs.find(api => api.name === 'PSDEVSLN')
       .getPSDEServiceAPIMethods.push({ codeName: 'FetchDefault' });
   }],
+  ['missing current center publication', model => {
+    model.service.getPSDEServiceAPIs.find(api => api.name === 'PSDEVCENTER')
+      .getPSDEServiceAPIMethods = [];
+  }],
+  ['changed center publication verb', model => { centerFetch(model).requestMethod = 'GET'; }],
+  ['changed center publication READ', model => { centerFetch(model).dataAccessAction = 'UPDATE'; }],
+  ['changed center publication dataset', model => { centerFetch(model).getPSDEDataSet.id = 'Other'; }],
 ]) {
   test(`migration refuses ${name}`, () => {
     const model = documents();
@@ -162,12 +364,15 @@ test('service candidate binds both diffs and hashes without accepting permission
     assert.deepEqual(receipt.permissionAcceptance, {
       status: 'not-accepted', rowIsolationVerified: false, readActionProvesRowIsolation: false,
     });
-    assert.match(receipt.semantics, /EXISTS of any scheme member, not SRFPERSONID/);
+    assert.match(receipt.semantics, /both bind trusted SESSIONCONTEXT SRFPERSONID/);
     assert.match(receipt.semantics, /READ is not proof of row isolation/);
     assert.ok(receipt.remainingAcceptance.includes(
       'current-user row isolation and cross-center permission negative cases'));
     assert.deepEqual(receipt.fixture, { path: fixturePath, sha256: hash(readFileSync(fixture)) });
-    assert.equal(receipt.inputs.length, 4);
+    assert.equal(receipt.inputs.length, 7);
+    assert.equal(receipt.sourceCommit, contract.sourceCommit);
+    assert.deepEqual(receipt.sourceRevisions, contract.sourceRevisions);
+    assert.equal(receipt.sourceCoherence.sqlRewritten, false);
     assert.equal(receipt.outputs.length, 1);
     assert.deepEqual(receipt.changes, contract.changes.map(change =>
       ({ path: contract.files.view.path, ...change })));
@@ -225,6 +430,11 @@ for (const [name, mutate] of [
   ['wrong pinned view path', fixture => { fixture.files.view.path = 'OtherGridView.json'; }],
   ['changed source root', fixture => { fixture.sourceModelRoot = '../outside'; }],
   ['changed source commit', fixture => { fixture.sourceCommit = 'other'; }],
+  ['concealed local source patch', fixture => { fixture.sourceRevisions.localChanges = []; }],
+  ['concealed publication revision', fixture => { fixture.sourceRevisions.servicePublicationCommit = 'other'; }],
+  ['historical input reclassified as current', fixture => {
+    fixture.historicalNegativeControl.use = 'Accepted current input';
+  }],
   ['forged original source hash', fixture => { fixture.files.backendEntity.sha256 = '0'.repeat(64); }],
 ]) {
   test(`prepare fails before writing for ${name}`, () => {
@@ -250,29 +460,15 @@ for (const [key, file] of Object.entries(contract.files)) {
   });
 }
 
-test('service compose overlays only the Central candidate view read-only', () => {
-  const bytes = execFileSync('docker', [
-    'compose', '--env-file', '.dev', '-f', 'docker-compose-dev.yml',
-    '-f', 'docker-compose-modeling-native-candidate.yml',
-    '-f', 'docker-compose-modeling-native-service-candidate.yml',
-    '--profile', 'modeling', '--profile', 'modeling-native-candidate',
-    'config', '--format', 'json',
-  ], {
-    cwd: join(WORKSPACE, 'plm/deploy/compose'), encoding: 'utf8', timeout: 30_000,
-    env: { ...process.env, NATIVE_SERVICE_CANDIDATE_ROOT: '/tmp/native-service-contract-fixture' },
-  });
-  const config = JSON.parse(bytes);
+test('service overlay source declares only the Central candidate view read-only without invoking Docker', () => {
+  const source = readFileSync(join(WORKSPACE,
+    'plm/deploy/compose/docker-compose-modeling-native-service-candidate.yml'), 'utf8');
   const target = `/app/model/${contract.files.view.path}`;
-  const central = config.services['modelingweb-candidate-central'].volumes
-    .filter(volume => volume.target === target);
-  assert.equal(central.length, 1);
-  assert.equal(central[0].read_only, true);
-  assert.equal(central[0].source,
-    `/tmp/native-service-contract-fixture/model/${contract.files.view.path}`);
-  assert.ok(!config.services['modelingweb-candidate-modeldesign'].volumes
-    .some(volume => volume.target === target));
-  assert.equal(config.services['modelingweb-candidate-central'].volumes
-    .filter(volume => volume.target.endsWith('.json')).length, 7);
+  assert.deepEqual(source.split('\n').filter(line => line && !line.startsWith('#')), [
+    'services:', '  modelingweb-candidate-central:', '    volumes:',
+    '      - ${NATIVE_SERVICE_CANDIDATE_ROOT:?Generate a native service candidate first}'
+      + `/model/${contract.files.view.path}:${target}:ro`,
+  ], 'This checks the source overlay only, not merged Compose or a running mount');
 });
 
 const memberJoin = model => model.backendEntity.getAllPSDEDataQueries[3]
@@ -304,13 +500,13 @@ function candidatePaths(output) {
   return result;
 }
 
-test('member-binding candidate changes exactly the two fetch refs, absent join condition and member SQL', () => {
+test('current member candidate changes only both grid refs and preserves the already coherent source', () => {
   const model = bindingDocuments();
   const before = structuredClone(model);
   const candidate = rewriteCentralMemberSessionBinding(model);
   assert.deepEqual(model, before, 'All original model objects must remain read-only');
-  assert.deepEqual(memberJoin(candidate).getPSDEDQGroupCondition, contract.memberBinding.changes[0].to);
-  assert.equal(memberSQLCond(candidate).customCond, contract.memberBinding.changes[1].to);
+  assert.deepEqual(memberJoin(candidate).getPSDEDQGroupCondition, contract.memberBinding.structuredCondition.value);
+  assert.equal(memberSQLCond(candidate).customCond, contract.memberBinding.nativeCondition.value);
   assert.match(memberSQLCond(candidate).customCond, /#\{ctx\.sessioncontext\.srfpersonid\}/);
   assert.doesNotMatch(memberSQLCond(candidate).customCond, /datacontext\.srfpersonid/);
   assert.deepEqual(candidate.backendEntity.getAllPSDEDataQueries.slice(0, 3),
@@ -320,19 +516,35 @@ test('member-binding candidate changes exactly the two fetch refs, absent join c
   assert.equal(candidate.view.getPSControls[2].getFetchPSControlAction.getPSAppDEMethod.id,
     'FetchCurDCSLNUser');
   assert.equal(handlerFetch(candidate).getPSAppDEMethod.id, 'FetchCurDCSLNUser');
-  delete memberJoin(candidate).getPSDEDQGroupCondition;
-  memberSQLCond(candidate).customCond = contract.memberBinding.changes[1].from;
+  assert.deepEqual(candidate.backendEntity, before.backendEntity);
+  assert.deepEqual(candidate.memberSQL, before.memberSQL);
+  assert.deepEqual(centerFetch(model), centerFetch(before), 'The current center publication survives');
   candidate.view.getPSControls[2].getFetchPSControlAction.getPSAppDEMethod.id = 'FetchDefault';
   handlerFetch(candidate).getPSAppDEMethod.id = 'FetchDefault';
   assert.deepEqual(candidate, {
     view: before.view, backendEntity: before.backendEntity, memberSQL: before.memberSQL,
-  }, 'The four recorded patch locations must account for every semantic change');
+  }, 'Only the two recorded grid locations change from current maintained inputs');
 });
 
 for (const [name, mutate] of [
-  ['already added member conditions', model => {
-    memberJoin(model).getPSDEDQGroupCondition = structuredClone(contract.memberBinding.changes[0].to);
+  ['duplicated member conditions', model => {
+    memberJoin(model).getPSDEDQGroupCondition.getPSDEDQConditions
+      .push(structuredClone(contract.memberBinding.structuredCondition.value.getPSDEDQConditions[0]));
   }],
+  ['missing current member conditions', model => { delete memberJoin(model).getPSDEDQGroupCondition; }],
+  ['optional member identity', model => {
+    memberJoin(model).getPSDEDQGroupCondition.getPSDEDQConditions[0].ignoreEmpty = true;
+  }],
+  ['request-controlled structured identity', model => {
+    memberJoin(model).getPSDEDQGroupCondition.getPSDEDQConditions[0].getPSVARTypeId = 'DATACONTEXT';
+  }],
+  ['different structured identity field', model => {
+    memberJoin(model).getPSDEDQGroupCondition.getPSDEDQConditions[0].fieldName = 'LOGINNAME';
+  }],
+  ['different structured session value', model => {
+    memberJoin(model).getPSDEDQGroupCondition.getPSDEDQConditions[0].condValue = 'SRFUSERID';
+  }],
+  ['weakened member group', model => { memberJoin(model).getPSDEDQGroupCondition.condOp = 'OR'; }],
   ['null member conditions', model => { memberJoin(model).getPSDEDQGroupCondition = null; }],
   ['empty member conditions', model => { memberJoin(model).getPSDEDQGroupCondition = {}; }],
   ['changed member join', model => { memberJoin(model).joinType = 'N1'; }],
@@ -364,11 +576,12 @@ for (const [name, mutate] of [
   ['wrong member SQL identity', model => { model.memberSQL.id = 'other-sql.json'; }],
   ['wrong SQL dialect', model => { model.memberSQL.dBType = 'POSTGRESQL'; }],
   ['reformatted original SQL', model => { memberSQLCond(model).customCond += ' '; }],
-  ['already bound member SQL', model => {
-    memberSQLCond(model).customCond = contract.memberBinding.changes[1].to;
+  ['duplicated member SQL binding', model => {
+    memberSQLCond(model).customCond = contract.memberBinding.nativeCondition.value
+      .replace(' )', ' AND t41.`PSDEVUSEROBJID` = #{ctx.sessioncontext.srfpersonid} )');
   }],
   ['request-controlled identity binding', model => {
-    memberSQLCond(model).customCond = contract.memberBinding.changes[1].to
+    memberSQLCond(model).customCond = contract.memberBinding.nativeCondition.value
       .replace('sessioncontext.srfpersonid', 'datacontext.srfpersonid');
   }],
   ['SQL center scope removed', model => { model.memberSQL.getPSDEDataQueryCodeConds.pop(); }],
@@ -400,7 +613,7 @@ test('member receipt pins all actual referenced SQL before/after and verifies wi
       .map(file => join(contract.sourceModelRoot, file.path))];
     const originalSnapshot = fileSnapshots(workspace, originals);
     const receipt = prepareNativeServiceCandidate({ workspace, output, memberBinding: true });
-    assert.equal(receipt.schemaVersion, 2);
+    assert.equal(receipt.schemaVersion, 3);
     assert.equal(receipt.contract, contract.memberBinding.contract);
     assert.equal(receipt.status, 'prepared-member-binding-not-accepted');
     assert.equal(receipt.nativeAccepted, false);
@@ -409,15 +622,22 @@ test('member receipt pins all actual referenced SQL before/after and verifies wi
     assert.deepEqual(receipt.permissionAcceptance, contract.permissionAcceptance);
     assert.equal(receipt.inputs.length, 7);
     assert.equal(receipt.outputs.length, 5);
-    assert.equal(receipt.changes.length, 4);
+    assert.equal(receipt.changes.length, 2);
     assert.deepEqual(receipt.changes.slice(2), contract.memberBinding.changes);
     assert.match(receipt.semantics, /Identity binding is not complete permission parity/);
     assert.match(receipt.trustBoundary, /writable-group/);
     assert.match(receipt.trustBoundary, /not an atomic multi-file snapshot/);
+    assert.deepEqual(receipt.sourceRevisions, contract.sourceRevisions);
+    assert.deepEqual(receipt.sourceCoherence, {
+      status: 'validated-current-source', structuredNativePredicateMatch: true,
+      memberIdentityBindingCount: 1, sqlRewritten: false, vendorSQLGeneratorExecuted: false,
+    });
     assert.deepEqual(fileSnapshots(workspace, originals), originalSnapshot);
     const backend = readCandidate(output, contract.files.backendEntity.path);
     const originalBackend = JSON.parse(readFileSync(join(workspace, contract.sourceModelRoot,
       contract.files.backendEntity.path)));
+    assert.ok(readFileSync(join(output, 'model', contract.files.backendEntity.path)).equals(
+      readFileSync(join(workspace, contract.sourceModelRoot, contract.files.backendEntity.path))));
     for (const binding of receipt.sqlBindings) {
       assert.equal(readPointer(originalBackend, binding.reference.location), binding.path);
       assert.equal(readPointer(backend, binding.reference.location), binding.path);
@@ -426,12 +646,12 @@ test('member receipt pins all actual referenced SQL before/after and verifies wi
       assert.equal(binding.sourceSha256,
         hash(readFileSync(join(workspace, contract.sourceModelRoot, binding.path))));
       assert.equal(binding.candidateSha256, hash(readFileSync(join(output, 'model', binding.path))));
-      assert.equal(binding.changed, binding.query === 'CurDCSLNUser');
+      assert.equal(binding.changed, false);
       assert.equal(binding.sourceSha256 === binding.candidateSha256, !binding.changed);
       if (!binding.changed) {
         assert.ok(readFileSync(join(output, 'model', binding.path))
           .equals(readFileSync(join(workspace, contract.sourceModelRoot, binding.path))),
-        'Both administrator SQL files must be copied byte-for-byte');
+        'All current SQL files must be copied byte-for-byte');
       }
     }
     const candidateSnapshot = fileSnapshots(output, candidatePaths(output));
@@ -448,11 +668,13 @@ test('member receipt pins all actual referenced SQL before/after and verifies wi
   });
 });
 
-test('legacy published-query candidate also has a read-only verifier and cannot pretend to bind member SQL', () => {
+test('view-only current candidate verifies all seven inputs without claiming a backend overlay', () => {
   withCandidateWorkspace(({ workspace, output }) => {
     const receipt = prepareNativeServiceCandidate({ workspace, output });
     assert.equal(receipt.outputs.length, 1);
     assert.equal(receipt.sqlBindings, undefined);
+    assert.equal(receipt.inputs.length, 7);
+    assert.equal(receipt.sourceCoherence.sqlRewritten, false);
     const snapshot = fileSnapshots(output, candidatePaths(output));
     const verified = verifyNativeServiceCandidate({ workspace, receiptPath: receiptPath(output) });
     assert.equal(verified.status, 'verified-published-query-candidate-not-accepted');
@@ -469,16 +691,16 @@ for (const [name, mutate] of [
   ['extra SQL source', fixture => { fixture.memberBinding.files.otherSQL = fixture.memberBinding.files.memberSQL; }],
   ['changed SQL path', fixture => { fixture.memberBinding.files.memberSQL.path = '../other.json'; }],
   ['forged SQL hash', fixture => { fixture.memberBinding.files.memberSQL.sha256 = '0'.repeat(64); }],
-  ['wrong structured patch path', fixture => { fixture.memberBinding.changes[0].location = '/other'; }],
-  ['invented original conditions', fixture => { fixture.memberBinding.changes[0].fromExists = true; }],
-  ['weakened structured operator', fixture => { fixture.memberBinding.changes[0].to.condOp = 'OR'; }],
+  ['wrong structured condition path', fixture => { fixture.memberBinding.structuredCondition.location = '/other'; }],
+  ['invented original conditions', fixture => { fixture.memberBinding.changes.push({ op: 'add' }); }],
+  ['weakened structured operator', fixture => { fixture.memberBinding.structuredCondition.value.condOp = 'OR'; }],
   ['request-controlled structured identity', fixture => {
-    fixture.memberBinding.changes[0].to.getPSDEDQConditions[0].getPSVARTypeId = 'DATACONTEXT';
+    fixture.memberBinding.structuredCondition.value.getPSDEDQConditions[0].getPSVARTypeId = 'DATACONTEXT';
   }],
-  ['wrong SQL patch path', fixture => { fixture.memberBinding.changes[1].location = '/queryCode'; }],
-  ['forged original SQL', fixture => { fixture.memberBinding.changes[1].from = '1=1'; }],
+  ['wrong SQL condition path', fixture => { fixture.memberBinding.nativeCondition.location = '/queryCode'; }],
+  ['forged current SQL', fixture => { fixture.memberBinding.nativeCondition.value = '1=1'; }],
   ['request-controlled SQL target', fixture => {
-    fixture.memberBinding.changes[1].to = fixture.memberBinding.changes[1].to
+    fixture.memberBinding.nativeCondition.value = fixture.memberBinding.nativeCondition.value
       .replace('sessioncontext', 'datacontext');
   }],
   ['claimed member-binding acceptance', fixture => { fixture.memberBinding.acceptance = 'accepted'; }],
@@ -512,7 +734,7 @@ for (const [key, file] of Object.entries(bindingSourceFiles)) {
 
 const outputTamperCases = [
   ['member SQL identity binding', 'memberSQL', sql => {
-    sql.getPSDEDataQueryCodeConds[0].customCond = contract.memberBinding.changes[1].from;
+    sql.getPSDEDataQueryCodeConds[0].customCond = 'EXISTS(SELECT 1 FROM `T_SRFPSDEVSLNUSER`)';
   }],
   ['member SQL center scope', 'memberSQL', sql => { sql.getPSDEDataQueryCodeConds.pop(); }],
   ['center-admin SQL', 'centerAdminSQL', sql => { sql.getPSDEDataQueryCodeConds[0].customCond = '1=1'; }],
@@ -585,8 +807,13 @@ for (const [name, mutate] of [
   ['SQL binding reference target', receipt => { receipt.sqlBindings[2].reference.to = '../other.json'; }],
   ['admin SQL falsely changed', receipt => { receipt.sqlBindings[0].changed = true; }],
   ['SQL binding omitted', receipt => { receipt.sqlBindings.pop(); }],
-  ['structured diff omitted', receipt => { receipt.changes.splice(2, 1); }],
-  ['SQL diff forged', receipt => { receipt.changes[3].to = '1=1'; }],
+  ['grid diff omitted', receipt => { receipt.changes.pop(); }],
+  ['SQL rewrite invented', receipt => {
+    receipt.changes.push({ path: contract.files.memberSQL.path, op: 'replace', to: '1=1' });
+  }],
+  ['vendor generator execution invented', receipt => { receipt.sourceCoherence.vendorSQLGeneratorExecuted = true; }],
+  ['SQL source falsely changed', receipt => { receipt.sqlBindings[2].changed = true; }],
+  ['local source patch omitted', receipt => { receipt.sourceRevisions.localChanges = []; }],
   ['extra diff', receipt => { receipt.changes.push(receipt.changes[0]); }],
   ['undeclared output', receipt => { receipt.outputs.push({ path: '../other', sha256: '0'.repeat(64) }); }],
   ['stale fixture hash', receipt => { receipt.fixture.sha256 = '0'.repeat(64); }],

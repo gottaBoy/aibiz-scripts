@@ -1,8 +1,55 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "contract": "native-central-published-query-candidate",
   "sourceModelRoot": "vendor-upstream/ibizmodeling-standard/modelapi-core/src/main/resources/model/net/ibizsys/modeling",
-  "sourceCommit": "96e9e54e5a20c0eea7f9ada21bdd1a38177caf9f",
+  "sourceCommit": "e6a61c450939fa4afb369fbd368d7200718934d2",
+  "sourceRevisions": {
+    "maintainedCommit": "e6a61c450939fa4afb369fbd368d7200718934d2",
+    "servicePublicationCommit": "87e634326a39a303b253b3ff05659046961e7a9e",
+    "memberSQLCommit": "e6a61c450939fa4afb369fbd368d7200718934d2",
+    "localChanges": [{
+      "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln.json",
+      "baseSha256": "e3be8184e95dc32b011d733416e89b04f746ffc556911ecc50695849839100e9",
+      "sha256": "cfdd1b068109b0c08c8c1e0a20ac6f82ab8cb18677932dc3c4b1849433b284e5",
+      "changes": [{
+        "location": "/getAllPSDEDataQueries/3/getPSDEDQMain/getChildPSDEDQJoins/0/getPSDEDQGroupCondition",
+        "op": "add",
+        "fromExists": false,
+        "to": {
+          "condOp": "AND",
+          "condType": "GROUP",
+          "name": "Member session binding",
+          "getPSDEDQConditions": [{
+            "condOp": "EQ",
+            "condType": "SINGLE",
+            "condValue": "SRFPERSONID",
+            "fieldName": "PSDEVUSEROBJID",
+            "name": "PSDEVUSEROBJID = SESSIONCONTEXT(SRFPERSONID)",
+            "getPSDEField": { "name": "PSDEVUSEROBJID", "codeName": "PSDevUserObjId" },
+            "getPSVARTypeId": "SESSIONCONTEXT"
+          }]
+        }
+      }]
+    }]
+  },
+  "historicalNegativeControl": {
+    "sourceCommit": "96e9e54e5a20c0eea7f9ada21bdd1a38177caf9f",
+    "files": {
+      "service": {
+        "path": "PSSYSSERVICEAPIS/ModelAPI.json",
+        "sha256": "9d149f310a527954d003dc7eff669a9cb34cf85e9d6c6b7b7c67233f99684428"
+      },
+      "backendEntity": {
+        "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln.json",
+        "sha256": "e3be8184e95dc32b011d733416e89b04f746ffc556911ecc50695849839100e9"
+      },
+      "memberSQL": {
+        "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln/PSDEDATAQUERIES/CurDCSLNUser/PSDEDQCODES/MYSQL5.json",
+        "sha256": "d3bd98b9670bab408a9f4f60e41b052574b9bc40a9a99b85bad7ed1935e81844"
+      }
+    },
+    "use": "Explicit historical negative control only; never an accepted current generation input."
+  },
   "files": {
     "view": {
       "path": "PSSYSAPPS/Central/PSAPPDEVIEWS/PSDevSlnGridView.json",
@@ -14,11 +61,23 @@
     },
     "service": {
       "path": "PSSYSSERVICEAPIS/ModelAPI.json",
-      "sha256": "9d149f310a527954d003dc7eff669a9cb34cf85e9d6c6b7b7c67233f99684428"
+      "sha256": "fa82a0a59c315930448d998f14096cca5c9bb08d0047b5afd69919d2506328ba"
     },
     "backendEntity": {
       "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln.json",
-      "sha256": "e3be8184e95dc32b011d733416e89b04f746ffc556911ecc50695849839100e9"
+      "sha256": "cfdd1b068109b0c08c8c1e0a20ac6f82ab8cb18677932dc3c4b1849433b284e5"
+    },
+    "centerAdminSQL": {
+      "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln/PSDEDATAQUERIES/CurDCAdmin/PSDEDQCODES/MYSQL5.json",
+      "sha256": "bdaf03403febd4b2fecd04919fa8bea4f58866ad7d4661eb47b55ab818708b29"
+    },
+    "schemeAdminSQL": {
+      "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln/PSDEDATAQUERIES/CurDCSLNAdmin/PSDEDQCODES/MYSQL5.json",
+      "sha256": "84ff636105da5a55adf3d86036c3ff20e30d19d4db1f8a2efecfce93294566df"
+    },
+    "memberSQL": {
+      "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln/PSDEDATAQUERIES/CurDCSLNUser/PSDEDQCODES/MYSQL5.json",
+      "sha256": "c57101c8a8a0566a50eaa0bd580e65d827a1bf10aca49c34b2d6eb99bd26ecd3"
     }
   },
   "changes": [{
@@ -42,7 +101,7 @@
     "rowIsolationVerified": false,
     "readActionProvesRowIsolation": false
   },
-  "semantics": "Candidate only: Central's two grid fetch references use the existing published CurDCSLNUser query without changing the backend or its READ action. Current-user visibility and permissions are not accepted: the existing member SQL checks EXISTS of any scheme member, not SRFPERSONID. READ is not proof of row isolation.",
+  "semantics": "Candidate only: Central's two grid fetch references use the current published CurDCSLNUser query. Current structured and native member predicates both bind trusted SESSIONCONTEXT SRFPERSONID; no SQL rewrite is needed. Preserve PSDevCenter FetchDefault POST/READ, center scope and both admin branches. Runtime current-user visibility and permissions remain unaccepted. READ is not proof of row isolation.",
   "acceptance": "candidate-only; real browser navigation and published query response required; current-user visibility, row isolation and permissions are not accepted; READ action is not row-isolation proof; does not approve plugin sources or editor/save/readback",
   "memberBinding": {
     "contract": "native-central-member-session-binding-candidate",
@@ -57,15 +116,14 @@
       },
       "memberSQL": {
         "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln/PSDEDATAQUERIES/CurDCSLNUser/PSDEDQCODES/MYSQL5.json",
-        "sha256": "d3bd98b9670bab408a9f4f60e41b052574b9bc40a9a99b85bad7ed1935e81844"
+        "sha256": "c57101c8a8a0566a50eaa0bd580e65d827a1bf10aca49c34b2d6eb99bd26ecd3"
       }
     },
-    "changes": [{
+    "changes": [],
+    "structuredCondition": {
       "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln.json",
       "location": "/getAllPSDEDataQueries/3/getPSDEDQMain/getChildPSDEDQJoins/0/getPSDEDQGroupCondition",
-      "op": "add",
-      "fromExists": false,
-      "to": {
+      "value": {
         "condOp": "AND",
         "condType": "GROUP",
         "name": "Member session binding",
@@ -79,14 +137,13 @@
           "getPSVARTypeId": "SESSIONCONTEXT"
         }]
       }
-    }, {
+    },
+    "nativeCondition": {
       "path": "PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln/PSDEDATAQUERIES/CurDCSLNUser/PSDEDQCODES/MYSQL5.json",
       "location": "/getPSDEDataQueryCodeConds/0/customCond",
-      "op": "replace",
-      "from": "EXISTS(SELECT * FROM `T_SRFPSDEVSLNUSER` t41 \n WHERE \n t1.`PSDEVSLNID` = t41.`PSDEVSLNID` )",
-      "to": "EXISTS(SELECT * FROM `T_SRFPSDEVSLNUSER` t41 \n WHERE \n t1.`PSDEVSLNID` = t41.`PSDEVSLNID`  AND  t41.`PSDEVUSEROBJID` = #{ctx.sessioncontext.srfpersonid} )"
-    }],
-    "semantics": "Candidate only: bind the ordinary-member EXISTS to trusted SESSIONCONTEXT SRFPERSONID and synchronize its structured join. Preserve center scope, both admin branches, READ and both grid fetch references. Identity binding is not complete permission parity: identity mapping, expiry, access mode, target scope and live multi-user results remain unverified. READ is not proof of row isolation.",
+      "value": "EXISTS(SELECT * FROM `T_SRFPSDEVSLNUSER` t41 \n WHERE \n t1.`PSDEVSLNID` = t41.`PSDEVSLNID`  AND  t41.`PSDEVUSEROBJID` = #{ctx.sessioncontext.srfpersonid} )"
+    },
+    "semantics": "Candidate only: validate the current ordinary-member EXISTS and its structured join against trusted SESSIONCONTEXT SRFPERSONID, then copy the backend and all three SQL documents byte-for-byte. Preserve PSDevCenter FetchDefault POST/READ, center scope, both admin branches, READ and both grid fetch references. Identity binding is not complete permission parity: identity mapping, expiry, access mode, target scope and live multi-user results remain unverified. READ is not proof of row isolation.",
     "acceptance": "candidate-only; row isolation, permissions, production and native editor acceptance remain false",
     "trustBoundary": "Trusted artifact ancestors, owning UID, writable-group actors and same-UID/root processes; cooperative single writer. Symlink checks and pinned readbacks are not an atomic multi-file snapshot or protection against a malicious ancestor rename. Preserve failed candidates and retry in a fresh destination."
   }
