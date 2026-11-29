@@ -281,3 +281,8 @@ R14 已确认旧 runner 的 fetch 前 JWT freshness race，并以一次正常续
 57/57 普通聚焦测试和 5/5 私有证据检查通过。修复尚未经过新的八服务候选
 replay，currentAccess 与完整 A01 仍开放。见
 [R14](../ALL25-PROGRESS-20261130-R14.md)。
+
+R15 已完成新的 owned A01 replay，候选 provider 的实际 class-origin 与维护
+源码/编译字节绑定，`currentAccess=true`；48 根请求、16 控制、102 认证、
+168 快照和清理通过。typed roots、完整 A01 及其他授权父项仍开放。见
+[R15](../ALL25-PROGRESS-20261130-R15.md)。

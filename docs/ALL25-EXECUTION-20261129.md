@@ -19,6 +19,9 @@ R13 的候选 A01 replay 已真实启动并在 whitespace UPDATE 处失败；cur
 
 R14 已修复并验证 owned runner 的 fetch 前 token freshness race；新 replay 尚未执行。
 
+R15 新 replay 已证明候选 provider 的 currentAccess 来源，48 根请求、16 控制、
+102 认证和 168 快照通过；typed roots 和完整 A01 仍开放。
+
 M01 唯一括号差异已收敛为六份完整生成 SQL 逐字节相等，见
 [R10 进展](ALL25-PROGRESS-20261129-R10.md)。318 项本地定向测试不掩盖
 协调端新发现的两条私有输入依赖；普通测试的干净检出复跑正在修复。
