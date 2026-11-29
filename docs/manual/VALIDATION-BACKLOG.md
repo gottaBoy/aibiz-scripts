@@ -286,3 +286,8 @@ R15 已完成新的 owned A01 replay，候选 provider 的实际 class-origin �
 源码/编译字节绑定，`currentAccess=true`；48 根请求、16 控制、102 认证、
 168 快照和清理通过。typed roots、完整 A01 及其他授权父项仍开放。见
 [R15](../ALL25-PROGRESS-20261130-R15.md)。
+
+R16 绑定了 K02/K03 原生市场 contracts、install/reload/apply 路径和 K03
+缺少显式 rollback API 的事实；同时确认 PLM OSS 代码/JAR 存在但模型缺少
+`USER:CLOUDCLIENT`、`USER:OSS` 两个 utility 输入。没有执行市场操作或完整启动。
+见[R16](../ALL25-PROGRESS-20261130-R16.md)。

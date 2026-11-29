@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-11-30",
+  "timezone": "Asia/Singapore",
+  "status": "native-marketplace-and-oss-boundaries-audited",
+  "remainingParents": 25,
+  "parentStatus": { "PARTIAL": 16, "ACTIVE": 3, "OPEN": 4, "BLOCKED": 2 },
+  "closedParents": [],
+  "progressDocument": "docs/ALL25-PROGRESS-20261130-R16.md",
+  "previousCheckpoint": "records/aibiz-multiagent-progress-20261130-r15.json",
+  "k02K03": {
+    "auditReport": "docs/k02-k03-native-marketplace-audit-report.json",
+    "focusedTests": 4,
+    "manualReferenceTests": 10,
+    "nativeRegistrationExecuted": false,
+    "nativeInstallExecuted": false,
+    "nativeUpdateExecuted": false,
+    "nativeRollbackExecuted": false,
+    "k02Status": "PARTIAL-NATIVE-ENTRY-REUSED-BUT-UNACCEPTED",
+    "k03Status": "OPEN-NATIVE-UPDATE-ROLLBACK-ENTRY-PARTIAL",
+    "explicitRollbackApi": false
+  },
+  "plmOssBoundary": {
+    "receiptPath": ".artifacts/plm-oss-boundary-20261129-r9/report.private.json",
+    "receiptSha256": "991073c3a925c204836a60d3bde6a0a26bd52d5c191b90c92cb51537da6583eb",
+    "focusedTests": 7,
+    "manualReferenceTests": 10,
+    "retainedOssClassesVerified": true,
+    "factoryMappingsVerified": true,
+    "binderKeysVerified": true,
+    "missingModelUtilities": ["USER:CLOUDCLIENT", "USER:OSS"],
+    "fullStartupRerun": false,
+    "sharedWrites": false,
+    "dockerLifecycle": false
+  },
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "dependenciesDownloaded": false,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": 0,
+    "sharedCacheFlushes": 0,
+    "historicalReceiptsOverwritten": false,
+    "all25Accepted": false
+  }
+}
