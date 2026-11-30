@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,7 +50,7 @@ function run(command, args, options = {}) {
   return result.stdout;
 }
 
-function dockerInspect(name) {
+function dockerInspect(name, { includeEnv = false } = {}) {
   const row = JSON.parse(run('docker', ['inspect', name]))[0];
   const config = row.Config ?? {};
   const host = row.HostConfig ?? {};
@@ -59,7 +60,7 @@ function dockerInspect(name) {
     mode: mount.Mode,
     rw: mount.RW,
   })).sort((a, b) => a.destination.localeCompare(b.destination));
-  return {
+  const result = {
     id: row.Id,
     name: row.Name,
     image: row.Image,
@@ -77,12 +78,15 @@ function dockerInspect(name) {
       },
       mounts,
     }))),
-    env: Object.fromEntries((config.Env ?? []).map(item => {
-      const index = item.indexOf('=');
-      return [item.slice(0, index), item.slice(index + 1)];
-    })),
     mounts,
   };
+  if (includeEnv) {
+    result.env = Object.fromEntries((config.Env ?? []).map(item => {
+      const index = item.indexOf('=');
+      return [item.slice(0, index), item.slice(index + 1)];
+    }));
+  }
+  return result;
 }
 
 function sourceInventory() {
@@ -200,7 +204,7 @@ async function apiRead(pathname, token) {
 }
 
 async function readEmqx() {
-  const container = dockerInspect('emqx');
+  const container = dockerInspect('emqx', { includeEnv: true });
   const username = container.env.EMQX_DASHBOARD__DEFAULT_USERNAME;
   const password = container.env.EMQX_DASHBOARD__DEFAULT_PASSWORD;
   assert.ok(username && password, 'EMQX dashboard credentials are not present in current inspect');
@@ -281,7 +285,7 @@ async function liveRead() {
   return result;
 }
 
-export async function auditB04({ live = true } = {}) {
+export async function auditB04({ live = false } = {}) {
   const observations = sourceObservations();
   const runtimeRead = live ? await liveRead() : { skipped: true };
   const currentBroker = runtimeRead.emqx;
@@ -329,17 +333,45 @@ export async function auditB04({ live = true } = {}) {
   };
 }
 
-async function main() {
+export function writePrivateAuditReport(output, report) {
+  const absolute = path.resolve(output);
+  const artifactsRoot = path.resolve(workspace, '.artifacts');
+  const relative = path.relative(artifactsRoot, absolute);
+  if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`)
+    || path.isAbsolute(relative)) {
+    throw new Error('B04 audit output must be inside .artifacts');
+  }
+  fs.mkdirSync(path.dirname(absolute), { recursive: true, mode: 0o700 });
+  const fd = fs.openSync(absolute,
+    fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW,
+    0o600);
+  try {
+    fs.writeFileSync(fd, `${JSON.stringify(report, null, 2)}\n`);
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+  return absolute;
+}
+
+export async function main(argv = process.argv.slice(2)) {
   const { values } = parseArgs({
-    options: { output: { type: 'string' }, 'no-live': { type: 'boolean', default: false } },
+    args: argv,
+    options: {
+      output: { type: 'string' },
+      live: { type: 'boolean', default: false },
+      'no-live': { type: 'boolean', default: false },
+    },
     strict: true,
   });
-  const report = await auditB04({ live: !values['no-live'] });
+  if (values.live && values['no-live']) throw new Error('Select --live or --no-live');
+  const report = await auditB04({ live: values.live });
   const output = values.output
     ? path.resolve(values.output)
-    : path.join(workspace, 'scripts/records/b04-mqtt-audit-20261129.json');
-  fs.mkdirSync(path.dirname(output), { recursive: true });
-  fs.writeFileSync(output, `${JSON.stringify(report, null, 2)}\n`, { mode: 0o600 });
+    : path.join(workspace, '.artifacts',
+      `b04-mqtt-audit-${new Date().toISOString().replaceAll(':', '')}-${randomUUID()}`,
+      'report.json');
+  writePrivateAuditReport(output, report);
   console.log(JSON.stringify({
     status: report.status,
     output,

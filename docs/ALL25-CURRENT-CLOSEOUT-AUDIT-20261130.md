@@ -1,10 +1,10 @@
 # 25 项当前状态最终审计（2026-11-30）
 
-本审计只读 `scripts/docs/ALL-TASKS-20261111.md`、R21-R28 多 agent records
+本审计只读 `scripts/docs/ALL-TASKS-20261111.md`、R21-R29 多 agent records
 和每个父项最近的脱敏证据文件。入口是
 [`../all25-current-closeout-audit.mjs`](../all25-current-closeout-audit.mjs)，
 记录是
-[`../records/all25-current-closeout-audit-20261130-r28.json`](../records/all25-current-closeout-audit-20261130-r28.json)。
+[`../records/all25-current-closeout-audit-20261130-r29.json`](../records/all25-current-closeout-audit-20261130-r29.json)。
 本轮没有修改总表、既有审计、其他仓库、Docker、共享服务、数据库、cache、broker
 或 Cloud。
 
@@ -30,7 +30,7 @@ Data Model、Modeling IDE、MQTT 以及 D/K/O 交付门槛独立验收。
 | `OPEN` | 4 |
 | `BLOCKED` | 2 |
 
-R21-R24 的 `remainingParents` 以及 R25-R28 的 `parentCount` 均为 25，状态计数一致，
+R21-R24 的 `remainingParents` 以及 R25-R29 的 `parentCount` 均为 25，状态计数一致，
 `closedParents` 均为空，且没有 Docker 创建/重建、镜像拉取、共享重启或 reload、
 共享数据库/cache/broker/Cloud 写入，也没有覆盖历史回执。每个父项都输出当前状态、
 最近证据路径和 SHA-256、明确 blocker、下一门槛以及四个拒绝提升标志：
@@ -52,8 +52,8 @@ R21-R24 的 `remainingParents` 以及 R25-R28 的 `parentCount` 均为 25，状�
 | B01 | PARTIAL | R24 角色/分享复核 | 知识分享及全领域角色流程未闭合 | 分享、版本、通知、恢复、清理 |
 | B02 | PARTIAL | 当前 follow-up | 73 插件及模板/物理副作用未闭合 | 当前字节和完整插件矩阵 |
 | B03 | PARTIAL | R23 当前进展 | 受限管理员、完整角色和独立能力未闭合 | 角色矩阵与 Modeling/Data Model |
-| B04 | PARTIAL | R28 MQTT source audit 修复 | 原生模型 CRUD、IDE 集成/实时日志未验收 | IDE CRUD、日志和恢复 |
-| L01 | PARTIAL | R26 日期格式本地化修复 | 完整业务语言名册与角色深链未完成 | 绑定运行版本并重验 |
+| B04 | PARTIAL | R29 MQTT source-only/exclusive audit 修复 | 原生模型 CRUD、IDE 集成/实时日志未验收 | IDE CRUD、日志和恢复 |
+| L01 | PARTIAL | R29 日期/AI 交互词本地化修复 | 完整业务语言名册与角色深链未完成 | 绑定运行版本并重验 |
 | L02 | PARTIAL | R22 插件本地化进展 | 其余插件、导出、嵌入 IDE 未闭合 | 当前发布字节完整回归 |
 | L03 | PARTIAL | R23 DTO gate | mapper/API/嵌套目标/角色读回未闭合 | 权威字段与真实 API |
 | D01 | PARTIAL | 交付关闭证据 | 递归来源、依赖、工具链、完整构建未闭合 | 12 组件完整重建链 |

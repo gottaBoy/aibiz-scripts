@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
 import {
-  auditB04,
+  auditB04, main, writePrivateAuditReport,
 } from '../b04-mqtt-audit-current.mjs';
+import path from 'node:path';
+import os from 'node:os';
 
 test('B04 source audit records the disabled native Modeling boundary and no-write policy', async () => {
   const report = await auditB04({ live: false });
@@ -23,6 +25,25 @@ test('B04 source audit records the disabled native Modeling boundary and no-writ
   assert.equal(report.acceptance.modelingNativeMqtt, false);
   assert.ok(report.blockers.length >= 3);
   assert.ok(report.missingInputs.some(item => /isolated broker/i.test(item)));
+});
+
+test('B04 audit defaults to source-only and writes exclusive private artifacts', async () => {
+  const report = await auditB04();
+  assert.equal(report.live.skipped, true);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'b04-audit-'));
+  try {
+    const output = path.join(process.cwd(), '.artifacts', `b04-test-${Date.now()}`, 'report.json');
+    const written = writePrivateAuditReport(output, report);
+    assert.equal(written, output);
+    assert.throws(() => writePrivateAuditReport(output, report), /EEXIST/);
+    assert.throws(() => writePrivateAuditReport(path.join(root, 'report.json'), report),
+      /inside \.artifacts/);
+    const text = fs.readFileSync(output, 'utf8');
+    assert.doesNotMatch(text, /EMQX_DASHBOARD__DEFAULT_PASSWORD|access_token|refresh_token|Bearer\s/i);
+    fs.rmSync(path.dirname(output), { recursive: true, force: true });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('B04 audit source inventory contains exact byte hashes for the owned boundary', async () => {
