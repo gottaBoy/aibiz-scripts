@@ -57,30 +57,32 @@ export const EXPECTED_COUNTS = Object.freeze({
   BLOCKED: 2,
 });
 
-export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261130.json';
+export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261130-r26.json';
 export const TASK_SOURCE = 'scripts/docs/ALL-TASKS-20261111.md';
 export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r21.json',
   'scripts/records/aibiz-multiagent-progress-20261130-r22.json',
   'scripts/records/aibiz-multiagent-progress-20261130-r23.json',
   'scripts/records/aibiz-multiagent-progress-20261130-r24.json',
+  'scripts/records/aibiz-multiagent-progress-20261130-r25.json',
+  'scripts/records/aibiz-multiagent-progress-20261130-r26.json',
 ]);
 
 const EVIDENCE_PATHS = Object.freeze({
   F06: ['scripts/docs/F06-CONFIG-POLICY-AUDIT-20261130.md'],
-  M01: ['scripts/docs/M01-NATIVE-NAVIGATION-20261125.md'],
+  M01: ['scripts/docs/ALL25-PROGRESS-20261130-R26.md'],
   M02: ['scripts/docs/M02-CONFIG-FOLLOWUP-20261125.md'],
   M03: ['scripts/docs/OWNED-RUNTIME-BLOCKERS-20261115.md'],
   M04: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],
   A01: ['scripts/docs/ALL25-PROGRESS-20261129-R9.md'],
   A02: ['scripts/docs/ALL25-PROGRESS-20261130-R22.md'],
   A03: ['scripts/docs/ALL25-PROGRESS-20261130-R22.md'],
-  A04: ['scripts/docs/ALL25-PROGRESS-20261130-R21.md'],
+  A04: ['scripts/docs/ALL25-PROGRESS-20261130-R26.md'],
   B01: ['scripts/docs/ALL25-PROGRESS-20261130-R24.md'],
   B02: ['scripts/docs/ALL25-FOLLOWUP-20261128.md'],
   B03: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],
-  B04: ['scripts/docs/ALL25-PROGRESS-20261130-R21.md'],
-  L01: ['scripts/docs/ALL25-PROGRESS-20261129-R6.md'],
+  B04: ['scripts/docs/ALL25-PROGRESS-20261130-R26.md'],
+  L01: ['scripts/docs/ALL25-PROGRESS-20261130-R26.md'],
   L02: ['scripts/docs/ALL25-PROGRESS-20261130-R22.md'],
   L03: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],
   D01: ['scripts/docs/DELIVERY-CLOSEOUT-20261123.md'],
@@ -185,11 +187,13 @@ function readBinding(root, relativePath) {
 function inspectRoundRecord(root, relativePath) {
   const binding = readBinding(root, relativePath);
   const value = JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
-  assert.equal(value.remainingParents, 25, `${relativePath}: remainingParents drift`);
+  const remainingParents = value.remainingParents ?? value.parentCount;
+  assert.equal(remainingParents, 25, `${relativePath}: parent count drift`);
   assert.deepEqual(value.parentStatus, EXPECTED_COUNTS, `${relativePath}: parentStatus drift`);
   assert.deepEqual(value.closedParents, [], `${relativePath}: closedParents must remain empty`);
-  assert.equal(value.boundaries?.all25Accepted, false, `${relativePath}: all25Accepted drift`);
   const boundaries = value.boundaries ?? {};
+  const all25Accepted = value.all25Accepted ?? boundaries.all25Accepted;
+  assert.equal(all25Accepted, false, `${relativePath}: all25Accepted drift`);
   for (const key of [
     'dockerCreateRequests', 'dockerRecreateRequests', 'imagePullRequests',
     'sharedRestartRequests', 'sharedReloadRequests', 'sharedDatabaseWrites',
