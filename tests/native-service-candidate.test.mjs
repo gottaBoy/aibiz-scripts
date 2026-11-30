@@ -35,8 +35,12 @@ const handlerFetch = model => model.view.getPSControls[2]
   .getPSControlHandler.getPSHandlerActions[5];
 const readPointer = (document, pointer) => pointer.slice(1).split('/')
   .reduce((value, key) => value[key], document);
+const originalDocuments = () => ({
+  ...documents(),
+  view: JSON.parse(revisionBytes(contract.sourceCommit, contract.files.view.path)),
+});
 
-function withCandidateWorkspace(run) {
+function withCandidateWorkspace(run, { originalView = false } = {}) {
   const workspace = mkdtempSync(join(tmpdir(), 'native-service-candidate-'));
   const fixture = join(workspace, fixturePath);
   const output = join(workspace, '.artifacts/native-service-migration/candidate');
@@ -47,6 +51,10 @@ function withCandidateWorkspace(run) {
       const destination = join(workspace, contract.sourceModelRoot, file.path);
       mkdirSync(dirname(destination), { recursive: true });
       copyFileSync(join(WORKSPACE, contract.sourceModelRoot, file.path), destination);
+    }
+    if (originalView) {
+      writeFileSync(join(workspace, contract.sourceModelRoot, contract.files.view.path),
+        revisionBytes(contract.sourceCommit, contract.files.view.path));
     }
     return run({ workspace, fixture, output });
   } finally {
@@ -306,8 +314,8 @@ test('only newly generated public models are nginx-readable even with a private 
   });
 });
 
-test('published query migration changes only both fetch references and leaves all inputs intact', () => {
-  const model = documents();
+test('original broken pair migrates only both fetch references and leaves all inputs intact', () => {
+  const model = originalDocuments();
   const before = structuredClone(model);
   const result = rewriteCentralSchemeFetch(model);
   assert.equal(result.getPSControls[2].getFetchPSControlAction.getPSAppDEMethod.id, 'FetchCurDCSLNUser');
@@ -349,10 +357,7 @@ for (const [name, mutate] of [
   ['already migrated handler fetch', model => {
     handlerFetch(model).getPSAppDEMethod.id = 'FetchCurDCSLNUser';
   }],
-  ['both fetches already migrated', model => {
-    model.view.getPSControls[2].getFetchPSControlAction.getPSAppDEMethod.id = 'FetchCurDCSLNUser';
-    handlerFetch(model).getPSAppDEMethod.id = 'FetchCurDCSLNUser';
-  }],
+  ['unrelated grid metadata', model => { model.view.caption = 'Other caption'; }],
   ['different handler dataset', model => { handlerFetch(model).getPSAppDEMethod.id = 'FetchCurDC'; }],
   ['missing handler method reference', model => { delete handlerFetch(model).getPSAppDEMethod; }],
   ['non-reference handler method', model => { handlerFetch(model).getPSAppDEMethod.modelref = false; }],
@@ -396,7 +401,7 @@ for (const [name, mutate] of [
   ['changed center publication dataset', model => { centerFetch(model).getPSDEDataSet.id = 'Other'; }],
 ]) {
   test(`migration refuses ${name}`, () => {
-    const model = documents();
+    const model = originalDocuments();
     mutate(model);
     const before = structuredClone(model);
     assert.throws(() => rewriteCentralSchemeFetch(model), assert.AssertionError);
@@ -404,12 +409,14 @@ for (const [name, mutate] of [
   });
 }
 
-test('service candidate binds both diffs and hashes without accepting permissions or overwriting evidence', () => {
+test('original-source candidate binds both diffs and hashes without accepting permissions or overwriting evidence', () => {
   withCandidateWorkspace(({ workspace, fixture, output }) => {
     const receipt = prepareNativeServiceCandidate({ workspace, output });
     assert.equal(receipt.contract, 'native-central-published-query-candidate');
     assert.equal(receipt.acceptedForProduction, false);
     assert.equal(receipt.status, 'prepared-not-accepted');
+    assert.equal(receipt.schemaVersion, 5);
+    assert.deepEqual(receipt.fetchCorrection, { status: 'applied', sourceState: 'original-broken-pair' });
     assert.deepEqual(receipt.permissionAcceptance, {
       status: 'not-accepted', rowIsolationVerified: false, readActionProvesRowIsolation: false,
     });
@@ -447,7 +454,117 @@ test('service candidate binds both diffs and hashes without accepting permission
     assert.throws(() => prepareNativeServiceCandidate({ workspace, output }), /must not be overwritten/);
     assert.throws(() => prepareNativeServiceCandidate({ workspace, output: join(workspace, 'plm/model') }),
       /must stay under/);
+  }, { originalView: true });
+});
+
+test('maintained source is exactly the two-reference repair over the pinned original bytes', () => {
+  const oldBytes = revisionBytes(contract.sourceCommit, contract.files.view.path);
+  assert.equal(hash(oldBytes), contract.files.view.sha256);
+  const before = originalDocuments();
+  const maintained = documents();
+  const corrected = rewriteCentralSchemeFetch(before);
+  assert.deepEqual(maintained.view, corrected, 'Every unrelated field, metadata and ID must be preserved');
+  assert.deepEqual(rewriteCentralSchemeFetch(maintained), maintained.view,
+    'The maintained pair is already coherent and must remain unchanged');
+  const restored = structuredClone(maintained.view);
+  for (const change of contract.changes) {
+    const keys = change.location.slice(1).split('/');
+    const target = keys.slice(0, -1).reduce((value, key) => value[key], restored);
+    target[keys.at(-1)] = change.from;
+  }
+  assert.deepEqual(restored, before.view);
+  const maintainedBytes = readFileSync(join(WORKSPACE, contract.sourceModelRoot, contract.files.view.path));
+  assert.equal(hash(maintainedBytes), 'c1de5099097206d8395b61819d6c76cfea6cd595b5ce2704bd5f9eca97a699f7');
+});
+
+for (const memberBinding of [false, true]) {
+  test(`maintained pair copies bytes without an invented overlay diff in ${memberBinding ? 'full' : 'view'} mode`, () => {
+    withCandidateWorkspace(({ workspace, output }) => {
+      const receipt = prepareNativeServiceCandidate({ workspace, output, memberBinding });
+      assert.equal(receipt.schemaVersion, 5);
+      assert.deepEqual(receipt.fetchCorrection, {
+        status: 'already-present', sourceState: 'corrected-maintained-pair',
+      });
+      assert.deepEqual(receipt.changes, []);
+      assert.ok(readFileSync(join(output, 'model', contract.files.view.path)).equals(
+        readFileSync(join(workspace, contract.sourceModelRoot, contract.files.view.path))));
+      assert.equal(receipt.inputs.find(row => row.path === contract.files.view.path).sha256,
+        receipt.outputs.find(row => row.path === contract.files.view.path).sha256);
+      const verified = verifyNativeServiceCandidate({ workspace, receiptPath: join(output, 'receipt.json') });
+      assert.deepEqual(verified.fetchCorrection, receipt.fetchCorrection);
+      assert.deepEqual(verified.sourceCompatibility, { legacyViewSourceAdvanced: false });
+    });
   });
+
+  test(`original pair remains a supported source in ${memberBinding ? 'full' : 'view'} mode`, () => {
+    withCandidateWorkspace(({ workspace, output }) => {
+      const receipt = prepareNativeServiceCandidate({ workspace, output, memberBinding });
+      assert.deepEqual(receipt.fetchCorrection, { status: 'applied', sourceState: 'original-broken-pair' });
+      assert.deepEqual(receipt.changes, contract.changes.map(change => ({ path: contract.files.view.path, ...change })));
+      assert.equal(verifyNativeServiceCandidate({ workspace, receiptPath: join(output, 'receipt.json') })
+        .receiptSchemaVersion, 5);
+    }, { originalView: true });
+  });
+
+  for (const [name, mutate] of [
+    ['primary-only repair', view => { handlerFetch({ view }).getPSAppDEMethod.id = 'FetchDefault'; }],
+    ['handler-only repair', view => {
+      view.getPSControls[2].getFetchPSControlAction.getPSAppDEMethod.id = 'FetchDefault';
+    }],
+    ['unrelated metadata', view => { view.caption = 'Other caption'; }],
+    ['unrelated target pair', view => {
+      view.getPSControls[2].getFetchPSControlAction.getPSAppDEMethod.id = 'FetchCurDC';
+      handlerFetch({ view }).getPSAppDEMethod.id = 'FetchCurDC';
+    }],
+  ]) {
+    test(`preparation rejects ${name} in ${memberBinding ? 'full' : 'view'} mode before writing`, () => {
+      withCandidateWorkspace(({ workspace, output }) => {
+        const path = join(workspace, contract.sourceModelRoot, contract.files.view.path);
+        const view = JSON.parse(readFileSync(path));
+        mutate(view);
+        writeFileSync(path, `${JSON.stringify(view, null, 2)}\n`);
+        assert.throws(() => prepareNativeServiceCandidate({ workspace, output, memberBinding }),
+          /Pinned native source changed/);
+        assert.equal(existsSync(output), false);
+      });
+    });
+  }
+
+  test(`actual version 4 ${memberBinding ? 'full' : 'view'} receipt verifies unchanged before and after the exact maintained repair`, () => {
+    withCandidateWorkspace(({ workspace, output }) => {
+      const cli = join(workspace, 'scripts/prepare-native-service-candidate.mjs');
+      writeFileSync(cli, execFileSync('git', ['show',
+        '29022e350b74171c560e09f6ce29ce26679b2eec:prepare-native-service-candidate.mjs'], {
+        cwd: join(WORKSPACE, 'scripts'), timeout: 30_000,
+      }));
+      execFileSync(process.execPath, [cli, ...(memberBinding ? ['--member-binding'] : []), '--output', output],
+        { cwd: workspace, encoding: 'utf8', timeout: 30_000, stdio: 'pipe' });
+      const path = join(output, 'receipt.json');
+      const receiptBytes = readFileSync(path);
+      assert.equal(JSON.parse(receiptBytes).schemaVersion, 4);
+      assert.deepEqual(verifyNativeServiceCandidate({ workspace, receiptPath: path }).sourceCompatibility,
+        { legacyViewSourceAdvanced: false });
+      copyFileSync(join(WORKSPACE, contract.sourceModelRoot, contract.files.view.path),
+        join(workspace, contract.sourceModelRoot, contract.files.view.path));
+      const snapshot = fileSnapshots(output, candidatePaths(output));
+      const verified = verifyNativeServiceCandidate({ workspace, receiptPath: path });
+      assert.equal(verified.receiptSchemaVersion, 4);
+      assert.deepEqual(verified.sourceCompatibility, { legacyViewSourceAdvanced: true });
+      assert.equal(verified.acceptedForProduction, false);
+      assert.ok(readFileSync(path).equals(receiptBytes), 'Historical receipts must never be rewritten');
+      assert.deepEqual(fileSnapshots(output, candidatePaths(output)), snapshot);
+    }, { originalView: true });
+  });
+}
+
+test('version 5 never reclassifies a stale original-source receipt after maintained source repair', () => {
+  withCandidateWorkspace(({ workspace, output }) => {
+    prepareNativeServiceCandidate({ workspace, output });
+    copyFileSync(join(WORKSPACE, contract.sourceModelRoot, contract.files.view.path),
+      join(workspace, contract.sourceModelRoot, contract.files.view.path));
+    assert.throws(() => verifyNativeServiceCandidate({ workspace, receiptPath: join(output, 'receipt.json') }),
+      /Receipt must match/);
+  }, { originalView: true });
 });
 
 for (const [name, mutate] of [
@@ -553,7 +670,7 @@ function candidatePaths(output) {
   return result;
 }
 
-test('current member candidate changes only both grid refs and preserves the already coherent source', () => {
+test('current member candidate preserves the already coherent maintained grid and query sources', () => {
   const model = bindingDocuments();
   const before = structuredClone(model);
   const candidate = rewriteCentralMemberSessionBinding(model);
@@ -572,11 +689,9 @@ test('current member candidate changes only both grid refs and preserves the alr
   assert.deepEqual(candidate.backendEntity, before.backendEntity);
   assert.deepEqual(candidate.memberSQL, before.memberSQL);
   assert.deepEqual(centerFetch(model), centerFetch(before), 'The current center publication survives');
-  candidate.view.getPSControls[2].getFetchPSControlAction.getPSAppDEMethod.id = 'FetchDefault';
-  handlerFetch(candidate).getPSAppDEMethod.id = 'FetchDefault';
   assert.deepEqual(candidate, {
     view: before.view, backendEntity: before.backendEntity, memberSQL: before.memberSQL,
-  }, 'Only the two recorded grid locations change from current maintained inputs');
+  }, 'The corrected maintained input needs no model changes');
 });
 
 for (const [name, mutate] of [
@@ -666,7 +781,7 @@ test('member receipt pins all actual referenced SQL before/after and verifies wi
       .map(file => join(contract.sourceModelRoot, file.path))];
     const originalSnapshot = fileSnapshots(workspace, originals);
     const receipt = prepareNativeServiceCandidate({ workspace, output, memberBinding: true });
-    assert.equal(receipt.schemaVersion, 4);
+    assert.equal(receipt.schemaVersion, 5);
     assert.equal(receipt.sourceRevision, 'central-member-vendor-canonical-sql-v1');
     assert.equal(receipt.contract, contract.memberBinding.contract);
     assert.equal(receipt.status, 'prepared-member-binding-not-accepted');
@@ -676,8 +791,10 @@ test('member receipt pins all actual referenced SQL before/after and verifies wi
     assert.deepEqual(receipt.permissionAcceptance, contract.permissionAcceptance);
     assert.equal(receipt.inputs.length, 7);
     assert.equal(receipt.outputs.length, 5);
-    assert.equal(receipt.changes.length, 2);
-    assert.deepEqual(receipt.changes.slice(2), contract.memberBinding.changes);
+    assert.deepEqual(receipt.changes, []);
+    assert.deepEqual(receipt.fetchCorrection, {
+      status: 'already-present', sourceState: 'corrected-maintained-pair',
+    });
     assert.match(receipt.semantics, /Identity binding is not complete permission parity/);
     assert.match(receipt.trustBoundary, /writable-group/);
     assert.match(receipt.trustBoundary, /not an atomic multi-file snapshot/);
@@ -861,14 +978,20 @@ for (const [name, mutate] of [
   ['SQL binding reference target', receipt => { receipt.sqlBindings[2].reference.to = '../other.json'; }],
   ['admin SQL falsely changed', receipt => { receipt.sqlBindings[0].changed = true; }],
   ['SQL binding omitted', receipt => { receipt.sqlBindings.pop(); }],
-  ['grid diff omitted', receipt => { receipt.changes.pop(); }],
+  ['source correction state omitted', receipt => { delete receipt.fetchCorrection; }],
+  ['invented correction', receipt => { receipt.fetchCorrection.status = 'applied'; }],
+  ['invented source state', receipt => { receipt.fetchCorrection.sourceState = 'original-broken-pair'; }],
+  ['unsupported receipt version', receipt => { receipt.schemaVersion = 6; }],
+  ['incorrect legacy receipt version', receipt => { receipt.schemaVersion = 4; }],
   ['SQL rewrite invented', receipt => {
     receipt.changes.push({ path: contract.files.memberSQL.path, op: 'replace', to: '1=1' });
   }],
   ['vendor generator execution invented', receipt => { receipt.sourceCoherence.vendorSQLGeneratorExecuted = true; }],
   ['SQL source falsely changed', receipt => { receipt.sqlBindings[2].changed = true; }],
   ['local source patch omitted', receipt => { receipt.sourceRevisions.localChanges = []; }],
-  ['extra diff', receipt => { receipt.changes.push(receipt.changes[0]); }],
+  ['extra diff', receipt => {
+    receipt.changes.push({ path: contract.files.view.path, ...contract.changes[0] });
+  }],
   ['undeclared output', receipt => { receipt.outputs.push({ path: '../other', sha256: '0'.repeat(64) }); }],
   ['stale fixture hash', receipt => { receipt.fixture.sha256 = '0'.repeat(64); }],
   ['extra success claim', receipt => { receipt.rowIsolationVerified = true; }],

@@ -67,6 +67,8 @@ const queryBaselines = [
 const pinnedSQLFiles = Object.fromEntries(queryBaselines.map(query =>
   [query.key, { path: sqlPath(query.codeName), sha256: query.sha256 }]));
 const pinnedFiles = { ...pinnedModelFiles, ...pinnedSQLFiles };
+const correctedViewSha256 = 'c1de5099097206d8395b61819d6c76cfea6cd595b5ce2704bd5f9eca97a699f7';
+const originalViewObjectSha256 = '9d7c1b27023d0fc5fc5db00d4c4d20a622d9aa2a6e34ab4c390d049de77c8c02';
 const previousMemberSQL = 'EXISTS(SELECT * FROM `T_SRFPSDEVSLNUSER` t41 \n WHERE \n t1.`PSDEVSLNID` = t41.`PSDEVSLNID`  AND  t41.`PSDEVUSEROBJID` = #{ctx.sessioncontext.srfpersonid} )';
 const boundMemberSQL = 'EXISTS(SELECT * FROM `T_SRFPSDEVSLNUSER` t41 \n WHERE \n t1.`PSDEVSLNID` = t41.`PSDEVSLNID`  AND  ( t41.`PSDEVUSEROBJID` = #{ctx.sessioncontext.srfpersonid} ) )';
 const memberCondition = {
@@ -227,7 +229,6 @@ export function rewriteCentralSchemeFetch({ view, entity, service, backendEntity
   assert.equal(action.name, 'fetch', 'The primary fetch identity must match');
   assert.equal(action.getPSAppDataEntity?.path, entityPath, 'Fetch entity identity must match');
   assert.equal(action.getPSAppDEMethod?.modelref, true, 'The primary method must be a reference');
-  assert.equal(action.getPSAppDEMethod?.id, 'FetchDefault', 'Original fetch reference must match');
   const handler = grid.getPSControlHandler;
   assert.equal(handler?.userDRAction, 'READ', 'The existing handler READ action must remain intact');
   const handlerActions = handler.getPSHandlerActions;
@@ -239,8 +240,16 @@ export function rewriteCentralSchemeFetch({ view, entity, service, backendEntity
   assert.equal(handlerFetch.actionType, 'DEDATASET', 'The handler fetch must be a dataset action');
   assert.equal(handlerFetch.getPSAppDataEntity?.path, entityPath, 'Handler fetch entity must match');
   assert.equal(handlerFetch.getPSAppDEMethod?.modelref, true, 'The handler method must be a reference');
-  assert.equal(handlerFetch.getPSAppDEMethod?.id, 'FetchDefault',
-    'Original handler fetch reference must match');
+  const references = fetchMethodReferences(view);
+  const sourceMethod = references[0].id;
+  assert.ok(['FetchDefault', 'FetchCurDCSLNUser'].includes(sourceMethod),
+    'Only the original broken pair or corrected maintained pair is supported');
+  assert.ok(references.every(reference => reference.id === sourceMethod),
+    'Partial Central fetch repair is not supported');
+  const originalView = structuredClone(view);
+  for (const reference of fetchMethodReferences(originalView)) reference.id = 'FetchDefault';
+  assert.equal(hash(JSON.stringify(originalView)), originalViewObjectSha256,
+    'Unrelated Central grid metadata must remain unchanged');
 
   const methods = entity.getAllPSAppDEMethods ?? [];
   const original = methods.filter(method => method.codeName === 'FetchDefault');
@@ -344,7 +353,7 @@ export function rewriteCentralMemberSessionBinding(documents) {
   };
 }
 
-function loadContract(workspace) {
+function loadContract(workspace, schemaVersion) {
   const contractBytes = readRegularFile(join(workspace, fixturePath));
   const contract = JSON.parse(contractBytes);
   assert.equal(contract.schemaVersion, 3);
@@ -371,49 +380,58 @@ function loadContract(workspace) {
   const inputs = [];
   for (const [key, file] of Object.entries(files)) {
     const bytes = readRegularFile(join(workspace, contract.sourceModelRoot, file.path));
-    assert.equal(hash(bytes), file.sha256, `Pinned native source changed: ${file.path}`);
+    const sha256 = hash(bytes);
+    assert.ok(sha256 === file.sha256 || (key === 'view' && sha256 === correctedViewSha256),
+      `Pinned native source changed: ${file.path}`);
     documents[key] = JSON.parse(bytes);
     sourceBytes[key] = bytes;
-    inputs.push({ path: file.path, sha256: hash(bytes) });
+    // Version 4 describes the historical broken input, even after this exact source repair.
+    inputs.push({ path: file.path, sha256: schemaVersion === 4 && key === 'view' ? file.sha256 : sha256 });
   }
   const sourceCoherence = validateCentralMemberSourceCoherence(documents);
   return { contract, contractBytes, documents, sourceBytes, inputs, sourceCoherence };
 }
 
-function expectedCandidate(workspace, memberBinding, generatedAt) {
-  const { contract, contractBytes, documents, sourceBytes, inputs, sourceCoherence } = loadContract(workspace);
+function expectedCandidate(workspace, memberBinding, generatedAt, schemaVersion = 5) {
+  const { contract, contractBytes, documents, sourceBytes, inputs, sourceCoherence } = loadContract(workspace, schemaVersion);
   const candidate = memberBinding ? rewriteCentralMemberSessionBinding(documents)
     : { view: rewriteCentralSchemeFetch(documents) };
-  const outputs = [{ path: viewPath, bytes: jsonBytes(candidate.view) }];
+  const alreadyPresent = hash(sourceBytes.view) === correctedViewSha256;
+  const outputs = [{
+    path: viewPath,
+    bytes: schemaVersion === 5 && alreadyPresent ? sourceBytes.view : jsonBytes(candidate.view),
+  }];
   if (memberBinding) {
     outputs.push({ path: backendEntityPath, bytes: sourceBytes.backendEntity });
     for (const query of queryBaselines) {
       outputs.push({ path: sqlPath(query.codeName), bytes: sourceBytes[query.key] });
     }
   }
-  const originalReferences = fetchMethodReferences(documents.view);
-  const candidateReferences = fetchMethodReferences(candidate.view);
   const receipt = {
-    schemaVersion: 4, contract: contract.contract, sourceRevision,
+    schemaVersion, contract: contract.contract, sourceRevision,
     status: 'prepared-not-accepted', acceptedForProduction: false,
     sourceCommit: contract.sourceCommit, sourceModelRoot: contract.sourceModelRoot,
     sourceRevisions: structuredClone(sourceRevisions), sourceCoherence,
     fixture: { path: fixturePath, sha256: hash(contractBytes) },
     inputs, outputs: outputs.map(file => ({ path: file.path, sha256: hash(file.bytes) })),
-    changes: fetchChanges.map((change, index) => ({
-      path: viewPath, location: change.location,
-      from: originalReferences[index].id, to: candidateReferences[index].id,
-    })),
+    changes: schemaVersion === 5 && alreadyPresent ? []
+      : fetchChanges.map(change => ({ path: viewPath, ...change })),
     request: { ...requestContract }, semantics,
     permissionAcceptance: { ...permissionAcceptance },
     remainingAcceptance: [...remainingAcceptance],
   };
+  if (schemaVersion === 5) {
+    receipt.fetchCorrection = {
+      status: alreadyPresent ? 'already-present' : 'applied',
+      sourceState: alreadyPresent ? 'corrected-maintained-pair' : 'original-broken-pair',
+    };
+  }
   if (memberBinding) {
     assert.ok(typeof generatedAt === 'string'
       && Number.isFinite(Date.parse(generatedAt))
       && new Date(generatedAt).toISOString() === generatedAt, 'A canonical UTC generation timestamp is required');
     Object.assign(receipt, {
-      schemaVersion: 4, contract: memberBindingContract.contract,
+      contract: memberBindingContract.contract,
       status: 'prepared-member-binding-not-accepted', generatedAt,
       nativeAccepted: false,
       originalsReadOnly: true,
@@ -442,12 +460,18 @@ function expectedCandidate(workspace, memberBinding, generatedAt) {
 }
 
 function verifyOriginals(workspace, receipt) {
+  let legacyViewSourceAdvanced = false;
   for (const input of receipt.inputs) {
-    assert.equal(hash(readRegularFile(join(workspace, sourceModelRoot, input.path))), input.sha256,
+    const sha256 = hash(readRegularFile(join(workspace, sourceModelRoot, input.path)));
+    const exactMaintainedRepair = receipt.schemaVersion === 4 && input.path === viewPath
+      && input.sha256 === pinnedFiles.view.sha256 && sha256 === correctedViewSha256;
+    assert.ok(sha256 === input.sha256 || exactMaintainedRepair,
       `Pinned native source changed: ${input.path}`);
+    legacyViewSourceAdvanced ||= exactMaintainedRepair;
   }
   assert.equal(hash(readRegularFile(join(workspace, fixturePath))), receipt.fixture.sha256,
     'Candidate fixture changed during verification');
+  return { legacyViewSourceAdvanced };
 }
 
 function listOutputFiles(root) {
@@ -477,10 +501,11 @@ export function verifyNativeServiceCandidate({
   assert.equal(receiptPath, join(output, 'receipt.json'), 'The candidate receipt basename must be receipt.json');
   const receiptBytes = readRegularFile(receiptPath);
   const recorded = JSON.parse(receiptBytes);
+  assert.ok([4, 5].includes(recorded.schemaVersion), 'Only candidate receipt versions 4 and 5 are supported');
   assert.ok([contractName, memberBindingContract.contract].includes(recorded.contract),
     'Only the pinned published-query or member-binding candidate can be verified');
   const memberBinding = recorded.contract === memberBindingContract.contract;
-  const { receipt, outputs } = expectedCandidate(workspace, memberBinding, recorded.generatedAt);
+  const { receipt, outputs } = expectedCandidate(workspace, memberBinding, recorded.generatedAt, recorded.schemaVersion);
   assert.deepEqual(recorded, receipt, 'Receipt must match the recomputed candidate, diffs and non-acceptance flags');
   assert.deepEqual(listOutputFiles(output).sort(),
     ['receipt.json', ...outputs.map(file => `model/${file.path}`)].sort(),
@@ -489,7 +514,7 @@ export function verifyNativeServiceCandidate({
     assert.ok(readRegularFile(join(output, 'model', file.path)).equals(file.bytes),
       `Candidate output changed: ${file.path}`);
   }
-  verifyOriginals(workspace, receipt);
+  const sourceCompatibility = verifyOriginals(workspace, receipt);
   assert.ok(readRegularFile(receiptPath).equals(receiptBytes), 'Receipt changed during verification');
   return {
     status: memberBinding ? 'verified-member-binding-candidate-not-accepted'
@@ -497,6 +522,9 @@ export function verifyNativeServiceCandidate({
     contract: receipt.contract, acceptedForProduction: false, nativeAccepted: false,
     sourceCommit: receipt.sourceCommit, sourceRevisions: receipt.sourceRevisions,
     sourceRevision: receipt.sourceRevision,
+    receiptSchemaVersion: receipt.schemaVersion,
+    ...(receipt.fetchCorrection ? { fetchCorrection: receipt.fetchCorrection } : {}),
+    sourceCompatibility,
     sourceCoherence: receipt.sourceCoherence,
     permissionAcceptance: { ...permissionAcceptance }, inputs: receipt.inputs, outputs: receipt.outputs,
   };
