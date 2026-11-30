@@ -1,10 +1,10 @@
 # 25 项当前状态最终审计（2026-11-30）
 
-本审计只读 `scripts/docs/ALL-TASKS-20261111.md`、R21-R26 多 agent records
+本审计只读 `scripts/docs/ALL-TASKS-20261111.md`、R21-R27 多 agent records
 和每个父项最近的脱敏证据文件。入口是
 [`../all25-current-closeout-audit.mjs`](../all25-current-closeout-audit.mjs)，
 记录是
-[`../records/all25-current-closeout-audit-20261130-r26.json`](../records/all25-current-closeout-audit-20261130-r26.json)。
+[`../records/all25-current-closeout-audit-20261130-r27.json`](../records/all25-current-closeout-audit-20261130-r27.json)。
 本轮没有修改总表、既有审计、其他仓库、Docker、共享服务、数据库、cache、broker
 或 Cloud。
 
@@ -30,7 +30,7 @@ Data Model、Modeling IDE、MQTT 以及 D/K/O 交付门槛独立验收。
 | `OPEN` | 4 |
 | `BLOCKED` | 2 |
 
-R21-R24 的 `remainingParents` 以及 R25-R26 的 `parentCount` 均为 25，状态计数一致，
+R21-R24 的 `remainingParents` 以及 R25-R27 的 `parentCount` 均为 25，状态计数一致，
 `closedParents` 均为空，且没有 Docker 创建/重建、镜像拉取、共享重启或 reload、
 共享数据库/cache/broker/Cloud 写入，也没有覆盖历史回执。每个父项都输出当前状态、
 最近证据路径和 SHA-256、明确 blocker、下一门槛以及四个拒绝提升标志：
@@ -46,8 +46,8 @@ R21-R24 的 `remainingParents` 以及 R25-R26 的 `parentCount` 均为 25，状�
 | M03 | ACTIVE | 编辑器阻塞证据 | 浏览器错误/守卫失败，八组合未闭合 | 修复 guard/500 后重跑全组合 |
 | M04 | OPEN | R23 当前进展 | viewer 非空数据和 48 格矩阵未执行 | 建立数据并完成读写/跨根矩阵 |
 | A01 | PARTIAL | R9 根矩阵证据 | 当前源码绑定和 typed roots 未验收 | 12 absent + 36 typed HTTP |
-| A02 | BLOCKED | R22 授权进展 | 撤权、同 token、多节点事务未部署验证 | 角色刷新、传播和延迟 |
-| A03 | BLOCKED | R22 授权进展 | Servlet、剩余调用方、外部事务未验证 | 部署并跑事务/任务生命周期 |
+| A02 | BLOCKED | R27 当前授权 harness 绑定 | 撤权、同 token、多节点事务未部署验证 | 角色刷新、传播和延迟 |
+| A03 | BLOCKED | R27 当前授权 harness 绑定 | Servlet、剩余调用方、外部事务未验证 | 部署并跑事务/任务生命周期 |
 | A04 | PARTIAL | R26 OAuth 进展 | Cloud 下游、scope、轮换、多节点未验收 | 自有 client 的 Cloud 全链路 |
 | B01 | PARTIAL | R24 角色/分享复核 | 知识分享及全领域角色流程未闭合 | 分享、版本、通知、恢复、清理 |
 | B02 | PARTIAL | 当前 follow-up | 73 插件及模板/物理副作用未闭合 | 当前字节和完整插件矩阵 |
