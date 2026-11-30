@@ -34,14 +34,15 @@ export const parserPaths = Object.freeze({
   toolchain: '.artifacts/plm-no-install-data-provider-20261129-r2',
 });
 export const frozenParserInputs = Object.freeze({
-  'scripts/prepare-native-service-candidate.mjs': '9aa853b27179c67c95ad446b598f708b22284e71471fe647aa636376fdb66c78',
-  'scripts/tests/native-service-candidate.test.mjs': '07b757ed31d2b784a670bc962322eff1511991e1c4e4e9c078addec02358e4a3',
+  'scripts/prepare-native-service-candidate.mjs': 'a82354ce1ceb8d8e54c19d7b86672ca8cefcced99551896324478e7fa252a1a5',
+  'scripts/tests/native-service-candidate.test.mjs': 'b7fb6fdfd5ea26aa37a26467ff072cbce532c8f3b86fe8bd3d447dc9fd408d64',
   [parserPaths.contract]: '77ab3dbc59266bb1bc3d0861ce885a5f40cbe1e6487eb90b534a1f08bd3bced4',
   [`${parserPaths.modelRoot}/PSSYSSERVICEAPIS/ModelAPI.json`]:
     'fa82a0a59c315930448d998f14096cca5c9bb08d0047b5afd69919d2506328ba',
   [`${parserPaths.modelRoot}/PSMODULES/SysDesign/PSDATAENTITIES/PSDevSln.json`]:
     'cfdd1b068109b0c08c8c1e0a20ac6f82ab8cb18677932dc3c4b1849433b284e5',
 });
+const correctedCentralViewSha256 = 'c1de5099097206d8395b61819d6c76cfea6cd595b5ce2704bd5f9eca97a699f7';
 const dependencyReportSHA = '5e605b262c02be4c19bc90b1780bf5d1f26d56da1b89e05fc6edb1eeb134b06b';
 const toolchainManifestSHA = '843b2f703335c5e1a3007389b24fa52b4aa2fc4b29f9a8767b602129bd7f5b3d';
 const historicalToolPins = {
@@ -126,8 +127,12 @@ export function collectCurrentParserInputs(root = workspace) {
   assert.equal(contract.historicalNegativeControl.sourceCommit, '96e9e54e5a20c0eea7f9ada21bdd1a38177caf9f');
   const current = Object.entries(contract.files).map(([key, row]) => {
     const bytes = readRegular(path.join(root, contract.sourceModelRoot, row.path));
-    assert.equal(hash(bytes), row.sha256, `Current source drift: ${row.path}`);
-    return { key, ...row, bytes: bytes.length };
+    const sha256 = hash(bytes);
+    const acceptedMaintainedRepair = key === 'view' && sha256 === correctedCentralViewSha256;
+    assert.ok(sha256 === row.sha256 || acceptedMaintainedRepair,
+      `Current source drift: ${row.path}`);
+    return { key, ...row, sha256, bytes: bytes.length,
+      sourceState: acceptedMaintainedRepair ? 'corrected-maintained-pair' : 'pinned-contract' };
   });
   assert.equal(current.length, 7);
   return { contract, frozen, current };

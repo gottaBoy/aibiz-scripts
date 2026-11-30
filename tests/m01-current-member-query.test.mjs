@@ -17,7 +17,7 @@ const queryPath = new URL('../../vendor-upstream/ibizmodeling-standard/' +
   'PSDEDATAQUERIES/CurDCSLNUser/PSDEDQCODES/MYSQL5.json', import.meta.url);
 const queryBytes = fs.readFileSync(queryPath, 'utf8');
 const query = JSON.parse(queryBytes);
-const binding = '  AND  t41.`PSDEVUSEROBJID` = #{ctx.sessioncontext.srfpersonid}';
+const binding = '  AND  ( t41.`PSDEVUSEROBJID` = #{ctx.sessioncontext.srfpersonid} )';
 const originalSha256 = 'd3bd98b9670bab408a9f4f60e41b052574b9bc40a9a99b85bad7ed1935e81844';
 
 function fixture(t) {

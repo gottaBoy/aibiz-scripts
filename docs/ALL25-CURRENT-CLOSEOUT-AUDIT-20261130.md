@@ -1,10 +1,10 @@
 # 25 项当前状态最终审计（2026-11-30）
 
-本审计只读 `scripts/docs/ALL-TASKS-20261111.md`、R21-R27 多 agent records
+本审计只读 `scripts/docs/ALL-TASKS-20261111.md`、R21-R28 多 agent records
 和每个父项最近的脱敏证据文件。入口是
 [`../all25-current-closeout-audit.mjs`](../all25-current-closeout-audit.mjs)，
 记录是
-[`../records/all25-current-closeout-audit-20261130-r27.json`](../records/all25-current-closeout-audit-20261130-r27.json)。
+[`../records/all25-current-closeout-audit-20261130-r28.json`](../records/all25-current-closeout-audit-20261130-r28.json)。
 本轮没有修改总表、既有审计、其他仓库、Docker、共享服务、数据库、cache、broker
 或 Cloud。
 
@@ -30,7 +30,7 @@ Data Model、Modeling IDE、MQTT 以及 D/K/O 交付门槛独立验收。
 | `OPEN` | 4 |
 | `BLOCKED` | 2 |
 
-R21-R24 的 `remainingParents` 以及 R25-R27 的 `parentCount` 均为 25，状态计数一致，
+R21-R24 的 `remainingParents` 以及 R25-R28 的 `parentCount` 均为 25，状态计数一致，
 `closedParents` 均为空，且没有 Docker 创建/重建、镜像拉取、共享重启或 reload、
 共享数据库/cache/broker/Cloud 写入，也没有覆盖历史回执。每个父项都输出当前状态、
 最近证据路径和 SHA-256、明确 blocker、下一门槛以及四个拒绝提升标志：
@@ -41,7 +41,7 @@ R21-R24 的 `remainingParents` 以及 R25-R27 的 `parentCount` 均为 25，状�
 | ID | 状态 | 当前证据 | blocker | 下一门槛 |
 | --- | --- | --- | --- | --- |
 | F06 | PARTIAL | F06 当前策略审计 | 组织管理员、跨租户个人目录策略、撤权和运行字节未闭合 | 组织管理员、共享/撤权、运行读回 |
-| M01 | ACTIVE | R26 当前 Central 修复记录 | 成员/中心为空或服务契约失败 | 合法非空中心、切换、拒写、清理 |
+| M01 | ACTIVE | R28 当前 Central parser/query 绑定 | 成员/中心为空或服务契约失败 | 合法非空中心、切换、拒写、清理 |
 | M02 | ACTIVE | 当前配置跟进 | 无合法开发根，五实体 CRUD 未闭合 | 合法管理员、原生 CRUD、跨中心拒绝 |
 | M03 | ACTIVE | 编辑器阻塞证据 | 浏览器错误/守卫失败，八组合未闭合 | 修复 guard/500 后重跑全组合 |
 | M04 | OPEN | R23 当前进展 | viewer 非空数据和 48 格矩阵未执行 | 建立数据并完成读写/跨根矩阵 |
@@ -52,7 +52,7 @@ R21-R24 的 `remainingParents` 以及 R25-R27 的 `parentCount` 均为 25，状�
 | B01 | PARTIAL | R24 角色/分享复核 | 知识分享及全领域角色流程未闭合 | 分享、版本、通知、恢复、清理 |
 | B02 | PARTIAL | 当前 follow-up | 73 插件及模板/物理副作用未闭合 | 当前字节和完整插件矩阵 |
 | B03 | PARTIAL | R23 当前进展 | 受限管理员、完整角色和独立能力未闭合 | 角色矩阵与 Modeling/Data Model |
-| B04 | PARTIAL | R26 MQTT publisher 修复 | 原生模型 CRUD、IDE 集成/实时日志未验收 | IDE CRUD、日志和恢复 |
+| B04 | PARTIAL | R28 MQTT source audit 修复 | 原生模型 CRUD、IDE 集成/实时日志未验收 | IDE CRUD、日志和恢复 |
 | L01 | PARTIAL | R26 日期格式本地化修复 | 完整业务语言名册与角色深链未完成 | 绑定运行版本并重验 |
 | L02 | PARTIAL | R22 插件本地化进展 | 其余插件、导出、嵌入 IDE 未闭合 | 当前发布字节完整回归 |
 | L03 | PARTIAL | R23 DTO gate | mapper/API/嵌套目标/角色读回未闭合 | 权威字段与真实 API |

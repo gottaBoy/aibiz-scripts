@@ -7,7 +7,7 @@ import {
 
 test('B04 source audit records the disabled native Modeling boundary and no-write policy', async () => {
   const report = await auditB04({ live: false });
-  assert.equal(report.contract, 'b04-mqtt-current-source-runtime-audit-v1');
+  assert.equal(report.contract, 'b04-mqtt-current-source-runtime-audit-v2');
   assert.equal(report.status, 'SOURCE-BOUND-BLOCKED');
   assert.equal(report.mutationPolicy.sharedBusinessPublishes, false);
   assert.equal(report.mutationPolicy.dockerCreateRecreatePullStartRestart, false);
@@ -17,8 +17,8 @@ test('B04 source audit records the disabled native Modeling boundary and no-writ
   assert.equal(report.observations.deployment.nativeNginxHasMqttRoute, false);
   assert.equal(report.observations.browser.usernameIsMqttTopic, true);
   assert.equal(report.observations.browser.passwordIsToken, true);
-  assert.equal(report.observations.serverPublisher.providerNoCredentials, true);
-  assert.equal(report.observations.serverPublisher.providerAutomaticReconnectConfigured, false);
+  assert.equal(report.observations.serverPublisher.providerNoCredentials, false);
+  assert.equal(report.observations.serverPublisher.providerAutomaticReconnectConfigured, true);
   assert.equal(report.acceptance.sharedCurrentPublishReadback, false);
   assert.equal(report.acceptance.modelingNativeMqtt, false);
   assert.ok(report.blockers.length >= 3);

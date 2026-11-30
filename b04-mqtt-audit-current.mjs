@@ -289,10 +289,10 @@ export async function auditB04({ live = true } = {}) {
     'No self-owned isolated broker/client fixture is available for this run.',
     'Shared EMQX publish is prohibited by task scope, so publish/readback cannot be rerun.',
     'Modeling native candidate deployment sets ENABLEMQTT=false and its native Nginx source has no MQTT proxy route.',
-    'The server Logback MQTT appender source publishes without credentials and does not configure automatic reconnect.',
+    'Broker authentication, ACL, WebSocket proxy and native Modeling delivery still require an isolated current run.',
   ];
   return {
-    contract: 'b04-mqtt-current-source-runtime-audit-v1',
+    contract: 'b04-mqtt-current-source-runtime-audit-v2',
     generatedAt: new Date().toISOString(),
     status: 'SOURCE-BOUND-BLOCKED',
     mutationPolicy: {
