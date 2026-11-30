@@ -6,7 +6,9 @@ import fs from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { SOURCE_PATHS, buildCandidateRequestPlan } from './prepare-owned-service-oauth-candidate.mjs';
+import {
+  SOURCE_PATHS, buildCandidateRequestPlan, validateCandidateRequestPlan,
+} from './prepare-owned-service-oauth-candidate.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -120,6 +122,10 @@ export function auditCandidatePlan(plan = buildCandidateRequestPlan()) {
   const issues = [];
   const add = (id, detail) => issues.push({ id, detail });
   const row = id => plan.find(item => item.id === id);
+  // A versioned plan is the actual candidate contract. Missing/reordered steps
+  // and malformed owned bindings are refusals; the unversioned eight-row shape
+  // remains available below as a historical negative control.
+  if (plan.some(item => item?.planVersion === 2)) validateCandidateRequestPlan(plan);
   if (!row('cloud-client-preflight')?.requiresExactApiuserReadback) add('CLOUD_IDENTITY_NOT_BOUND',
     'A native row with empty authorities does not bind the RT bridge prefix and apiuser == 1.');
   const cloud = row('cloud-token');
@@ -146,6 +152,9 @@ export function auditCandidatePlan(plan = buildCandidateRequestPlan()) {
     'Check old-secret refusal, new-secret success, and the explicitly decided old-token policy separately.');
   if (!row('multi-node-matrix')?.requiresAllBoundNodes) add('MULTINODE_INPUTS_UNBOUND',
     'Bind every owned UAA/resource node and the LB route, cache topology, deadlines and cleanup authority.');
+  if (plan.some(item => item?.planVersion === 2)) {
+    assert.equal(issues.length, 0, 'The versioned candidate plan must satisfy every A04 gap contract');
+  }
   return issues;
 }
 
@@ -179,7 +188,8 @@ export function buildRotationAudit({ root = workspace } = {}) {
     localImplementation: inspectRotationSources(text),
     candidateAudit: { path: CANDIDATE_RECORD, sha256: hash(candidateBytes),
       historicalStatus: candidate.status, bindingChecks: candidateBindingChecks,
-      issues: auditCandidatePlan(), correctedPlanLocation: 'new test file only; never executed as HTTP' },
+      issues: auditCandidatePlan(), correctedPlanLocation: 'buildCandidateRequestPlan; declarative-only and never executed as HTTP',
+      historicalRecordPreserved: true },
     historicalEvidence: { boundary: 'standalone-only; no current runtime revalidation',
       nativeStatus: nativeHistorical?.status ?? null, nativeReceiptSha256: nativeHistorical?.sha256 ?? null,
       currentCloudAcceptance: false },

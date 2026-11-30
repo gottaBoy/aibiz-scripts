@@ -58,6 +58,51 @@ const selfPaths = [
   'scripts/tests/prepare-owned-service-oauth-candidate.test.mjs',
 ];
 
+const PLAN_VERSION = 2;
+const RUN_CLIENT_ID = '<run-owned-client-id>';
+const RUN_CLIENT_NAME = '<run-owned-client-name>';
+const BRIDGE_CLIENT_ID = `oauth__${RUN_CLIENT_ID}`;
+const OLD_SECRET = '<memory-only-old-secret>';
+const NEW_SECRET = '<memory-only-new-secret>';
+const WRONG_SECRET = '<memory-only-wrong-secret>';
+const LB_ALIAS = 'lb://uaa-api';
+const OWNED_ROUTE = '<owned-downstream-resource-route>';
+const PLACEHOLDER = /^<[^<>]+>$/;
+
+export const REQUIRED_OWNED_INPUTS = Object.freeze([
+  { id: 'owned-client-identity', requirement: 'Exact run-owned native client ID, name and memory-only old secret.', refusal: 'Reject shared or guessed client identifiers and persisted credentials.' },
+  { id: 'native-management-authority', requirement: 'Create/Get/Update/GenerateClientSecret/Remove/FetchDefault authority readback for the owned client.', refusal: 'Reject guessed privileges and human superuser substitution.' },
+  { id: 'cloud-apiuser-identity', requirement: 'Cloud client identity with apiuser == 1 and oauth__ bridge mapping.', refusal: 'Reject a native row as proof of Cloud API identity.' },
+  { id: 'owned-downstream-route', requirement: 'Exact owned resource route, runtime alias and per-node readback.', refusal: 'Reject guessed or shared routes.' },
+  { id: 'reviewed-scope-policy', requirement: 'Reviewed allow and deny routes, scopes and exact nonhuman principal.', refusal: 'Reject an invented scope policy or userinfo-only evidence.' },
+  { id: 'rotation-persistence', requirement: 'Same-client new-secret update and independent readback using the native management API.', refusal: 'Reject generator DTO output as persistence.' },
+  { id: 'issued-token-policy', requirement: 'Reviewed old-token policy, grace window and monotonic pre-expiry deadline.', refusal: 'Reject an implicit token survival or revocation claim.' },
+  { id: 'owned-node-topology', requirement: 'At least two owned UAA nodes, resource nodes, LB membership and cache topology.', refusal: 'Reject a single-node or guessed route matrix.' },
+  { id: 'owned-cleanup', requirement: 'Exact client deletion and absence readbacks for every owned input.', refusal: 'Reject cleanup without independent readback.' },
+]);
+
+const lifecycle = [
+  'multi-node-matrix',
+  'cloud-client-preflight',
+  'registration',
+  'registration-readback',
+  'cloud-token',
+  'cloud-wrong-form-secret',
+  'downstream-userinfo',
+  'downstream-service',
+  'scope-allow-deny',
+  'natural-expiry',
+  'secret-rotation-generate',
+  'secret-persist-update',
+  'secret-persist-readback',
+  'rotation-old-new-checks',
+  'renewed-grant',
+  'registration-delete',
+  'post-delete-token',
+  'post-delete-new-grant',
+  'cleanup-readback',
+];
+
 function bytesAt(root, path) {
   const absolute = resolve(root, path);
   try {
@@ -87,39 +132,296 @@ function requireFragments(text, fragments, label) {
   for (const fragment of fragments) assert.ok(text.includes(fragment), `${label}: missing ${fragment}`);
 }
 
+function assertPlaceholder(value, label) {
+  assert.equal(typeof value, 'string', `${label} must be a string placeholder`);
+  assert.match(value, PLACEHOLDER, `${label} must remain an explicit owned-input placeholder`);
+}
+
+function assertOwnedRoute(value, label) {
+  assert.equal(value, OWNED_ROUTE, `${label} must bind the reviewed owned route`);
+}
+
+export function validateCandidateRequestPlan(plan, { requireComplete = true } = {}) {
+  assert.ok(Array.isArray(plan), 'A04 candidate request plan must be an array');
+  assert.ok(plan.length > 0, 'A04 candidate request plan cannot be empty');
+  const ids = plan.map(row => row?.id);
+  assert.ok(ids.every(id => typeof id === 'string' && id.length > 0), 'Every plan row needs an ID');
+  assert.equal(new Set(ids).size, ids.length, 'A04 lifecycle row IDs must be unique');
+  assert.ok(plan.every(row => row?.declarativeOnly === true),
+    'A04 plan rows are declarative contracts and cannot contain executable requests');
+
+  const versioned = plan.some(row => row?.planVersion === PLAN_VERSION);
+  if (requireComplete || versioned) {
+    assert.ok(plan.every(row => row?.planVersion === PLAN_VERSION),
+      'A04 lifecycle rows must use one plan version');
+    assert.deepEqual(ids, lifecycle, 'A04 lifecycle steps are missing or reordered');
+  }
+  if (!versioned) return true;
+
+  const row = id => plan.find(item => item.id === id);
+  const registration = row('registration');
+  assert.equal(registration.method, 'POST');
+  assert.equal(registration.path, '/oauth_client_details');
+  assert.deepEqual(registration.body, {
+    client_id: RUN_CLIENT_ID, client_name: RUN_CLIENT_NAME, client_secret: OLD_SECRET,
+    scope: 'all', authorized_grant_types: 'client_credentials', authorities: '',
+    access_token_validity: 60,
+  });
+  assert.equal(registration.permittedOnlyInControlledOwnedBoundary, true);
+  assert.deepEqual(registration.requiredAuthorities, ['uaa-OauthClientDetails-Create-all']);
+  assert.ok(!registration.requiredAuthorities.includes('ROLE_SUPERADMIN'));
+  assert.equal(row('registration-readback').path, `/oauth_client_details/${RUN_CLIENT_ID}`);
+
+  const preflight = row('cloud-client-preflight');
+  assert.equal(preflight.requiresExactApiuserReadback, true);
+  assert.equal(preflight.clientId, BRIDGE_CLIENT_ID);
+  assert.equal(preflight.apiuser, 1);
+  assert.equal(preflight.apiRole, 'ROLE_APIUSERS');
+  assert.deepEqual(preflight.authorities, []);
+  assert.deepEqual(preflight.forbiddenAuthorities, ['ROLE_SUPERADMIN']);
+  assert.equal(preflight.route, LB_ALIAS);
+
+  const topology = row('multi-node-matrix');
+  assert.equal(topology.requiresAllBoundNodes, true);
+  assert.equal(topology.route, LB_ALIAS);
+  assert.ok(Array.isArray(topology.nodes) && topology.nodes.length >= 2,
+    'A04 requires at least two independently bound UAA nodes');
+  assert.deepEqual(topology.nodes.map(node => node.id),
+    ['owned-uaa-node-1', 'owned-uaa-node-2']);
+  assert.equal(new Set(topology.nodes.map(node => node.id)).size, topology.nodes.length);
+  assert.ok(topology.nodes.every(node => node.route === LB_ALIAS
+    && PLACEHOLDER.test(node.address) && node.cacheTopology === '<owned-cache-topology>'));
+  assert.ok(Array.isArray(topology.resourceNodes) && topology.resourceNodes.length > 0);
+  assert.deepEqual(topology.resourceNodes.map(node => node.id), ['owned-resource-node-1']);
+  assert.ok(topology.resourceNodes.every(node => node.route === LB_ALIAS
+    && PLACEHOLDER.test(node.address)));
+  assert.deepEqual(topology.loadBalancer, {
+    alias: LB_ALIAS, members: topology.nodes.map(node => node.id),
+  });
+
+  const token = row('cloud-token');
+  assert.equal(token.path, '/uaa/oauth/token');
+  assert.equal(token.transport, 'form');
+  assert.deepEqual(token.form, {
+    grant_type: 'client_credentials', client_id: BRIDGE_CLIENT_ID, client_secret: OLD_SECRET,
+  });
+  assert.equal(token.mayWriteAuthenticationCache, true);
+  assert.equal(token.sideEffects.authenticationCache, 'generateToken2');
+
+  const wrong = row('cloud-wrong-form-secret');
+  assert.equal(wrong.path, '/uaa/oauth/token');
+  assert.equal(wrong.transport, 'form');
+  assert.deepEqual(wrong.form, {
+    grant_type: 'client_credentials', client_id: BRIDGE_CLIENT_ID, client_secret: WRONG_SECRET,
+  });
+  assert.equal(wrong.basicAuth, undefined);
+
+  assert.equal(row('downstream-userinfo').coverage, 'identity-only');
+  const downstream = row('downstream-service');
+  assert.equal(downstream.requiresRuntimeAliasReadback, true);
+  assert.equal(downstream.runtimeAlias, LB_ALIAS);
+  assertOwnedRoute(downstream.path, 'downstream-service.path');
+  assert.equal(downstream.coverage, 'all-bound-resource-nodes-and-lb');
+
+  const scope = row('scope-allow-deny');
+  assert.equal(scope.requiresReviewedPolicy, true);
+  assert.equal(scope.policy.review.status, 'required-before-execution');
+  assertPlaceholder(scope.policy.review.reviewer, 'scope policy reviewer');
+  assert.equal(scope.policy.allow.principal, BRIDGE_CLIENT_ID);
+  assert.equal(scope.policy.deny.principal, BRIDGE_CLIENT_ID);
+  assert.equal(scope.policy.allow.expectedStatus, 200);
+  assert.equal(scope.policy.deny.expectedStatus, 403);
+  for (const key of ['route', 'scope']) {
+    assertPlaceholder(scope.policy.allow[key], `scope allow ${key}`);
+    assertPlaceholder(scope.policy.deny[key], `scope deny ${key}`);
+  }
+
+  const expiry = row('natural-expiry');
+  assert.equal(expiry.requiresElapsedLifetime, true);
+  assert.equal(expiry.tokenReference, 'cloud-token.accessToken');
+  const rotationGenerate = row('secret-rotation-generate');
+  assert.equal(rotationGenerate.path, `/oauth_client_details/${RUN_CLIENT_ID}/generateclientsecret`);
+  assert.deepEqual(rotationGenerate.body, { client_id: RUN_CLIENT_ID });
+  assert.equal(rotationGenerate.requiresSameClientId, true);
+  assert.equal(rotationGenerate.writesSharedState, false);
+  assert.deepEqual(rotationGenerate.requiredAuthorities,
+    ['uaa-OauthClientDetails-GenerateClientSecret-all']);
+  const update = row('secret-persist-update');
+  assert.equal(update.method, 'PUT');
+  assert.equal(update.path, `/oauth_client_details/${RUN_CLIENT_ID}`);
+  assert.equal(update.requiresSameClientId, true);
+  assert.equal(update.body.client_secret, NEW_SECRET);
+  assert.equal(update.writesSharedState, true);
+  assert.deepEqual(update.requiredAuthorities, ['uaa-OauthClientDetails-Update-all']);
+  const persisted = row('secret-persist-readback');
+  assert.equal(persisted.requiresSameClientId, true);
+  assert.equal(persisted.independentReadback, true);
+  assert.equal(persisted.path, `/oauth_client_details/${RUN_CLIENT_ID}`);
+
+  const checks = row('rotation-old-new-checks');
+  assert.equal(checks.requiresIssuedTokenPolicy, true);
+  assert.equal(checks.checks.oldSecret.secret, OLD_SECRET);
+  assert.equal(checks.checks.newSecret.secret, NEW_SECRET);
+  assert.equal(checks.checks.oldSecret.expected, 'refused');
+  assert.equal(checks.checks.newSecret.expected, 'accepted');
+  assertPlaceholder(checks.checks.issuedToken.policy, 'issued-token policy');
+
+  const renewed = row('renewed-grant');
+  assert.equal(renewed.requiresFreshValidatedGrant, true);
+  assert.equal(renewed.requiresValidatedPrincipal, true);
+  assert.equal(renewed.form.client_id, BRIDGE_CLIENT_ID);
+  assert.equal(renewed.form.client_secret, NEW_SECRET);
+  assert.equal(renewed.coverage, 'all-bound-uaa-nodes-and-lb');
+
+  const remove = row('registration-delete');
+  assert.equal(remove.path, `/oauth_client_details/${RUN_CLIENT_ID}`);
+  assert.equal(remove.requiresFreshValidatedGrant, true);
+  assert.equal(remove.requiresBeforeConservativeExpiry, true);
+  assert.deepEqual(remove.cleanupOwnedInputs, [
+    'native-client', 'old-secret', 'new-secret', 'issued-tokens', 'downstream-binding',
+  ]);
+  assert.deepEqual(remove.requiredAuthorities, ['uaa-OauthClientDetails-Remove-all']);
+  const postDelete = row('post-delete-token');
+  assert.equal(postDelete.requiresBeforeConservativeExpiry, true);
+  assert.equal(postDelete.tokenReference, 'renewed-grant.accessToken');
+  const postDeleteGrant = row('post-delete-new-grant');
+  assert.equal(postDeleteGrant.requiresBeforeConservativeExpiry, true);
+  assert.equal(postDeleteGrant.form.client_id, BRIDGE_CLIENT_ID);
+  assert.equal(postDeleteGrant.form.client_secret, NEW_SECRET);
+  const cleanup = row('cleanup-readback');
+  assert.deepEqual(cleanup.expectedStatus, [404]);
+  assert.equal(cleanup.path, `/oauth_client_details/${RUN_CLIENT_ID}`);
+  assert.equal(cleanup.independentReadback, true);
+  assert.deepEqual(cleanup.cleanupReadback, [
+    'native-client', 'downstream-binding', 'issued-tokens',
+  ]);
+  return true;
+}
+
 export function buildCandidateRequestPlan() {
-  return [
-    { id: 'registration', method: 'POST', path: '/oauth_client_details',
+  const row = fields => ({ planVersion: PLAN_VERSION, declarativeOnly: true, writesSharedState: false, ...fields });
+  const plan = [
+    row({ id: 'multi-node-matrix', kind: 'owned-input-preflight',
+      purpose: 'Bind every owned UAA/resource node, cache topology and LB route before requests',
+      requiresAllBoundNodes: true, route: LB_ALIAS, coverage: 'all-bound-nodes-and-lb',
+      nodes: [
+        { id: 'owned-uaa-node-1', address: '<owned-uaa-node-1>', route: LB_ALIAS, cacheTopology: '<owned-cache-topology>' },
+        { id: 'owned-uaa-node-2', address: '<owned-uaa-node-2>', route: LB_ALIAS, cacheTopology: '<owned-cache-topology>' },
+      ],
+      resourceNodes: [{ id: 'owned-resource-node-1', address: '<owned-resource-node-1>', route: LB_ALIAS }],
+      loadBalancer: { alias: LB_ALIAS, members: ['owned-uaa-node-1', 'owned-uaa-node-2'] },
+      requiresOwnedBinding: true }),
+    row({ id: 'cloud-client-preflight', kind: 'owned-input-preflight',
+      purpose: 'Read back apiuser and the oauth__ bridge identity for the exact owned client',
+      requiresExactApiuserReadback: true, clientId: BRIDGE_CLIENT_ID, apiuser: 1,
+      apiRole: 'ROLE_APIUSERS', authorities: [], forbiddenAuthorities: ['ROLE_SUPERADMIN'],
+      route: LB_ALIAS, requiresOwnedBinding: true }),
+    row({ id: 'registration', method: 'POST', path: '/oauth_client_details',
       purpose: 'Create one run-owned nonhuman native client',
-      body: { client_id: '<run-owned-client-id>', client_name: '<run-owned-client-name>',
-        client_secret: '<memory-only-secret>', scope: 'all',
-        authorized_grant_types: 'client_credentials', authorities: '',
+      body: { client_id: RUN_CLIENT_ID, client_name: RUN_CLIENT_NAME, client_secret: OLD_SECRET,
+        scope: 'all', authorized_grant_types: 'client_credentials', authorities: '',
         access_token_validity: 60 },
-      writesSharedState: true, permittedOnlyInControlledOwnedBoundary: true },
-    { id: 'registration-readback', method: 'GET', path: '/oauth_client_details/<run-owned-client-id>',
+      writesSharedState: true, permittedOnlyInControlledOwnedBoundary: true,
+      requiredAuthorities: ['uaa-OauthClientDetails-Create-all'] }),
+    row({ id: 'registration-readback', method: 'GET',
+      path: `/oauth_client_details/${RUN_CLIENT_ID}`,
       purpose: 'Bind exact client configuration after registration',
-      writesSharedState: false },
-    { id: 'cloud-token', method: 'POST', path: '/uaa/oauth/token',
-      purpose: 'Exchange client credentials at Cloud UAA',
-      form: { grant_type: 'client_credentials', client_id: '<run-owned-client-id>',
-        client_secret: '<memory-only-secret>' },
-      writesSharedState: false },
-    { id: 'wrong-basic', method: 'POST', path: '/uaa/oauth/token',
-      purpose: 'Prove wrong credentials are refused before any token is accepted',
-      expectedStatus: [400, 401, 403], writesSharedState: false },
-    { id: 'downstream-userinfo', method: 'GET', path: '/uaa/oauth/userinfo',
+      writesSharedState: false, requiresSameClientId: true, independentReadback: true }),
+    row({ id: 'cloud-token', method: 'POST', path: '/uaa/oauth/token',
+      purpose: 'Exchange the oauth__ client credentials at Cloud UAA',
+      transport: 'form',
+      form: { grant_type: 'client_credentials', client_id: BRIDGE_CLIENT_ID, client_secret: OLD_SECRET },
+      writesSharedState: false, mayWriteAuthenticationCache: true,
+      sideEffects: { authenticationCache: 'generateToken2' },
+      coverage: 'all-bound-uaa-nodes-and-lb' }),
+    row({ id: 'cloud-wrong-form-secret', method: 'POST', path: '/uaa/oauth/token',
+      purpose: 'Prove a wrong Cloud form secret is refused before any token is accepted',
+      transport: 'form',
+      form: { grant_type: 'client_credentials', client_id: BRIDGE_CLIENT_ID, client_secret: WRONG_SECRET },
+      expectedStatus: [400, 401, 403], writesSharedState: false,
+      basicAuth: undefined, coverage: 'all-bound-uaa-nodes-and-lb' }),
+    row({ id: 'downstream-userinfo', method: 'GET', path: '/uaa/oauth/userinfo',
       purpose: 'Bind the returned principal to the exact nonhuman client',
-      expectedStatus: [200], writesSharedState: false },
-    { id: 'natural-expiry', method: 'POST', path: '/uaa/oauth/userinfo',
-      purpose: 'Check an old token only after the returned lifetime has elapsed',
-      expectedStatus: [401, 400, 403], writesSharedState: false },
-    { id: 'registration-delete', method: 'DELETE', path: '/oauth_client_details/<run-owned-client-id>',
-      purpose: 'Retire only the exact run-owned client',
-      writesSharedState: true, permittedOnlyInControlledOwnedBoundary: true },
-    { id: 'post-delete-token', method: 'GET', path: '/uaa/oauth/userinfo',
-      purpose: 'Check immediate invalidation before conservative natural expiry',
-      expectedStatus: [401, 400, 403], writesSharedState: false },
+      expectedStatus: [200], writesSharedState: false, coverage: 'identity-only' }),
+    row({ id: 'downstream-service', method: 'GET', path: OWNED_ROUTE,
+      purpose: 'Use the token against an owned downstream resource through the runtime alias',
+      expectedStatus: [200], writesSharedState: false, requiresRuntimeAliasReadback: true,
+      runtimeAlias: LB_ALIAS, coverage: 'all-bound-resource-nodes-and-lb',
+      requiresOwnedBinding: true }),
+    row({ id: 'scope-allow-deny', kind: 'reviewed-policy',
+      purpose: 'Exercise reviewed allow and deny scope decisions on an owned resource',
+      requiresReviewedPolicy: true, policy: {
+        review: { status: 'required-before-execution', reviewer: '<owned-scope-policy-reviewer>' },
+        allow: { route: '<owned-scope-allow-route>', scope: '<reviewed-allowed-scope>',
+          principal: BRIDGE_CLIENT_ID, expectedStatus: 200 },
+        deny: { route: '<owned-scope-deny-route>', scope: '<reviewed-denied-scope>',
+          principal: BRIDGE_CLIENT_ID, expectedStatus: 403 },
+      }, writesSharedState: false, requiresOwnedBinding: true }),
+    row({ id: 'natural-expiry', method: 'GET', path: '/uaa/oauth/userinfo',
+      purpose: 'Reject the initial token only after its returned lifetime has elapsed',
+      expectedStatus: [401, 400, 403], writesSharedState: false,
+      requiresElapsedLifetime: true, tokenReference: 'cloud-token.accessToken',
+      coverage: 'all-bound-uaa-nodes-and-lb' }),
+    row({ id: 'secret-rotation-generate', method: 'POST',
+      path: `/oauth_client_details/${RUN_CLIENT_ID}/generateclientsecret`,
+      purpose: 'Generate a new secret through the native management action',
+      body: { client_id: RUN_CLIENT_ID },
+      writesSharedState: false, requiresSameClientId: true,
+      returnedSecret: NEW_SECRET, generatorOutputPersisted: false,
+      requiredAuthorities: ['uaa-OauthClientDetails-GenerateClientSecret-all'] }),
+    row({ id: 'secret-persist-update', method: 'PUT',
+      path: `/oauth_client_details/${RUN_CLIENT_ID}`,
+      purpose: 'Persist the generated secret through the original native update API',
+      body: { client_id: RUN_CLIENT_ID, client_secret: NEW_SECRET },
+      writesSharedState: true, permittedOnlyInControlledOwnedBoundary: true,
+      requiresSameClientId: true, requiresUpdateAuthority: true,
+      requiredAuthorities: ['uaa-OauthClientDetails-Update-all'] }),
+    row({ id: 'secret-persist-readback', method: 'GET',
+      path: `/oauth_client_details/${RUN_CLIENT_ID}`,
+      purpose: 'Independently read back the persisted new secret for the same client ID',
+      writesSharedState: false, requiresSameClientId: true, independentReadback: true }),
+    row({ id: 'rotation-old-new-checks', kind: 'credential-policy',
+      purpose: 'Check old-secret refusal, new-secret success and an explicitly reviewed issued-token policy',
+      checks: {
+        oldSecret: { secret: OLD_SECRET, expected: 'refused' },
+        newSecret: { secret: NEW_SECRET, expected: 'accepted' },
+        issuedToken: { tokenReference: 'cloud-token.accessToken',
+          policy: '<reviewed-old-token-policy>' },
+      }, requiresIssuedTokenPolicy: true, writesSharedState: false }),
+    row({ id: 'renewed-grant', method: 'POST', path: '/uaa/oauth/token',
+      purpose: 'Issue and validate a fresh grant before pre-expiry revocation',
+      transport: 'form',
+      form: { grant_type: 'client_credentials', client_id: BRIDGE_CLIENT_ID, client_secret: NEW_SECRET },
+      writesSharedState: false, requiresFreshValidatedGrant: true,
+      requiresValidatedPrincipal: true, coverage: 'all-bound-uaa-nodes-and-lb',
+      mayWriteAuthenticationCache: true,
+      sideEffects: { authenticationCache: 'generateToken2' } }),
+    row({ id: 'registration-delete', method: 'DELETE',
+      path: `/oauth_client_details/${RUN_CLIENT_ID}`,
+      purpose: 'Retire only the exact run-owned client before the conservative expiry deadline',
+      writesSharedState: true, permittedOnlyInControlledOwnedBoundary: true,
+      requiresFreshValidatedGrant: true, requiresBeforeConservativeExpiry: true,
+      cleanupOwnedInputs: ['native-client', 'old-secret', 'new-secret', 'issued-tokens', 'downstream-binding'],
+      requiredAuthorities: ['uaa-OauthClientDetails-Remove-all'] }),
+    row({ id: 'post-delete-token', method: 'GET', path: '/uaa/oauth/userinfo',
+      purpose: 'Check the fresh token is rejected before conservative natural expiry',
+      expectedStatus: [401, 400, 403], writesSharedState: false,
+      tokenReference: 'renewed-grant.accessToken', requiresBeforeConservativeExpiry: true,
+      coverage: 'all-bound-uaa-nodes-and-lb' }),
+    row({ id: 'post-delete-new-grant', method: 'POST', path: '/uaa/oauth/token',
+      purpose: 'Check a new grant is rejected after exact client deletion',
+      transport: 'form',
+      form: { grant_type: 'client_credentials', client_id: BRIDGE_CLIENT_ID, client_secret: NEW_SECRET },
+      expectedStatus: [400, 401, 403], writesSharedState: false,
+      requiresBeforeConservativeExpiry: true, coverage: 'all-bound-uaa-nodes-and-lb' }),
+    row({ id: 'cleanup-readback', method: 'GET',
+      path: `/oauth_client_details/${RUN_CLIENT_ID}`,
+      purpose: 'Independently confirm the owned client and bindings are absent after cleanup',
+      expectedStatus: [404], writesSharedState: false, independentReadback: true,
+      cleanupReadback: ['native-client', 'downstream-binding', 'issued-tokens'] }),
   ];
+  validateCandidateRequestPlan(plan);
+  return plan;
 }
 
 export function negativeControls() {
@@ -134,7 +436,10 @@ export function negativeControls() {
       rule: 'Missing either client ID or secret is a refusal, never a guessed default',
       expected: 'refuse-before-request' },
     { id: 'wrong-basic',
-      rule: 'A wrong secret must not produce access_token or a positive principal check',
+      rule: 'Legacy Basic-auth wording is not the Cloud token contract; use the form-bound negative control instead',
+      expected: 'baseline-plan-fails-with-CLOUD_WRONG_SECRET_IS_FORM_CONTRACT' },
+    { id: 'wrong-cloud-form-secret',
+      rule: 'A wrong client_secret form value must not produce access_token or a positive principal check',
       expected: 'HTTP 400/401/403 and no token' },
     { id: 'unsupported-grant',
       rule: 'password, refresh_token, implicit and authorization_code are not client_credentials evidence',
@@ -317,6 +622,7 @@ export function buildOwnedServiceOAuthCandidate({ root = workspaceDefault, env =
     && existingServices.every(service => service.status === 'native-token-and-userinfo-read-observed'
       || service.status === null);
   const privateServiceOAuthInput = envPresence(env);
+  const candidatePlan = buildCandidateRequestPlan();
   const sourceOnly = {
     noNetworkRequests: true, noDockerLifecycleOperation: true, noSql: true,
     noSharedDatabaseWrite: true, noSharedCacheWrite: true, noSharedConfigWrite: true,
@@ -343,17 +649,12 @@ export function buildOwnedServiceOAuthCandidate({ root = workspaceDefault, env =
       privateServiceOAuthInput,
     },
     candidatePlan: {
-      requestCount: buildCandidateRequestPlan().length,
-      requests: buildCandidateRequestPlan(),
+      contract: 'a04-owned-service-oauth-request-plan-v2',
+      execution: 'declarative-only',
+      requestCount: candidatePlan.length,
+      requests: candidatePlan,
       negativeControls: negativeControls(),
-      requiredOwnedInputs: [
-        'one private native client created through the native management API',
-        'one private client credential pair held in memory only',
-        'apiuser == 1 readback for that exact client before token request',
-        'one private downstream service config or isolated owner for oauth__ bridge testing',
-        'a reviewed Cloud revocation or token invalidation boundary',
-        'a reviewed secret rotation boundary and rollback/cleanup plan',
-      ],
+      requiredOwnedInputs: REQUIRED_OWNED_INPUTS.map(input => ({ ...input })),
     },
     sourceBindings,
     jarBindings,

@@ -6,7 +6,7 @@ import test from 'node:test';
 import {
   CONFIG_PATHS, JAR_PATHS, RECEIPT_PATHS, SOURCE_PATHS,
   buildCandidateRequestPlan, buildOwnedServiceOAuthCandidate,
-  negativeControls, writeOwnedServiceOAuthCandidate,
+  negativeControls, validateCandidateRequestPlan, writeOwnedServiceOAuthCandidate,
 } from '../prepare-owned-service-oauth-candidate.mjs';
 
 const root = resolve(new URL('../..', import.meta.url).pathname);
@@ -42,15 +42,55 @@ test('historical receipts are metadata-only and never expose credentials or toke
 test('candidate plan and negative controls remain bounded to a future owned run', () => {
   const plan = buildCandidateRequestPlan();
   assert.deepEqual(plan.map(row => row.id), [
-    'registration', 'registration-readback', 'cloud-token', 'wrong-basic',
-    'downstream-userinfo', 'natural-expiry', 'registration-delete', 'post-delete-token',
+    'multi-node-matrix', 'cloud-client-preflight', 'registration', 'registration-readback',
+    'cloud-token', 'cloud-wrong-form-secret', 'downstream-userinfo', 'downstream-service',
+    'scope-allow-deny', 'natural-expiry', 'secret-rotation-generate', 'secret-persist-update',
+    'secret-persist-readback', 'rotation-old-new-checks', 'renewed-grant',
+    'registration-delete', 'post-delete-token', 'post-delete-new-grant', 'cleanup-readback',
   ]);
-  assert.equal(plan.filter(row => row.writesSharedState).length, 2);
+  assert.equal(plan.filter(row => row.writesSharedState).length, 3);
+  assert.equal(plan.find(row => row.id === 'cloud-token').form.client_id,
+    'oauth__<run-owned-client-id>');
+  assert.equal(plan.find(row => row.id === 'cloud-token').mayWriteAuthenticationCache, true);
+  assert.equal(plan.find(row => row.id === 'downstream-userinfo').coverage, 'identity-only');
+  assert.equal(plan.find(row => row.id === 'downstream-service').requiresRuntimeAliasReadback, true);
+  assert.equal(plan.find(row => row.id === 'post-delete-token').requiresBeforeConservativeExpiry, true);
+  assert.equal(plan.find(row => row.id === 'secret-persist-readback').requiresSameClientId, true);
   assert.ok(plan.every(row => !JSON.stringify(row).includes('aibizhi')));
   const controls = negativeControls();
   assert.ok(controls.some(row => row.id === 'missing-api-role'));
   assert.ok(controls.some(row => row.id === 'late-revocation-check'));
   assert.ok(controls.some(row => row.id === 'logout-is-not-client-revoke'));
+});
+
+test('versioned plan refuses missing or reordered lifecycle rows and forged owned bindings', () => {
+  const mutations = [
+    plan => plan.filter(row => row.id !== 'renewed-grant'),
+    plan => { const [first, second] = plan.splice(0, 2); plan.unshift(second, first); return plan; },
+    plan => { plan.find(row => row.id === 'cloud-token').form.client_id = 'ibzuaa'; return plan; },
+    plan => { plan.find(row => row.id === 'registration').requiredAuthorities = ['ROLE_SUPERADMIN']; return plan; },
+    plan => { plan.find(row => row.id === 'downstream-service').path = '/shared/resource'; return plan; },
+    plan => { plan.find(row => row.id === 'scope-allow-deny').policy.allow.principal = 'human'; return plan; },
+    plan => { plan.find(row => row.id === 'multi-node-matrix').nodes.pop(); return plan; },
+  ];
+  for (const mutate of mutations) assert.throws(() => validateCandidateRequestPlan(mutate(structuredClone(buildCandidateRequestPlan()))));
+});
+
+test('legacy eight-row plan remains an explicit negative control', () => {
+  const legacy = [
+    { id: 'registration', method: 'POST', path: '/oauth_client_details' },
+    { id: 'registration-readback', method: 'GET', path: '/oauth_client_details/<run-owned-client-id>' },
+    { id: 'cloud-token', method: 'POST', path: '/uaa/oauth/token',
+      form: { grant_type: 'client_credentials', client_id: '<run-owned-client-id>',
+        client_secret: '<memory-only-secret>' } },
+    { id: 'wrong-basic', method: 'POST', path: '/uaa/oauth/token' },
+    { id: 'downstream-userinfo', method: 'GET', path: '/uaa/oauth/userinfo' },
+    { id: 'natural-expiry', method: 'POST', path: '/uaa/oauth/userinfo' },
+    { id: 'registration-delete', method: 'DELETE', path: '/oauth_client_details/<run-owned-client-id>' },
+    { id: 'post-delete-token', method: 'GET', path: '/uaa/oauth/userinfo' },
+  ];
+  for (const row of legacy) row.declarativeOnly = true;
+  assert.doesNotThrow(() => validateCandidateRequestPlan(legacy, { requireComplete: false }));
 });
 
 test('partial private service input stays fail-closed and no value is persisted', () => {

@@ -11,23 +11,19 @@ const root = resolve(new URL('../..', import.meta.url).pathname);
 const texts = Object.fromEntries(Object.entries(AUDIT_PATHS)
   .map(([key, path]) => [key, fs.readFileSync(resolve(root, path), 'utf8')]));
 
-// Declarative corrections stay in this test. No request adapter or HTTP response is used.
-function correctedLocalPlan() {
-  const plan = structuredClone(buildCandidateRequestPlan());
-  const row = id => plan.find(item => item.id === id);
-  row('cloud-token').form.client_id = 'oauth__<run-owned-client-id>';
-  row('cloud-token').mayWriteAuthenticationCache = true;
-  row('wrong-basic').id = 'cloud-wrong-form-secret';
-  row('post-delete-token').requiresBeforeConservativeExpiry = true;
-  const removeAt = plan.findIndex(item => item.id === 'registration-delete');
-  plan.splice(removeAt, 0, { id: 'renewed-grant', requiresValidatedPrincipal: true });
-  plan.unshift({ id: 'cloud-client-preflight', requiresExactApiuserReadback: true });
-  plan.push({ id: 'downstream-service', requiresRuntimeAliasReadback: true },
-    { id: 'scope-allow-deny', requiresReviewedPolicy: true },
-    { id: 'secret-persist-readback', requiresSameClientId: true },
-    { id: 'rotation-old-new-checks', requiresIssuedTokenPolicy: true },
-    { id: 'multi-node-matrix', requiresAllBoundNodes: true });
-  return plan;
+function legacyPlan() {
+  return [
+    { id: 'registration', method: 'POST', path: '/oauth_client_details' },
+    { id: 'registration-readback', method: 'GET', path: '/oauth_client_details/<run-owned-client-id>' },
+    { id: 'cloud-token', method: 'POST', path: '/uaa/oauth/token',
+      form: { grant_type: 'client_credentials', client_id: '<run-owned-client-id>',
+        client_secret: '<memory-only-secret>' } },
+    { id: 'wrong-basic', method: 'POST', path: '/uaa/oauth/token' },
+    { id: 'downstream-userinfo', method: 'GET', path: '/uaa/oauth/userinfo' },
+    { id: 'natural-expiry', method: 'POST', path: '/uaa/oauth/userinfo' },
+    { id: 'registration-delete', method: 'DELETE', path: '/oauth_client_details/<run-owned-client-id>' },
+    { id: 'post-delete-token', method: 'GET', path: '/uaa/oauth/userinfo' },
+  ];
 }
 
 test('current source audit separates creation, scope, expiry, revoke, rotation and Cloud node inputs', () => {
@@ -43,7 +39,7 @@ test('current source audit separates creation, scope, expiry, revoke, rotation a
   assert.equal(report.localImplementation.secretRotation.separateNativeUpdateObserved, true);
   assert.equal(report.localImplementation.multiNode.alias, 'lb://uaa-api');
   assert.ok(report.sourceBindings.every(binding => /^[a-f0-9]{64}$/.test(binding.sha256)));
-  assert.ok(report.candidateAudit.bindingChecks.every(binding => binding.matchesCandidate));
+  assert.ok(report.candidateAudit.bindingChecks.some(binding => !binding.matchesCandidate));
   assert.ok(report.requiredOwnedCloudInputs.every(input => input.status === 'NOT_COLLECTED_IN_READONLY_TASK'));
   assert.equal(report.historicalEvidence.currentCloudAcceptance, false);
   assert.equal(report.currentVersionEvidence.cloudHttpExecuted, false);
@@ -82,20 +78,20 @@ test('Cloud scope, role, cache and lifetime source drift refuses stale observati
   assert.throws(() => inspectRotationSources({ ...texts, cloudUaaController: scopeChanged }));
 });
 
-test('existing candidate plan reports exact local contract gaps without changing its bytes', () => {
-  const before = JSON.stringify(buildCandidateRequestPlan());
-  assert.deepEqual(auditCandidatePlan().map(issue => issue.id), [
+test('actual candidate plan satisfies every correction while the legacy plan keeps all eleven negative controls', () => {
+  assert.deepEqual(auditCandidatePlan(), []);
+  const before = JSON.stringify(legacyPlan());
+  assert.deepEqual(auditCandidatePlan(legacyPlan()).map(issue => issue.id), [
     'CLOUD_IDENTITY_NOT_BOUND', 'TOKEN_CACHE_SIDE_EFFECT_MISSING', 'RT_BRIDGE_PREFIX_MISSING',
     'CLOUD_WRONG_SECRET_IS_FORM_CONTRACT', 'USERINFO_IS_NOT_DOWNSTREAM',
     'REVOKE_AFTER_EXPIRY_WITHOUT_RENEWAL', 'REVOCATION_TIMING_UNBOUND', 'SCOPE_POLICY_UNBOUND',
     'ROTATION_PERSISTENCE_UNBOUND', 'ROTATION_CREDENTIAL_CHECKS_UNBOUND', 'MULTINODE_INPUTS_UNBOUND',
   ]);
-  assert.equal(JSON.stringify(buildCandidateRequestPlan()), before);
-  assert.deepEqual(auditCandidatePlan(correctedLocalPlan()), []);
+  assert.equal(JSON.stringify(legacyPlan()), before);
   assert.equal(buildRotationAudit({ root }).currentVersionEvidence.rotationAccepted, false);
 });
 
-test('test-only corrections fail again if renewal, persistence, policy or node coverage is removed', () => {
+test('versioned plan refuses lifecycle, persistence, policy and node mutations', () => {
   for (const [id, expected] of [
     ['renewed-grant', 'REVOKE_AFTER_EXPIRY_WITHOUT_RENEWAL'],
     ['secret-persist-readback', 'ROTATION_PERSISTENCE_UNBOUND'],
@@ -103,8 +99,9 @@ test('test-only corrections fail again if renewal, persistence, policy or node c
     ['scope-allow-deny', 'SCOPE_POLICY_UNBOUND'],
     ['multi-node-matrix', 'MULTINODE_INPUTS_UNBOUND'],
   ]) {
-    assert.ok(auditCandidatePlan(correctedLocalPlan().filter(row => row.id !== id))
-      .some(issue => issue.id === expected));
+    const plan = structuredClone(buildCandidateRequestPlan());
+    plan.splice(plan.findIndex(row => row.id === id), 1);
+    assert.throws(() => auditCandidatePlan(plan), /lifecycle steps/);
   }
 });
 
@@ -113,7 +110,8 @@ test('expiry rejection cannot substitute for fresh-token pre-expiry revocation',
   assert.equal(nativeClientRevocationTiming(100, 59, 58101).completedBeforeConservativeExpiry, false);
   assert.equal(nativeClientRevocationTiming(62000, 59, 62300).completedBeforeConservativeExpiry, true);
   assert.throws(() => nativeClientRevocationTiming(100, 59, 99));
-  assert.ok(auditCandidatePlan().some(issue => issue.id === 'REVOKE_AFTER_EXPIRY_WITHOUT_RENEWAL'));
+  assert.ok(auditCandidatePlan(legacyPlan())
+    .some(issue => issue.id === 'REVOKE_AFTER_EXPIRY_WITHOUT_RENEWAL'));
 });
 
 test('audit is deterministic, metadata-only and does not invoke network even with supplied environment', () => {
@@ -143,8 +141,11 @@ test('CLI refuses unknown, duplicate and conflicting options before any record o
   assert.throws(() => main(['--check', '--write-record']));
 });
 
-test('committed metadata receipt binds the exact current audit and focused test sources', () => {
+test('historical metadata receipt remains unchanged and current --check detects the implementation drift', () => {
   const receipt = JSON.parse(fs.readFileSync(resolve(root, RECORD_PATH), 'utf8'));
-  assert.deepEqual(receipt, buildRotationAudit({ root }));
+  assert.notDeepEqual(receipt, buildRotationAudit({ root }));
+  assert.equal(receipt.candidateAudit.issues.length, 11);
+  assert.deepEqual(buildRotationAudit({ root }).candidateAudit.issues, []);
   assert.equal(receipt.currentVersionEvidence.runtimeOrImageAttested, false);
+  assert.throws(() => main(['--check']), /Audit record drift/);
 });
