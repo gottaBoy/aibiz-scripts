@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import {
   canonicalSourceRevision, collectCurrentParserInputs, frozenParserInputs, parserIsolationCommand,
-  parserLimits, parserPaths, validateCurrentParserResult, validatePriorUncanonicalParserObservation,
+  parserSourceBindingRoster,
+  parserLimits, parserPaths, validateCurrentParserResult, validateParserReceiptBindings,
+  validatePriorUncanonicalParserObservation,
 } from '../inspect-current-central-member-parser.mjs';
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
@@ -63,6 +65,25 @@ test('reviewed current inputs remain source-bound and the fixed96e controls are 
   assert.equal(input.current.find(row => row.key === 'memberSQL').sha256,
     '26e1c583988634c7b8135b149b4f77708158e08ce42d557963d802de149b91bc');
   assert.notEqual(input.contract.sourceCommit, input.contract.historicalNegativeControl.sourceCommit);
+});
+
+test('receipt bindings require exact current/frozen collectors and source roster', () => {
+  const input = collectCurrentParserInputs(workspace);
+  const sourceBindings = parserSourceBindingRoster;
+  const receipt = {
+    contract: 'current-central-native-parser-inspection-v2-canonical-sql',
+    frozen: input.frozen, current: input.current,
+    sourceBindings: sourceBindings.map(file => {
+      const bytes = fs.readFileSync(path.join(workspace, file));
+      return { path: file, bytes: bytes.length, sha256: digest(bytes) };
+    }),
+  };
+  assert.equal(validateParserReceiptBindings(receipt, workspace), true);
+  assert.throws(() => validateParserReceiptBindings({ ...receipt, current: [] }, workspace),
+    /current inputs/);
+  assert.throws(() => validateParserReceiptBindings({
+    ...receipt, sourceBindings: receipt.sourceBindings.slice(1),
+  }, workspace), /roster/);
 });
 
 for (const name of [...Object.keys(frozenParserInputs),

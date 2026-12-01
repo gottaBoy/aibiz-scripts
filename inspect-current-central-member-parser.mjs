@@ -60,6 +60,11 @@ const auditedSources = [
   'ibiz-runtime/src/main/java/net/ibizsys/central/database/mysql/MySQL5Dialect.java',
   'ibiz-runtime/src/main/java/net/ibizsys/runtime/dataentity/DataEntityRuntimeBase.java',
 ].map(name => `ibiz-service-hub/libs/${name}`);
+export const parserSourceBindingRoster = Object.freeze([
+  path.relative(workspace, filename), parserPaths.fixture,
+  'scripts/tests/current-central-member-parser.test.mjs', ...Object.keys(historicalToolPins),
+  ...auditedSources,
+]);
 
 function readRegular(file) {
   const absolute = path.resolve(file);
@@ -136,6 +141,23 @@ export function collectCurrentParserInputs(root = workspace) {
   });
   assert.equal(current.length, 7);
   return { contract, frozen, current };
+}
+
+export function validateParserReceiptBindings(receipt, root = workspace) {
+  root = path.resolve(root);
+  assert.equal(receipt?.contract, 'current-central-native-parser-inspection-v2-canonical-sql');
+  const inputs = collectCurrentParserInputs(root);
+  assert.deepEqual(receipt.frozen, inputs.frozen, 'Receipt frozen inputs do not match current collector');
+  assert.deepEqual(receipt.current, inputs.current, 'Receipt current inputs do not match current collector');
+  const expectedPaths = parserSourceBindingRoster.toSorted();
+  const actualPaths = (receipt.sourceBindings ?? []).map(row => row.path).sort();
+  assert.deepEqual(actualPaths, expectedPaths, 'Receipt source binding roster drift');
+  for (const row of receipt.sourceBindings) {
+    const bytes = readRegular(path.join(root, row.path));
+    assert.equal(hash(bytes), row.sha256, `Receipt source binding drift: ${row.path}`);
+    assert.equal(bytes.length, row.bytes, `Receipt source byte drift: ${row.path}`);
+  }
+  return true;
 }
 
 export function parserIsolationCommand({ directory, unit, nonce, node = process.execPath, script = filename }) {
@@ -322,8 +344,7 @@ export async function inspectCurrentCentralMemberParser({ output, root = workspa
   };
   let unit;
   try {
-    report.sourceBindings = [path.relative(root, filename), parserPaths.fixture,
-      'scripts/tests/current-central-member-parser.test.mjs', ...Object.keys(historicalToolPins), ...auditedSources].map(name => {
+    report.sourceBindings = parserSourceBindingRoster.map(name => {
       const bytes = readRegular(path.join(root, name));
       if (historicalToolPins[name]) assert.equal(hash(bytes), historicalToolPins[name]);
       return { path: name, sha256: hash(bytes), bytes: bytes.length };
@@ -428,6 +449,7 @@ export async function inspectCurrentCentralMemberParser({ output, root = workspa
       assert.equal(hash(readRegular(path.join(root, row.path))), row.sha256, 'Historical receipt changed during canonical execution');
     }
     for (const row of report.sourceBindings) assert.equal(hash(readRegular(path.join(root, row.path))), row.sha256);
+    validateParserReceiptBindings(report, root);
     for (const row of report.dependencies) assert.equal(hash(readRegular(row.file)), row.sha256);
     for (const row of report.toolchain) assert.equal(fileDigest(`${toolchainRoot}/${row.path}`), row.sha256);
     report.status = 'PASS-NATIVE-PARSER-AND-PREDICATES';
