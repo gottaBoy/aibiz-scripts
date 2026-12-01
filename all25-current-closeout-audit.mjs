@@ -57,7 +57,7 @@ export const EXPECTED_COUNTS = Object.freeze({
   BLOCKED: 2,
 });
 
-export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261130-r30.json';
+export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261201-r31.json';
 export const TASK_SOURCE = 'scripts/docs/ALL-TASKS-20261111.md';
 export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r21.json',
@@ -70,12 +70,13 @@ export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r28.json',
   'scripts/records/aibiz-multiagent-progress-20261130-r29.json',
   'scripts/records/aibiz-multiagent-progress-20261130-r30.json',
+  'scripts/records/aibiz-multiagent-progress-20261201-r31.json',
 ]);
 
 const EVIDENCE_PATHS = Object.freeze({
   F06: ['scripts/docs/F06-CONFIG-POLICY-AUDIT-20261130.md'],
   M01: ['scripts/docs/ALL25-PROGRESS-20261130-R30.md'],
-  M02: ['scripts/docs/M02-CONFIG-FOLLOWUP-20261125.md'],
+  M02: ['scripts/docs/ALL25-PROGRESS-20261201-R31.md'],
   M03: ['scripts/docs/OWNED-RUNTIME-BLOCKERS-20261115.md'],
   M04: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],
   A01: ['scripts/docs/ALL25-PROGRESS-20261129-R9.md'],
