@@ -57,7 +57,7 @@ export const EXPECTED_COUNTS = Object.freeze({
   BLOCKED: 2,
 });
 
-export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261202-r35.json';
+export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261202-r36.json';
 export const TASK_SOURCE = 'scripts/docs/ALL-TASKS-20261111.md';
 export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r21.json',
@@ -75,14 +75,17 @@ export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261201-r33.json',
   'scripts/records/aibiz-multiagent-progress-20261202-r34.json',
   'scripts/records/aibiz-multiagent-progress-20261202-r35.json',
+  'scripts/records/aibiz-multiagent-progress-20261202-r36.json',
 ]);
 
 const EVIDENCE_PATHS = Object.freeze({
   F06: ['scripts/docs/F06-CONFIG-POLICY-AUDIT-20261130.md'],
-  M01: ['scripts/docs/ALL25-PROGRESS-20261130-R30.md'],
-  M02: ['scripts/docs/ALL25-PROGRESS-20261202-R35.md', 'scripts/m02-current-owned-next-steps.md'],
+  M01: ['scripts/docs/ALL25-PROGRESS-20261130-R30.md', 'scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md'],
+  M02: ['scripts/docs/ALL25-PROGRESS-20261202-R35.md', 'scripts/m02-current-owned-next-steps.md',
+    'scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md'],
   M03: ['scripts/docs/OWNED-RUNTIME-BLOCKERS-20261115.md'],
-  M04: ['scripts/docs/M04-NATIVE-BOOTSTRAP-PREFLIGHT-20261202.md'],
+  M04: ['scripts/docs/M04-NATIVE-BOOTSTRAP-PREFLIGHT-20261202.md',
+    'scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md'],
   A01: ['scripts/docs/ALL25-PROGRESS-20261129-R9.md'],
   A02: ['scripts/docs/ALL25-PROGRESS-20261130-R27.md'],
   A03: ['scripts/docs/ALL25-PROGRESS-20261130-R27.md'],
@@ -90,7 +93,8 @@ const EVIDENCE_PATHS = Object.freeze({
   B01: ['scripts/docs/ALL25-PROGRESS-20261201-R33.md', 'scripts/docs/ALL25-PROGRESS-20261202-R35.md'],
   B02: ['scripts/docs/ALL25-FOLLOWUP-20261128.md'],
   B03: ['scripts/docs/ALL25-PROGRESS-20261201-R33.md'],
-  B04: ['scripts/docs/M04-NATIVE-BOOTSTRAP-PREFLIGHT-20261202.md'],
+  B04: ['scripts/docs/M04-NATIVE-BOOTSTRAP-PREFLIGHT-20261202.md',
+    'scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md'],
   L01: ['scripts/docs/ALL25-PROGRESS-20261130-R29.md'],
   L02: ['scripts/docs/ALL25-PROGRESS-20261130-R22.md'],
   L03: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],

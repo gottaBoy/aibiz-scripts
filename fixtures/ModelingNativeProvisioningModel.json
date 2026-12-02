@@ -1,0 +1,29 @@
+{
+  "codeName": "ModelingNativeProvisioningFixture",
+  "name": "ModelingNativeProvisioningFixture",
+  "getAllPSSysUtils": [
+    {
+      "codeName": "ModelingNativeProvisioning",
+      "name": "ModelingNativeProvisioning",
+      "dynaModelFilePath": "PSSYSUTILDES/ModelingNativeProvisioning.json",
+      "utilType": "USER",
+      "utilTag": "MODELING_NATIVE_PROVISIONING",
+      "getPSSysSFPlugin": {
+        "modelref": true,
+        "path": "PSSYSSFPLUGINS/ModelingNativeProvisioningInitializer.json"
+      }
+    }
+  ],
+  "getAllPSSysSFPlugins": [
+    {
+      "codeName": "ModelingNativeProvisioningInitializer",
+      "name": "ModelingNativeProvisioningInitializer",
+      "dynaModelFilePath": "PSSYSSFPLUGINS/ModelingNativeProvisioningInitializer.json",
+      "pluginCode": "ModelingNativeProvisioningInitializer",
+      "pluginType": "USER",
+      "runtimeObject": true,
+      "rTObjectName": "net.ibizsys.modeling.candidate.ModelingNativeProvisioningInitializer",
+      "rTObjectSource": 0
+    }
+  ]
+}
