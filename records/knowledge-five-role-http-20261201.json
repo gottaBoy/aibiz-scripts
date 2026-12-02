@@ -1,0 +1,73 @@
+{
+  "contract": "current-native-five-role-knowledge-http-summary-v1",
+  "checkpointDate": "2026-12-01",
+  "timezone": "America/Los_Angeles",
+  "status": "PASS_BOUNDED_FIVE_ROLE_KNOWLEDGE_HTTP",
+  "startedAt": "2026-12-02T01:57:46.943Z",
+  "finishedAt": "2026-12-02T01:57:50.641Z",
+  "privateReport": {
+    "path": ".artifacts/native-knowledge-role-matrix-20261201-r4/report.private.json",
+    "sha256": "2c5166acf99ad4c03a6253c5eb82037c255b1e7fe0a262ffb00c2e740dc54e55",
+    "bytes": 56656
+  },
+  "runner": {
+    "path": "scripts/probe-native-knowledge-role-matrix.mjs",
+    "sha256": "040d73e57778be1d8b2f34dc8214da7e83f97829b8997b3a67e99fac108ab8ce"
+  },
+  "checks": {
+    "passed": 63,
+    "failed": 0,
+    "httpRequests": 110,
+    "focusedTests": 6
+  },
+  "currentEvidence": {
+    "fiveRealActors": true,
+    "normalLoginAndNativeOrganizationSelection": true,
+    "nonemptyPrivateSpaceAndPage": true,
+    "nativeSpaceMemberRolesReadBack": true,
+    "ordinaryCreateAndUpdateReadBack": true,
+    "readerNonemptyBodyReadBack": true,
+    "readerProductAssociationReadBack": true,
+    "readerNonmemberCrossOrgBodyWriteDenied": true,
+    "nonmemberCrossOrgPrivateReadDenied": true,
+    "fullPageResponseProjectionUnchangedAfterDeniedWrites": true,
+    "eightOwnedResourceCountSnapshotsUnchangedAfterDeniedWrites": true,
+    "sameTokenMemberRevocationReadWriteDenied": true,
+    "freshDistinctTokenMemberRevocationReadWriteDenied": true,
+    "sharingClosedReadBack": true,
+    "nativeApiCleanup": true,
+    "physicalOwnedResourceCountsZero": true,
+    "runtimeUnchanged": true
+  },
+  "cleanup": {
+    "SPACE": 0,
+    "PAGE": 0,
+    "SPACE_MEMBER": 0,
+    "RECENT": 0,
+    "GUIDELINE": 0,
+    "VERSION": 0,
+    "RELATION": 0,
+    "INTERNAL_MESSAGE": 0,
+    "existingActorsRetained": true
+  },
+  "boundaries": {
+    "sqlWrites": 0,
+    "dockerCreateRecreatePullRestart": 0,
+    "sharedBrokerPublishes": 0,
+    "forgedIdentityHeaders": false,
+    "historicalReceiptsOverwritten": false,
+    "anonymousPasswordShareAccepted": false,
+    "expirySubsetAttachmentAccepted": false,
+    "browserLanguageViewportAccepted": false,
+    "allVersionNotificationEffectsAccepted": false,
+    "fullB01Accepted": false,
+    "fullB04Accepted": false,
+    "fullM04Accepted": false,
+    "parentClosure": false
+  },
+  "retainedFailure": {
+    "r1": "Invalid identifier rejected; exact own SPACE count zero.",
+    "r2": "Missing native personal scope omitted owner membership; later SPACE/PAGE disappearance cause unresolved. Two residual RECENT and one VERSION removed by native configured-admin cleanup; own counts zero.",
+    "r3": "Earlier 54-check bounded role matrix passed and cleaned; no promotion to current r4 evidence."
+  }
+}

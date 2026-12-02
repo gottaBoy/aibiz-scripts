@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-12-01",
+  "timezone": "America/Los_Angeles",
+  "status": "multiagent-round-r33-real-resource-role-matrices-and-runtime-fixes",
+  "parentCount": 25,
+  "parentStatus": {
+    "PARTIAL": 16,
+    "ACTIVE": 3,
+    "OPEN": 4,
+    "BLOCKED": 2
+  },
+  "closedParents": [],
+  "all25Accepted": false,
+  "boundedRoleEvidence": {
+    "roleKeys": ["ordinary", "readonly", "objectadmin", "nonmember", "crossorg"],
+    "scopes": ["scrum-project", "waterfall-project", "test-library", "knowledge-space"],
+    "checksPassed": 195,
+    "recordedHttpRequests": 522,
+    "organizationOwnerAccepted": false,
+    "restrictedOrganizationAdministratorAccepted": false,
+    "modelingNativeRoleMatrixAccepted": false
+  },
+  "deliveries": [
+    {
+      "items": ["B01", "B03"],
+      "repository": "scripts",
+      "status": "CURRENT_REAL_KNOWLEDGE_AND_LIBRARY_ROLE_MATRICES_PASS",
+      "focusedChecks": 101,
+      "httpRequests": 214,
+      "knowledgeReceipt": ".artifacts/native-knowledge-role-matrix-20261201-r4/report.private.json",
+      "knowledgeReceiptSha256": "2c5166acf99ad4c03a6253c5eb82037c255b1e7fe0a262ffb00c2e740dc54e55",
+      "libraryReceipt": ".artifacts/native-library-role-20261201-r4/report.private.json",
+      "libraryReceiptSha256": "229d0d88c04d9b741481504c948a8e2bbb6ff62e48d661bae1d764b1d3380528",
+      "cleanupVerified": true,
+      "parentClosure": false
+    },
+    {
+      "items": ["B01", "B04"],
+      "repository": "scripts",
+      "status": "CURRENT_REAL_PROJECT_ROLE_MATRICES_PASS",
+      "focusedChecks": 94,
+      "httpRequests": 308,
+      "scrumReceipt": ".artifacts/native-project-role-20261201-scrum-final/report.private.json",
+      "scrumReceiptSha256": "b6b7e76545a04c7e9dd95eb6ff21a6f96fe0e404658796f9a819eac8a6f56068",
+      "waterfallReceipt": ".artifacts/native-project-role-20261201-waterfall-final/report.private.json",
+      "waterfallReceiptSha256": "7e70347af6e54b65c6b6dcc83dd0fc31eb21b72c678b21eb5901a9cca0cb8250",
+      "cleanupVerified": true,
+      "parentClosure": false
+    },
+    {
+      "items": ["M02"],
+      "repository": "ibiz-service-hub",
+      "status": "CURRENT_SOURCE_FIX_AND_PRIVATE_CANDIDATE_ONLY",
+      "parentClosure": false,
+      "nestedChildAbsence": {
+        "source": "libs/ibiz-runtime/src/main/java/net/ibizsys/central/dataentity/security/DataEntityAccessManager.java",
+        "sourceSha256": "c42aaab29b20ca9b5417e59b3c3683ac7919a1339d8e186788e0c7812868aa97",
+        "focusedTest": "libs/ibiz-modeling-core/src/test/java/net/ibizsys/central/dataentity/security/DataEntityAccessManagerParentScopeTest.java",
+        "focusedTestSha256": "f73c6dd8f4220576f24e78a301ca9185db78931ce24f1794091a93ad23804b33",
+        "result": "8/8_PASS",
+        "runtimeLoaded": false
+      },
+      "gatewayCandidate": {
+        "report": ".artifacts/m02-gateway-denial-candidate-20261201-r33/report.private.json",
+        "reportSha256": "4e1f0e7aaf2ff2dc0953a2089f8f4c6c2346d4f32e65cad862ee36a68e431686",
+        "candidateProviderSha256": "ba4ad59910436fb5a92fd56d52491a43f74a06cd7552ea4f547f7c6ce13558a8",
+        "rollbackProviderSha256": "b8d04a0fde6bfcfaef15479f0b502e0ec85c065a0b49e9983fc47ded5d6d6a4c",
+        "controlledJvmCases": 15,
+        "runtimeLoaded": false
+      }
+    }
+  ],
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedCacheFlushes": 0,
+    "sharedBrokerPublishes": 0,
+    "cloudOperations": 0,
+    "networkDownloads": 0,
+    "historicalReceiptsOverwritten": false,
+    "sharedDatabaseWrites": true,
+    "ownedBusinessRowsCleaned": false,
+    "retainedKanbanFixture": true
+  },
+  "retainedKanban": {
+    "privateRecoveryReport": ".artifacts/native-project-role-20261201-kanban-recovery-final/report.private.json",
+    "reason": "Native last-board removal rejects cleanup with HTTP 500.",
+    "ownedCounts": {
+      "projects": 1,
+      "boards": 1,
+      "members": 3,
+      "recents": 6,
+      "entries": 5,
+      "swimlanes": 1,
+      "workItems": 0,
+      "versions": 0,
+      "messages": 0
+    },
+    "sharedRuntimeChanged": false
+  }
+}

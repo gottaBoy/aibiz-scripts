@@ -57,7 +57,7 @@ export const EXPECTED_COUNTS = Object.freeze({
   BLOCKED: 2,
 });
 
-export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261201-r32.json';
+export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261201-r33.json';
 export const TASK_SOURCE = 'scripts/docs/ALL-TASKS-20261111.md';
 export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r21.json',
@@ -72,22 +72,23 @@ export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r30.json',
   'scripts/records/aibiz-multiagent-progress-20261201-r31.json',
   'scripts/records/aibiz-multiagent-progress-20261201-r32.json',
+  'scripts/records/aibiz-multiagent-progress-20261201-r33.json',
 ]);
 
 const EVIDENCE_PATHS = Object.freeze({
   F06: ['scripts/docs/F06-CONFIG-POLICY-AUDIT-20261130.md'],
   M01: ['scripts/docs/ALL25-PROGRESS-20261130-R30.md'],
-  M02: ['scripts/docs/ALL25-PROGRESS-20261201-R31.md'],
+  M02: ['scripts/docs/ALL25-PROGRESS-20261201-R31.md', 'scripts/m02-current-owned-next-steps.md'],
   M03: ['scripts/docs/OWNED-RUNTIME-BLOCKERS-20261115.md'],
   M04: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],
   A01: ['scripts/docs/ALL25-PROGRESS-20261129-R9.md'],
   A02: ['scripts/docs/ALL25-PROGRESS-20261130-R27.md'],
   A03: ['scripts/docs/ALL25-PROGRESS-20261130-R27.md'],
   A04: ['scripts/docs/ALL25-PROGRESS-20261130-R26.md'],
-  B01: ['scripts/docs/ALL25-PROGRESS-20261201-R32.md'],
+  B01: ['scripts/docs/ALL25-PROGRESS-20261201-R33.md'],
   B02: ['scripts/docs/ALL25-FOLLOWUP-20261128.md'],
-  B03: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],
-  B04: ['scripts/docs/ALL25-PROGRESS-20261130-R29.md'],
+  B03: ['scripts/docs/ALL25-PROGRESS-20261201-R33.md'],
+  B04: ['scripts/docs/ALL25-PROGRESS-20261201-R33.md'],
   L01: ['scripts/docs/ALL25-PROGRESS-20261130-R29.md'],
   L02: ['scripts/docs/ALL25-PROGRESS-20261130-R22.md'],
   L03: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],
@@ -200,7 +201,8 @@ function inspectRoundRecord(root, relativePath) {
   const boundaries = value.boundaries ?? {};
   const all25Accepted = value.all25Accepted ?? boundaries.all25Accepted;
   assert.equal(all25Accepted, false, `${relativePath}: all25Accepted drift`);
-  const ownedBusinessRound = relativePath.endsWith('r32.json');
+  const r33 = relativePath.endsWith('r33.json');
+  const ownedBusinessRound = relativePath.endsWith('r32.json') || r33;
   for (const key of [
     'dockerCreateRequests', 'dockerRecreateRequests', 'imagePullRequests',
     'sharedRestartRequests', 'sharedReloadRequests',
@@ -211,8 +213,10 @@ function inspectRoundRecord(root, relativePath) {
   if (ownedBusinessRound) {
     assert.equal(boundaries.sharedDatabaseWrites, true,
       `${relativePath}: owned role matrix must record its database writes`);
-    assert.equal(boundaries.ownedBusinessRowsCleaned, true,
-      `${relativePath}: owned role matrix cleanup missing`);
+    assert.equal(boundaries.ownedBusinessRowsCleaned, !r33,
+      `${relativePath}: owned role matrix cleanup state drift`);
+    if (r33) assert.equal(boundaries.retainedKanbanFixture, true,
+      `${relativePath}: failed Kanban cleanup must remain explicit`);
   } else {
     assert.equal(boundaries.sharedDatabaseWrites ?? 0, 0,
       `${relativePath}: sharedDatabaseWrites must be zero`);
@@ -292,8 +296,8 @@ export function buildAudit({ root = workspaceDefault } = {}) {
   const uniqueBindings = [...new Map(sourceBindings.map(binding => [binding.path, binding])).values()];
   const report = {
     contract: 'all25-current-closeout-audit-v1',
-    auditedOn: '2026-11-30',
-    timezone: 'Asia/Singapore',
+    auditedOn: '2026-12-01',
+    timezone: 'America/Los_Angeles',
     status: 'REVIEWED-NOT-CLOSED',
     parentCount: 25,
     statusCounts,
