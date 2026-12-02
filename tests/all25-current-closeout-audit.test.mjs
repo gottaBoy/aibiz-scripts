@@ -51,10 +51,10 @@ test('historical, source-only and empty HTTP observations are explicitly refused
   }
 });
 
-test('R21-R31 records are bound and retain zero mutations and empty closure lists', () => {
+test('R21-R32 records are bound and retain zero mutations and empty closure lists', () => {
   const report = buildAudit({ root });
   assert.deepEqual(report.roundChecks.map(round => round.path), ROUND_RECORDS);
-  assert.equal(report.roundChecks.length, 11);
+  assert.equal(report.roundChecks.length, 12);
   assert.ok(report.roundChecks.every(round => round.parentStatus.PARTIAL === 16));
   assert.ok(report.roundChecks.every(round => round.parentStatus.ACTIVE === 3));
   assert.ok(report.roundChecks.every(round => round.parentStatus.OPEN === 4));
@@ -62,6 +62,9 @@ test('R21-R31 records are bound and retain zero mutations and empty closure list
   assert.ok(report.roundChecks.every(round => round.boundaries.dockerOperations === 0));
   assert.ok(report.roundChecks.every(round => round.boundaries.sharedWrites === 0));
   assert.ok(report.roundChecks.every(round => round.boundaries.historicalReceiptsOverwritten === false));
+  const roleRound = report.roundChecks.find(round => round.path.endsWith('r32.json'));
+  assert.equal(roleRound.boundaries.sharedDatabaseWrites, 1);
+  assert.equal(roleRound.boundaries.ownedBusinessRowsCleaned, true);
 });
 
 test('audit is deterministic, read-only and secret-free', () => {

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-12-01",
+  "timezone": "America/Los_Angeles",
+  "status": "multiagent-round-r32-real-five-role-product-matrix-pass",
+  "parentCount": 25,
+  "parentStatus": {
+    "PARTIAL": 16,
+    "ACTIVE": 3,
+    "OPEN": 4,
+    "BLOCKED": 2
+  },
+  "closedParents": [],
+  "all25Accepted": false,
+  "deliveries": [
+    {
+      "items": ["B01"],
+      "repository": "scripts",
+      "status": "CURRENT_REAL_FIVE_ROLE_PRODUCT_MATRIX_PASS",
+      "focusedChecks": 58,
+      "aclStatus": "PASS",
+      "cleanupVerified": true,
+      "physicalOwnRows": 0,
+      "runtimeUnchanged": true,
+      "knowledgeSharingAccepted": false,
+      "fullDomainRoleWorkflowAccepted": false
+    }
+  ],
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": true,
+    "sharedCacheFlushes": 0,
+    "sharedBrokerPublishes": 0,
+    "cloudOperations": 0,
+    "networkDownloads": 0,
+    "historicalReceiptsOverwritten": false,
+    "ownedBusinessRowsCleaned": true
+  }
+}

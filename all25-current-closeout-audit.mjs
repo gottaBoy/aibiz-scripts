@@ -57,7 +57,7 @@ export const EXPECTED_COUNTS = Object.freeze({
   BLOCKED: 2,
 });
 
-export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261201-r31.json';
+export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261201-r32.json';
 export const TASK_SOURCE = 'scripts/docs/ALL-TASKS-20261111.md';
 export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r21.json',
@@ -71,6 +71,7 @@ export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r29.json',
   'scripts/records/aibiz-multiagent-progress-20261130-r30.json',
   'scripts/records/aibiz-multiagent-progress-20261201-r31.json',
+  'scripts/records/aibiz-multiagent-progress-20261201-r32.json',
 ]);
 
 const EVIDENCE_PATHS = Object.freeze({
@@ -83,7 +84,7 @@ const EVIDENCE_PATHS = Object.freeze({
   A02: ['scripts/docs/ALL25-PROGRESS-20261130-R27.md'],
   A03: ['scripts/docs/ALL25-PROGRESS-20261130-R27.md'],
   A04: ['scripts/docs/ALL25-PROGRESS-20261130-R26.md'],
-  B01: ['scripts/docs/ALL25-PROGRESS-20261130-R24.md'],
+  B01: ['scripts/docs/ALL25-PROGRESS-20261201-R32.md'],
   B02: ['scripts/docs/ALL25-FOLLOWUP-20261128.md'],
   B03: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],
   B04: ['scripts/docs/ALL25-PROGRESS-20261130-R29.md'],
@@ -199,12 +200,22 @@ function inspectRoundRecord(root, relativePath) {
   const boundaries = value.boundaries ?? {};
   const all25Accepted = value.all25Accepted ?? boundaries.all25Accepted;
   assert.equal(all25Accepted, false, `${relativePath}: all25Accepted drift`);
+  const ownedBusinessRound = relativePath.endsWith('r32.json');
   for (const key of [
     'dockerCreateRequests', 'dockerRecreateRequests', 'imagePullRequests',
-    'sharedRestartRequests', 'sharedReloadRequests', 'sharedDatabaseWrites',
+    'sharedRestartRequests', 'sharedReloadRequests',
     'sharedCacheFlushes', 'sharedBrokerPublishes', 'cloudOperations',
   ]) {
     assert.equal(boundaries[key] ?? 0, 0, `${relativePath}: ${key} must be zero`);
+  }
+  if (ownedBusinessRound) {
+    assert.equal(boundaries.sharedDatabaseWrites, true,
+      `${relativePath}: owned role matrix must record its database writes`);
+    assert.equal(boundaries.ownedBusinessRowsCleaned, true,
+      `${relativePath}: owned role matrix cleanup missing`);
+  } else {
+    assert.equal(boundaries.sharedDatabaseWrites ?? 0, 0,
+      `${relativePath}: sharedDatabaseWrites must be zero`);
   }
   assert.equal(boundaries.historicalReceiptsOverwritten, false,
     `${relativePath}: historicalReceiptsOverwritten drift`);
@@ -218,6 +229,8 @@ function inspectRoundRecord(root, relativePath) {
       dockerOperations: 0,
       sharedWrites: 0,
       cloudOperations: 0,
+      sharedDatabaseWrites: ownedBusinessRound ? 1 : 0,
+      ownedBusinessRowsCleaned: ownedBusinessRound ? boundaries.ownedBusinessRowsCleaned === true : false,
       historicalReceiptsOverwritten: false,
       networkDownloads: boundaries.networkDownloads ?? 0,
     },

@@ -1,10 +1,10 @@
 # 25 项当前状态最终审计（2026-11-30）
 
-本审计只读 `scripts/docs/ALL-TASKS-20261111.md`、R21-R31 多 agent records
+本审计只读 `scripts/docs/ALL-TASKS-20261111.md`、R21-R32 多 agent records
 和每个父项最近的脱敏证据文件。入口是
 [`../all25-current-closeout-audit.mjs`](../all25-current-closeout-audit.mjs)，
 记录是
-[`../records/all25-current-closeout-audit-20261201-r31.json`](../records/all25-current-closeout-audit-20261201-r31.json)。
+[`../records/all25-current-closeout-audit-20261201-r32.json`](../records/all25-current-closeout-audit-20261201-r32.json)。
 本轮没有修改总表、既有审计、其他仓库、Docker、共享服务、数据库、cache、broker
 或 Cloud。
 
@@ -49,7 +49,7 @@ R21-R24 的 `remainingParents` 以及 R25-R31 的 `parentCount` 均为 25，状�
 | A02 | BLOCKED | R27 当前授权 harness 绑定 | 撤权、同 token、多节点事务未部署验证 | 角色刷新、传播和延迟 |
 | A03 | BLOCKED | R27 当前授权 harness 绑定 | Servlet、剩余调用方、外部事务未验证 | 部署并跑事务/任务生命周期 |
 | A04 | PARTIAL | R26 OAuth 进展 | Cloud 下游、scope、轮换、多节点未验收 | 自有 client 的 Cloud 全链路 |
-| B01 | PARTIAL | R24 角色/分享复核 | 知识分享及全领域角色流程未闭合 | 分享、版本、通知、恢复、清理 |
+| B01 | PARTIAL | R32 当前五角色产品矩阵 | 知识分享及项目/测试/知识全角色流程未闭合 | 分享、版本、通知、恢复、清理 |
 | B02 | PARTIAL | 当前 follow-up | 73 插件及模板/物理副作用未闭合 | 当前字节和完整插件矩阵 |
 | B03 | PARTIAL | R23 当前进展 | 受限管理员、完整角色和独立能力未闭合 | 角色矩阵与 Modeling/Data Model |
 | B04 | PARTIAL | R29 MQTT source-only/exclusive audit 修复 | 原生模型 CRUD、IDE 集成/实时日志未验收 | IDE CRUD、日志和恢复 |
