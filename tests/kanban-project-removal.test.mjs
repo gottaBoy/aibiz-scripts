@@ -88,7 +88,11 @@ test('new scope exposes only a read API and wraps both existing cascade dispatch
   assert.doesNotMatch(scope, /setActionParam|UserContext|setUserContext|setIgnoreCheck/);
 });
 
-test('current Java runtime and actual Groovy guard cover scope isolation and denied roles', { timeout: 90000 }, t => {
+test('current Java runtime and actual Groovy guard cover scope isolation and denied roles', {
+  timeout: 90000,
+  skip: process.env.KANBAN_VERIFY_NATIVE_CANDIDATE !== '1'
+    ? 'Opt in with retained private dependencies for native candidate verification.' : false,
+}, t => {
   const receiptBytes = fs.readFileSync(path.join(workspace, providerPath));
   assert.equal(sha256(receiptBytes), providerSha256);
   const receipt = JSON.parse(receiptBytes);

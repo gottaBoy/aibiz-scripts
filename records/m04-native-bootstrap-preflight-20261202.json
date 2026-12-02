@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-12-02",
+  "timezone": "America/Los_Angeles",
+  "status": "BOOTSTRAP_CAUSE_IDENTIFIED_TYPED_DENIAL_CANDIDATE_ONLY",
+  "items": ["M01", "M02", "M04", "B04", "L02"],
+  "parentClosure": false,
+  "observation": {
+    "receipt": ".artifacts/native-modeling-readonly-preflight-20261202-r3/report.private.json",
+    "sha256": "b360e3a8e4b4dcbb7d9eb99c5df9ffe1ba6baf1e5c2cc40fc403941f9f0cd23c",
+    "actors": 5,
+    "httpRequests": 20,
+    "normalLoginAndOrganizationPassed": 5,
+    "modelingAppdata500": 5,
+    "errorType": "SystemRuntimeException",
+    "errorCode": 1,
+    "cause": "Current normal accounts cannot resolve a bound native developer identity",
+    "rootSelectionReached": false,
+    "modelingRoleInferredFromPlm": false,
+    "rawErrorAndBoundedLogsPrivate": true,
+    "runtimeUnchanged": true,
+    "sourceStable": true,
+    "credentialInputsStable": true
+  },
+  "positiveControl": {
+    "receipt": ".artifacts/m02-current-authority-20261202-preflight-control/report.private.json",
+    "sha256": "2cd6dbd73d1be222f58e54fea798202c1b671d7a61fb6cb2ef72407010dccb91",
+    "sameNativeModelingAppdataStatus": 200,
+    "sameNativeModelingAppdataBytes": 1120,
+    "ordinaryDevopsStatus": 500,
+    "nativeCenterAdministratorInferredFromSuperUser": false,
+    "runtimeUnchanged": true
+  },
+  "candidate": {
+    "receipt": ".artifacts/modeling-bootstrap-denial-20261202-r6/report.private.json",
+    "sha256": "8e071377d37d608d3d9d7c4c684ff4787e7f90ff472e37c1a7f0b77f749a34e4",
+    "precommitSingleLineReceipt": ".artifacts/modeling-bootstrap-denial-20261202-r4/report.private.json",
+    "precommitSingleLineReceiptSha256": "f44301133c946908785323cf6a5adbf64cb5d61bf0fa7835859cf1ef268efa53",
+    "sourceCommit": "3b2ac601",
+    "nativeTestsPassed": 16,
+    "worktreeSourceTests": 8,
+    "cleanHeadSingleLineTests": 8,
+    "precommitCleanHeadSourceSha256": "5298ac71c2fc6ebd7af75fa6035cb0fa7674846c5443501be427f7d1f4458712",
+    "cleanHeadPatchedSourceSha256": "b4630b3b61f58a9791be7f4e8a44d9651bc6afd85711774360e3b9c2f413e11b",
+    "changedHeadLinesBeforeCommit": 1,
+    "headAlreadyContainsFixOnReplay": true,
+    "cacheRewriteIncluded": false,
+    "denialStatus": 403,
+    "denialCode": 2,
+    "languages": ["zh-CN", "en"],
+    "readAndCacheFaultStatus": 500,
+    "runtimeLoaded": false,
+    "authenticatedHttpAcceptance": false
+  },
+  "sourceBindings": [
+    {
+      "path": "scripts/probe-native-modeling-readonly-preflight.mjs",
+      "sha256": "4afecba53d2b21437fba2c1cba0e46908a41b5efa4ed9a1b75d7658118bfa6de"
+    },
+    {
+      "path": "scripts/run-modeling-bootstrap-denial-native.mjs",
+      "sha256": "02ecbe569c2de05f720ceac76fb587a0268accfa0fccd0950e1b79ea5f23f988"
+    },
+    {
+      "path": "scripts/tests/probe-native-modeling-readonly-preflight.test.mjs",
+      "sha256": "82f574e9ad5214aca8def322cede75fe284ef8d8dc2e0a0c731d2f0e65fc64c3"
+    },
+    {
+      "path": "ibiz-service-hub/libs/ibiz-modeling-core/src/test/java/net/ibizsys/modeling/core/security/SystemAccessManagerBootstrapDenialTest.java",
+      "sha256": "1dc98e4ccb5937b8e425f31a5fc1edb1cd1138802164523bd04c45759b0c41c5"
+    }
+  ],
+  "boundaries": {
+    "dockerLifecycleOperations": 0,
+    "imagePulls": 0,
+    "sharedRestartOrReload": 0,
+    "businessMutationRequests": 0,
+    "sqlWrites": 0,
+    "roleAssignments": 0,
+    "cacheFlushes": 0,
+    "brokerPublishes": 0,
+    "privateRawEvidenceCommitted": false
+  }
+}

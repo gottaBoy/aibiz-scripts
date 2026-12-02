@@ -315,3 +315,15 @@ R18 汇总 M02/M03 native config/editor、O02/O03 recovery/publish 和本轮所�
 - `KNOWLEDGE-OWNED-R2-DISAPPEARANCE`：缺个人空间 scope 的早期失败 run 中，
   SPACE/PAGE 在显式恢复前消失的原因尚未建立。其精确残留关联已通过原生
   API 清理、八类物理计数归零；不把不明外部变化归功于 runner。
+
+12 月 2 日 [R35](../ALL25-PROGRESS-20261202-R35.md) 已为项目永久删除
+增加可信框架级联与父 DELETE 校验；独立删除最后一个看板仍拒绝。4 项契约
+和 9 项 Java/Groovy 场景通过，当前 provider 的 13 类私有候选已构建并确认
+包内来源，尚未替换运行 JAR。源模型目录直接挂载，因此必须区分维护模型
+输入与 JVM 已缓存模型；未证明 loaded-model parity 或完整回滚。
+
+- `MODELING-BOOTSTRAP-UNBOUND-500`：五个真实普通账号登录/原生组织选择成功，
+  Modeling appdata 因无开发者绑定全部 500。配置账号同入口 200 为正对照。
+  干净 HEAD 仅一行 typed ACCESSDENY 双语修复及当前工作区分别 8/8 通过，
+  已独立提交；不会注册开发者、授予中心管理权或把数据/缓存故障转换成 403。
+  合法绑定与当前 JVM 重放仍未执行。

@@ -1,0 +1,1433 @@
+{
+  "contract": "all25-current-closeout-audit-v1",
+  "auditedOn": "2026-12-02",
+  "timezone": "America/Los_Angeles",
+  "status": "REVIEWED-NOT-CLOSED",
+  "parentCount": 25,
+  "statusCounts": {
+    "PARTIAL": 16,
+    "ACTIVE": 3,
+    "OPEN": 4,
+    "BLOCKED": 2
+  },
+  "closedParents": [],
+  "all25Accepted": false,
+  "publicSummary": {
+    "decision": "NO_PARENT_CLOSED",
+    "statusCounts": {
+      "PARTIAL": 16,
+      "ACTIVE": 3,
+      "OPEN": 4,
+      "BLOCKED": 2
+    },
+    "rows": [
+      {
+        "id": "F06",
+        "status": "PARTIAL",
+        "blocker": "组织管理员、跨租户个人目录策略、撤权和当前运行字节仍未闭合。",
+        "nextGate": "补受限组织管理员、个人目录共享/撤权和当前运行字节读回。"
+      },
+      {
+        "id": "M01",
+        "status": "ACTIVE",
+        "blocker": "当前成员/中心数据为空或服务契约失败，合法非空中心导航与完整工作流仍未验收。",
+        "nextGate": "建立合法非空中心与成员数据，完成双语视口、切换、拒写和清理。"
+      },
+      {
+        "id": "M02",
+        "status": "ACTIVE",
+        "blocker": "当前身份没有合法开发根，原生创建被拒；五实体 CRUD、初始化来源和读回未闭合。",
+        "nextGate": "取得合法开发/中心管理员身份，完成五实体原生 CRUD、跨中心拒绝和读回。"
+      },
+      {
+        "id": "M03",
+        "status": "ACTIVE",
+        "blocker": "保存局部回执伴随浏览器错误/守卫请求失败，八种编辑器组合和完整 CRUD 未闭合。",
+        "nextGate": "修复真实 guard/500，重跑八种编辑器组合、持久化、新会话和只读拒写。"
+      },
+      {
+        "id": "M04",
+        "status": "OPEN",
+        "blocker": "viewer 非空数据、完整布局导航、负向写入和 48 行角色矩阵未执行。",
+        "nextGate": "建立自有非空 viewer/no-access 数据，执行完整 48 格矩阵及跨根清理。"
+      },
+      {
+        "id": "A01",
+        "status": "PARTIAL",
+        "blocker": "完整当前维护源码绑定和 36 条 typed/null/empty/numeric 根 HTTP 仍未验收。",
+        "nextGate": "以当前源码快照重跑 12 absent 与 36 typed 根 HTTP，并绑定物理快照。"
+      },
+      {
+        "id": "A02",
+        "status": "BLOCKED",
+        "blocker": "权威 WXMP 刷新、能力撤权、同 token 多节点事务可见性与延迟未部署验证。",
+        "nextGate": "部署候选并验证同 token、撤权传播、多节点事务可见性和延迟。"
+      },
+      {
+        "id": "A03",
+        "status": "BLOCKED",
+        "blocker": "共享 Servlet、剩余调用方、外部/手工事务和后续任务生命周期未验证。",
+        "nextGate": "迁移剩余调用方，部署 Servlet，验证外部事务和后续任务生命周期。"
+      },
+      {
+        "id": "A04",
+        "status": "PARTIAL",
+        "blocker": "Cloud 下游、最小服务 scope、密钥轮换及 LB 多节点仍缺当前运行证据。",
+        "nextGate": "配置自有 Cloud client，验证 scope、下游、轮换、撤销和多节点读回。"
+      },
+      {
+        "id": "B01",
+        "status": "PARTIAL",
+        "blocker": "知识匿名分享、密码/撤销/过期/子集/附件和项目/测试/知识全角色流程未闭合。",
+        "nextGate": "补知识匿名分享与全领域多角色生命周期、版本、通知、恢复和清理。"
+      },
+      {
+        "id": "B02",
+        "status": "PARTIAL",
+        "blocker": "73 插件角色/生命周期、当前模板转义、物理副作用和完整清理矩阵仍未闭合。",
+        "nextGate": "发布当前模板/插件字节，完成 73 插件角色、转义、拒写和清理矩阵。"
+      },
+      {
+        "id": "B03",
+        "status": "PARTIAL",
+        "blocker": "受限组织管理员、完整角色矩阵及独立 Modeling/Data Model 能力仍未闭合。",
+        "nextGate": "补受限组织管理员和完整角色矩阵，独立验收 Modeling/Data Model。"
+      },
+      {
+        "id": "B04",
+        "status": "PARTIAL",
+        "blocker": "Data Model/Modeling IDE 原生 CRUD、宿主集成和独立 IDE 实时日志未验收。",
+        "nextGate": "用正常账号完成原生模型 CRUD、IDE 集成、实时日志和断线恢复。"
+      },
+      {
+        "id": "L01",
+        "status": "PARTIAL",
+        "blocker": "完整共享业务语言名册、角色、刷新和深链验收仍未完成，候选词数不是完成率。",
+        "nextGate": "继续复核业务词条，绑定共享运行版本并重验双语角色/刷新/深链。"
+      },
+      {
+        "id": "L02",
+        "status": "PARTIAL",
+        "blocker": "其余插件、错误/导出/动态码表和嵌入 IDE 尚未绑定当前发布字节。",
+        "nextGate": "完成其余插件/导出/错误/动态码表和嵌入 IDE 的当前发布验收。"
+      },
+      {
+        "id": "L03",
+        "status": "PARTIAL",
+        "blocker": "真实 DTO mapper/序列化、认证 API、嵌套目标和角色读回仍失败或缺失。",
+        "nextGate": "补权威 DTO 字段和 nested 目标，完成 mapper/API/角色 HTTP 读回。"
+      },
+      {
+        "id": "D01",
+        "status": "PARTIAL",
+        "blocker": "12 组件递归来源、依赖、工具链和完整构建未闭合。",
+        "nextGate": "闭合 12 组件递归来源、工具链、依赖、构建产物和完整重建。"
+      },
+      {
+        "id": "D02",
+        "status": "PARTIAL",
+        "blocker": "当前源码到 build、image、mount 和非空 served HTTP 的全链路未闭合。",
+        "nextGate": "逐组件绑定 current source、build bytes、image、mount 与非空 HTTP bytes。"
+      },
+      {
+        "id": "D03",
+        "status": "PARTIAL",
+        "blocker": "未挂载源码、缓存、动态配置、构建等价和 served HTTP 输入仍未闭合。",
+        "nextGate": "补所有 mount/cache/启动复制/动态输入，并绑定 served bytes 等价。"
+      },
+      {
+        "id": "K01",
+        "status": "PARTIAL",
+        "blocker": "23 个 catalog 的安装 revision、来源真实性、传递许可/依赖和宿主闭包未闭合。",
+        "nextGate": "为 23 catalog 绑定 exact revision、LICENSE、递归依赖和宿主源码。"
+      },
+      {
+        "id": "K02",
+        "status": "PARTIAL",
+        "blocker": "原生 marketplace 注册、合并、重载、资源和权限读回仍未执行。",
+        "nextGate": "在自有 marketplace 中执行注册/合并/重载、资源权限读回和清理。"
+      },
+      {
+        "id": "K03",
+        "status": "OPEN",
+        "blocker": "原生 marketplace 更新、运行重载、失败回滚和业务关系读回仍未执行。",
+        "nextGate": "执行原生 marketplace 更新、失败恢复、回滚和业务关系/权限读回。"
+      },
+      {
+        "id": "O01",
+        "status": "OPEN",
+        "blocker": "干净主机、固定工具链、递归依赖和全 12 组件离线重放仍缺失。",
+        "nextGate": "在 disposable clean host 断网重建全组件并留存启动、served-byte 和 smoke。"
+      },
+      {
+        "id": "O02",
+        "status": "PARTIAL",
+        "blocker": "整栈备份/恢复、迁移/回滚及数据、模型、配置一致性仍未验收。",
+        "nextGate": "在独占恢复目标验证整栈 schema/model/resource/权限读回和回滚。"
+      },
+      {
+        "id": "O03",
+        "status": "OPEN",
+        "blocker": "完整共享发布范围、书面窗口、多角色回归和精确失败恢复仍未闭合。",
+        "nextGate": "审查完整发布输入和窗口，执行多角色回归、失败恢复、回滚和再发布。"
+      }
+    ],
+    "refusal": [
+      "Historical receipts remain context only and cannot close a current parent.",
+      "Source-only or test-only evidence cannot close a runtime/business parent.",
+      "HTTP 200, empty arrays, empty bodies, or controller injection cannot close a parent."
+    ]
+  },
+  "parents": [
+    {
+      "id": "F06",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/F06-CONFIG-POLICY-AUDIT-20261130.md",
+          "bytes": 3757,
+          "sha256": "b33bd7cd85bfd53291b0e9933ba0a794bac6e0fa82429425d2ff77e13d543bc3",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "组织管理员、跨租户个人目录策略、撤权和当前运行字节仍未闭合。",
+      "nextGate": "补受限组织管理员、个人目录共享/撤权和当前运行字节读回。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "M01",
+      "status": "ACTIVE",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R30.md",
+          "bytes": 939,
+          "sha256": "c50b4d5bd89dfd398d461f1c0b5d2e486f01f6ef5f808ce4f753ec065db6278a",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "当前成员/中心数据为空或服务契约失败，合法非空中心导航与完整工作流仍未验收。",
+      "nextGate": "建立合法非空中心与成员数据，完成双语视口、切换、拒写和清理。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "M02",
+      "status": "ACTIVE",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261201-R31.md",
+          "bytes": 1642,
+          "sha256": "dcb65f33ff4f90a11cf0f202c012d86709e438cb789c8d5d7a38d67a2772070b",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/m02-current-owned-next-steps.md",
+          "bytes": 7452,
+          "sha256": "5b1922534ffe0457a80bfd348e9bbe16fd8ec92bb0917364d5d9452bda961602",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "当前身份没有合法开发根，原生创建被拒；五实体 CRUD、初始化来源和读回未闭合。",
+      "nextGate": "取得合法开发/中心管理员身份，完成五实体原生 CRUD、跨中心拒绝和读回。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "M03",
+      "status": "ACTIVE",
+      "evidence": [
+        {
+          "path": "scripts/docs/OWNED-RUNTIME-BLOCKERS-20261115.md",
+          "bytes": 12854,
+          "sha256": "7f9422dd6a6df6fa7a97a490dc209f11570996c56948a5bca667973d91122431",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "保存局部回执伴随浏览器错误/守卫请求失败，八种编辑器组合和完整 CRUD 未闭合。",
+      "nextGate": "修复真实 guard/500，重跑八种编辑器组合、持久化、新会话和只读拒写。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "M04",
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R23.md",
+          "bytes": 1688,
+          "sha256": "8fa8045e79a7045a1c097d23bedd44540fd1877025866f5023ce4ecb510ff92b",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "viewer 非空数据、完整布局导航、负向写入和 48 行角色矩阵未执行。",
+      "nextGate": "建立自有非空 viewer/no-access 数据，执行完整 48 格矩阵及跨根清理。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "A01",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261129-R9.md",
+          "bytes": 7776,
+          "sha256": "ab060d339f4c168d46efe3f4f9d42a94b5b72f43976d86dc30697c681e15172b",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "完整当前维护源码绑定和 36 条 typed/null/empty/numeric 根 HTTP 仍未验收。",
+      "nextGate": "以当前源码快照重跑 12 absent 与 36 typed 根 HTTP，并绑定物理快照。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "A02",
+      "status": "BLOCKED",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R27.md",
+          "bytes": 1195,
+          "sha256": "9fd52a4c2ca1416bbbc17d2c13da3c34ef812f3c183ac30aa82d3bd41142294c",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "权威 WXMP 刷新、能力撤权、同 token 多节点事务可见性与延迟未部署验证。",
+      "nextGate": "部署候选并验证同 token、撤权传播、多节点事务可见性和延迟。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "A03",
+      "status": "BLOCKED",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R27.md",
+          "bytes": 1195,
+          "sha256": "9fd52a4c2ca1416bbbc17d2c13da3c34ef812f3c183ac30aa82d3bd41142294c",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "共享 Servlet、剩余调用方、外部/手工事务和后续任务生命周期未验证。",
+      "nextGate": "迁移剩余调用方，部署 Servlet，验证外部事务和后续任务生命周期。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "A04",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R26.md",
+          "bytes": 1685,
+          "sha256": "201ce8dcdf76177c7d6de0cfe738a56de376b01ae22fddecfdca43e80c0bd8a4",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "Cloud 下游、最小服务 scope、密钥轮换及 LB 多节点仍缺当前运行证据。",
+      "nextGate": "配置自有 Cloud client，验证 scope、下游、轮换、撤销和多节点读回。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "B01",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261201-R33.md",
+          "bytes": 6193,
+          "sha256": "b30dfedcfe30f9bd6ada3ba3c520b098afbc022eb3dee24d2475fb39a2ad9b93",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "知识匿名分享、密码/撤销/过期/子集/附件和项目/测试/知识全角色流程未闭合。",
+      "nextGate": "补知识匿名分享与全领域多角色生命周期、版本、通知、恢复和清理。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "B02",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-FOLLOWUP-20261128.md",
+          "bytes": 15176,
+          "sha256": "9056186d00436376b805fa3fa9afef18f1790f84c3fe2a96911fe0335052fb46",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "73 插件角色/生命周期、当前模板转义、物理副作用和完整清理矩阵仍未闭合。",
+      "nextGate": "发布当前模板/插件字节，完成 73 插件角色、转义、拒写和清理矩阵。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "B03",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261201-R33.md",
+          "bytes": 6193,
+          "sha256": "b30dfedcfe30f9bd6ada3ba3c520b098afbc022eb3dee24d2475fb39a2ad9b93",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "受限组织管理员、完整角色矩阵及独立 Modeling/Data Model 能力仍未闭合。",
+      "nextGate": "补受限组织管理员和完整角色矩阵，独立验收 Modeling/Data Model。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "B04",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261201-R33.md",
+          "bytes": 6193,
+          "sha256": "b30dfedcfe30f9bd6ada3ba3c520b098afbc022eb3dee24d2475fb39a2ad9b93",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "Data Model/Modeling IDE 原生 CRUD、宿主集成和独立 IDE 实时日志未验收。",
+      "nextGate": "用正常账号完成原生模型 CRUD、IDE 集成、实时日志和断线恢复。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "L01",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R29.md",
+          "bytes": 1231,
+          "sha256": "eb197ea98fd840182532bc43cd80d3065ecc1eb272b0b8814599c29bf7f947c8",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "完整共享业务语言名册、角色、刷新和深链验收仍未完成，候选词数不是完成率。",
+      "nextGate": "继续复核业务词条，绑定共享运行版本并重验双语角色/刷新/深链。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "L02",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R22.md",
+          "bytes": 2021,
+          "sha256": "0c604e1821bc6c3e0a9873d49e4cb22f88743d52d1fe9d58222119d6d226f8eb",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "其余插件、错误/导出/动态码表和嵌入 IDE 尚未绑定当前发布字节。",
+      "nextGate": "完成其余插件/导出/错误/动态码表和嵌入 IDE 的当前发布验收。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "L03",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R23.md",
+          "bytes": 1688,
+          "sha256": "8fa8045e79a7045a1c097d23bedd44540fd1877025866f5023ce4ecb510ff92b",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "真实 DTO mapper/序列化、认证 API、嵌套目标和角色读回仍失败或缺失。",
+      "nextGate": "补权威 DTO 字段和 nested 目标，完成 mapper/API/角色 HTTP 读回。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "D01",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/DELIVERY-CLOSEOUT-20261123.md",
+          "bytes": 13568,
+          "sha256": "a8961e9c57739df659e7e33d6ee1c1deba052410e93837242547c23f1dc5675a",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "12 组件递归来源、依赖、工具链和完整构建未闭合。",
+      "nextGate": "闭合 12 组件递归来源、工具链、依赖、构建产物和完整重建。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "D02",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R22.md",
+          "bytes": 2021,
+          "sha256": "0c604e1821bc6c3e0a9873d49e4cb22f88743d52d1fe9d58222119d6d226f8eb",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "当前源码到 build、image、mount 和非空 served HTTP 的全链路未闭合。",
+      "nextGate": "逐组件绑定 current source、build bytes、image、mount 与非空 HTTP bytes。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "D03",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/D03-VERSION-RUNTIME-AUDIT-20261130.md",
+          "bytes": 5679,
+          "sha256": "54c0e7ae3b89e7efc905add309b5c45b5b5546689e3fcd8e3617e5c6a3841e2a",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "未挂载源码、缓存、动态配置、构建等价和 served HTTP 输入仍未闭合。",
+      "nextGate": "补所有 mount/cache/启动复制/动态输入，并绑定 served bytes 等价。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "K01",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R24.md",
+          "bytes": 1534,
+          "sha256": "7854e06e111355ede6a8e90cce718a8bffb7411974005ddb1ffd0a5ff830064b",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "23 个 catalog 的安装 revision、来源真实性、传递许可/依赖和宿主闭包未闭合。",
+      "nextGate": "为 23 catalog 绑定 exact revision、LICENSE、递归依赖和宿主源码。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "K02",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R24.md",
+          "bytes": 1534,
+          "sha256": "7854e06e111355ede6a8e90cce718a8bffb7411974005ddb1ffd0a5ff830064b",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "原生 marketplace 注册、合并、重载、资源和权限读回仍未执行。",
+      "nextGate": "在自有 marketplace 中执行注册/合并/重载、资源权限读回和清理。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "K03",
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R24.md",
+          "bytes": 1534,
+          "sha256": "7854e06e111355ede6a8e90cce718a8bffb7411974005ddb1ffd0a5ff830064b",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "原生 marketplace 更新、运行重载、失败回滚和业务关系读回仍未执行。",
+      "nextGate": "执行原生 marketplace 更新、失败恢复、回滚和业务关系/权限读回。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "O01",
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "scripts/docs/O01-OFFLINE-REBUILD-AUDIT-20261130.md",
+          "bytes": 4474,
+          "sha256": "49587a06fef9f61c4933ae805812b27db98d491e5b8d0ca053af5c2427726707",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "干净主机、固定工具链、递归依赖和全 12 组件离线重放仍缺失。",
+      "nextGate": "在 disposable clean host 断网重建全组件并留存启动、served-byte 和 smoke。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "O02",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/O02-O03-CURRENT-RESOURCE-AUDIT-20261130.md",
+          "bytes": 4226,
+          "sha256": "c0b9b6d0f4cb025e476bf5f7cf45733bad0c80e439d3b6ac2cebecdd3b2cee84",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "整栈备份/恢复、迁移/回滚及数据、模型、配置一致性仍未验收。",
+      "nextGate": "在独占恢复目标验证整栈 schema/model/resource/权限读回和回滚。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "O03",
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "scripts/docs/O02-O03-CURRENT-RESOURCE-AUDIT-20261130.md",
+          "bytes": 4226,
+          "sha256": "c0b9b6d0f4cb025e476bf5f7cf45733bad0c80e439d3b6ac2cebecdd3b2cee84",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "完整共享发布范围、书面窗口、多角色回归和精确失败恢复仍未闭合。",
+      "nextGate": "审查完整发布输入和窗口，执行多角色回归、失败恢复、回滚和再发布。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    }
+  ],
+  "roundChecks": [
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r21.json",
+      "sha256": "03e24f65418a25ef20535a711bc7f5c59b77b09e960363d28653b1c056cdf667",
+      "status": "multiagent-round-r21-code-fixes-and-oauth-audit-delivered",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "B04",
+        "M03",
+        "A04"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r22.json",
+      "sha256": "67133a8c0338fda706d93fa5d09a383978fcaa4ec9eba8c292c144c6273ff0f9",
+      "status": "multiagent-round-r22-a03-fix-l02-and-d02-delivered",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "A03",
+        "L02",
+        "D02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r23.json",
+      "sha256": "10a0adba36159961cd35e9a95fb5fc814863bcb602725b7ed1cb1b8ba95c8782",
+      "status": "multiagent-round-r23-current-gates-delivered",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "F06",
+        "L03",
+        "M04"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r24.json",
+      "sha256": "fa2c42cebfc70b016f3b313e04fa333fe11172486eaf08af6ed5b77fe6f6c7f8",
+      "status": "multiagent-round-r24-b01-o01-k01-delivered",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "B01",
+        "O01",
+        "K01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r25.json",
+      "sha256": "d659a5232633bb0331d22ff4a493a6e346f2359de75688786277c46cb0528181",
+      "status": "final-current-closeout-reviewed-not-closed",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r26.json",
+      "sha256": "4ad62a3e6f0125c45aca892cb50dc4bce3f6843cbc84e3f2dc681c01b65550ae",
+      "status": "post-r25-local-implementation-deliveries-runtime-gates-open",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "A04",
+        "M01",
+        "B04",
+        "L01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r27.json",
+      "sha256": "4947682f28547cef1b09f92266ad885c05f5f054b20936658cd5eea480cd5247",
+      "status": "multiagent-round-r27-authorization-harness-binding-corrected-runtime-gates-open",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "A02",
+        "A03"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r28.json",
+      "sha256": "8e8cd46e021c91567bb6a50c6ade4ee905cd447f36e02090dd80330456cc9603",
+      "status": "multiagent-round-r28-m01-b04-current-contracts-corrected-runtime-gates-open",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "M01",
+        "B04"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r29.json",
+      "sha256": "57d26dd832f304304dbef033480980c78db90fb0f34245704635649d8cc9ebed",
+      "status": "multiagent-round-r29-b04-audit-hygiene-l01-locale-contracts-runtime-gates-open",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "B04",
+        "L01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r30.json",
+      "sha256": "439a6528f46d96c90d61ff5fb01ad559ead28947a3bc9dbfe905ec1f6b1b2a7e",
+      "status": "multiagent-round-r30-m01-parser-receipt-binding-hardened-runtime-gates-open",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "M01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261201-r31.json",
+      "sha256": "dd099bba56b7690bc844f56c425f496ab6521eb30d5fd5e00d5102e9237868ab",
+      "status": "multiagent-round-r31-m01-parser-m02-authority-readonly-and-devops-error-fix",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "M01",
+        "M02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261201-r32.json",
+      "sha256": "f38ae8c4912b2fe68897d3e8c3f84a0ef0a7d66ebca15e798153031c73640ed9",
+      "status": "multiagent-round-r32-real-five-role-product-matrix-pass",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "B01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 1,
+        "ownedBusinessRowsCleaned": true,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261201-r33.json",
+      "sha256": "e450e3847049269e0b0a84812b9ddd7265fa10bc8007592737e13b67990d3fa1",
+      "status": "multiagent-round-r33-real-resource-role-matrices-and-runtime-fixes",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "B01",
+        "B03",
+        "B01",
+        "B04",
+        "M02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 1,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261202-r34.json",
+      "sha256": "dd3b94253f2bc8734664f75f15a22f0a1ffd842495c4dd402a8c4211bbc7cc54",
+      "status": "multiagent-round-r34-remaining-parent-inventory",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "F06",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "L01",
+        "L02",
+        "L03",
+        "D01",
+        "D02",
+        "D03",
+        "K01",
+        "K02",
+        "K03",
+        "O01",
+        "O02",
+        "O03"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    }
+  ],
+  "privateBindings": {
+    "sourceBindings": [
+      {
+        "path": "scripts/docs/ALL-TASKS-20261111.md",
+        "bytes": 45042,
+        "sha256": "005c43b8f123ab258a498469013ae7abb4b7ce3da7a4b7fc540a9f463bf6b555"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r21.json",
+        "bytes": 1537,
+        "sha256": "03e24f65418a25ef20535a711bc7f5c59b77b09e960363d28653b1c056cdf667"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r22.json",
+        "bytes": 1504,
+        "sha256": "67133a8c0338fda706d93fa5d09a383978fcaa4ec9eba8c292c144c6273ff0f9"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r23.json",
+        "bytes": 1500,
+        "sha256": "10a0adba36159961cd35e9a95fb5fc814863bcb602725b7ed1cb1b8ba95c8782"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r24.json",
+        "bytes": 1509,
+        "sha256": "fa2c42cebfc70b016f3b313e04fa333fe11172486eaf08af6ed5b77fe6f6c7f8"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r25.json",
+        "bytes": 851,
+        "sha256": "d659a5232633bb0331d22ff4a493a6e346f2359de75688786277c46cb0528181"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r26.json",
+        "bytes": 1709,
+        "sha256": "4ad62a3e6f0125c45aca892cb50dc4bce3f6843cbc84e3f2dc681c01b65550ae"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r27.json",
+        "bytes": 1094,
+        "sha256": "4947682f28547cef1b09f92266ad885c05f5f054b20936658cd5eea480cd5247"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r28.json",
+        "bytes": 1269,
+        "sha256": "8e8cd46e021c91567bb6a50c6ade4ee905cd447f36e02090dd80330456cc9603"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r29.json",
+        "bytes": 1209,
+        "sha256": "57d26dd832f304304dbef033480980c78db90fb0f34245704635649d8cc9ebed"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r30.json",
+        "bytes": 1009,
+        "sha256": "439a6528f46d96c90d61ff5fb01ad559ead28947a3bc9dbfe905ec1f6b1b2a7e"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261201-r31.json",
+        "bytes": 1503,
+        "sha256": "dd099bba56b7690bc844f56c425f496ab6521eb30d5fd5e00d5102e9237868ab"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261201-r32.json",
+        "bytes": 1121,
+        "sha256": "f38ae8c4912b2fe68897d3e8c3f84a0ef0a7d66ebca15e798153031c73640ed9"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261201-r33.json",
+        "bytes": 4194,
+        "sha256": "e450e3847049269e0b0a84812b9ddd7265fa10bc8007592737e13b67990d3fa1"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261202-r34.json",
+        "bytes": 1611,
+        "sha256": "dd3b94253f2bc8734664f75f15a22f0a1ffd842495c4dd402a8c4211bbc7cc54"
+      },
+      {
+        "path": "scripts/docs/F06-CONFIG-POLICY-AUDIT-20261130.md",
+        "bytes": 3757,
+        "sha256": "b33bd7cd85bfd53291b0e9933ba0a794bac6e0fa82429425d2ff77e13d543bc3",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261130-R30.md",
+        "bytes": 939,
+        "sha256": "c50b4d5bd89dfd398d461f1c0b5d2e486f01f6ef5f808ce4f753ec065db6278a",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261201-R31.md",
+        "bytes": 1642,
+        "sha256": "dcb65f33ff4f90a11cf0f202c012d86709e438cb789c8d5d7a38d67a2772070b",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/m02-current-owned-next-steps.md",
+        "bytes": 7452,
+        "sha256": "5b1922534ffe0457a80bfd348e9bbe16fd8ec92bb0917364d5d9452bda961602",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/OWNED-RUNTIME-BLOCKERS-20261115.md",
+        "bytes": 12854,
+        "sha256": "7f9422dd6a6df6fa7a97a490dc209f11570996c56948a5bca667973d91122431",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261130-R23.md",
+        "bytes": 1688,
+        "sha256": "8fa8045e79a7045a1c097d23bedd44540fd1877025866f5023ce4ecb510ff92b",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261129-R9.md",
+        "bytes": 7776,
+        "sha256": "ab060d339f4c168d46efe3f4f9d42a94b5b72f43976d86dc30697c681e15172b",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261130-R27.md",
+        "bytes": 1195,
+        "sha256": "9fd52a4c2ca1416bbbc17d2c13da3c34ef812f3c183ac30aa82d3bd41142294c",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261130-R26.md",
+        "bytes": 1685,
+        "sha256": "201ce8dcdf76177c7d6de0cfe738a56de376b01ae22fddecfdca43e80c0bd8a4",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261201-R33.md",
+        "bytes": 6193,
+        "sha256": "b30dfedcfe30f9bd6ada3ba3c520b098afbc022eb3dee24d2475fb39a2ad9b93",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-FOLLOWUP-20261128.md",
+        "bytes": 15176,
+        "sha256": "9056186d00436376b805fa3fa9afef18f1790f84c3fe2a96911fe0335052fb46",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261130-R29.md",
+        "bytes": 1231,
+        "sha256": "eb197ea98fd840182532bc43cd80d3065ecc1eb272b0b8814599c29bf7f947c8",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261130-R22.md",
+        "bytes": 2021,
+        "sha256": "0c604e1821bc6c3e0a9873d49e4cb22f88743d52d1fe9d58222119d6d226f8eb",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/DELIVERY-CLOSEOUT-20261123.md",
+        "bytes": 13568,
+        "sha256": "a8961e9c57739df659e7e33d6ee1c1deba052410e93837242547c23f1dc5675a",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/D03-VERSION-RUNTIME-AUDIT-20261130.md",
+        "bytes": 5679,
+        "sha256": "54c0e7ae3b89e7efc905add309b5c45b5b5546689e3fcd8e3617e5c6a3841e2a",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261130-R24.md",
+        "bytes": 1534,
+        "sha256": "7854e06e111355ede6a8e90cce718a8bffb7411974005ddb1ffd0a5ff830064b",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/O01-OFFLINE-REBUILD-AUDIT-20261130.md",
+        "bytes": 4474,
+        "sha256": "49587a06fef9f61c4933ae805812b27db98d491e5b8d0ca053af5c2427726707",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/O02-O03-CURRENT-RESOURCE-AUDIT-20261130.md",
+        "bytes": 4226,
+        "sha256": "c0b9b6d0f4cb025e476bf5f7cf45733bad0c80e439d3b6ac2cebecdd3b2cee84",
+        "acceptedAsClosure": false
+      }
+    ],
+    "evidenceMap": {
+      "F06": [
+        {
+          "path": "scripts/docs/F06-CONFIG-POLICY-AUDIT-20261130.md",
+          "sha256": "b33bd7cd85bfd53291b0e9933ba0a794bac6e0fa82429425d2ff77e13d543bc3"
+        }
+      ],
+      "M01": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R30.md",
+          "sha256": "c50b4d5bd89dfd398d461f1c0b5d2e486f01f6ef5f808ce4f753ec065db6278a"
+        }
+      ],
+      "M02": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261201-R31.md",
+          "sha256": "dcb65f33ff4f90a11cf0f202c012d86709e438cb789c8d5d7a38d67a2772070b"
+        },
+        {
+          "path": "scripts/m02-current-owned-next-steps.md",
+          "sha256": "5b1922534ffe0457a80bfd348e9bbe16fd8ec92bb0917364d5d9452bda961602"
+        }
+      ],
+      "M03": [
+        {
+          "path": "scripts/docs/OWNED-RUNTIME-BLOCKERS-20261115.md",
+          "sha256": "7f9422dd6a6df6fa7a97a490dc209f11570996c56948a5bca667973d91122431"
+        }
+      ],
+      "M04": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R23.md",
+          "sha256": "8fa8045e79a7045a1c097d23bedd44540fd1877025866f5023ce4ecb510ff92b"
+        }
+      ],
+      "A01": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261129-R9.md",
+          "sha256": "ab060d339f4c168d46efe3f4f9d42a94b5b72f43976d86dc30697c681e15172b"
+        }
+      ],
+      "A02": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R27.md",
+          "sha256": "9fd52a4c2ca1416bbbc17d2c13da3c34ef812f3c183ac30aa82d3bd41142294c"
+        }
+      ],
+      "A03": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R27.md",
+          "sha256": "9fd52a4c2ca1416bbbc17d2c13da3c34ef812f3c183ac30aa82d3bd41142294c"
+        }
+      ],
+      "A04": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R26.md",
+          "sha256": "201ce8dcdf76177c7d6de0cfe738a56de376b01ae22fddecfdca43e80c0bd8a4"
+        }
+      ],
+      "B01": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261201-R33.md",
+          "sha256": "b30dfedcfe30f9bd6ada3ba3c520b098afbc022eb3dee24d2475fb39a2ad9b93"
+        }
+      ],
+      "B02": [
+        {
+          "path": "scripts/docs/ALL25-FOLLOWUP-20261128.md",
+          "sha256": "9056186d00436376b805fa3fa9afef18f1790f84c3fe2a96911fe0335052fb46"
+        }
+      ],
+      "B03": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261201-R33.md",
+          "sha256": "b30dfedcfe30f9bd6ada3ba3c520b098afbc022eb3dee24d2475fb39a2ad9b93"
+        }
+      ],
+      "B04": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261201-R33.md",
+          "sha256": "b30dfedcfe30f9bd6ada3ba3c520b098afbc022eb3dee24d2475fb39a2ad9b93"
+        }
+      ],
+      "L01": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R29.md",
+          "sha256": "eb197ea98fd840182532bc43cd80d3065ecc1eb272b0b8814599c29bf7f947c8"
+        }
+      ],
+      "L02": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R22.md",
+          "sha256": "0c604e1821bc6c3e0a9873d49e4cb22f88743d52d1fe9d58222119d6d226f8eb"
+        }
+      ],
+      "L03": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R23.md",
+          "sha256": "8fa8045e79a7045a1c097d23bedd44540fd1877025866f5023ce4ecb510ff92b"
+        }
+      ],
+      "D01": [
+        {
+          "path": "scripts/docs/DELIVERY-CLOSEOUT-20261123.md",
+          "sha256": "a8961e9c57739df659e7e33d6ee1c1deba052410e93837242547c23f1dc5675a"
+        }
+      ],
+      "D02": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R22.md",
+          "sha256": "0c604e1821bc6c3e0a9873d49e4cb22f88743d52d1fe9d58222119d6d226f8eb"
+        }
+      ],
+      "D03": [
+        {
+          "path": "scripts/docs/D03-VERSION-RUNTIME-AUDIT-20261130.md",
+          "sha256": "54c0e7ae3b89e7efc905add309b5c45b5b5546689e3fcd8e3617e5c6a3841e2a"
+        }
+      ],
+      "K01": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R24.md",
+          "sha256": "7854e06e111355ede6a8e90cce718a8bffb7411974005ddb1ffd0a5ff830064b"
+        }
+      ],
+      "K02": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R24.md",
+          "sha256": "7854e06e111355ede6a8e90cce718a8bffb7411974005ddb1ffd0a5ff830064b"
+        }
+      ],
+      "K03": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R24.md",
+          "sha256": "7854e06e111355ede6a8e90cce718a8bffb7411974005ddb1ffd0a5ff830064b"
+        }
+      ],
+      "O01": [
+        {
+          "path": "scripts/docs/O01-OFFLINE-REBUILD-AUDIT-20261130.md",
+          "sha256": "49587a06fef9f61c4933ae805812b27db98d491e5b8d0ca053af5c2427726707"
+        }
+      ],
+      "O02": [
+        {
+          "path": "scripts/docs/O02-O03-CURRENT-RESOURCE-AUDIT-20261130.md",
+          "sha256": "c0b9b6d0f4cb025e476bf5f7cf45733bad0c80e439d3b6ac2cebecdd3b2cee84"
+        }
+      ],
+      "O03": [
+        {
+          "path": "scripts/docs/O02-O03-CURRENT-RESOURCE-AUDIT-20261130.md",
+          "sha256": "c0b9b6d0f4cb025e476bf5f7cf45733bad0c80e439d3b6ac2cebecdd3b2cee84"
+        }
+      ]
+    }
+  },
+  "execution": {
+    "networkRequests": 0,
+    "dockerOperations": 0,
+    "sharedServiceChanges": 0,
+    "sharedDatabaseWrites": 0,
+    "sharedCacheWrites": 0,
+    "sharedBrokerPublishes": 0,
+    "cloudOperations": 0,
+    "credentialsRead": false,
+    "tokensPersisted": false
+  }
+}
