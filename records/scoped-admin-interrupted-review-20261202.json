@@ -1,0 +1,56 @@
+{
+  "contract": "scoped-admin-interrupted-readonly-review-v1",
+  "checkpointDate": "2026-12-02",
+  "timezone": "America/Los_Angeles",
+  "task": "task_7aa3cec4b844",
+  "dispatch": "ctx_6fee6da300c1",
+  "status": "RETAINED_HTTP_PASS_WITH_CURRENT_SOURCE_DRIFT_AND_PROVIDER_BLOCK",
+  "provider": {
+    "initialFailure": "providerSafetyStopped",
+    "diagnosticRequest": "read-only-existing-receipts-and-owned-resource-state",
+    "diagnosticResponse": 403,
+    "sessionBlockedByPolicy": true,
+    "alternateSessionStarted": false,
+    "blockedOperationRetriedByCoordinator": false
+  },
+  "retainedExecution": {
+    "path": ".artifacts/scoped-admin-http-owned-20261202-native-r19/report.private.json",
+    "sha256": "d43251ae68d74befe602c848414096fde3800116483b16477c0cea66f4879990",
+    "status": "PASS-NATIVE-SCOPED-ADMIN-HTTP",
+    "httpChecksPassed": 66,
+    "deniedRequests": 22,
+    "denialsWithNoPersistenceReadback": 22,
+    "metadataAndDataParityChecks": 3,
+    "nativeFixtureCleanupPassed": true,
+    "remainingOwnedSchemas": 0,
+    "ownedProcessesReportedExited": ["uaa", "redis", "mysql"],
+    "organizationOwnerAccepted": false,
+    "sharedDeploymentAccepted": false
+  },
+  "sourceReview": {
+    "boundFiles": 7,
+    "matchingFiles": 6,
+    "changedPath": "scripts/prepare-native-scoped-admin-source-candidate.mjs",
+    "executionSha256": "27ab8d25fcec8ec0a973410136da51df25b93e004da89a51dcef333ddf0fc3af",
+    "currentSha256": "fec6f46180a9752bba826b9e9215f4122390443f9543aad68830129f7f378e36",
+    "currentRevisionHttpAccepted": false
+  },
+  "currentResourceObservation": {
+    "target": "exact systemd unit from retainedExecution receipt",
+    "MainPID": 0,
+    "ControlGroup": "",
+    "LoadState": "not-found",
+    "ActiveState": "inactive",
+    "SubState": "dead",
+    "allHistoricalResourcesClaimedAbsent": false
+  },
+  "diagnosticBoundaries": {
+    "filesChangedByCoordinatorOutsideDiagnosticDocsAndRecord": false,
+    "workerFilesStaged": false,
+    "serviceLifecycleActions": 0,
+    "businessHttpRequests": 0,
+    "databaseWrites": 0,
+    "imagePulls": 0,
+    "parentClosed": false
+  }
+}
