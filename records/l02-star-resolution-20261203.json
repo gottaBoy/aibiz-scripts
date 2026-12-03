@@ -1,0 +1,287 @@
+{
+  "schema": "l02-tiny-ast-star-resolution-v1",
+  "date": "2026-12-03",
+  "status": "TINY_SEMANTICS_MATCH_EMITTED_FORWARDING_MAP_REFUSED",
+  "exclusiveFiles": [
+    "scripts/probe-vue3-star-resolution.mjs",
+    "scripts/tests/probe-vue3-star-resolution.test.mjs",
+    "scripts/docs/L02-STAR-RESOLUTION-20261203.md",
+    "scripts/records/l02-star-resolution-20261203.json"
+  ],
+  "source": {
+    "runnerSha256": "246ecad6b3a638bf6eec5877ea90edd238cff7a2921b890193f3613db98ee5a9",
+    "testSha256": "0db7e4a02d0def73b00c67ca36192a4edad690cfca4fad2424ae80e7ec5fb274",
+    "frozenModuleControl": {
+      "runner": "8d3753ce14f301d369b10d3637edf05da651b8d69467d98edcd13cd9afe03b31",
+      "test": "92786484b12b0f205fdaa01e8987956e1afd1c1e5984e766085851989c6d9d54",
+      "report": "7c7cfae5eb78af9687528024ccd721b68502004a84494ec0424cb1da77f8b515",
+      "record": "0ac2e4fc5d1e797859f98a172afd3c43fb0880b598a52923ef53731156b093e5"
+    },
+    "originalComponentCommitForFutureOnly": "fc676e034f83bf680aae79f5d7eed8bbcb6ee41f"
+  },
+  "implementation": {
+    "importsAndTestDiscoveryInert": true,
+    "originalResolveExportOriginsComputedBeforeRewrite": true,
+    "everyOriginalStarTargetRetainsLexicalSideEffectImport": true,
+    "defaultExcludedByExportedNameOnly": true,
+    "explicitNamesOverrideStars": true,
+    "distinctOriginAmbiguitiesOmitted": true,
+    "sameOriginDuplicatesForwardedOnceThroughOriginalTarget": true,
+    "copiedConstValuesNeverCollapsedIntoSameBinding": true,
+    "realBabelAstImportAndReexportNodes": true,
+    "generatedNodeLocationsInheritOriginalStarLocation": true,
+    "regexSourceRewritingOrInventedWrapper": false,
+    "originalCodeIncomingMapAndResolverEdgePinsRequired": true,
+    "immutableRewritePlanBindsOriginalAndTransformedCodeMapsEdgesProofs": true,
+    "allOriginalAndTransformedPinsRecheckedBeforeConversion": true,
+    "unknownProviderStarsBindingsTargetsAndSubstitutionsRefused": true,
+    "pinnedBaselineRawConverterLoaderInspectorUnchanged": true,
+    "browser": false,
+    "extensions": [".cjs", ".mjs", ".js", ".ts", ".tsx"],
+    "exactProviders": 38,
+    "strictSignaturesAndAlternativeTreeShakingFalse": true,
+    "everyCorrectedTinyModuleIndependentlyInspectedAgainstOriginalGraph": true,
+    "entryCountOnlyOrExpectedNamesUsedAsSuccessFlag": false,
+    "providerDefaultFallbackOrExportsMocks": false
+  },
+  "tools": {
+    "node": { "version": "24.21.0", "sha256": "0f8949d1028f6d61506b2d5bc57e7e6fe893d7b1997509b7847294fc9c616584" },
+    "rollup": { "version": "4.44.1", "entrySha256": "5d4258c5ef47d602da060643ab9757d24283e764cf4f3ba53ea534e2a6926a3c" },
+    "babel": { "version": "7.23.2", "entrySha256": "39ba1f196eedb40a7faf4abab9d3bbb75f868ec979808b90b69e75b163be4dc5" },
+    "nodeResolve": { "version": "15.3.1", "entrySha256": "ad72d8208522c6cac4d5ffdb64b380cbe1ad06059a3f0b20529581444851e506" },
+    "commonjs": { "version": "25.0.8", "entrySha256": "d73b67c0351e97b7f54c32773c65fdd3d0ca8deb34d774ceb1526aadc1a947af" },
+    "json": { "version": "6.1.0", "entrySha256": "0e7010ef464c210d27eed6b29af67a8751c817f5b85a6411e0afc314b84cd73a" },
+    "sassLoadedByFrozenToolHelperNotExecuted": { "version": "1.89.2", "entrySha256": "eb7a01ba57a04a0a421bdef0bf2f43558af4790b540a45501ec83900b07b0625" },
+    "sourceMapJs": { "version": "1.2.1", "entrySha256": "dc098456c2d9ab90a4c0a17cca9be16665b9813df20906553a98b0088a157be7" },
+    "actualLoadedFilesVerifiedAgainstExistingSeal": 418,
+    "actualLoadedManifestSha256": "04651b293c35917473b8bb5770f14c5214242b9228b36df4d52752ddc1ffa647",
+    "newToolsOrInventoryExpansion": false
+  },
+  "validation": {
+    "command": "node --max-old-space-size=192 --test scripts/tests/probe-vue3-star-resolution.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+    "focusedChecks": 8,
+    "manualChecks": 10,
+    "tests": 18,
+    "pass": 18,
+    "fail": 0,
+    "skipped": 0,
+    "durationMs": 1241.755583,
+    "startedAt": "2026-12-03T12:58:02.026Z",
+    "finishedAt": "2026-12-03T12:58:03.018Z",
+    "correctedGraphsMatchBaselineObservationsAndAllModuleProofs": 10,
+    "selectedTinyModulesIndependentlyProved": 37,
+    "originalTwoRawAmbiguityFailuresRetained": true,
+    "rawRuntimeDifferencesIncludingOriginalControls": 4,
+    "additionalRawNamespaceEqualButOriginProofDifference": 1,
+    "rawInspectorLimitClaimedAsRuntimeFailure": false,
+    "negativeControlsBeforeConversion": 12,
+    "positiveExactMapProofs": 3,
+    "requiredFinalEmittedForwardingMapProofRefused": 1,
+    "allRequiredMapProofsPassed": false,
+    "mainHeapMiB": 192,
+    "rssHwmLimitKiB": 458752,
+    "comparisonImageRssAndHwmKiB": 223500,
+    "postTestRssKiB": 256160,
+    "postTestHwmKiB": 262508,
+    "postTestHeapUsedBytes": 49863576,
+    "nativeCgroupMeasurement": false,
+    "syntaxJsonOwnedWhitespaceAndGitDiffCheckPass": true,
+    "hostGlobalNamesUnchangedAndScopedResolverRestored": true,
+    "allNeededProcessesExited": true,
+    "unitCgroupNativeSlotAcquired": false
+  },
+  "evidence": {
+    "privateLabel": "l02-star-resolution-20261203-light-7208285b-2c6f-4295-92d1-7fb0204509ea",
+    "runnerSnapshotAndTestHashRetained": true,
+    "finalInventory": {
+      "files": 362, "bytes": 1396740,
+      "sha256": "7e84b50f941ebeb0e62c5e86e7bbe1210b585532166c575035f74b7edfea081b",
+      "contract": "SHA256(JSON.stringify(sorted {file:relativeToRoot,bytes,sha256} rows))"
+    },
+    "receipts": {
+      "inputs": "d9cb44eab064a3750505f465be5536c97be489ee4cdee05f0208c1c0b76a654f",
+      "comparisons": "f4f86c4edec1c2f7644499f3fe993aa77414fbe3717570cd750b26ec5f1cc830",
+      "mapsIncludingRefusal": "aefe1f424f1782d1f20ac93311a4d1d494504c9b18963e116a25e406f3041b12",
+      "negativeControls": "cbddd06fc56fef4d866cb15fbd5020e7c46f16b1833ee6f8becfae8effa884f0",
+      "finalLightImageAndRestoration": "106fdcd9480737bd567f498d1ebcd51544a595f6a5220f889660883ff51bf89d"
+    },
+    "manifestHashContract": "SHA256(JSON.stringify(case.originalGraph or baseline.chunks or raw.chunks or corrected.chunks or corrected.moduleProofs))",
+    "cases": [
+      {
+        "name": "diamond-same-binding", "modules": 4, "correctedMatch": true, "rawMatch": true,
+        "receipt": "2278ace52cf0a4107a01f0434edee65ab92604acfc2f55cd21b3531a9e18f80b",
+        "rewritePlan": "c09c55f650f217151c1ba9b49b60bb062127212ece01316c7dbf3c19147d6d22",
+        "original": "c967ea75f8cd9259ed7fec387cded3f6021989aa4382c3bcf85285d07c667aae",
+        "baseline": "aea72ee7ed1966eede1784d184e4ca9f4dc4f70715ec14f4dabdc6fac3635204",
+        "raw": "0a202997a4971059f9982598ac2d435e9e1408b651cf0d00759b16fde75cfc8c",
+        "corrected": "9d544eac15cba26fe53b0080ebb9731cfa3f274400bea7b6ddcc36aa50fc5d74",
+        "proofs": "d6f1772bfc05866aafd4103ac6610b8b8f720933cf130738021bc46a5aa82f1a"
+      },
+      {
+        "name": "ambiguous-stars", "modules": 3, "correctedMatch": true, "rawMatch": false,
+        "receipt": "5f2e4ee3cdf20f4b0726c864d8fe5fd7f49aae594a0eeb2e9e9e5ed889770399",
+        "rewritePlan": "a3d682f6b8b0d2cd338fc4f545a686f3f4d5d62ef263a0c1134b2434180ceb61",
+        "original": "6e10e37e436102f7f80744f46871f6e6e4c2094f8102539954c4e84a9a22173c",
+        "baseline": "eae957d856229cd35f7c949650e364a6c7f092dbce2e1324c5433a51f21fee67",
+        "raw": "3315e54680d6faed55b6d638f39e9e76746541cff92123dbe4a826ed6b7dd2da",
+        "corrected": "225f54d48f5bfa26757ad36e726607e483e880493b8daeef2aa60777d3aaa91d",
+        "proofs": "ca605901a8457547b6fe7a631fceca092a68791201ba3d01f7a5d810de7aedf4"
+      },
+      {
+        "name": "ambiguous-copied-bindings", "modules": 4, "correctedMatch": true, "rawMatch": false,
+        "receipt": "e3054f32e7f2617522d0b36fc510c90f4b1f582e3526553d68334945b15aa1c3",
+        "rewritePlan": "ce3d4d424db357f80ce3ae53ac16243cf6bf9964de6f0e847e4215b09a27568a",
+        "original": "177ed4a776affaa068b816d043d7c735e4a8184fd1c59708c8f4e557cb05929b",
+        "baseline": "980e393688a6dca93dd2ea00419da49f52bfd2285b3c281a2e527d21aa97fc2d",
+        "raw": "16a344d61f3349e270fe902d43559de9aa26c0e095613dd093a1461389a91bbf",
+        "corrected": "e9e011d130452d83b1418d6d51ac695132415edf054773f000f8fcc286d633f9",
+        "proofs": "518df018e594d9b28afeba1d1e020a66c581438e3063d85b1e07462fa59e9d53"
+      },
+      {
+        "name": "explicit-override-lexical-order", "modules": 6, "correctedMatch": true, "rawMatch": true,
+        "receipt": "906bbf87911c8c09ea87a3e6a84e4c1c37d51ca984aa097bba214e93ea2f6d1d",
+        "rewritePlan": "190e5cdceaad201b53f99cfe3bd25574d6fdd21a27e4417cc5bb639174c669d4",
+        "original": "bd4c068f49a1862b26b93214474c84bbd60319626b1861b8b7fa207b8d6d0814",
+        "baseline": "4e510981aa7a7316fa677e58c6585057810dd3a0e7a74a4debcb1fff38a15299",
+        "raw": "c26927a64004ad7a904873fca98cfad8b4fdd9a30e70ab5d95055a2abb88498e",
+        "corrected": "8350df6003ca10ccffa3a2f80a091fa8d70959908e16b0ecda51f8273d682ffb",
+        "proofs": "8af891a27ec4af789cd2c31b37a737ccf724d7259170f861369493b52fc4a661"
+      },
+      {
+        "name": "all-ambiguous-side-effects", "modules": 3, "correctedMatch": true, "rawMatch": false,
+        "receipt": "d612d4e47b7390b3bcc36f7f50f5f6a8f388d0352d2144d0b81c8919fe6774e5",
+        "rewritePlan": "1ef1f5400247b90f58c1aca858886898b7bfbd7d95514186513efd3e7502dd5b",
+        "original": "5afa0211471a339bf0f91c94eb6a76d6224ada6aa1a628768077d35c8c1937c0",
+        "baseline": "dd700c64ff07db8c2c88a1dffbddec63bb0c15403520db0d3b18f0d0a04500f1",
+        "raw": "634302d809d331bdd5f736d306024e8e079785d8ffabc3a16de2e165b5ac00d7",
+        "corrected": "d24526951a3fb924d03e545eaaeaaa41d47f8f8d02a2048ab81c2dded01e010c",
+        "proofs": "83bb51836ef304762b164b39b908c544c3f45ff8026cc3b1bccc265521cd1146"
+      },
+      {
+        "name": "star-cycle-live", "modules": 3, "correctedMatch": true, "rawMatch": true,
+        "receipt": "1b3c0bcc95b3ac39f62e4b82b45a6191e66f5d2a321107775293d52f6d2ba6c7",
+        "rewritePlan": "4c7552ecd0cc82d10c52f36427bc075c6ecd18fb497ea9393d208f9e7083fe50",
+        "original": "ce781ae322c93ffecbae584863bd9518a8a3614f167dff8167ebdc07eff963d0",
+        "baseline": "e4e116bee5386fa4a634c2533cfd1525619b587f09afba8a87e6196dde0e648f",
+        "raw": "83d5f307336dc374ab749cc809ce779188d850409985a867fb355a3897c7aaaf",
+        "corrected": "a5914c995b8be0b4425d725e7abe7946aee8ad0baef99d5a94a790e06f9093cd",
+        "proofs": "c2af6971cb8dd91c716271334fb00d403b22baa0fc3c6a4532846f85dea03568"
+      },
+      {
+        "name": "star-cycle-no-origin", "modules": 3, "correctedMatch": true, "rawMatch": true,
+        "receipt": "ea9504c75d3e2eb8b67e838d9d360b02c658de083160cf39f9994ab7c02ed856",
+        "rewritePlan": "8a698b51a1a24be0f048074b980a8498f5b0d36a74ce169ba1de845c3fcf36f7",
+        "original": "9ca2d73ed07533f12506104578dc732b8bf4aecbf22577a1b588dd487c465225",
+        "baseline": "106b6467da3fb5270c900b5cf376f82f55d4ec68f27524caf7113f0c9f5b875d",
+        "raw": "2e2cd0215f9429f28c2bb9b3101cefd399aa92089090ec2b1529acdca14314d3",
+        "corrected": "b60c495c2266df929c6a40fa770bee7b3c2f31483fe65c40b31a5eca89459aa5",
+        "proofs": "0af5f39103357da4cfacb1976c9d6786e0b2ccb7b7cc93f00d6718981d73c5db"
+      },
+      {
+        "name": "default-exclusion-and-aliases", "modules": 3, "correctedMatch": true, "rawMatch": false,
+        "receipt": "a84c6bb4121f4d60bb82141a110ac5847638f6a6a0230270c08ec3f09a63a3f9",
+        "rewritePlan": "284e4ba59d89520baebc25735ff19be08caada4f6764df0c4ef0ed44a04aa9b0",
+        "original": "4bfe03f0cbb4cdf633ff005ae0b7b4ceb49649daac27f54616fca5f742d23950",
+        "baseline": "eeb2ed5879f21128322f5ee302054881ff88bbfd0d4031a4013e86cc59134bc7",
+        "raw": "35b2430f91b399472a2f4abe5b6a99c8da9f9325aec1f478d0466a9f5d891d77",
+        "corrected": "2e3f41cdf4e3e008fd6045d55d965eec9fe627981974375fe03a290112b92ce1",
+        "proofs": "d6027435c2c624fe0a6868f5810b222da6d916624a319ad72a1625b6c0e83980"
+      },
+      {
+        "name": "static-dynamic-extension-identity", "modules": 4, "correctedMatch": true, "rawMatch": true,
+        "receipt": "dee63abd157ad05838a943e004afc2dd2b5aeb3ec0bbdfb8e3d48a1ee64a3189",
+        "rewritePlan": "7c1bddad0aec6609e56203f6293f61549564f35e80cebf4a9c34704d855a5f16",
+        "original": "0cea4cb6d9c815e4913a414e780666c7e8b53014c7b813bf4917c792482e68b1",
+        "baseline": "ba17f29d1d03f7da7714f82a604a61d941b34997062820ded4d550403b538326",
+        "raw": "eead7636006aa54fd1459ff2ad67c56c8433f4bb292cc8ae2d9b1899187dc890",
+        "corrected": "8746e08c8b41423a15f0230fcb4e78a3395de246a79c30500280c22feb9b0514",
+        "proofs": "d7c2e8aca997b42b306e77956d94236145cce79d3cbe18bffae03e10535eaf47"
+      },
+      {
+        "name": "unicode-forwarding-map", "modules": 4, "correctedMatch": true, "rawMatch": false,
+        "receipt": "21efb2da209a5de320eb62ecf3ed4cbc80c9fad721f15aafb9a939510c937752",
+        "rewritePlan": "46d3c30f1515f3b370414261c6f5f180736f884c97a55548f5bed06db0db7cd2",
+        "original": "a73b1da77371da3da722932f3b08cc6b9227bed96bb276f5fc43ef009cabe7b1",
+        "baseline": "0b9a9a74585c606c0eeb18cf86e038e191bdee796c90faccaeebb4a7a06f78cf",
+        "raw": "0cb91f24790f3bec35b6e77c8336897cb46fe9405b644d5d10a7c9c01ffa165f",
+        "corrected": "3ef4fbd9b194899730f6fb84fe6d73cf26e4734808c3bb07d8587846cb4a6b4c",
+        "proofs": "951199fd77b813784deb11bf50e79e43367d686bef320bb39492079f7184cd3d"
+      }
+    ]
+  },
+  "mapBoundary": {
+    "originalUnicodeSourceSha256": "1e42c0dbcb4435987798f5acfc0d4f8946402da38d52cec81749372b28df095e",
+    "transformedCodeSha256": "419ad232a84fb35501939234ec0948978b23016ef196f28fb91a7d170409b853",
+    "transformedMapSha256": "be129c7a4e81e123ea526411f1f3125cbb4e3fb2e1588fad2f762a3519983fd1",
+    "emittedCodeSha256": "131840973d1b590c3e6cf586bcc185888d241f54ef1c9382c43373a8c96e33f0",
+    "emittedMapSha256": "fd2ac8557244ca6e3ece32f6877d8dfa13563fb2eab199041ad7b5c7fa18a849",
+    "unicodeStatementExactOriginalRealpathLine6AndContent": true,
+    "generatedEsmForwardingExactOriginalRealpathLine2AndContent": true,
+    "systemSetterGeneratedLine": 5,
+    "systemSetterGeneratedColumn": 12,
+    "systemSetterActualOrigin": { "source": null, "line": null, "column": null, "name": null },
+    "status": "EMITTED_FORWARDING_MAP_REFUSED",
+    "requiredProofPassed": false,
+    "mapRepairedOrUnmappedOriginInvented": false,
+    "originalConverterChanged": false
+  },
+  "negativeBoundaries": [
+    "UNKNOWN_PROVIDER_STAR",
+    "SELF_STAR_FROZEN_CONVERTER_UNSUPPORTED",
+    "UNRESOLVED_EXPLICIT_EXPORT",
+    "UNSUPPORTED_DEFAULT_PROVENANCE",
+    "UNSUPPORTED_LOCAL_DEFAULT_ALIAS",
+    "UNSUPPORTED_MUTABLE_ALIAS",
+    "DUPLICATE_SOURCE_IDENTITY",
+    "MISSING_STAR_TARGET",
+    "SOURCE_SUBSTITUTION",
+    "INCOMING_MAP_SUBSTITUTION",
+    "RESOLVER_TARGET_SUBSTITUTION",
+    "TRANSFORMED_SUBSTITUTION"
+  ],
+  "retainedFailures": {
+    "initialSyntaxFailureBeforeExecution": true,
+    "allPrivatePartialRootsAndReceiptsUnchanged": true,
+    "selfStarOriginalRawFailure": {
+      "privateLabel": "l02-star-resolution-20261203-light-3bb7e597-608e-4353-9f91-9d60f06a3b4d",
+      "code": "INVALID_EXTERNAL_ID",
+      "completedCorrectedFixtures": 6,
+      "receiptSha256": "0371bb7c5e6cc5337cd959707c1bd9ba0d3ec40e3a84fa137d13aab5ddc67d87"
+    },
+    "actualFinalSetterMapFailure": {
+      "privateLabel": "l02-star-resolution-20261203-light-b8b96ce2-6c3c-4fa8-b2c5-c4b756e5ef00",
+      "message": "\"null\" is not in the SourceMap.",
+      "completedCorrectedFixtures": 10,
+      "receiptSha256": "2858d7c7b68ef0cec7e10c51a9ed450b51384c2d944066694ea1ba01d34ba18e"
+    },
+    "finalExpectedRefusalClaimedAsMapPass": false
+  },
+  "nextDecision": {
+    "scope": "Review tiny AST correction and concrete unmapped SystemJS forwarding setter boundary",
+    "additionalMappingStageImplementedOrAccepted": false,
+    "explicitMapScopeRelaxationAssumed": false,
+    "selfReferenceConverterChangeImplementedOrAccepted": false,
+    "fullOrNativeExecutionAuthorized": false,
+    "gates": [
+      "required emitted forwarding map chain",
+      "full194 transformed graph proof",
+      "target lowering and incoming native-map composition",
+      "XLSX single-module memory fit",
+      "1401-image elapsed/output budget",
+      "full eager CSS/theme and real browser/SystemJS loader"
+    ],
+    "futureAggregateMiB": 768,
+    "futureMainHeapRssMiB": [256, 448],
+    "futureOneChildHeapRssMiB": [128, 256],
+    "futureEveryProcessMiB": 512,
+    "futurePhaseCompileControllerSeconds": [570, 580, 590],
+    "repeat879TransformsOr45BatchesOrFullR5CopyScanNow": false
+  },
+  "priorDeliveriesOrAttemptsChanged": false,
+  "nativeOrFullGraphExecuted": false,
+  "unitsNamespacesCgroupsOrChildProcessesLaunched": false,
+  "sharedServicesSourceDistNodeModulesLocksChanged": false,
+  "stageCommitPush": false,
+  "allRequiredForwardingMapsAccepted": false,
+  "runtimeOrParentAccepted": false
+}
