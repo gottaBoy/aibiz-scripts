@@ -21,7 +21,9 @@ import { BASIS, FROZEN, LIMITS, assertPin, pin, helpers, freshRoot, toolset, ext
   IF_BLOCK_RULE, IF_LABEL_RULE, ifBlockRuleBinding, ifBlockComparisonDigest, extractComparisonSide,
   validateIfComparison, pairComparisonFacts, normalizePhaseAttempt, phaseArguments, parseAuditArguments,
   phaseAttemptFromArguments, COMPARISON_VIEW_REFERENCE, comparisonViewBinding, createComparisonView,
-  initialComparisonCursor, emitComparisonPage, authenticateComparisonViewBasis, runComparisonViewStage
+  initialComparisonCursor, emitComparisonPage, authenticateComparisonViewBasis, runComparisonViewStage,
+  ORDERED_AND_RULE, orderedAndRuleBinding, extractOrderedAndSide, validateOrderedAndProof,
+  compareOrderedAndPair, runOrderedAndStage, validateOrderedAndOptions
 } from '../audit-vue3-materialized-exports.mjs';
 
 assert.ok(process.execArgv.includes('--test-isolation=none'), 'ONE_PROCESS_REQUIRED');
@@ -1293,6 +1295,437 @@ function completeTraceBytes(trace) {
   }
   return Buffer.from(pieces.join(''));
 }
+const orderedExpression = '1===this.sx&&(0===this.shy&&(0===this.shx&&(1===this.sy&&(0===this.tx&&0===this.ty))))';
+const orderedSource = `function isIdentity(){return ${orderedExpression};}`;
+function newOrderedPair(data, tools = t) {
+  const job = data.jobs[0], providers = providerMaps(prior.external);
+  const base = pairComparisonFacts(tools, job, data.mapping, data.outputs, providers, data.known,
+    ifBlockRuleBinding(IF_LABEL_RULE.version));
+  const sides = ['pre', 'post'].map(side => extractOrderedAndSide(tools, job, side, data.mapping, data.outputs, providers, {
+    fact: base[side], code: side === 'pre' ? job.code : job.after.output,
+    evidence: { fixtureOnly: true, source: side === 'pre' ? job.code : job.after.output,
+      proofSha256: base[side].ifComparison.proofSha256 },
+  }));
+  return { base, pair: compareOrderedAndPair(job, ...sides, base.maps.pre, base.maps.post) };
+}
+let orderedReference;
+async function orderedTinyReference() {
+  if (orderedReference) return orderedReference;
+  const data = await forensicFixture('ordered-and-reference-input', orderedSource +
+    ';function nested(o,i){outer:{if(o)if(i)use();else other();else fallback()}}');
+  const program = pin(join(workspace, 'scripts/audit-vue3-materialized-exports.mjs'));
+  const f = phaseFixture('ordered-and-reference', data, program.sha256,
+    { comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version), diagnosticIndex: 0, files: t.auditLoaded() });
+  write(join(f.base, 'executor.private.mjs'), fs.readFileSync(program.file));
+  const verify = recordPhaseAttempt(f.base, f.manifest, 'verify', { sequence: 0, previous: null },
+    { ok: true, exitCode: 0 }, 'reuse');
+  let previous = recordPhaseAttempt(f.base, f.manifest, 'reuse', { sequence: 1, previous: verify },
+    { ok: true, exitCode: 0 }, 'large-00000-pre');
+  for (const [i, side] of ['pre', 'post', 'pre-map', 'post-map', 'pair'].entries()) {
+    const result = await executeAuditAttempt(f.base, f.manifest, 'large-00000-' + side,
+      { sequence: i + 2, previous }, f.verified, t);
+    assert.equal(result.exitCode, side === 'pair' ? 1 : 0, result.report.failure?.message); previous = result.receipt;
+  }
+  const cleanup = { allOwnedUnitsProcessesExited: true, compileAccepted: false,
+    compileStatus: 'FAILED', fixtureOnlyNoHostUnitCreated: true };
+  json(join(f.base, 'final.private.json'), cleanup); completeFinalization(f.base, cleanup, rehashLedger(f.base));
+  const facts = JSON.parse(fs.readFileSync(join(f.base, 'module-facts/00000.json'))).facts;
+  const names = ['executor.private.mjs', 'build-inputs.private.json', 'checkpoints/verified.json',
+    ...['pre', 'post', 'pre-map', 'post-map', 'pair'].map(side => 'checkpoints/large-00000-' + side + '.json'),
+    'module-facts/00000.json', 'phase-terminal.private.json', 'final.private.json', 'audit-final.private.json'];
+  const spec = { ...COMPARISON_VIEW_REFERENCE, root: f.base, index: 0, rule: f.manifest.comparisonRule,
+    hashes: { pre: facts.pre.ifComparison.digest, post: facts.post.ifComparison.digest },
+    rawHashes: { pre: facts.pre.astHash, post: facts.post.astHash },
+    pins: Object.fromEntries(names.map(name => [name, pin(join(f.base, name)).sha256])) };
+  return orderedReference = { ...f, spec };
+}
+function orderedTarget(name, reference) {
+  const f = phaseFixture(name, reference.data, 'fixture', {
+    comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version), orderedAndRule: orderedAndRuleBinding(), diagnosticIndex: 0,
+  });
+  const envelope = readBatch(f.base, f.verified.jobIndex, 0)[0];
+  const retained = authenticateComparisonViewBasis(envelope, () => {}, reference.spec);
+  const start = beginPhaseAttempt(f.base, f.manifest, 'verify', { sequence: 0, previous: null });
+  const basis = checkpoint(f.base, f.manifest, 'ordered-and-basis', { rule: f.manifest.orderedAndRule, retained,
+    producer: { phase: 'verify', sequence: 0, start } }, retained.inputs, LIMITS.facts);
+  const verify = recordPhaseAttempt(f.base, f.manifest, 'verify', { sequence: 0, previous: null, start },
+    { ok: true, exitCode: 0, result: basis }, 'reuse');
+  const previous = recordPhaseAttempt(f.base, f.manifest, 'reuse', { sequence: 1, previous: verify },
+    { ok: true, exitCode: 0 }, 'large-00000-pre');
+  return { ...f, previous, basis };
+}
+test('ordered numeric-member AND preserves exact frozen printer cause raw and v2 refusal while its whole tiny digest matches', async () => {
+  await tools();
+  assert.equal(ifBlockRuleBinding(IF_LABEL_RULE.version).implementationSha256,
+    '05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a');
+  assert.equal(comparisonViewBinding().implementationSha256,
+    '7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8');
+  const data = await forensicFixture('ordered-and-printer', orderedSource), { base, pair } = newOrderedPair(data);
+  assert.equal(base.accepted, false); assert.notEqual(base.pre.astHash, base.post.astHash);
+  assert.notEqual(base.pre.ifComparison.digest, base.post.ifComparison.digest);
+  assert.equal(pair.accepted, true); assert.equal(pair.rawControl.accepted, false);
+  assert.equal(pair.comparisonDecision.mode, 'REFUSED');
+  assert(pair.rawControl.postFindings.some(row => row.code === 'NON_SPECIFIER_AST_DIFFERENCE'));
+  assert.equal(pair.pre.orderedAndComparison.digest, pair.post.orderedAndComparison.digest);
+  assert.equal(pair.pre.orderedAndComparison.chainCount, 1);
+  assert.equal(pair.pre.orderedAndComparison.chains[0].leaves.length, 6);
+  assert.equal(pair.pre.ifComparisonExecution.parseCalls, 1); assert.equal(pair.post.ifComparisonExecution.parseCalls, 1);
+  assert.equal(pair.pre.ifComparisonExecution.retainedV2Digest, true);
+  const leaves = side => pair[side].orderedAndComparison.chains[0].leaves.map(row => row.sha256);
+  assert.deepEqual(leaves('pre'), leaves('post'));
+  assert.notDeepEqual(pair.pre.orderedAndComparison.chains[0].leaves.map(row => row.actualPath),
+    pair.post.orderedAndComparison.chains[0].leaves.map(row => row.actualPath));
+  for (const side of ['pre', 'post']) {
+    const proof = validateOrderedAndProof(pair[side]);
+    assert(proof.work.used < 750000); assert(proof.work.categories.wholeDigestByteBlocks > 0);
+    assert(proof.work.categories.leafDigestByteBlocks > 0);
+    assert(proof.work.categories['v2Eligibility.observerCallbacks'] > 0);
+  }
+  sampleReceipts.push(pin(json(join(root, 'ordered-and-printer-proof.private.json'),
+    { base, pair, actualFrozenOutput: pin(data.jobs[0].after.output.file), rule: orderedAndRuleBinding(),
+      realModuleDigestsMeasured: false })));
+});
+test('ordered AND exact value abrupt identity getter call receiver and repeated-read controls cover same-operator association without broader admission', () => {
+  const context = vm.createContext(Object.create(null));
+  const compile = expression => vm.runInContext(`(function(read){"use strict";return ${expression};})`, context);
+  const three = [compile('read(0)&&(read(1)&&read(2))'), compile('(read(0)&&read(1))&&read(2)')];
+  const six = [compile('read(0)&&(read(1)&&(read(2)&&(read(3)&&(read(4)&&read(5)))))'),
+    compile('read(0)&&read(1)&&read(2)&&read(3)&&read(4)&&read(5)'),
+    compile('(read(0)&&read(1))&&((read(2)&&read(3))&&(read(4)&&read(5)))')];
+  const sentinel = {}, object = {}, array = [], symbol = Symbol('ordered-value');
+  const uncoercible = { [Symbol.toPrimitive]() { assert.fail('UNEXPECTED_COERCION'); } };
+  const pool = [undefined, null, false, 0, -0, NaN, '', 0n, true, 1, -1, 1n, 'value', symbol, object, array, uncoercible, new Boolean(false)];
+  function observation(fn, values, throwAt) {
+    const trace = [];
+    try { return { value: fn(index => { trace.push(index); if (index === throwAt) throw sentinel; return values[index]; }),
+      trace, thrown: null }; }
+    catch (thrown) { return { value: undefined, trace, thrown }; }
+  }
+  function same(a, b) { assert(Object.is(a.value, b.value)); assert.equal(a.thrown, b.thrown); assert.deepEqual(a.trace, b.trace); }
+  let triples = 0, sixCases = 0, getters = 0, repeated = 0, calls = 0;
+  for (const a of pool) for (const b of pool) for (const c of pool) for (const at of [-1, 0, 1, 2]) {
+    same(observation(three[0], [a, b, c], at), observation(three[1], [a, b, c], at)); triples++;
+  }
+  for (const value of pool) for (let index = 0; index < 6; index++) for (const at of [-1, 0, 1, 2, 3, 4, 5]) {
+    const values = [object, symbol, 1n, uncoercible, array, true]; values[index] = value;
+    const first = observation(six[0], values, at);
+    for (const fn of six.slice(1)) { same(first, observation(fn, values, at)); sixCases++; }
+  }
+  const fn = expression => vm.runInContext(`(function(){"use strict";return ${expression};})`, context);
+  const coord = [fn(orderedExpression), fn('1===this.sx&&0===this.shy&&0===this.shx&&1===this.sy&&0===this.tx&&0===this.ty')];
+  function access(run, values, at, keys, isCall = false) {
+    const trace = [], receiver = {}; let reads = 0;
+    for (const key of new Set(keys)) Object.defineProperty(receiver, key, { get() {
+      if (isCall) {
+        trace.push('get:' + key);
+        return function () { assert.equal(this, receiver); return take(key); };
+      }
+      return take(key);
+    } });
+    function take(key) { const index = reads++; trace.push(key); if (index === at) throw sentinel; return values[index]; }
+    try { return { value: run.call(receiver), trace, thrown: null }; }
+    catch (thrown) { return { value: undefined, trace, thrown }; }
+  }
+  for (const value of pool) for (let index = 0; index < 6; index++) for (const at of [-1, 0, 1, 2, 3, 4, 5]) {
+    const values = [1, 0, 0, 1, 0, 0]; values[index] = value;
+    same(access(coord[0], values, at, ['sx', 'shy', 'shx', 'sy', 'tx', 'ty']),
+      access(coord[1], values, at, ['sx', 'shy', 'shx', 'sy', 'tx', 'ty'])); getters++;
+  }
+  const repeat = [fn('this.value&&(this.value&&this.value)'), fn('this.value&&this.value&&this.value')];
+  const call = [fn('this.read()&&(this.read()&&this.read())'), fn('this.read()&&this.read()&&this.read()')];
+  for (const value of pool) for (let index = 0; index < 3; index++) for (const at of [-1, 0, 1, 2]) {
+    const values = [object, symbol, 1n]; values[index] = value;
+    same(access(repeat[0], values, at, ['value']), access(repeat[1], values, at, ['value'])); repeated++;
+    same(access(call[0], values, at, ['read'], true), access(call[1], values, at, ['read'], true)); calls++;
+  }
+  const negatives = [
+    ['read(0)&&(read(1)||read(2))', '(read(0)&&read(1))||read(2)', [0, false, object]],
+    ['read(0)&&read(1)', 'read(0)||read(1)', [0, object]],
+    ['read(0)&&read(1)&&read(2)', 'read(1)&&read(0)&&read(2)', [object, symbol, 1]],
+    ['read(0)&&read(0)', 'read(0)', [object]],
+    ['read(0)-(read(1)-read(2))', '(read(0)-read(1))-read(2)', [8, 3, 1]],
+    ['read(0)+(read(1)+read(2))', '(read(0)+read(1))+read(2)', [1e16, -1e16, 1]],
+    ['read(0)&&read(1)', 'read(0)&&read(2)', [object, symbol, array]],
+    ['read(0)&&1', 'read(0)&&2', [object]],
+  ].map(([before, after, values]) => {
+    const a = observation(compile(before), values, -1), b = observation(compile(after), values, -1);
+    assert(!Object.is(a.value, b.value) || a.thrown !== b.thrown || !equalTrace(a.trace, b.trace)); return { before, after };
+  });
+  function equalTrace(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  assert.throws(() => vm.runInContext('(null?.a).b', context));
+  assert.equal(vm.runInContext('null?.a.b', context), undefined);
+  assert.equal(triples + sixCases + getters + repeated + calls, 26028);
+  sampleReceipts.push(pin(json(join(root, 'ordered-and-vm-proof.private.json'),
+    { triples, sixCases, getters, repeated, calls, negatives, optionalBoundaryDistinct: true,
+      exactObjectIsAndThrownSentinelIdentity: true, callsAreNotAdmittedByCandidate: true })));
+});
+test('ordered AND preserves changed fields operators sequence repetition unsupported calls mixed optional arithmetic and unknown spine fields', async () => {
+  const controls = [];
+  const before = '1===this.a&&(2===this.b&&3===this.c)';
+  for (const [index, expression] of [
+    '1===this.a&&(2===this.b||3===this.c)', '1===this.a||(2===this.b&&3===this.c)',
+    '2===this.b&&(1===this.a&&3===this.c)', '1===this.a&&3===this.c',
+    '1===this.a&&(2===this.b&&(2===this.b&&3===this.c))',
+    '1==this.a&&(2===this.b&&3===this.c)', '4===this.a&&(2===this.b&&3===this.c)',
+    '1===this.changed&&(2===this.b&&3===this.c)', '1===this["a"]&&(2===this.b&&3===this.c)',
+    '1===this?.a&&(2===this.b&&3===this.c)', '1===other.a&&(2===this.b&&3===this.c)',
+    '1===this.a()&&(2===this.b&&3===this.c)', '1===this.holder.a&&(2===this.b&&3===this.c)',
+    'this.a===1&&(2===this.b&&3===this.c)',
+  ].entries()) {
+    const data = await forensicFixture('ordered-and-negative-' + index, `function check(){return ${before}}`,
+      `function check(){return ${expression}}`);
+    const result = newOrderedPair(data);
+    assert.equal(result.pair.accepted, false); assert.notEqual(result.pair.pre.orderedAndComparison.digest,
+      result.pair.post.orderedAndComparison.digest); controls.push(result);
+  }
+  for (const [index, [a, b]] of [
+    ['this.read()&&(this.read()&&this.read())', 'this.read()&&this.read()&&this.read()'],
+    ['1===this.a&&(2===this.b||3===this.c)', '(1===this.a&&2===this.b)||3===this.c'],
+    ['this.a-(this.b-this.c)', '(this.a-this.b)-this.c'],
+    ['this.a+(this.b+this.c)', '(this.a+this.b)+this.c'],
+    ['(this?.a).b', 'this?.a.b'],
+  ].entries()) {
+    const data = await forensicFixture('ordered-and-unsupported-' + index, `function check(){return ${a}}`,
+      `function check(){return ${b}}`);
+    const result = newOrderedPair(data);
+    assert.equal(result.pair.accepted, false);
+    assert.equal(result.pair.pre.orderedAndComparison.chainCount, 0);
+    controls.push(result);
+  }
+  const unknown = await forensicFixture('ordered-and-unknown-field', `function check(){return ${before}}`);
+  const mutatedTools = { ...t, babel: { ...t.babel, parseSync(...args) {
+    const ast = t.babel.parseSync(...args);
+    ast.program.body[0].body.body[0].argument.unknownSemanticField = args[1].filename === unknown.jobs[0].code.file ? 'left' : 'right';
+    return ast;
+  } } };
+  const changed = newOrderedPair(unknown, mutatedTools);
+  assert.equal(changed.pair.accepted, false);
+  assert.equal(changed.pair.pre.orderedAndComparison.chainCount, 0);
+  assert(changed.pair.pre.orderedAndComparison.unsupported.UNKNOWN_SPINE_FIELDS);
+  const positive = await forensicFixture('ordered-and-arbitrary-values',
+    'function check(){return 7.25===this.alpha&&(123===this.beta&&7.25===this.alpha)}');
+  const repeated = newOrderedPair(positive);
+  assert.equal(repeated.pair.accepted, true);
+  const leaves = repeated.pair.pre.orderedAndComparison.chains[0].leaves;
+  assert.equal(leaves.length, 3); assert.equal(leaves[0].sha256, leaves[2].sha256);
+  const parts = [];
+  for (let start = 0; start < controls.length; start += 10) {
+    const file = json(join(root, `ordered-and-negative-part-${parts.length}.private.json`), controls.slice(start, start + 10));
+    assert(fs.statSync(file).size <= LIMITS.facts); parts.push(pin(file)); sampleReceipts.push(pin(file));
+  }
+  sampleReceipts.push(pin(json(join(root, 'ordered-and-negative-proof.private.json'),
+    { parts, controls: controls.length, changed, repeated, noPropertyNameOrValueWhitelist: true })));
+});
+test('maintained ordered AND reduced CLI stages retain old refusal and authenticated new proofs through pair store read and static-only finalization', async () => {
+  const reference = await orderedTinyReference(), f = orderedTarget('ordered-and-stages', reference);
+  let previous = f.previous; const results = [];
+  for (const [index, side] of ['pre', 'post', 'pre-map', 'post-map', 'pair'].entries()) {
+    const phase = 'large-00000-' + side, args = phaseArguments(f.base, { ...f.manifest, node: prior.node }, phase,
+      { sequence: index + 2, previous });
+    const parsed = parseAuditArguments(args.slice(3)), attempt = phaseAttemptFromArguments(parsed);
+    assert.equal(attempt.previous.bytes, undefined);
+    const result = await executeAuditAttempt(f.base, f.manifest, phase, attempt, f.verified, t);
+    assert.equal(result.exitCode, 0, result.report.failure?.message);
+    results.push(result); previous = result.receipt;
+  }
+  assert.equal(results.at(-1).next, null);
+  const envelope = readBatch(f.base, f.verified.jobIndex, 0)[0];
+  const stored = readModuleFact(f.base, f.manifest, f.verified, envelope);
+  assert.equal(stored.facts.accepted, true);
+  assert.equal(stored.facts.comparisonDecision.mode, 'REFUSED');
+  assert.equal(stored.facts.rawControl.accepted, false);
+  assert(stored.facts.post.orderedAndComparison.wrappers.length > 0);
+  assert.equal(stored.facts.pre.orderedAndComparison.chains.length, 1);
+  const compile = JSON.parse(fs.readFileSync(join(f.base, 'compile-result.private.json')));
+  assert.equal(compile.staticProofComplete, false); assert.equal(compile.compileAccepted, false);
+  assert.throws(() => finishFacts(f.base, f.manifest, f.verified), /ORDERED_AND_DIAGNOSTIC_ONLY/);
+  const cleanup = { allOwnedUnitsProcessesExited: true, compileAccepted: false, compileStatus: 'STATIC_EXPORT_AUDIT_ONLY' };
+  json(join(f.base, 'final.private.json'), cleanup);
+  const final = completeFinalization(f.base, cleanup, rehashLedger(f.base));
+  assert.equal(final.staticProofComplete, false); assert.equal(final.phaseHistory.chain.count, 7);
+  assert(parseAuditArguments(['--ordered-and-comparison'])['ordered-and-comparison']);
+  sampleReceipts.push(pin(json(join(root, 'ordered-and-stages-proof.private.json'),
+    { results, stored, final, noHostExecveIsolationOrUnits: true, factBytes: stored.pin.bytes })));
+});
+test('ordered AND stage producer proof context source map and legacy downgrade attacks refuse before acceptance', async () => {
+  const reference = await orderedTinyReference(), controls = [];
+  for (const attack of ['producer900', 'non-immediate', 'basis', 'source', 'map']) {
+    const f = orderedTarget('ordered-and-attack-' + attack, reference);
+    const first = await executeAuditAttempt(f.base, f.manifest, 'large-00000-pre',
+      { sequence: 2, previous: f.previous }, f.verified, t);
+    assert.equal(first.exitCode, 0, first.report.failure?.message);
+    let restore = () => {};
+    if (attack === 'producer900') {
+      const file = join(f.base, 'checkpoints/large-00000-pre.json'), row = JSON.parse(fs.readFileSync(file));
+      row.data.producer.sequence = 900; fs.writeFileSync(file, JSON.stringify(row) + '\n');
+      json(join(f.base, 'receipts/phase-000900-large-00000-pre.json'),
+        { ok: true, exitCode: 0, binding: row.binding, result: pin(file) });
+    } else if (attack === 'non-immediate') {
+      const file = join(f.base, 'phase-starts/start-000000-verify.json'), original = fs.readFileSync(file);
+      fs.writeFileSync(file, Buffer.concat([original, Buffer.from(' ')])); restore = () => fs.writeFileSync(file, original);
+    } else {
+      const file = attack === 'basis' ? f.basis.file :
+        attack === 'source' ? reference.data.jobs[0].code.file : reference.data.jobs[0].after.map.file;
+      const original = fs.readFileSync(file);
+      fs.writeFileSync(file, Buffer.concat([original, Buffer.from(' ')])); restore = () => fs.writeFileSync(file, original);
+    }
+    let parses = 0, result = null, failure = null;
+    const counted = { ...t, babel: { ...t.babel, parseSync(...args) { parses++; return t.babel.parseSync(...args); } } };
+    try { result = await executeAuditAttempt(f.base, f.manifest, 'large-00000-post',
+      { sequence: 3, previous: first.receipt }, f.verified, counted); }
+    catch (error) { failure = { code: error.code, message: error.message }; }
+    finally { restore(); }
+    assert.equal(parses, 0); assert(result?.exitCode === 1 || failure);
+    assert.equal(fs.existsSync(join(f.base, 'checkpoints/large-00000-post.json')), false);
+    assertPin(first.receipt); controls.push({ attack, result, failure, parses });
+  }
+  const f = orderedTarget('ordered-and-read-attacks', reference);
+  let previous = f.previous;
+  for (const [i, side] of ['pre', 'post', 'pre-map', 'post-map', 'pair'].entries()) {
+    const result = await executeAuditAttempt(f.base, f.manifest, 'large-00000-' + side,
+      { sequence: i + 2, previous }, f.verified, t);
+    assert.equal(result.exitCode, 0, result.report.failure?.message); previous = result.receipt;
+  }
+  const envelope = readBatch(f.base, f.verified.jobIndex, 0)[0];
+  const file = join(f.base, 'module-facts/00000.json'), bytes = fs.readFileSync(file);
+  const original = JSON.parse(bytes), mutations = [
+    row => { delete row.facts.pre.orderedAndComparison; },
+    row => { delete row.facts.post.orderedAndComparison; },
+    row => { delete row.facts.pre.orderedAndComparison; delete row.facts.post.orderedAndComparison; },
+    row => { delete row.facts.rawControl; },
+    row => { row.facts.pre.orderedAndComparison.rule.domain = 'foreign'; },
+    row => { row.context.orderedAndRule.implementationSha256 = '0'.repeat(64); },
+    row => { row.facts.pre.retainedV2.producer.sha256 = '0'.repeat(64); },
+    row => {
+      for (const side of ['pre', 'post']) { delete row.facts[side].orderedAndComparison;
+        delete row.facts[side].ifComparison; delete row.facts[side].retainedV2; }
+      delete row.facts.rawControl; delete row.facts.comparisonDecision; delete row.facts.orderedAndDecision;
+      row.facts.post.astHash = row.facts.pre.astHash; row.facts.accepted = true; row.inputs = []; row.provenance = {};
+    },
+  ];
+  for (const [i, mutate] of mutations.entries()) {
+    const row = structuredClone(original); mutate(row); row.factsSha256 = hash(JSON.stringify(row.facts));
+    fs.writeFileSync(file, JSON.stringify(row) + '\n');
+    assert.throws(() => readModuleFact(f.base, f.manifest, f.verified, envelope),
+      /ORDERED_AND_|IF_COMPARISON_|MODULE_FACT_BINDING/);
+    controls.push({ attack: 'resealed-read-' + i, refused: true });
+  }
+  fs.writeFileSync(file, bytes);
+  const missing = structuredClone(original.facts); delete missing.pre.orderedAndComparison;
+  assert.throws(() => storeModuleFact(f.base, f.manifest, f.verified, envelope, missing, original.inputs, original.provenance),
+    /ORDERED_AND_PROOF_REQUIRED/);
+  const stripped = { ...f.manifest }; delete stripped.orderedAndRule;
+  assert.throws(() => readModuleFact(f.base, stripped, f.verified, envelope), /IF_COMPARISON_RULE_SUBSTITUTION/);
+  const unknown = { ...f.manifest, orderedAndRule: { ...f.manifest.orderedAndRule, version: 'unknown' } };
+  assert.throws(() => readModuleFact(f.base, unknown, f.verified, envelope), /IF_COMPARISON_RULE_SUBSTITUTION/);
+  const budget = canonicalWork(20);
+  assert.throws(() => extractOrderedAndSide(t, reference.data.jobs[0], 'pre', reference.data.mapping, reference.data.outputs,
+    providerMaps(prior.external), { fact: JSON.parse(fs.readFileSync(join(reference.base, 'module-facts/00000.json'))).facts.pre,
+      code: reference.data.jobs[0].code, evidence: {} }, budget), /CANONICAL_WORK_BOUND/);
+  sampleReceipts.push(pin(json(join(root, 'ordered-and-attack-proof.private.json'), { controls, lowWorkRefused: true })));
+});
+test('ordered AND preserves authenticated complete and partial old raw-equal reuse and refuses changed legacy receipts under the new context', async () => {
+  await tools();
+  const records = [], data = await fixture('ordered-and-legacy-input', {
+    'entry.js': 'export{value}from"./leaf.js";', 'leaf.js': 'export const value=1;',
+  });
+  for (const prefix of [1, 2]) {
+    const source = await reuseFixture('ordered-and-legacy-' + prefix, prefix, data);
+    const f = phaseFixture('ordered-and-legacy-target-' + prefix, data, 'fixture', {
+      comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version), orderedAndRule: orderedAndRuleBinding(),
+      reuseAudit: source.spec.root, diagnosticIndex: 0,
+    });
+    const verify = recordPhaseAttempt(f.base, f.manifest, 'verify', { sequence: 0, previous: null },
+      { ok: true, exitCode: 0 }, 'reuse');
+    const reused = await executeAuditAttempt(f.base, f.manifest, 'reuse', { sequence: 1, previous: verify },
+      f.verified, t, { reuseStage: (...args) => reuseVerifiedPrefix(...args, source.spec) });
+    assert.equal(reused.exitCode, 0, reused.report.failure?.message);
+    const terminal = recordPhaseAttempt(f.base, f.manifest, 'large-00000-pre',
+      { sequence: 2, previous: reused.receipt }, { ok: false, exitCode: 1,
+        failure: { code: 'FIXTURE_STOP_BEFORE_ANY_NEW_PARSE' } }, null);
+    for (const envelope of readBatch(f.base, f.verified.jobIndex, 0).slice(0, prefix)) {
+      const saved = readModuleFact(f.base, f.manifest, f.verified, envelope);
+      const original = JSON.parse(fs.readFileSync(join(source.base, 'module-facts',
+        String(envelope.index).padStart(5, '0') + '.json')));
+      assert.equal(JSON.stringify(saved.facts), JSON.stringify(original.facts));
+      assert.equal(saved.provenance.comparisonReuse.mode, 'LEGACY_RAW_EQUAL_ONLY');
+      assert.equal(saved.provenance.comparisonReuse.newDigestComputed, false);
+      assert.equal(saved.facts.pre.orderedAndComparison, undefined);
+    }
+    const first = readBatch(f.base, f.verified.jobIndex, 0)[0];
+    const file = join(source.base, 'module-facts/00000.json'), bytes = fs.readFileSync(file);
+    const altered = JSON.parse(bytes); altered.facts.accepted = false;
+    fs.writeFileSync(file, JSON.stringify(altered) + '\n');
+    assert.throws(() => readModuleFact(f.base, f.manifest, f.verified, first), /INPUT_PIN_DRIFT/);
+    fs.writeFileSync(file, bytes);
+    records.push({ prefix, reused, terminal, legacyPayloadsPreserved: true, alteredOldReceiptRefused: true });
+  }
+  sampleReceipts.push(pin(json(join(root, 'ordered-and-legacy-proof.private.json'), records)));
+});
+test('ordered AND balanced nested associations leaf provenance and actual UTF8 receipt and observation bounds remain explicit', async () => {
+  const exact = join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r4');
+  validateOrderedAndOptions(exact, { orderedAndComparison: true, diagnosticIndex: 84 });
+  for (const options of [
+    { diagnosticIndex: 85 }, { comparisonRule: IF_LABEL_RULE.version }, { comparisonView: true },
+    { astPaged: true }, { astForensic: true }, { astRefinement: true },
+  ]) assert.throws(() => validateOrderedAndOptions(exact, { orderedAndComparison: true, diagnosticIndex: 84, ...options }),
+    /EXACT_ORDERED_AND_OUTPUT_TARGET/);
+  assert.throws(() => validateOrderedAndOptions(exact.replace('r4', 'r3'),
+    { orderedAndComparison: true, diagnosticIndex: 84 }), /EXACT_ORDERED_AND_OUTPUT_TARGET/);
+  assert.equal(fs.existsSync(exact), false);
+  const forms = [
+    '1===this.a&&(2===this.b&&(3===this.c&&4===this.d))',
+    '(1===this.a&&2===this.b)&&(3===this.c&&4===this.d)',
+    '((1===this.a&&2===this.b)&&3===this.c)&&4===this.d',
+  ];
+  let expected = null; const records = [];
+  for (const [index, expression] of forms.entries()) {
+    const data = await forensicFixture('ordered-and-balanced-' + index, `function check(){return ${expression}}`);
+    const { pair } = newOrderedPair(data);
+    assert.equal(pair.accepted, true); const proof = pair.pre.orderedAndComparison;
+    if (expected) assert.equal(proof.digest, expected); expected = proof.digest;
+    records.push(pair);
+  }
+  const data = await forensicFixture('ordered-and-bounds', orderedSource), { pair } = newOrderedPair(data);
+  const flags = [];
+  for (const [index, flag] of ['optional', 'unknownMemberField'].entries()) {
+    const data = await forensicFixture('ordered-and-member-flag-' + index, orderedSource);
+    const tools = { ...t, babel: { ...t.babel, parseSync(...args) {
+      const ast = t.babel.parseSync(...args);
+      let leaf = ast.program.body[0].body.body[0].argument;
+      while (leaf.type === 'LogicalExpression') leaf = leaf.left;
+      leaf.right[flag] = args[1].filename === data.jobs[0].code.file ? false : true;
+      return ast;
+    } } };
+    const result = newOrderedPair(data, tools);
+    assert.equal(result.pair.accepted, false);
+    assert.notEqual(result.pair.pre.orderedAndComparison.digest, result.pair.post.orderedAndComparison.digest);
+    flags.push({ flag, pair: result.pair });
+  }
+  const altered = structuredClone(pair.pre);
+  const chain = altered.orderedAndComparison.chains[0];
+  [chain.leaves[0], chain.leaves[1]] = [chain.leaves[1], chain.leaves[0]];
+  const { proofSha256, ...rest } = altered.orderedAndComparison;
+  altered.orderedAndComparison.proofSha256 = hash(JSON.stringify(rest));
+  assert.throws(() => validateOrderedAndProof(altered), /ORDERED_AND_LEAF_ORDER/);
+  const bare = structuredClone(pair.pre); delete bare.orderedAndComparison.rule;
+  assert.throws(() => validateOrderedAndProof(bare), /ORDERED_AND_PROOF_REQUIRED/);
+  const metrics = structuredClone(pair.pre); metrics.orderedAndComparison.work.used = 750001;
+  const { proofSha256: oldSha, ...bad } = metrics.orderedAndComparison;
+  metrics.orderedAndComparison.proofSha256 = hash(JSON.stringify(bad));
+  assert.throws(() => validateOrderedAndProof(metrics), /ORDERED_AND_PROOF_BOUND/);
+  const tooMany = await forensicFixture('ordered-and-many-leaves', 'function check(){return ' +
+    Array.from({ length: ORDERED_AND_RULE.leaves + 1 }, (_, i) => `${i}===this.value`).join('&&') + '}');
+  const countResult = newOrderedPair(tooMany);
+  assert.equal(countResult.pair.pre.orderedAndComparison.chainCount, 0);
+  assert.equal(countResult.pair.pre.orderedAndComparison.unsupported.LEAF_COUNT_UNSUPPORTED, 1);
+  const huge = { ...pair, compactUnicode: '中'.repeat(Math.floor(LIMITS.facts / 3)) };
+  assert.throws(() => serializeReceipt(huge, LIMITS.facts, 'COMPACT_FACT_BYTE_BOUND'), /COMPACT_FACT_BYTE_BOUND/);
+  const text = serializeReceipt(pair, LIMITS.facts, 'COMPACT_FACT_BYTE_BOUND');
+  assert(text.endsWith('\n')); assert(Buffer.byteLength(text) <= LIMITS.facts);
+  sampleReceipts.push(pin(json(join(root, 'ordered-and-bounds-proof.private.json'),
+    { records, flags, countResult, compactUtf8LfBytes: Buffer.byteLength(text), version: orderedAndRuleBinding() })));
+});
 test('work-paged raw bytes reproduce frozen canonical traces with direct sparse cursor restoration and Unicode', async () => {
   const data = await forensicFixture('paged-unicode', 'export const value="\\u{1f600}e\\u0301";');
   const summaries = [];

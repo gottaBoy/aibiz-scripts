@@ -139,6 +139,10 @@ export const IF_BLOCK_RULE = Object.freeze({ version: 'strict-if-consequent-bloc
   schema: 'strict-module-if-comparison-v1', observations: 128, risks: 16, work: 750000 });
 export const IF_LABEL_RULE = Object.freeze({ ...IF_BLOCK_RULE, version: 'strict-if-consequent-outer-label-v2',
   schema: 'strict-module-if-comparison-v2' });
+export const ORDERED_AND_RULE = Object.freeze({
+  version: 'strict-if-ordered-numeric-member-and-v3', schema: 'strict-module-ordered-and-v1',
+  domain: 'ordered-strict-numeric-this-member-and-v1', observations: 128, leaves: 128,
+});
 export const COMPARISON_VIEW_REFERENCE = Object.freeze({
   root: join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r3'), index: 84,
   rule: { version: 'strict-if-consequent-outer-label-v2',
@@ -1200,6 +1204,334 @@ export function pairComparisonFacts(t, job, mapping, outputs, providerSet, known
     verifyMap(t, job.after.output, job.after.map, known, post.locations), rule);
 }
 
+export function orderedAndRuleBinding() {
+  return { ...ORDERED_AND_RULE, baseRule: ifBlockRuleBinding(IF_LABEL_RULE.version),
+    implementationSha256: hash(JSON.stringify({
+      rule: ORDERED_AND_RULE, ignored: [...astIgnored], keys: orderedAndKeys.toString(),
+      spine: orderedAndSpine.toString(), digest: orderedAndDigest.toString(),
+      extraction: extractOrderedAndSide.toString(), validation: validateOrderedAndProof.toString(),
+      pair: compareOrderedAndPair.toString(), pairValidation: validateOrderedAndPair.toString(),
+      evidence: validateOrderedAndEvidence.toString(),
+      work: canonicalWork.toString(),
+      options: validateOrderedAndOptions.toString(),
+      basis: readOrderedAndBasis.toString(), stage: runOrderedAndStage.toString(),
+    })) };
+}
+function orderedAndKeys(value, work) {
+  const keys = Object.keys(value).filter(key => !astIgnored.has(key)).sort();
+  work.charge('eligibilityFieldVisits', keys.length);
+  need(keys.length <= AST_REFINEMENT.objectKeys, 'ORDERED_AND_KEY_BOUND');
+  return keys;
+}
+function orderedAndSpine(node, actualPath, work) {
+  const leaves = [], spine = []; let reason = null;
+  function exact(value, keys) {
+    return value && typeof value === 'object' && !Array.isArray(value) &&
+      equal(orderedAndKeys(value, work), keys);
+  }
+  function visit(value, path, depth) {
+    work.charge('andEligibilityVisits');
+    need(depth <= AST_FORENSIC.depth, 'ORDERED_AND_DEPTH_BOUND');
+    if (reason) return;
+    if (value?.type === 'LogicalExpression' && value.operator === '&&') {
+      if (!exact(value, ['left', 'operator', 'right', 'type'])) { reason = 'UNKNOWN_SPINE_FIELDS'; return; }
+      if (!value.loc) { reason = 'NO_SOURCE_LOCATION'; return; }
+      spine.push({ actualPath: path, location: { start: value.loc.start, end: value.loc.end } });
+      visit(value.left, [...path, 'left'], depth + 1); visit(value.right, [...path, 'right'], depth + 1);
+      return;
+    }
+    const literal = value?.left, member = value?.right;
+    if (!exact(value, ['left', 'operator', 'right', 'type']) ||
+      value.type !== 'BinaryExpression' || value.operator !== '===' ||
+      !exact(literal, ['type', 'value']) || literal.type !== 'NumericLiteral' ||
+      !Number.isFinite(literal.value) ||
+      !member || member.type !== 'MemberExpression' || member.computed !== false ||
+      (Object.hasOwn(member, 'optional') && member.optional !== false) ||
+      !equal(orderedAndKeys(member, work), Object.hasOwn(member, 'optional') ?
+        ['computed', 'object', 'optional', 'property', 'type'] : ['computed', 'object', 'property', 'type']) ||
+      !exact(member.object, ['type']) || member.object.type !== 'ThisExpression' ||
+      !exact(member.property, ['name', 'type']) || member.property.type !== 'Identifier' ||
+      typeof member.property.name !== 'string' || !value.loc) {
+      reason = 'LEAF_OUTSIDE_NUMERIC_THIS_MEMBER_EQUALITY'; return;
+    }
+    if (leaves.length >= ORDERED_AND_RULE.leaves) { reason = 'LEAF_COUNT_UNSUPPORTED'; return; }
+    leaves.push({ node: value, actualPath: path, location: { start: value.loc.start, end: value.loc.end } });
+  }
+  visit(node, actualPath, 0);
+  return { eligible: !reason && leaves.length >= 2, reason, leaves, spine };
+}
+export function orderedAndDigest(ast, fact, observed, work = canonicalWork()) {
+  const rule = orderedAndRuleBinding(), base = validateIfComparison(fact, rule.baseRule);
+  const refusals = [...(!observed.strictModule ? [{ code: 'STRICT_ES_MODULE_REQUIRED' }] : []), ...observed.moduleRisks];
+  const chains = [], wrappers = [], unsupported = {};
+  const digest = createHash('sha256'); let bytes = 0, updates = 0, activeLeaf = null, leafBytes = 0;
+  function update(text) {
+    const n = Buffer.byteLength(text), next = bytes + n;
+    work.charge('wholeDigestByteBlocks', Math.floor(next / 64) - Math.floor(bytes / 64));
+    digest.update(text); bytes = next; updates++;
+    if (activeLeaf) {
+      const nextLeaf = leafBytes + n;
+      work.charge('leafDigestByteBlocks', Math.floor(nextLeaf / 64) - Math.floor(leafBytes / 64));
+      activeLeaf.update(text); leafBytes = nextLeaf;
+    }
+  }
+  function visit(value, actualPath, logicalPath, depth, blocked = false) {
+    need(depth <= AST_FORENSIC.depth && Buffer.byteLength(JSON.stringify(actualPath)) <= AST_FORENSIC.pathBytes &&
+      Buffer.byteLength(JSON.stringify(logicalPath)) <= AST_FORENSIC.pathBytes, 'ORDERED_AND_PATH_BOUND');
+    if (observed.eligible.has(value)) {
+      const row = observed.eligible.get(value);
+      need(equal(row.actualPath, actualPath), 'ORDERED_AND_WRAPPER_PATH');
+      wrappers.push({ actualPath, comparisonPath: logicalPath });
+      visit(value.body[0], [...actualPath, 'body', 0], logicalPath, depth + 1, blocked); return;
+    }
+    if (!blocked && value?.type === 'LogicalExpression') {
+      const candidate = value.operator === '&&' ? orderedAndSpine(value, actualPath, work) :
+        { eligible: false, reason: 'MIXED_OR_OTHER_LOGICAL_OPERATOR' };
+      if (candidate.eligible) {
+        need(chains.length + observed.observations.length < ORDERED_AND_RULE.observations &&
+          chains.reduce((sum, row) => sum + row.leaves.length, 0) + candidate.leaves.length <= ORDERED_AND_RULE.leaves,
+        'ORDERED_AND_OBSERVATION_BOUND');
+        const row = { actualPath, comparisonPath: logicalPath, location: { start: value.loc.start, end: value.loc.end },
+          spine: candidate.spine, leaves: [], checks: { strictModule: true, operator: '&&',
+            exactSpineFields: ['left', 'operator', 'right', 'type'], numericLiteralLeft: true,
+            strictEquality: true, thisMemberRight: true, computed: false, optionalAbsentOrFalse: true,
+            orderedOccurrencesPreserved: true, unknownFieldsOmitted: false } };
+        chains.push(row); update('@' + ORDERED_AND_RULE.domain + '[');
+        for (const [index, leaf] of candidate.leaves.entries()) {
+          const comparisonPath = [...logicalPath, 'orderedLeaves', index];
+          activeLeaf = createHash('sha256'); leafBytes = 0;
+          visit(leaf.node, leaf.actualPath, comparisonPath, depth + 1, true);
+          if (leafBytes % 64) work.charge('leafDigestByteBlocks');
+          const sha256 = activeLeaf.digest('hex'); activeLeaf = null;
+          row.leaves.push({ actualPath: leaf.actualPath, comparisonPath, location: leaf.location,
+            sha256, canonicalBytes: leafBytes });
+        }
+        update(']'); return;
+      }
+      unsupported[candidate.reason] = (unsupported[candidate.reason] ?? 0) + 1;
+      blocked = true;
+    }
+    if (Array.isArray(value)) {
+      work.charge('containerVisits'); update('[');
+      value.forEach((child, index) => { work.charge('arrayEntryVisits');
+        visit(child, [...actualPath, index], [...logicalPath, index], depth + 1, blocked); });
+      update(']');
+    } else if (value && typeof value === 'object') {
+      work.charge('containerVisits');
+      const keys = Object.keys(value).filter(key => !astIgnored.has(key)).sort();
+      need(keys.length <= AST_REFINEMENT.objectKeys, 'ORDERED_AND_KEY_BOUND'); update('{');
+      for (const key of keys) {
+        work.charge('fieldVisits'); update(JSON.stringify(key));
+        visit(value[key], [...actualPath, key], [...logicalPath, key], depth + 1, blocked);
+      }
+      update('}');
+    } else update(JSON.stringify(value) ?? 'undefined');
+  }
+  let result = null;
+  if (!refusals.length) {
+    update(ORDERED_AND_RULE.version + '\0'); visit(ast.program, [], [], 0);
+    if (bytes % 64) work.charge('wholeDigestByteBlocks');
+    result = digest.digest('hex');
+  }
+  work.charge('proofDigestReservedByteBlocks', LIMITS.facts / 64);
+  const data = { schema: ORDERED_AND_RULE.schema, rule, rawHash: fact.astHash, actualFile: fact.actualFile,
+    baseProofSha256: base.proofSha256, baseDigest: base.digest, retainedEvidence: fact.retainedV2,
+    applicable: !refusals.length, strictModule: observed.strictModule, digest: result,
+    bytes, canonicalUpdates: updates, chains, chainCount: chains.length, wrappers, unsupported, refusals,
+    work: { used: work.used, limit: work.max, categories: { ...work.categories } } };
+  return { ...data, proofSha256: hash(JSON.stringify(data)) };
+}
+export function extractOrderedAndSide(t, job, side, mapping, outputs, providerSet, retained, work = canonicalWork()) {
+  const rule = orderedAndRuleBinding(), reference = retained.fact;
+  validateIfComparison(reference, rule.baseRule);
+  assertJobPins(job);
+  const source = side === 'pre' ? job.code : job.after.output;
+  need(reference.actualFile === source.file && ['file', 'bytes', 'sha256'].every(key => retained.code[key] === source[key]),
+    'ORDERED_AND_REFERENCE_SOURCE');
+  let ast = null, observed = null, parseCalls = 0, traversals = 0;
+  const baseBudget = comparisonBudget(), charge = baseBudget.charge;
+  baseBudget.charge = (key, amount = 1) => { charge(key, amount); work.charge('v2Eligibility.' + key, amount); };
+  const babel = { ...t.babel,
+    parseSync(...args) {
+      need(++parseCalls === 1, 'ORDERED_AND_SECOND_PARSE');
+      ast = t.babel.parseSync(...args); observed = comparisonObserver(ast, baseBudget, IF_LABEL_RULE.version); return ast;
+    },
+    traverse(tree, visitor, ...args) {
+      if (++traversals !== 1) return t.babel.traverse(tree, visitor, ...args);
+      const composed = { ...visitor };
+      for (const [key, fn] of Object.entries(observed.visitor)) {
+        const prior = composed[key]; composed[key] = path => { if (typeof prior === 'function') prior(path); fn(path); };
+      }
+      return t.babel.traverse(tree, composed, ...args);
+    },
+  };
+  const fact = extractSide({ ...t, babel }, job, side, mapping, outputs, providerSet);
+  need(ast && fact.astHash === reference.astHash && equal(fact, Object.fromEntries(Object.entries(reference)
+    .filter(([key]) => !['ifComparison', 'ifComparisonExecution'].includes(key)))), 'ORDERED_AND_RAW_REFERENCE');
+  const original = reference.ifComparison;
+  work.charge('retainedEligibilityDigestByteBlocks',
+    Math.ceil(Buffer.byteLength(JSON.stringify(observed.observations)) / 64) +
+    Math.ceil(Buffer.byteLength(JSON.stringify(original)) / 64));
+  need(observed.strictModule === original.strictModule && equal(observed.observations, original.observations) &&
+    equal(observed.unmodifiedShapes, original.unmodifiedShapes) &&
+    equal(observed.moduleRisks, original.refusals.filter(row => row.code !== 'STRICT_ES_MODULE_REQUIRED')),
+  'ORDERED_AND_BASE_ELIGIBILITY');
+  fact.ifComparison = original;
+  fact.ifComparisonExecution = { parseCalls, rawTraversalCalls: traversals, retainedV2Digest: true };
+  fact.retainedV2 = retained.evidence;
+  fact.orderedAndComparison = orderedAndDigest(ast, fact, observed, work);
+  return fact;
+}
+export function validateOrderedAndProof(fact, rule = orderedAndRuleBinding()) {
+  need(equal(rule, orderedAndRuleBinding()), 'ORDERED_AND_RULE_SUBSTITUTION');
+  const base = validateIfComparison(fact, rule.baseRule), proof = fact.orderedAndComparison;
+  need(proof && proof.schema === rule.schema && equal(proof.rule, rule) && proof.rawHash === fact.astHash &&
+    proof.actualFile === fact.actualFile && proof.baseProofSha256 === base.proofSha256 &&
+    proof.baseDigest === base.digest && fact.retainedV2 &&
+    equal(proof.retainedEvidence, fact.retainedV2), 'ORDERED_AND_PROOF_REQUIRED');
+  const { proofSha256, ...data } = proof;
+  need(proofSha256 === hash(JSON.stringify(data)), 'ORDERED_AND_PROOF_HASH');
+  need(proof.work.limit === CANONICAL_PAGES.work && Number.isSafeInteger(proof.work.used) &&
+    proof.work.used <= CANONICAL_PAGES.work && Object.values(proof.work.categories).every(n => Number.isSafeInteger(n) && n >= 0) &&
+    Object.values(proof.work.categories).reduce((sum, n) => sum + n, 0) === proof.work.used &&
+    proof.chainCount === proof.chains.length && proof.chains.length + base.observations.length <= rule.observations &&
+    proof.chains.reduce((sum, row) => sum + row.leaves.length, 0) <= rule.leaves &&
+    equal(proof.wrappers, base.wrappers.map(row => ({ actualPath: row.actualPath, comparisonPath: row.comparisonPath }))),
+  'ORDERED_AND_PROOF_BOUND');
+  const validPath = path => Array.isArray(path) && path.length <= AST_FORENSIC.depth &&
+    path.every(key => typeof key === 'string' || Number.isSafeInteger(key) && key >= 0) &&
+    Buffer.byteLength(JSON.stringify(path)) <= AST_FORENSIC.pathBytes;
+  const position = p => p && Number.isSafeInteger(p.index) && p.index >= 0 && p.index <= LIMITS.perCode &&
+    Number.isSafeInteger(p.line) && p.line >= 1 && Number.isSafeInteger(p.column) && p.column >= 0;
+  const seen = new Set();
+  for (const chain of proof.chains) {
+    const key = JSON.stringify(chain.actualPath);
+    need(!seen.has(key) && validPath(chain.actualPath) && validPath(chain.comparisonPath) &&
+      position(chain.location?.start) && position(chain.location?.end) &&
+      chain.leaves.length >= 2 && chain.spine.length === chain.leaves.length - 1 &&
+      equal(chain.checks, { strictModule: true, operator: '&&',
+        exactSpineFields: ['left', 'operator', 'right', 'type'], numericLiteralLeft: true,
+        strictEquality: true, thisMemberRight: true, computed: false, optionalAbsentOrFalse: true,
+        orderedOccurrencesPreserved: true, unknownFieldsOmitted: false }), 'ORDERED_AND_ELIGIBILITY');
+    seen.add(key);
+    let prior = null;
+    for (const [index, leaf] of chain.leaves.entries()) {
+      need(validPath(leaf.actualPath) &&
+        equal(leaf.actualPath.slice(0, chain.actualPath.length), chain.actualPath) &&
+        leaf.actualPath.slice(chain.actualPath.length).every(key => key === 'left' || key === 'right') &&
+        equal(leaf.comparisonPath, [...chain.comparisonPath, 'orderedLeaves', index]) &&
+        position(leaf.location?.start) && position(leaf.location?.end) &&
+        /^[a-f0-9]{64}$/.test(leaf.sha256) && Number.isSafeInteger(leaf.canonicalBytes) && leaf.canonicalBytes > 0 &&
+        (!prior || leaf.location.start.index >= prior.location.end.index), 'ORDERED_AND_LEAF_ORDER');
+      prior = leaf;
+    }
+  }
+  if (proof.applicable) need(proof.strictModule && base.applicable && !proof.refusals.length &&
+    /^[a-f0-9]{64}$/.test(proof.digest) && proof.bytes > 0, 'ORDERED_AND_APPLICABILITY');
+  else need(proof.digest === null && proof.refusals.length > 0, 'ORDERED_AND_APPLICABILITY');
+  return proof;
+}
+export function compareOrderedAndPair(job, pre, post, preMap, postMap, rule = orderedAndRuleBinding()) {
+  const before = validateOrderedAndProof(pre, rule), after = validateOrderedAndProof(post, rule);
+  const base = compareIfGrammarPair(job, pre, post, preMap, postMap, rule.baseRule);
+  const equalDigest = before.applicable && after.applicable && before.digest === after.digest;
+  const mapEqual = preMap.sources.every(row => postMap.sources.some(other => equal(row, other)));
+  const tablesEqual = ['id', 'imports', 'locals', 'explicit', 'stars', 'references']
+    .every(key => equal(pre[key], post[key]));
+  const accepted = Boolean(equalDigest && mapEqual && tablesEqual && !pre.findings.length && !post.findings.length);
+  return { ...base, accepted, orderedAndDecision: { rule, accepted, equalDigest, tablesEqual, mapEqual,
+    mode: accepted ? 'ORDERED_AND_WHOLE_DIGEST_EQUALITY' : 'REFUSED',
+    preDigest: before.digest, postDigest: after.digest, chainCounts: [before.chainCount, after.chainCount],
+    originalV2DecisionRetained: true, staticOnly: true, compileAccepted: false } };
+}
+function validateOrderedAndPair(facts, rule) {
+  validateComparisonPair({ ...facts, accepted: facts.comparisonDecision?.accepted }, rule.baseRule);
+  const pre = validateOrderedAndProof(facts.pre, rule), post = validateOrderedAndProof(facts.post, rule);
+  const expected = compareOrderedAndPair({ id: facts.id, kind: facts.kind,
+    original: { file: facts.originalIdentity }, code: { file: facts.actualPreCode },
+    after: { output: { file: facts.actualPostCode } } }, facts.pre, facts.post, facts.maps.pre, facts.maps.post, rule);
+  need(equal(facts.orderedAndDecision, expected.orderedAndDecision) && facts.accepted === expected.accepted &&
+    facts.rawControl && facts.comparisonDecision && pre && post, 'ORDERED_AND_PAIR_DECISION');
+}
+function readOrderedAndBasis(output, manifest, envelope, work) {
+  need(equal(manifest.orderedAndRule, orderedAndRuleBinding()) &&
+    equal(manifest.comparisonRule, manifest.orderedAndRule.baseRule), 'ORDERED_AND_RULE_SUBSTITUTION');
+  const saved = readCheckpoint(output, manifest, 'ordered-and-basis', LIMITS.facts);
+  anchoredComparisonProducer(output, manifest, 'verify', saved.data.producer, saved.pin);
+  work.charge('referenceMetadataDigestByteBlocks', Math.ceil(saved.pin.bytes / 64));
+  work.charge('referencePinDigestByteBlocks',
+    saved.data.retained.inputs.reduce((sum, row) => sum + Math.ceil(row.bytes / 64), 0));
+  need(saved.data.retained.jobIndex === envelope.index && saved.data.retained.jobSha256 === envelope.sha256 &&
+    equal(saved.data.rule, manifest.orderedAndRule) && equal(saved.data.retained.rule, manifest.comparisonRule),
+  'ORDERED_AND_BASIS');
+  return saved;
+}
+function validateOrderedAndEvidence(output, manifest, verified, envelope, facts) {
+  const basis = readOrderedAndBasis(output, manifest, envelope, canonicalWork());
+  for (const side of ['pre', 'post']) {
+    const fact = facts[side], original = basis.data.retained.sides[side];
+    need(equal(fact.retainedV2, { basis: basis.pin, originalSide: original.checkpoint,
+      producer: original.producer, start: original.start, proofSha256: original.ifComparison.proofSha256 }) &&
+      equal(fact.ifComparison, original.ifComparison) && fact.astHash === original.astHash &&
+      fact.actualFile === original.actualFile, 'ORDERED_AND_RETAINED_PROOF_SUBSTITUTION');
+  }
+  assertJobPins(envelope.data);
+}
+export function runOrderedAndStage(output, manifest, verified, index, side, t, observe = () => {}, producer = null) {
+  need(largeSides.includes(side), 'LARGE_STAGE_SIDE');
+  const name = `large-${String(index).padStart(5, '0')}-${side}`;
+  need(!fs.existsSync(join(output, 'checkpoints', name + '.json')), 'DUPLICATE_LARGE_STAGE');
+  const batch = Math.floor(index / verified.jobIndex.batchSize);
+  const envelope = readBatch(output, verified.jobIndex, batch).find(row => row.index === index);
+  need(envelope && !fs.existsSync(moduleFactPath(output, index)), 'LARGE_STAGE_JOB_OR_DUPLICATE');
+  const context = extractionContext(output, manifest, verified, envelope), witness = comparisonWitness(output, manifest, false);
+  need(producer?.phase === name && witness.phase === name && producer.sequence === witness.sequence,
+    'IF_COMPARISON_ACTIVE_START_REQUIRED');
+  producer = { phase: name, sequence: witness.sequence, start: witness.start };
+  const work = canonicalWork(), basis = readOrderedAndBasis(output, manifest, envelope, work);
+  const completed = [], data = {}, job = envelope.data;
+  for (const previous of largeSides.slice(0, largeSides.indexOf(side))) {
+    const phase = `large-${String(index).padStart(5, '0')}-${previous}`;
+    const saved = readCheckpoint(output, manifest, phase, LIMITS.facts);
+    need(equal(saved.data.context, context) && saved.data.side === previous &&
+      equal(saved.data.previous, completed.map(row => row.pin)) &&
+      saved.data.payloadSha256 === hash(JSON.stringify(saved.data.payload)), 'LARGE_STAGE_BINDING');
+    anchoredComparisonProducer(output, manifest, phase, saved.data.producer, saved.pin);
+    work.charge('stageMetadataDigestByteBlocks', Math.ceil(saved.pin.bytes / 64));
+    completed.push(saved); data[previous] = saved.data.payload;
+  }
+  const { mapping, known, outputs } = extractionInputs(output, verified);
+  assertJobPins(job);
+  let payload;
+  if (side === 'pre' || side === 'post') {
+    const sealed = basis.data.retained.sides[side];
+    const original = json(sealed.checkpoint.file);
+    assertPin(sealed.checkpoint, LIMITS.facts);
+    payload = extractOrderedAndSide(t, job, side, mapping, outputs, providers(verified.providers), {
+      fact: original.data.payload, code: sealed.code,
+      evidence: { basis: basis.pin, originalSide: sealed.checkpoint, producer: sealed.producer,
+        start: sealed.start, proofSha256: sealed.ifComparison.proofSha256 },
+    }, work);
+  } else if (side === 'pre-map') payload = verifyMap(t, job.code, job.map, known, data.pre.locations);
+  else if (side === 'post-map') payload = verifyMap(t, job.after.output, job.after.map, known, data.post.locations);
+  else payload = compareOrderedAndPair(job, data.pre, data.post, data['pre-map'], data['post-map'], manifest.orderedAndRule);
+  checkpoint(output, manifest, name, { context, side, producer, previous: completed.map(row => row.pin),
+    payloadSha256: hash(JSON.stringify(payload)), payload },
+  [verified.jobIndex.shards[batch], ...completed.map(row => row.pin)], LIMITS.facts);
+  const saved = pin(join(output, 'checkpoints', name + '.json'));
+  if (side === 'pair') storeModuleFact(output, manifest, verified, envelope, payload,
+    [...completed.map(row => row.pin), saved], { staged: true });
+  observe({ event: 'finish', index, side, receipt: saved, work: work.used });
+  return { receipt: saved, facts: side === 'pair' ? payload : null,
+    next: side === 'pair' ? null : `large-${String(index).padStart(5, '0')}-${largeSides[largeSides.indexOf(side) + 1]}` };
+}
+export function validateOrderedAndOptions(output, options) {
+  need(!options.orderedAndComparison || (!options.astForensic && !options.astRefinement && !options.astPaged &&
+    !options.comparisonView && !options.comparisonRule && options.diagnosticIndex === COMPARISON_VIEW_REFERENCE.index &&
+    output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r4')),
+  'EXACT_ORDERED_AND_OUTPUT_TARGET');
+}
+
 function image(support, pid = process.pid) {
   return support.parseStatus(read(`/proc/${pid}/status`), read(`/proc/${pid}/stat`),
     fs.readlinkSync(`/proc/${pid}/exe`), read(`/proc/${pid}/cmdline`), pid);
@@ -1379,6 +1711,15 @@ export async function verifyRetained(output, manifest, h) {
     row => add(row));
     checkpoint(output, manifest, 'comparison-view-basis', basis, basis.inputs, LIMITS.facts);
   }
+  if (manifest.orderedAndRule) {
+    need(equal(manifest.orderedAndRule, orderedAndRuleBinding()), 'ORDERED_AND_RULE_SUBSTITUTION');
+    const retained = authenticateComparisonViewBasis({ index: COMPARISON_VIEW_REFERENCE.index,
+      data: jobs[COMPARISON_VIEW_REFERENCE.index], sha256: hash(JSON.stringify(jobs[COMPARISON_VIEW_REFERENCE.index])) },
+    row => add(row));
+    const witness = comparisonWitness(output, manifest, false);
+    checkpoint(output, manifest, 'ordered-and-basis', { rule: manifest.orderedAndRule, retained,
+      producer: { phase: witness.phase, sequence: witness.sequence, start: witness.start } }, retained.inputs, LIMITS.facts);
+  }
   const jobIndex = writeIndex(output, 'module-jobs', jobs);
   const mappingIndex = writeIndex(output, 'target-mapping', [...mapping].map(([id, target]) => ({ id, target })));
   const ledgerPin = l.finish();
@@ -1446,21 +1787,25 @@ function assertManifestComparisonRule(output, manifest, manifestSha256) {
     const file = join(output, 'build-inputs.private.json'), actual = json(file), sealed = pin(file);
     need(sealed.sha256 === manifestSha256, 'IF_COMPARISON_MANIFEST_DRIFT');
     pinned = { output, sha256: sealed.sha256, rule: JSON.stringify(actual.comparisonRule ?? null),
-      view: JSON.stringify(actual.comparisonView ?? null) };
+      view: JSON.stringify(actual.comparisonView ?? null), ordered: JSON.stringify(actual.orderedAndRule ?? null) };
     manifestComparisonRules.set(manifest, pinned);
   }
   need(pinned.output === output && pinned.sha256 === manifestSha256 &&
     pinned.rule === JSON.stringify(manifest.comparisonRule ?? null) &&
-    pinned.view === JSON.stringify(manifest.comparisonView ?? null), 'IF_COMPARISON_RULE_SUBSTITUTION');
+    pinned.view === JSON.stringify(manifest.comparisonView ?? null) &&
+    pinned.ordered === JSON.stringify(manifest.orderedAndRule ?? null), 'IF_COMPARISON_RULE_SUBSTITUTION');
 }
 function extractionContext(output, manifest, verified, envelope) {
   need(hash(JSON.stringify(envelope.data)) === envelope.sha256, 'JOB_ENVELOPE_DRIFT');
   const basis = binding(output, manifest); assertManifestComparisonRule(output, manifest, basis.manifest);
   if (manifest.comparisonRule) need(comparisonRuleMatches(manifest.comparisonRule), 'IF_COMPARISON_RULE_SUBSTITUTION');
+  if (manifest.orderedAndRule) need(equal(manifest.orderedAndRule, orderedAndRuleBinding()) &&
+    equal(manifest.comparisonRule, manifest.orderedAndRule.baseRule), 'ORDERED_AND_RULE_SUBSTITUTION');
   return { binding: basis, jobIndex: envelope.index, jobSha256: envelope.sha256,
     semantic: semanticRevision(), verified: pin(join(output, 'checkpoints/verified.json')).sha256,
     ...(manifest.comparisonRule ? { comparisonRule: manifest.comparisonRule } : {}),
-    ...(manifest.comparisonView ? { comparisonView: manifest.comparisonView } : {}) };
+    ...(manifest.comparisonView ? { comparisonView: manifest.comparisonView } : {}),
+    ...(manifest.orderedAndRule ? { orderedAndRule: manifest.orderedAndRule } : {}) };
 }
 function moduleFactPath(output, index) { return join(output, 'module-facts', String(index).padStart(5, '0') + '.json'); }
 function createComparisonWitness(output, manifest, phase, attempt, start) {
@@ -1633,11 +1978,16 @@ export function readModuleFact(output, manifest, verified, envelope) {
     row.facts.pre.actualFile === envelope.data.code.file &&
     row.facts.post.actualFile === envelope.data.after.output.file, 'MODULE_FACT_BINDING', file);
   for (const input of row.inputs) assertPin(input);
+  need(manifest.orderedAndRule || !(row.facts.orderedAndDecision ||
+    row.facts.pre.orderedAndComparison || row.facts.post.orderedAndComparison), 'ORDERED_AND_MODE_REQUIRED');
   if (manifest.comparisonRule) {
     if (!row.facts.pre.ifComparison && !row.facts.post.ifComparison)
       validateLegacyComparisonFact(output, manifest, verified, envelope, row.facts, row.inputs, row.provenance);
     else {
-      validateComparisonPair(row.facts, manifest.comparisonRule);
+      if (manifest.orderedAndRule) {
+        validateOrderedAndPair(row.facts, manifest.orderedAndRule);
+        validateOrderedAndEvidence(output, manifest, verified, envelope, row.facts);
+      } else validateComparisonPair(row.facts, manifest.comparisonRule);
       comparisonPairEvidence(output, manifest, verified, envelope, row.facts, row.inputs, row.provenance);
     }
   }
@@ -1645,12 +1995,17 @@ export function readModuleFact(output, manifest, verified, envelope) {
 }
 export function storeModuleFact(output, manifest, verified, envelope, facts, inputs = [], provenance = null) {
   const context = extractionContext(output, manifest, verified, envelope);
+  need(manifest.orderedAndRule || !(facts.orderedAndDecision ||
+    facts.pre.orderedAndComparison || facts.post.orderedAndComparison), 'ORDERED_AND_MODE_REQUIRED');
   if (manifest.comparisonRule) {
     need(comparisonRuleMatches(manifest.comparisonRule), 'IF_COMPARISON_RULE_SUBSTITUTION');
     if (!facts.pre.ifComparison && !facts.post.ifComparison)
       validateLegacyComparisonFact(output, manifest, verified, envelope, facts, inputs, provenance, true);
     else {
-      validateComparisonPair(facts, manifest.comparisonRule);
+      if (manifest.orderedAndRule) {
+        validateOrderedAndPair(facts, manifest.orderedAndRule);
+        validateOrderedAndEvidence(output, manifest, verified, envelope, facts);
+      } else validateComparisonPair(facts, manifest.comparisonRule);
       comparisonPairEvidence(output, manifest, verified, envelope, facts, inputs, provenance, true);
     }
   }
@@ -2929,6 +3284,7 @@ export function reuseVerifiedPrefix(output, manifest, verified, t, spec = REUSE_
   } finally { activeComparisonReuse = previousAuthorization; }
 }
 export function finishFacts(output, manifest, verified) {
+  need(!manifest.orderedAndRule, 'ORDERED_AND_DIAGNOSTIC_ONLY');
   const originPins = partitionEvidence(verified, readVerifiedPins(output, verified));
   const pre = [], post = [], pairDifferences = [], factInputs = [];
   for (let batch = 0; batch < verified.jobIndex.shards.length; batch++) {
@@ -2998,7 +3354,8 @@ function loadManifest(output) {
     'AUDIT_MANIFEST_IDENTITY');
   assertPin({ file: join(output, 'executor.private.mjs'), sha256: manifest.builderSha256 });
   manifestComparisonRules.set(manifest, { output, sha256: pin(join(output, 'build-inputs.private.json')).sha256,
-    rule: JSON.stringify(manifest.comparisonRule ?? null), view: JSON.stringify(manifest.comparisonView ?? null) });
+    rule: JSON.stringify(manifest.comparisonRule ?? null), view: JSON.stringify(manifest.comparisonView ?? null),
+    ordered: JSON.stringify(manifest.orderedAndRule ?? null) });
   return manifest;
 }
 export function auditReadInspector(manifest, extraPins = []) {
@@ -3205,7 +3562,7 @@ export function parseAuditArguments(args = process.argv.slice(2)) {
     inner: { type: 'string' }, phase: { type: 'string' }, 'phase-output': { type: 'string' },
     'reuse-audit': { type: 'string' }, 'diagnostic-index': { type: 'string' }, 'ast-forensic': { type: 'boolean' },
     'ast-refinement': { type: 'boolean' }, 'ast-paged': { type: 'boolean' }, 'comparison-view': { type: 'boolean' },
-    'comparison-rule': { type: 'string' }, 'phase-sequence': { type: 'string' },
+    'comparison-rule': { type: 'string' }, 'ordered-and-comparison': { type: 'boolean' }, 'phase-sequence': { type: 'string' },
     'previous-phase': { type: 'string' }, 'previous-sha': { type: 'string' } } }).values;
 }
 export function phaseAttemptFromArguments(values) {
@@ -3233,11 +3590,15 @@ export async function dispatchAuditPhase(output, manifest, phase, verified, t, o
   forensicStage = runAstForensicStage, refinementStage = runStructuralRefinement,
   pagedStage = runPagedCanonicalStage, sequence = 0, reuseStage = reuseVerifiedPrefix,
   viewStage = runComparisonViewStage) {
+  if (manifest.orderedAndRule) need(phase === 'verify' || phase === 'reuse' ||
+    new RegExp(`^large-${String(manifest.diagnosticIndex).padStart(5, '0')}-(?:pre|post|pre-map|post-map|pair)$`).test(phase),
+  'ORDERED_AND_DIAGNOSTIC_ONLY');
   if (phase === 'verify') {
     await verifyRetained(output, manifest, await helpers());
     return { next: manifest.astPaged ? 'page-pre-00' : manifest.astRefinement ? 'refine-00-pre' : manifest.astForensic ? 'ast-00084-pre' :
       manifest.reuseAudit ? 'reuse' : 'extract-00000', exitCode: 0,
-    fields: manifest.comparisonView ? { result: pin(join(output, 'checkpoints/comparison-view-basis.json')) } : {} };
+    fields: manifest.comparisonView ? { result: pin(join(output, 'checkpoints/comparison-view-basis.json')) } :
+      manifest.orderedAndRule ? { result: pin(join(output, 'checkpoints/ordered-and-basis.json')) } : {} };
   }
   if (/^page-(?:(?:pre|post)-\d{2}|assemble-(?:pre|post)|compare|locate-(?:pre|post)|proof)$/.test(phase)) {
     need(manifest.astPaged === true && manifest.diagnosticIndex === AST_FORENSIC.index, 'EXACT_CANONICAL_TARGET');
@@ -3282,7 +3643,8 @@ export async function dispatchAuditPhase(output, manifest, phase, verified, t, o
   }
   if (/^large-\d{5}-(?:pre|post|pre-map|post-map|pair)$/.test(phase)) {
     const index = Number(phase.slice(6, 11)), side = phase.slice(12);
-    const result = stage(output, manifest, verified, index, side, t, observe, { phase, sequence });
+    const result = (manifest.orderedAndRule ? runOrderedAndStage : stage)(output, manifest, verified, index, side, t, observe,
+      { phase, sequence });
     const fields = { index, side, loadedToolFiles: recordToolSet(output, t),
       ...(manifest.comparisonRule ? { result: result.receipt } : {}) };
     if (side === 'pair' && manifest.diagnosticIndex === index) {
@@ -3489,9 +3851,10 @@ export async function prepare(output, input, options = {}) {
       output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-ast-r3')),
     'EXACT_CANONICAL_OUTPUT_TARGET');
     need(!options.comparisonView || (!options.astForensic && !options.astRefinement && !options.astPaged &&
-      !options.comparisonRule && options.diagnosticIndex === COMPARISON_VIEW_REFERENCE.index &&
+      !options.comparisonRule && !options.orderedAndComparison && options.diagnosticIndex === COMPARISON_VIEW_REFERENCE.index &&
       output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-v2-view-r1')),
     'EXACT_COMPARISON_VIEW_OUTPUT_TARGET');
+    validateOrderedAndOptions(output, options);
     need(!options.comparisonRule || ([IF_BLOCK_RULE.version, IF_LABEL_RULE.version].includes(options.comparisonRule) &&
       options.diagnosticIndex === AST_FORENSIC.index && !options.astPaged && !options.astForensic &&
       !options.astRefinement && output === join(workspace, options.comparisonRule === IF_LABEL_RULE.version ?
@@ -3517,6 +3880,8 @@ export async function prepare(output, input, options = {}) {
       ...(options.astPaged ? { astPaged: true, astForensic: true } : {}),
       ...(options.comparisonView ? { comparisonView: comparisonViewBinding(), astPaged: true } : {}),
       ...(options.comparisonRule ? { comparisonRule: ifBlockRuleBinding(options.comparisonRule) } : {}),
+      ...(options.orderedAndComparison ? { orderedAndRule: orderedAndRuleBinding(),
+        comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version) } : {}),
       sources: [...previous.sources, ...fixed], builderSha256: pin(join(directory, 'executor.private.mjs')).sha256,
       compileUnit: `aibiz-l02-export-audit-${id}.service`, controllerUnit: `aibiz-l02-export-audit-controller-${id}.service`,
       launcherImage: image(h.support), outerNamespaces: Object.fromEntries(['net', 'mnt', 'pid']
@@ -3560,6 +3925,7 @@ if (process.argv[1] && resolve(process.argv[1]) === self) {
         ...(values['ast-paged'] ? { astPaged: true } : {}),
         ...(values['comparison-view'] ? { comparisonView: true } : {}),
         ...(values['comparison-rule'] ? { comparisonRule: values['comparison-rule'] } : {}),
+        ...(values['ordered-and-comparison'] ? { orderedAndComparison: true } : {}),
       });
     }
   } catch (error) { console.error(error.stack); process.exitCode = 1; }

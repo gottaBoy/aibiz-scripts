@@ -1,6 +1,12 @@
 # L02 Materialized Export Auditor
 
-Result: **V2_VIEW_FIRST_RESIDUAL_LOCATED_ACCEPTANCE_UNCHANGED**.
+Result: **ORDERED_AND_CANDIDATE_LIGHT_TESTED_REVIEW_REQUIRED**.
+The new opt-in numeric-literal/`this.identifier` strict-equality AND
+comparison candidate passes85 light checks, including all78 prior checks.
+It is unstaged and requires independent source review and a separate real
+run grant. No new actual job84 digest or acceptance is claimed.
+
+The retained actual outcome is **V2_VIEW_FIRST_RESIDUAL_LOCATED_ACCEPTANCE_UNCHANGED**.
 The reviewed diagnostic-only candidate was committed/pushed as
 scripts/main@c0e5311 before its separately granted single run. Execute/
 finalize exited0/0;19+19 pages reconstructed both actual r3 v2 digests
@@ -2461,3 +2467,188 @@ extension or run is authorized here. No full continuation is justified
 until the residual is explained and accepted evidence exists for84.
 Full1401/194/native-target/XLSX/CSS/provider/SystemJS/browser/runtime/
 adoption/parent acceptance remains false.
+
+## Ordered AND Candidate
+
+The independently pinned cause report
+`l02-isidentity-cause-analysis-20261203-018417d7/report.private.md`,
+SHA-256 `e76c7033c4bbf6b347186e3564486d4ac3300e62a994134b9e68ff16ead9b3d6`,
+reproduced the selected grouping change through the frozen Babel printer.
+Its26,028 exact-value/trace/throw comparisons and nine distinguishing
+negatives explain that local same-operator association only. The actual
+raw/v1/v2 refusals and the successful v2-view first-difference evidence
+above remain immutable. This candidate adds no generator/source rewrite.
+
+Before edits, private copies retained runner/test/report/record pins:
+
+```text
+d0e7c90d2fce659ff03754eee5455eb2101f09c4b64722129a24d0a50a017f55
+3db14f611c590e00a1c0d9cf9e846ecb0030ccbb98db4db86b7b74fe588534cb
+40526d9b3cbd615d285a261ab191c00a45d0c03cd3675ba384763a74f3123439
+cdd97a09c771ac1ab79cda1af9053692301ea3e3f9bb3601efe41df2cb092f10
+```
+
+The separate protocol is `strict-if-ordered-numeric-member-and-v3`,
+schema `strict-module-ordered-and-v1`, canonical marker domain
+`ordered-strict-numeric-this-member-and-v1`, implementation
+`a705c5272e316dde23f608a414144ec3e3c6abfc06741c78ee469fe096cd9359`.
+Independent comparison with the pre-edit copy confirms unchanged v1
+`18bef36de0fcff26bb0fd55c2cd6c8207a7c64fc84bf116f45c55668a9fe5798`,
+v2 `05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a`
+and v2-view
+`7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8`
+bindings. The original structural hash, parser, scoping, map and frozen
+v1/v2 comparison functions are unchanged.
+
+Admission requires an ordinary LogicalExpression spine with operator
+exactly `&&` and exactly the known nonignored `left,operator,right,type`
+fields. Every leaf must be exactly a BinaryExpression `===`, with a finite
+NumericLiteral on the left and ordinary noncomputed MemberExpression
+`this.identifier` on the right. The member's optional flag must be absent
+or false, and its actual presence/value remains in the exact leaf stream.
+The literal/member/object/property nodes admit only their exact understood
+fields. Property names and finite numeric values are unrestricted.
+String/Boolean/BigInt literals, reverse operand shapes, other receivers,
+computed/optional/nested members, calls and other expressions are initially
+outside this family.
+
+An admitted chain emits a versioned marker and the complete ordered
+sequence of exact leaf subtrees. It neither reorders nor deduplicates
+occurrences. Leaf hashes are collected during that same stream emission,
+with separately charged byte blocks; there is no second whole canonical
+pass. Internal association alone is omitted. Unknown spine/leaf fields,
+mixed logical/nullish operators, optional-chain boundaries and unsupported
+operands keep their complete ordinary tree representation; descendant AND
+normalization is suppressed inside such a rejected logical region.
+Arithmetic, bitwise, conditional, call/accessor/receiver structure,
+operators, values, references and all surrounding fields remain compared.
+
+Strict module and all original v2 eval/with/declaration/label/context
+restrictions still apply. The semantic argument is contiguous same-`&&`
+subchains: each evaluates the same reached leaves in order and returns the
+same first falsy or final value, with the same abrupt completion. Redundant
+ToBoolean tests invoke no conversion hooks. The admitted strict equality
+leaves return Booleans without coercing getter values. Wider exact-value
+and call tests support this argument but do not expand admission to calls
+or general operands.
+
+Verification authenticates the fixed refused comparison-r3 reference
+through the existing complete producer/start/result/ancestor/tool/code/map
+checks. A new `ordered-and-basis` is pinned by the current actual verify
+report. Each pre/post image parses once through the original extractor,
+reproduces the raw fact exactly and remeasures the existing v2 eligibility
+observations against the retained proof. It binds that actual old proof
+and digest with explicit retained provenance rather than recomputing or
+inventing a v2 digest. The new whole digest then walks that same already
+parsed AST, collapsing exactly the original eligible v2 wrappers.
+
+New proofs record schema/rule/base implementation, raw/source identity,
+retained basis/producer/start/proof pins, exact actual/comparison paths,
+spine locations, ordered leaf locations/hash identities/occurrences,
+whole-stream bytes/hash and charged work. The current actual side/map/pair
+stages remain sealed to the same active start and authenticated ancestors.
+Pair/store/read require both new proofs, old proofs, rawControl, original
+v2 decision and the new decision. Missing/stripped/foreign supplemental
+proofs cannot fall back to raw or legacy acceptance. Only authenticated
+old0..83 byte-equivalent facts may use `LEGACY_RAW_EQUAL_ONLY`, with no
+new digest. A matching tiny candidate pair retains its original refused
+raw/v2 decisions separately.
+
+One shared extra-comparison work budget per side includes current/reference
+metadata and input pin digest blocks, fresh v2 eligibility work, AND shape
+and field checks, canonical containers/fields/array entries, whole and leaf
+digest byte blocks, plus an8,192-block proof reserve. Scalars are charged
+by64-byte digest blocks, not treated as giant free tokens. No AST clone,
+second parse, whole-node map or redundant v2 canonical traversal is added.
+The original parser/scoping/raw hash remains the original required work;
+the unchanged real RSS/time limits remain authoritative.
+Combined v2 observations/new chains and total retained leaves are bounded
+at128. An oversized chain is kept fully compared; an exceeded admitted
+observation/work/serialization bound fails instead of dropping evidence.
+
+Final maintained light command:
+
+```sh
+/home/my/.nvm/versions/node/v24.21.0/bin/node --max-old-space-size=192 --test --test-isolation=none --test-concurrency=1 scripts/tests/audit-vue3-materialized-exports.test.mjs scripts/tests/plm-manual-reference.test.mjs
+```
+
+Final result85/85,0 failures/skips,4,373.585525ms, exit0. All78 prior
+controls remain. New tests cover the exact frozen rewrite, whole tiny
+digest, right/left/balanced/nested associations,26,028 exact Object.is/
+getter/call/receiver/repeated-read/throw-sentinel comparisons, all nine
+distinguishing semantic negatives,19 changed/unsupported syntax pairs,
+unknown spine/member fields, optional/computed flags, arbitrary finite
+numeric values/property names and retained duplicate leaves.
+
+The exact selected tiny fixture retains raw hashes
+`0d170cde67a8f737046be0db7dc5aa850ed4439070c5d4d126136a2dc0f7903e` /
+`2b9daa41283db57fffb42f4719e6f18925b0979683bac1e7a3b557f97dc6264c`
+and unequal v2 hashes
+`1486fdfa5ded17c598014d6cdc52bc0dcd0c5f0d15f29420829fe0e9768f0b69` /
+`d9583c04c5b771a850e7af2f337952e5735ec8c627fa8da2eaa176f1739090e9`.
+Its new complete tiny hashes both equal
+`242a9f5f3017722fe05a318202c241eb4eaf96019291e9546a2a2690ae52488b`,
+with one six-leaf chain per side. These are not real module digests.
+
+The maintained fixture exercises real phaseArguments -> production parseArgs
+-> reduced predecessor -> all five authenticated stages -> pair store/read
+-> terminal/finalization, retaining raw/v2 refusal and all static/compile
+flags false. Producer900, non-immediate start, resealed basis/proof/context,
+source/map, missing-one/both new proofs, rawControl deletion, unknown/
+stripped rule and legacy downgrade attacks refuse. Both complete and partial
+authenticated old prefixes retain their exact payload/no-new-digest status;
+altering the old receipt refuses. Wrong roots/mode combinations/index85,
+low work, changed leaf order and UTF8+LF oversized receipts also refuse.
+Existing original producer/legacy/history/output/cleanup negatives pass.
+
+Tiny side work is8,505 units each; the authenticated staged fixture charges
+17,051/17,317, including reference inputs and predecessor metadata.
+Stage wrappers are11,791/15,098/2,994/4,375/30,143 bytes, below512 KiB.
+Negative evidence is retained in316,125/228,413-byte pieces and a58,338-byte
+index; no production byte cap was raised. The earlier629,235-byte private
+aggregate is retained as an intermediate passing test collector, distinct
+from an actual fact/stage wrapper.
+
+Final PID590065/startticks101888718 independently exited; RSS395,844/
+HWM410,292 KiB is below458,752 KiB, heap192, children empty and host
+globals/resolver restored. All415 loaded tool pins and92 evidence pins
+independently match. Final light root
+`l02-materialized-export-audit-light-1ab4dd1f-745b-4314-bb0a-618d43f971e0`,
+final receipt
+`6bd6c8cd83c66bb20871a004bf322c9e62f7a95cfa3442c989d9d22793e3497c`.
+Private verification
+`l02-ordered-and-candidate-20261204-0409c1d4/verification-final.private.json`,
+SHA-256 `d786562e233fb26eab0b93250bde5a338a921290217a2c640f40fe3c5ff00294`.
+
+Earlier runs remain:80/83 exit1 (new receipt collector, argv fixture and
+incomplete pair-validator job descriptor),84/85 exit1 (new fixture order),
+then85/85 exit0 before evidence splitting. All original78 controls passed
+each run; all four exact process identities exited. The cause analyst's
+original collector failure also remains unchanged. The final rerun followed
+the actual evidence-splitting test edit, not an unchanged retry.
+
+Current runner/test:
+`6789fb115114784112797f5a01eb0f9404ffbd77043ff654abc210c98f1c8ed5` /
+`067d3912aad08eea27d2fe56713376c56f66adffc6bf7813da930017b1a51a4a`.
+Syntax/JSON/scoped diff checks pass. All four changes remain unstaged;
+no commit/push or native/audit slot was acquired.
+
+Review-only proposed commands, not executed or granted:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --ordered-and-comparison --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r4
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r4
+```
+
+The fresh root remains absent. A future separately granted run has verify,
+authenticated84-fact reuse, pre/post/pre-map/post-map/pair, then stops at84;
+two body parses, no85/full ResolveExport. New actual whole digests, chain
+counts, resource/work/observation/output/time fit and remaining residuals
+are unmeasured. The conservative family may leave further differences.
+All controller160/audit576/launcher32 MiB, heap256/RSS448 MiB, swap0,
+750,000 work,512 KiB wrappers,48/16/4 MiB output/ledger/progress and
+570/580/590sec limits stay unchanged. The prior paged6 MiB-per-side,
+256 KiB-page/64-page/depth256/path4096 limits remain unchanged too.
+Independent source review and a separate single-run grant precede any
+actual new digest; full1401/static194/compile/XLSX/CSS/provider/SystemJS/
+browser/runtime/adoption/parent acceptance remains false.
