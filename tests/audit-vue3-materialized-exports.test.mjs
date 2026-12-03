@@ -7,7 +7,8 @@ import { after, test } from 'node:test';
 import { BASIS, FROZEN, LIMITS, assertPin, pin, helpers, freshRoot, toolset, extractFacts, resolveFacts,
   compareResolutions, pairFacts, verifyMap, writeIndex, readIndex, readBatch, checkpoint, readCheckpoint,
   extractBatch, finishFacts, rehashLedger, controllerArguments, violationEvidence,
-  completeFinalization } from '../audit-vue3-materialized-exports.mjs';
+  completeFinalization, verifyStyleContract, VERIFIED_SCHEMA, planPinPartitions, writePinPartitions,
+  readVerifiedPins, auditReadInspector, finalizeAuditInputs } from '../audit-vue3-materialized-exports.mjs';
 
 assert.ok(process.execArgv.includes('--test-isolation=none'), 'ONE_PROCESS_REQUIRED');
 assert.ok(process.execArgv.includes('--max-old-space-size=192'), 'LIGHT_HEAP192_REQUIRED');
@@ -25,6 +26,34 @@ function write(file, code) {
   fs.writeFileSync(file, code, { flag: 'wx', mode: 0o600 }); return file;
 }
 function json(file, value) { return write(file, JSON.stringify(value, null, 2) + '\n'); }
+function partitionFixture(name, count = 7, groupSize = 3) {
+  const base = join(root, 'pin-partitions', name);
+  const values = Array.from({ length: count }, (_, i) =>
+    pin(write(join(base, 'inputs', i + '.js'), `export const value${i}=${i};`)));
+  const ledgerFile = write(join(base, 'verified-inputs.private.jsonl'), values.map(row => JSON.stringify(row) + '\n').join(''));
+  const ledger = { pin: pin(ledgerFile), records: values.length };
+  const pinPartitions = writePinPartitions(base, values, ledger, groupSize);
+  return { base, values, ledger, pinPartitions,
+    verified: { schema: VERIFIED_SCHEMA, pinPartitions, ledger } };
+}
+function styleFixture(name) {
+  const base = join(root, 'style-contract', name);
+  const source = ['static.scss', ...Array.from({ length: 5 }, (_, i) => `dynamic-${i}.scss`)]
+    .map((name, i) => write(join(base, 'source', name), `.s${i}{color:red}`));
+  const dependency = write(join(base, 'dependency/progress.css'), '.progress{height:2px}');
+  const theme = { ...pin(write(join(base, 'theme.scss'), '$color:red;')), origin: 'IMMUTABLE_GIT_BLOB' };
+  const styles = [...source, dependency].map(file => ({ ...pin(file),
+    origin: file === dependency ? 'PINNED_R11_PACKAGE_SCOPE_BYTES' : 'IMMUTABLE_GIT_BLOB' }));
+  const audit = { styles, theme, stylesEager: true, allRequired263SourceRootsPresent: true };
+  const integration = { styles: structuredClone(styles), theme: { ...theme }, allRequiredStylesPresent: true };
+  const seal = new Map([...styles, theme].map(row => [row.file, row])), tracked = [];
+  function track(row) {
+    assert.deepEqual(row, seal.get(row.file), 'SEALED_STYLE_PIN_SUBSTITUTION');
+    const actual = assertPin(row); tracked.push(actual); return actual;
+  }
+  return { source, dependency, audit, integration, seal, tracked, track,
+    counts: { sourceRoots: source.length, actualRoots: styles.length } };
+}
 function providerMaps(values) {
   const forward = new Map(values.map(value => [value, 'aibiz-parity-provider:' + hash(value)]));
   return { forward, reverse: new Map([...forward].map(([a, b]) => [b, a])) };
@@ -186,6 +215,88 @@ test('extracted style inputs remain pinned while their actual empty JS modules h
   assert.throws(() => pairFacts(t, { ...job, after: { output: pin(invalid) } },
     new Map(), new Map(), providerMaps(prior.external), new Map()), /EXTRACTED_STYLE_MODULE_NOT_EMPTY/);
 });
+test('string expected styles and ordered pinned objects preserve every source, five dynamic roots, dependency and theme', () => {
+  const f = styleFixture('valid');
+  const result = verifyStyleContract(f.source, f.audit, f.integration, f.track, f.counts);
+  assert.deepEqual(result, { sourceRoots: 6, actualRoots: 7, dependencyRoots: [f.dependency], trackedPins: 8 });
+  assert.deepEqual(f.tracked.map(row => row.file), [...f.audit.styles.map(row => row.file), f.audit.theme.file]);
+  assert.equal(f.source.filter(file => file.includes('/dynamic-')).length, 5);
+  assert.ok(f.source.every(file => f.tracked.some(row => row.file === file)));
+  assert.ok(f.tracked.some(row => row.file === f.dependency));
+  assert.throws(() => verifyStyleContract(f.source, f.audit, f.integration, f.track), /STYLE_EXPECTED_ROOT_COUNT/);
+  sampleReceipts.push(pin(json(join(root, 'style-contract/valid/contract.private.json'),
+    { expectedStyles: f.source, audit: f.audit, integration: f.integration, result, tracked: f.tracked })));
+});
+test('expected styles refuse object fallback, empty/relative/noncanonical paths, duplicates and wrong source count before tracking', () => {
+  const f = styleFixture('expected-refusals'), failures = [];
+  for (const [name, expected, code] of [
+    ['objects', f.source.map(file => ({ file })), 'STYLE_EXPECTED_STRING_SCHEMA'],
+    ['empty', ['', ...f.source.slice(1)], 'STYLE_EXPECTED_STRING_SCHEMA'],
+    ['relative', ['relative.scss', ...f.source.slice(1)], 'STYLE_EXPECTED_STRING_SCHEMA'],
+    ['noncanonical', [dirname(f.source[0]) + '/./static.scss', ...f.source.slice(1)], 'STYLE_EXPECTED_STRING_SCHEMA'],
+    ['duplicate', [f.source[0], ...f.source.slice(0, -1)], 'STYLE_EXPECTED_DUPLICATE'],
+    ['missing', f.source.slice(1), 'STYLE_EXPECTED_ROOT_COUNT'],
+  ]) {
+    assert.throws(() => verifyStyleContract(expected, f.audit, f.integration, f.track, f.counts),
+      error => { failures.push({ name, code: error.code }); return error.code === code; });
+  }
+  assert.deepEqual(f.tracked, []);
+  sampleReceipts.push(pin(json(join(root, 'style-contract/expected-refusals/refusals.private.json'), failures)));
+});
+test('actual style schema, unique roots, exact completeness and flags refuse substitutions before tracking', () => {
+  const f = styleFixture('actual-refusals'), failures = [];
+  const cases = [
+    ['strings', audit => { audit.styles = audit.styles.map(row => row.file); }, 'STYLE_ACTUAL_PIN_SCHEMA'],
+    ['unpinned', audit => { delete audit.styles.at(-1).sha256; }, 'STYLE_ACTUAL_PIN_SCHEMA'],
+    ['bad-bytes', audit => { audit.styles.at(-1).bytes = -1; }, 'STYLE_ACTUAL_PIN_SCHEMA'],
+    ['duplicate', audit => { audit.styles[1] = audit.styles[0]; }, 'STYLE_ACTUAL_DUPLICATE'],
+    ['missing-source', audit => { audit.styles.shift(); }, 'STYLE_POLICY_COMPLETENESS'],
+    ['missing-dependency', audit => { audit.styles.pop(); }, 'STYLE_POLICY_COMPLETENESS'],
+    ['substituted-source', audit => { audit.styles[0].file = join(root, 'other.scss'); }, 'STYLE_POLICY_COMPLETENESS'],
+    ['not-eager', audit => { audit.stylesEager = false; }, 'STYLE_POLICY_FLAGS'],
+    ['truthy-eager', audit => { audit.stylesEager = 'true'; }, 'STYLE_POLICY_FLAGS'],
+    ['not-complete', audit => { audit.allRequired263SourceRootsPresent = false; }, 'STYLE_POLICY_FLAGS'],
+  ];
+  for (const [name, change, code] of cases) {
+    const audit = structuredClone(f.audit); change(audit);
+    assert.throws(() => verifyStyleContract(f.source, audit, f.integration, f.track, f.counts),
+      error => { failures.push({ name, code: error.code }); return error.code === code; });
+  }
+  const integration = { ...f.integration, allRequiredStylesPresent: false };
+  assert.throws(() => verifyStyleContract(f.source, f.audit, integration, f.track, f.counts), /STYLE_POLICY_FLAGS/);
+  assert.deepEqual(f.tracked, []);
+  sampleReceipts.push(pin(json(join(root, 'style-contract/actual-refusals/refusals.private.json'), failures)));
+});
+test('authenticated integration ordering, root and theme pins remain exact rather than set-only matches', () => {
+  const f = styleFixture('policy-refusals'), failures = [];
+  for (const [name, change] of [
+    ['order', integration => { integration.styles.reverse(); }],
+    ['dependency-pin', integration => { integration.styles.at(-1).sha256 = '0'.repeat(64); }],
+    ['theme-pin', integration => { integration.theme.sha256 = '0'.repeat(64); }],
+    ['theme-path', integration => { integration.theme.file = f.dependency; }],
+  ]) {
+    const integration = structuredClone(f.integration); change(integration);
+    assert.throws(() => verifyStyleContract(f.source, f.audit, integration, f.track, f.counts),
+      error => { failures.push({ name, code: error.code }); return error.code === 'STYLE_THEME_SUBSTITUTION'; });
+  }
+  const reordered = { ...f.audit, styles: [...f.audit.styles].reverse() };
+  assert.throws(() => verifyStyleContract(f.source, reordered, f.integration, f.track, f.counts), /STYLE_THEME_SUBSTITUTION/);
+  assert.deepEqual(f.tracked, []);
+  sampleReceipts.push(pin(json(join(root, 'style-contract/policy-refusals/refusals.private.json'), failures)));
+});
+test('dependency CSS requires existing sealed tracking even when both manifests agree on a substituted pin', () => {
+  const f = styleFixture('dependency-pins'), audit = structuredClone(f.audit), integration = structuredClone(f.integration);
+  audit.styles.at(-1).sha256 = integration.styles.at(-1).sha256 = '0'.repeat(64);
+  assert.throws(() => verifyStyleContract(f.source, audit, integration, f.track, f.counts), /SEALED_STYLE_PIN_SUBSTITUTION/);
+  assert.equal(f.tracked.length, f.source.length);
+  assert.throws(() => verifyStyleContract(f.source, f.audit, f.integration, undefined, f.counts), /STYLE_PIN_TRACKER_REQUIRED/);
+  assert.throws(() => verifyStyleContract(f.source, f.audit, f.integration, () => undefined, f.counts), /STYLE_TRACKED_PIN_DIFFERENCE/);
+  fs.appendFileSync(f.dependency, '\n/* drift */');
+  assert.throws(() => verifyStyleContract(f.source, f.audit, f.integration, f.track, f.counts), /INPUT_PIN_DRIFT/);
+  sampleReceipts.push(pin(json(join(root, 'style-contract/dependency-pins/refusals.private.json'),
+    { originalDependency: f.audit.styles.at(-1), actualDependency: pin(f.dependency),
+      sealedSubstitutionRefused: true, actualByteDriftRefused: true, trackerRequired: true })));
+});
 test('one-AST compact facts contain no scope/tree or code and real Rollup observes expected public names', async () => {
   assert.ok(sample);
   assert.ok(!JSON.stringify(sample.before).includes('"type":"Program"'));
@@ -284,6 +395,78 @@ test('frozen retained 32-record readers and checkpoint bindings reject substitut
   assert.throws(() => [...h.linked.readRecords(base, drift)], /RECORD_INDEX_SEQUENCE/);
   assert.throws(() => h.linked.readCheckpoint(base, manifest, 'tiny-proof'), /PHASE_INPUT_DRIFT/);
 });
+test('verified pins use numbered hashed groups without raising the16000-index or50000-ledger bounds', () => {
+  assert.equal(LIMITS.records, 16000);
+  assert.deepEqual(planPinPartitions(24305).map(row => [row.start, row.count]), [[0, 16000], [16000, 8305]]);
+  assert.deepEqual(planPinPartitions(50000).map(row => row.count), [16000, 16000, 16000, 2000]);
+  assert.throws(() => planPinPartitions(50001), /PIN_PARTITION_BOUND/);
+  assert.throws(() => planPinPartitions(7, 16001), /PIN_PARTITION_BOUND/);
+  const untouched = join(root, 'over-index-bound');
+  assert.throws(() => writeIndex(untouched, 'too-many', Array(16001)), /INDEX_BOUND/);
+  assert.throws(() => readBatch(untouched, { name: 'too-many', count: 16001, batchSize: 32 }, 0), /INVALID_INDEX/);
+  assert.equal(fs.existsSync(untouched), false);
+  const f = partitionFixture('complete');
+  assert.deepEqual(f.pinPartitions.groups.map(row => row.count), [3, 3, 1]);
+  assert.equal(f.pinPartitions.maxRecordsPerIndex, 16000);
+  assert.deepEqual([...readVerifiedPins(f.base, f.verified).values()], f.values);
+  assert.equal(f.pinPartitions.recordsSha256, f.ledger.pin.sha256);
+  for (const descriptor of f.pinPartitions.groups) {
+    const header = JSON.parse(fs.readFileSync(descriptor.header.file));
+    assert.equal(header.index.batchSize, 32); assert.ok(header.index.count <= LIMITS.records);
+    assert.equal(header.index.name, descriptor.label); assertPin(descriptor.header);
+  }
+  sampleReceipts.push(pin(json(join(f.base, 'proof.private.json'), { verified: f.verified,
+    inputPins: f.values, production24305Plan: planPinPartitions(24305) })));
+});
+test('missing duplicate reordered substituted pin groups and legacy checkpoint schemas fail before extraction', () => {
+  const f = partitionFixture('descriptor-refusals'), failures = [];
+  for (const [name, change, code] of [
+    ['missing', catalog => { catalog.groups.pop(); }, 'PIN_PARTITION_COMPLETENESS'],
+    ['reordered', catalog => { catalog.groups.reverse(); }, 'PIN_GROUP_SEQUENCE'],
+    ['duplicate', catalog => { catalog.groups[1] = catalog.groups[0]; }, 'PIN_GROUP_SEQUENCE'],
+    ['wrong-count', catalog => { catalog.groups[1].count++; }, 'PIN_GROUP_SEQUENCE'],
+    ['header-hash', catalog => { catalog.groups[1].header.sha256 = '0'.repeat(64); }, 'INPUT_PIN_DRIFT'],
+    ['header-path', catalog => { catalog.groups[1].header.file = catalog.groups[0].header.file; }, 'PIN_GROUP_PATH'],
+    ['ledger-count', catalog => { catalog.ledger.records--; }, 'PIN_PARTITION_LEDGER_BINDING'],
+    ['raised-index-bound', catalog => { catalog.maxRecordsPerIndex++; }, 'PIN_PARTITION_SCHEMA'],
+  ]) {
+    const catalog = structuredClone(f.pinPartitions); change(catalog);
+    assert.throws(() => readVerifiedPins(f.base, { ...f.verified, pinPartitions: catalog }),
+      error => { failures.push({ name, code: error.code }); return error.code === code; });
+  }
+  assert.throws(() => readVerifiedPins(f.base, { ...f.verified, schema: 'old' }), /VERIFIED_PIN_SCHEMA/);
+  assert.throws(() => readVerifiedPins(f.base, { ...f.verified, pinsIndex: {} }), /VERIFIED_PIN_SCHEMA/);
+  assert.equal(fs.existsSync(join(f.base, 'module-facts')), false);
+  sampleReceipts.push(pin(json(join(f.base, 'refusals.private.json'), failures)));
+});
+test('fully resealed duplicate conflicting or substituted later-group records cannot bypass the authoritative ledger', () => {
+  const failures = [];
+  for (const [name, code] of [['duplicate', 'DUPLICATE_PARTITION_PIN'], ['conflict', 'CONFLICTING_PARTITION_PIN'],
+    ['substitution', 'PIN_PARTITION_LEDGER_DIGEST'], ['key', 'PIN_RECORD_KEY_SUBSTITUTION']]) {
+    const f = partitionFixture('records-' + name, 3, 2), descriptor = f.pinPartitions.groups.at(-1);
+    const header = JSON.parse(fs.readFileSync(descriptor.header.file)), shard = header.index.shards[0];
+    const rows = JSON.parse(fs.readFileSync(shard.file)), row = rows[0];
+    if (name === 'duplicate' || name === 'conflict') row.data = { ...f.values[0] };
+    if (name === 'conflict') row.data.sha256 = '0'.repeat(64);
+    if (name === 'substitution') row.data.file = join(f.base, 'inputs/substituted.js');
+    row.key = name === 'key' ? 'wrong-key' : row.data.file; row.sha256 = hash(JSON.stringify(row.data));
+    fs.writeFileSync(shard.file, JSON.stringify(rows));
+    header.index.shards[0] = { ...shard, ...pin(shard.file) };
+    header.recordsSha256 = hash(rows.map(item => JSON.stringify(item.data) + '\n').join(''));
+    fs.writeFileSync(descriptor.header.file, JSON.stringify(header, null, 2) + '\n');
+    descriptor.header = pin(descriptor.header.file);
+    assert.throws(() => readVerifiedPins(f.base, f.verified),
+      error => { failures.push({ name, code: error.code, verified: f.verified }); return error.code === code; });
+    assert.equal(fs.existsSync(join(f.base, 'module-facts')), false);
+  }
+  const f = partitionFixture('writer-refusals', 2, 1), unwritten = join(root, 'pin-partitions/unwritten');
+  assert.throws(() => writePinPartitions(unwritten, [f.values[0], f.values[0]], f.ledger, 1), /DUPLICATE_PARTITION_PIN/);
+  assert.throws(() => writePinPartitions(unwritten, [f.values[0], { ...f.values[0], sha256: '0'.repeat(64) }],
+    f.ledger, 1), /CONFLICTING_PARTITION_PIN/);
+  assert.throws(() => writePinPartitions(unwritten, f.values, f.ledger, 1), /PIN_PARTITION_LEDGER_BINDING/);
+  assert.equal(fs.existsSync(unwritten), false);
+  sampleReceipts.push(pin(json(join(root, 'pin-partitions/record-refusals.private.json'), failures)));
+});
 test('map, seal, provider and original target substitutions are refused or retained as explicit failures', () => {
   const job = structuredClone(sample.jobs[0]);
   assert.throws(() => assertPin({ ...job.code, sha256: '0'.repeat(64) }), /INPUT_PIN_DRIFT/);
@@ -316,17 +499,49 @@ test('maintained compact batch/final result path binds complete facts and remain
   const manifest = { builderSha256: 'fixture' }; json(join(base, 'build-inputs.private.json'), manifest);
   const jobIndex = writeIndex(base, 'jobs', sample.jobs);
   const mappingIndex = writeIndex(base, 'mappings', [...sample.mapping].map(([id, target]) => ({ id, target })));
-  const pinsIndex = writeIndex(base, 'pins', [...sample.known.values()], 32, row => row.file);
-  const ledgerFile = write(join(base, 'verified-inputs.private.jsonl'), [...sample.known.values()].map(row => JSON.stringify(row)).join('\n') + '\n');
-  const verified = { jobIndex, mappingIndex, pinsIndex, providers: prior.external, entry: sample.entry,
-    expectedNames: sample.expected, ledger: { pin: pin(ledgerFile), records: sample.known.size } };
+  const lateSource = sample.jobs.at(-1), pins = [...sample.known.values()].filter(row => row.file !== lateSource.original.file);
+  pins.push(sample.known.get(lateSource.original.file));
+  const ledgerFile = write(join(base, 'verified-inputs.private.jsonl'), pins.map(row => JSON.stringify(row)).join('\n') + '\n');
+  const ledger = { pin: pin(ledgerFile), records: sample.known.size };
+  const pinPartitions = writePinPartitions(base, pins, ledger, 2);
+  const verified = { schema: VERIFIED_SCHEMA, jobIndex, mappingIndex, pinPartitions, providers: prior.external,
+    entry: sample.entry, expectedNames: sample.expected, ledger };
+  checkpoint(base, manifest, 'verified', verified, [ledger.pin, ...pinPartitions.groups.map(row => row.header)]);
+  assert.deepEqual(readCheckpoint(base, manifest, 'verified').data, verified);
+  const known = readVerifiedPins(base, verified);
+  assert.ok(pinPartitions.groups.length >= 3);
+  assert.equal([...known.keys()].at(-1), lateSource.original.file);
+  const guardManifest = { output: base, files: [], sources: [], node: prior.node, guard: prior.guard };
+  assert.throws(() => auditReadInspector(guardManifest, pins.slice(0, -1))(lateSource.original.file), /UNSEALED_AUDIT_READ/);
+  auditReadInspector(guardManifest, [...known.values()])(lateSource.original.file);
+  assert.throws(() => auditReadInspector(guardManifest, [...known.values(),
+    { ...lateSource.original, sha256: '0'.repeat(64) }]), /AUDIT_GUARD_PIN_CONFLICT/);
+  assert.throws(() => verifyMap(t, lateSource.code, lateSource.map, new Map(pins.slice(0, -1).map(row => [row.file, row]))),
+    /UNSEALED_MAP_ORIGIN/);
+  assert.equal(verifyMap(t, lateSource.code, lateSource.map, known).sources[0].file, lateSource.original.file);
+  const incomplete = structuredClone(verified); incomplete.pinPartitions.groups.pop();
+  assert.throws(() => extractBatch(base, manifest, incomplete, 0, t), /PIN_PARTITION_COMPLETENESS/);
+  assert.equal(fs.existsSync(join(base, 'module-facts')), false);
   for (let batch = 0; batch < jobIndex.shards.length; batch++) extractBatch(base, manifest, verified, batch, t);
   assert.equal(fs.readdirSync(join(base, 'module-facts')).length, sample.jobs.length);
+  assert.throws(() => finishFacts(base, manifest, incomplete), /PIN_PARTITION_COMPLETENESS/);
+  assert.throws(() => finalizeAuditInputs(base, incomplete), /PIN_PARTITION_COMPLETENESS/);
   const result = finishFacts(base, manifest, verified);
   assert.equal(result.staticProofComplete, true);
   assert.equal(result.compileAccepted, false); assert.equal(result.status, 'STATIC_EXPORT_AUDIT_ONLY');
   assert.equal(result.providerAcceptance, false);
   assert.equal(rehashLedger(base, verified.ledger).records, sample.known.size);
+  assert.equal(result.originPins.records, sample.known.size);
+  assert.equal(result.originPins.groups.length, pinPartitions.groups.length);
+  const final = finalizeAuditInputs(base, verified);
+  assert.equal(final.stability.records, sample.known.size); assert.equal(final.stability.verifiedSetComplete, true);
+  assert.equal(final.originPins.recordsSha256, ledger.pin.sha256);
+  json(join(base, 'final.private.json'), { compileAccepted: false, allOwnedUnitsProcessesExited: true });
+  const cleanup = completeFinalization(base, { compileAccepted: false, allOwnedUnitsProcessesExited: true,
+    compileStatus: 'STATIC_EXPORT_AUDIT_ONLY' }, final.stability, final.originPins);
+  assert.equal(cleanup.originPins.groups.length, pinPartitions.groups.length);
+  sampleReceipts.push(pin(json(join(base, 'partition-pipeline.private.json'), { verified, originPins: result.originPins,
+    laterSource: lateSource.original, final, guardAndMapRequireLaterPartition: true })));
   sampleReceipts.push(pin(join(base, 'static-export-result.private.json')));
 });
 test('final audit wrapper requires exact cleanup and ledger stability independently of historical compile failure', async () => {

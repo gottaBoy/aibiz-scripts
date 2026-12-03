@@ -86,6 +86,38 @@ export function assertPin(expected, bound = LIMITS.manifest) {
   need(actual.sha256 === expected.sha256 && (expected.bytes === undefined || actual.bytes === expected.bytes),
     'INPUT_PIN_DRIFT', expected.file); return actual;
 }
+export function verifyStyleContract(expectedStyles, audit, integration, track,
+  { sourceRoots = 263, actualRoots = BASIS.styles } = {}) {
+  const canonicalPath = file => typeof file === 'string' && file.length > 0 &&
+    !file.includes('\0') && isAbsolute(file) && resolve(file) === file;
+  const pinnedRecord = row => row && typeof row === 'object' && !Array.isArray(row) &&
+    canonicalPath(row.file) && Number.isSafeInteger(row.bytes) && row.bytes >= 0 &&
+    typeof row.sha256 === 'string' && /^[a-f0-9]{64}$/.test(row.sha256) &&
+    typeof row.origin === 'string' && row.origin.length > 0;
+  need(Number.isSafeInteger(sourceRoots) && sourceRoots > 0 &&
+    Number.isSafeInteger(actualRoots) && actualRoots >= sourceRoots, 'STYLE_CONTRACT_COUNTS');
+  need(Array.isArray(expectedStyles) && expectedStyles.every(canonicalPath), 'STYLE_EXPECTED_STRING_SCHEMA');
+  const expected = new Set(expectedStyles);
+  need(expected.size === expectedStyles.length, 'STYLE_EXPECTED_DUPLICATE');
+  need(expected.size === sourceRoots, 'STYLE_EXPECTED_ROOT_COUNT');
+  need(Array.isArray(audit?.styles) && audit.styles.every(pinnedRecord), 'STYLE_ACTUAL_PIN_SCHEMA');
+  const actual = new Set(audit.styles.map(row => row.file));
+  need(actual.size === audit.styles.length, 'STYLE_ACTUAL_DUPLICATE');
+  need(actual.size === actualRoots && [...expected].every(file => actual.has(file)), 'STYLE_POLICY_COMPLETENESS');
+  need(audit.stylesEager === true && audit.allRequired263SourceRootsPresent === true &&
+    integration?.allRequiredStylesPresent === true, 'STYLE_POLICY_FLAGS');
+  need(pinnedRecord(audit.theme) && equal(audit.styles, integration.styles) &&
+    equal(audit.theme, integration.theme), 'STYLE_THEME_SUBSTITUTION');
+  need(typeof track === 'function', 'STYLE_PIN_TRACKER_REQUIRED');
+  for (const row of [...audit.styles, audit.theme]) {
+    const checked = track(row);
+    need(checked?.file === row.file && checked.bytes === row.bytes && checked.sha256 === row.sha256,
+      'STYLE_TRACKED_PIN_DIFFERENCE', row.file);
+  }
+  return { sourceRoots: expected.size, actualRoots: actual.size,
+    dependencyRoots: audit.styles.filter(row => !expected.has(row.file)).map(row => row.file),
+    trackedPins: audit.styles.length + 1 };
+}
 export async function helpers() {
   for (const [file, expected] of Object.entries(FROZEN))
     need(pin(join(workspace, file)).sha256 === expected, 'FROZEN_DRIFT', file);
@@ -138,6 +170,83 @@ export function* readIndex(output, index) {
     need(!keys.has(row.key), 'DUPLICATE_INDEX_KEY', row.key); keys.add(row.key); count++; yield row;
   }
   need(count === index.count, 'INDEX_COMPLETENESS', index.name);
+}
+export const VERIFIED_SCHEMA = 'verified-export-audit-pin-partitions-v1';
+export function planPinPartitions(count, recordsPerGroup = LIMITS.records) {
+  need(Number.isSafeInteger(count) && count > 0 && count <= 50000 &&
+    Number.isSafeInteger(recordsPerGroup) && recordsPerGroup > 0 && recordsPerGroup <= LIMITS.records,
+  'PIN_PARTITION_BOUND');
+  return Array.from({ length: Math.ceil(count / recordsPerGroup) }, (_, sequence) => ({
+    sequence, label: 'origin-pins-' + String(sequence).padStart(5, '0'),
+    start: sequence * recordsPerGroup, count: Math.min(recordsPerGroup, count - sequence * recordsPerGroup),
+  }));
+}
+function pinDigest(rows, known = new Map()) {
+  const digest = createHash('sha256');
+  for (const row of rows) {
+    need(row && typeof row.file === 'string' && isAbsolute(row.file) && resolve(row.file) === row.file &&
+      Number.isSafeInteger(row.bytes) && row.bytes >= 0 && /^[a-f0-9]{64}$/.test(row.sha256) &&
+      equal(Object.keys(row).sort(), ['bytes', 'file', 'sha256']), 'PARTITION_PIN_SCHEMA');
+    const prior = known.get(row.file);
+    need(!prior || (prior.bytes === row.bytes && prior.sha256 === row.sha256),
+      'CONFLICTING_PARTITION_PIN', row.file);
+    need(!prior, 'DUPLICATE_PARTITION_PIN', row.file); known.set(row.file, row);
+    digest.update(JSON.stringify({ file: row.file, bytes: row.bytes, sha256: row.sha256 }) + '\n');
+  }
+  return digest.digest('hex');
+}
+export function writePinPartitions(output, values, ledger, recordsPerGroup = LIMITS.records) {
+  const plan = planPinPartitions(values.length, recordsPerGroup), digest = pinDigest(values);
+  need(ledger.records === values.length && ledger.pin.file === join(output, 'verified-inputs.private.jsonl') &&
+    ledger.pin.sha256 === digest, 'PIN_PARTITION_LEDGER_BINDING');
+  assertPin(ledger.pin, LIMITS.ledger);
+  const groups = plan.map(group => {
+    const rows = values.slice(group.start, group.start + group.count);
+    const index = writeIndex(output, group.label, rows, 32, row => row.file);
+    const file = join(output, 'pin-groups', String(group.sequence).padStart(5, '0') + '.json');
+    receipt(file, { schema: 'verified-origin-pin-group-v1', ...group, recordsSha256: pinDigest(rows), index });
+    return { ...group, header: pin(file, LIMITS.shard) };
+  });
+  return { schema: 'verified-origin-pin-partitions-v1', maxRecordsPerIndex: LIMITS.records,
+    recordsPerGroup, count: values.length, recordsSha256: digest, ledger, groups };
+}
+export function readVerifiedPins(output, verified) {
+  need(verified?.schema === VERIFIED_SCHEMA && !Object.hasOwn(verified, 'pinsIndex'),
+    'VERIFIED_PIN_SCHEMA');
+  const catalog = verified.pinPartitions, ledger = verified.ledger;
+  need(catalog?.schema === 'verified-origin-pin-partitions-v1' && catalog.maxRecordsPerIndex === LIMITS.records,
+    'PIN_PARTITION_SCHEMA');
+  const plan = planPinPartitions(catalog.count, catalog.recordsPerGroup);
+  need(equal(catalog.ledger, ledger) && ledger.records === catalog.count &&
+    ledger.pin.file === join(output, 'verified-inputs.private.jsonl') &&
+    catalog.recordsSha256 === ledger.pin.sha256, 'PIN_PARTITION_LEDGER_BINDING');
+  need(Array.isArray(catalog.groups) && catalog.groups.length === plan.length, 'PIN_PARTITION_COMPLETENESS');
+  const known = new Map(), digest = createHash('sha256');
+  for (const group of plan) {
+    const descriptor = catalog.groups[group.sequence];
+    need(descriptor && group.sequence === descriptor.sequence && group.label === descriptor.label &&
+      group.start === descriptor.start && group.count === descriptor.count, 'PIN_GROUP_SEQUENCE');
+    need(descriptor.header?.file === join(output, 'pin-groups', String(group.sequence).padStart(5, '0') + '.json'),
+      'PIN_GROUP_PATH');
+    assertPin(descriptor.header, LIMITS.shard); const header = json(descriptor.header.file);
+    need(header.schema === 'verified-origin-pin-group-v1' && header.sequence === group.sequence &&
+      header.label === group.label && header.start === group.start && header.count === group.count &&
+      header.index?.name === group.label && header.index.count === group.count && header.index.batchSize === 32,
+    'PIN_GROUP_HEADER_SUBSTITUTION');
+    const rows = [...readIndex(output, header.index)].map(row => {
+      need(row.key === row.data.file, 'PIN_RECORD_KEY_SUBSTITUTION'); return row.data;
+    });
+    need(pinDigest(rows, known) === header.recordsSha256, 'PIN_GROUP_DIGEST');
+    for (const row of rows) digest.update(JSON.stringify({ file: row.file, bytes: row.bytes, sha256: row.sha256 }) + '\n');
+  }
+  need(known.size === catalog.count && digest.digest('hex') === catalog.recordsSha256,
+    'PIN_PARTITION_LEDGER_DIGEST');
+  return known;
+}
+function partitionEvidence(verified, known) {
+  return { schema: verified.pinPartitions.schema, records: known.size,
+    recordsSha256: verified.pinPartitions.recordsSha256,
+    groups: verified.pinPartitions.groups.map(row => row.header) };
 }
 function binding(output, manifest) {
   return { builder: manifest.builderSha256, manifest: pin(join(output, 'build-inputs.private.json')).sha256 };
@@ -662,21 +771,19 @@ export async function verifyRetained(output, manifest, h) {
   for (const [source, target] of redirects)
     need(!jobIds.has(source) && jobIds.has(target) && bridgeInputs.has(target),
       'CJS_FACADE_IDENTITY_NOT_UNIQUE', source);
-  const sourceStyles = new Set(previous.expectedStyles.map(row => row.file));
-  need(sourceStyles.size === 263 && audit.data.styles.filter(row => sourceStyles.has(row.file)).length === 263 &&
-    audit.data.allRequired263SourceRootsPresent && audit.data.stylesEager, 'STYLE_POLICY_COMPLETENESS');
-  for (const row of [...audit.data.styles, audit.data.theme]) track(row);
-  need(equal(audit.data.styles, integration.data.styles) && equal(audit.data.theme, integration.data.theme),
-    'STYLE_THEME_SUBSTITUTION');
+  verifyStyleContract(previous.expectedStyles, audit.data, integration.data, track);
   const jobIndex = writeIndex(output, 'module-jobs', jobs);
   const mappingIndex = writeIndex(output, 'target-mapping', [...mapping].map(([id, target]) => ({ id, target })));
-  const pinsIndex = writeIndex(output, 'origin-pins', [...l.pins.values()], 32, row => row.file);
   const ledgerPin = l.finish();
-  const data = { jobIndex, mappingIndex, pinsIndex, ledger: ledgerPin, expectedNames: audit.data.expectedExports,
+  const pinPartitions = writePinPartitions(output, [...l.pins.values()], ledgerPin);
+  const data = { schema: VERIFIED_SCHEMA, jobIndex, mappingIndex, pinPartitions, ledger: ledgerPin,
+    expectedNames: audit.data.expectedExports,
     entry: integration.data.originalEntry, postEntry: integration.data.entry, providers: previous.external,
     cjsRedirects: [...redirects], styles: audit.data.styles, theme: audit.data.theme,
     originalBasis: { manifest: BASIS.manifest, audit: BASIS.audit, checkpoints }, staticOnly: true };
-  checkpoint(output, manifest, 'verified', data, [audit.pin, integration.pin, exported.pin, ledgerPin.pin]);
+  readVerifiedPins(output, data);
+  checkpoint(output, manifest, 'verified', data,
+    [audit.pin, integration.pin, exported.pin, ledgerPin.pin, ...pinPartitions.groups.map(row => row.header)]);
   return data;
 }
 function providers(values) {
@@ -685,7 +792,7 @@ function providers(values) {
 }
 export function extractBatch(output, manifest, verified, batch, t) {
   const mapping = new Map([...readIndex(output, verified.mappingIndex)].map(row => [row.data.id, row.data.target]));
-  const known = new Map([...readIndex(output, verified.pinsIndex)].map(row => [row.data.file, row.data]));
+  const known = readVerifiedPins(output, verified);
   const jobs = readBatch(output, verified.jobIndex, batch);
   const outputs = new Map([...readIndex(output, verified.jobIndex)].map(row => [row.data.after.output.file, row.data.id]));
   const rows = [], moduleReceipts = [];
@@ -717,6 +824,7 @@ export function extractBatch(output, manifest, verified, batch, t) {
   return rows;
 }
 export function finishFacts(output, manifest, verified) {
+  const originPins = partitionEvidence(verified, readVerifiedPins(output, verified));
   const pre = [], post = [], pairDifferences = [], factInputs = [];
   for (let batch = 0; batch < verified.jobIndex.shards.length; batch++) {
     const saved = readCheckpoint(output, manifest, 'facts-' + String(batch).padStart(5, '0'));
@@ -741,7 +849,7 @@ export function finishFacts(output, manifest, verified) {
     staticProofComplete: comparison.accepted && pairDifferences.length === 0,
     compileAccepted: false, successfulCompilation: false, browserAcceptance: false, providerAcceptance: false, adopted: false,
     requiredModules: verified.jobIndex.count, before, after, comparison, pairDifferences,
-    verifiedInputs: inputStable, facts: factInputs,
+    verifiedInputs: inputStable, originPins, facts: factInputs,
     ...(comparison.accepted && pairDifferences.length === 0 ? {} :
       { failure: { code: 'STATIC_EXPORT_PROOF_INCOMPLETE', message: 'Required static proof has unsupported or differing facts' } }) };
   receipt(join(output, 'static-export-result.private.json'), result);
@@ -779,10 +887,16 @@ function loadManifest(output) {
   assertPin({ file: join(output, 'executor.private.mjs'), sha256: manifest.builderSha256 });
   return manifest;
 }
-export function installAuditGuards(manifest, extraPins = []) {
-  const pins = new Map([...manifest.files, ...manifest.sources, ...extraPins, manifest.node, manifest.guard]
-    .map(row => [row.file, row]));
-  const inspect = file => {
+export function auditReadInspector(manifest, extraPins = []) {
+  const pins = new Map();
+  for (const row of [...manifest.files, ...manifest.sources, ...extraPins, manifest.node, manifest.guard]) {
+    const prior = pins.get(row.file);
+    need(!prior || (prior.sha256 === row.sha256 &&
+      (prior.bytes === undefined || row.bytes === undefined || prior.bytes === row.bytes)),
+    'AUDIT_GUARD_PIN_CONFLICT', row.file);
+    pins.set(row.file, row);
+  }
+  return file => {
     if (file instanceof URL) file = fileURLToPath(file);
     if (typeof file !== 'string' || file.startsWith('/proc/') || file.startsWith('/sys/')) return;
     if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return;
@@ -790,6 +904,9 @@ export function installAuditGuards(manifest, extraPins = []) {
     const expected = pins.get(real); need(expected, 'UNSEALED_AUDIT_READ', real);
     assertPin(expected, real === manifest.node.file ? 256 * 1024 ** 2 : 32 * 1024 ** 2);
   };
+}
+export function installAuditGuards(manifest, extraPins = []) {
+  const inspect = auditReadInspector(manifest, extraPins);
   fs.readFileSync = (file, ...args) => { inspect(file); return nativeRead(file, ...args); };
   fs.openSync = (file, ...args) => { inspect(file); return nativeOpen(file, ...args); };
   for (const extension of ['.js', '.json', '.node']) {
@@ -829,7 +946,7 @@ export async function phaseMain(output, phase) {
       await verifyRetained(output, manifest, h); next = 'extract-00000';
     } else {
       const saved = readCheckpoint(output, manifest, 'verified'), verified = saved.data;
-      const extra = [...readIndex(output, verified.pinsIndex)].map(row => row.data);
+      const extra = [...readVerifiedPins(output, verified).values()];
       installAuditGuards(manifest, extra);
       if (/^extract-\d{5}$/.test(phase)) {
         const batch = Number(phase.slice(8)), t = toolset(manifest);
@@ -913,25 +1030,28 @@ async function auditControl(output) {
   if (extraFailure) process.exitCode = 1;
   return status;
 }
-export function completeFinalization(output, cleanup, stability) {
+export function completeFinalization(output, cleanup, stability, originPins = null) {
   need(cleanup.allOwnedUnitsProcessesExited === true && cleanup.compileAccepted === false,
     'OWNED_CLEANUP_NOT_PROVEN');
   need(stability.stable === true, 'AUDIT_INPUT_STABILITY_NOT_PROVEN');
   const report = { status: 'STATIC_AUDIT_CLEANUP_VERIFIED', compileAccepted: false, staticOnly: true,
-    cleanup: pin(join(output, 'final.private.json')), inputStability: stability,
+    cleanup: pin(join(output, 'final.private.json')), inputStability: stability, originPins,
     completeStaticResult: fs.existsSync(join(output, 'static-export-result.private.json')) ?
       pin(join(output, 'static-export-result.private.json')) : null,
     originalCompileStatus: cleanup.compileStatus, allOwnedUnitsProcessesExited: true };
   receipt(join(output, 'audit-final.private.json'), report); return report;
 }
+export function finalizeAuditInputs(output, verified = null) {
+  const originPins = verified ? partitionEvidence(verified, readVerifiedPins(output, verified)) : null;
+  return { stability: rehashLedger(output, verified?.ledger ?? null), originPins };
+}
 export async function finalize(output) {
   const h = await helpers(), manifest = loadManifest(output), result = await h.linked.linkedFinalize(output);
-  let ledgerExpected = null;
-  if (fs.existsSync(join(output, 'checkpoints/verified.json')))
-    ledgerExpected = readCheckpoint(output, manifest, 'verified').data.ledger;
   try {
-    const stability = rehashLedger(output, ledgerExpected);
-    return completeFinalization(output, result, stability);
+    const verified = fs.existsSync(join(output, 'checkpoints/verified.json')) ?
+      readCheckpoint(output, manifest, 'verified').data : null;
+    const { stability, originPins } = finalizeAuditInputs(output, verified);
+    return completeFinalization(output, result, stability, originPins);
   } catch (error) {
     receipt(join(output, 'audit-final-failure.private.json'), { compileAccepted: false,
       failure: { code: error.code, message: error.message }, cleanup: pin(join(output, 'final.private.json')) }); throw error;
