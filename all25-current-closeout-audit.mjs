@@ -57,7 +57,7 @@ export const EXPECTED_COUNTS = Object.freeze({
   BLOCKED: 2,
 });
 
-export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261202-r41.json';
+export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261202-r42.json';
 export const TASK_SOURCE = 'scripts/docs/ALL-TASKS-20261111.md';
 export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r21.json',
@@ -81,6 +81,7 @@ export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261202-r39.json',
   'scripts/records/aibiz-multiagent-progress-20261202-r40.json',
   'scripts/records/aibiz-multiagent-progress-20261202-r41.json',
+  'scripts/records/aibiz-multiagent-progress-20261202-r42.json',
 ]);
 
 const EVIDENCE_PATHS = Object.freeze({
@@ -106,11 +107,11 @@ const EVIDENCE_PATHS = Object.freeze({
     'scripts/docs/L01-NUMERIC-UNIT-20261202.md'],
   L03: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],
   D01: ['scripts/docs/DELIVERY-CLOSEOUT-20261123.md', 'scripts/docs/K01-RECURSIVE-CLOSURE-20261202.md',
-    'scripts/docs/K01-MAVEN-CLOSURE-20261202.md'],
+    'scripts/docs/K01-MAVEN-CLOSURE-20261202.md', 'scripts/docs/K01-EXACT-PLATFORM-INPUTS-20261202.md'],
   D02: ['scripts/docs/ALL25-PROGRESS-20261130-R22.md'],
   D03: ['scripts/docs/D03-VERSION-RUNTIME-AUDIT-20261130.md'],
   K01: ['scripts/docs/ALL25-PROGRESS-20261130-R24.md', 'scripts/docs/K01-RECURSIVE-CLOSURE-20261202.md',
-    'scripts/docs/K01-MAVEN-CLOSURE-20261202.md'],
+    'scripts/docs/K01-MAVEN-CLOSURE-20261202.md', 'scripts/docs/K01-EXACT-PLATFORM-INPUTS-20261202.md'],
   K02: ['scripts/docs/ALL25-PROGRESS-20261130-R24.md'],
   K03: ['scripts/docs/ALL25-PROGRESS-20261130-R24.md'],
   O01: ['scripts/docs/O01-OFFLINE-REBUILD-AUDIT-20261130.md'],

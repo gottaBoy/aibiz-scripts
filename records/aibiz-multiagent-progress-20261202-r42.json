@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-12-02",
+  "timezone": "America/New_York",
+  "status": "multiagent-round-r42-exact-platform-inputs-and-read-counter-finding",
+  "parentCount": 25,
+  "parentStatus": {"PARTIAL": 16, "ACTIVE": 3, "OPEN": 4, "BLOCKED": 2},
+  "closedParents": [],
+  "all25Accepted": false,
+  "deliveries": [
+    {
+      "items": ["K01", "D01"],
+      "repository": "scripts",
+      "sourceCommit": "5e0cb2c",
+      "status": "REVIEWED_BOUNDED_EXACT_INPUT_SEARCH",
+      "focusedTestsPassed": 44,
+      "implementationAndFrozenInputHashesMatched": 5,
+      "explicitOwnedRepositoryRoots": 26,
+      "exactUserMavenPaths": 6,
+      "exactDirectoryProbesReproduced": 162,
+      "ownedArchiveBindingsReproduced": 2,
+      "exactOriginalPlatformInputsAcquired": 0,
+      "missingExactOriginalPlatformInputs": 6,
+      "modernCoordinatesSubstituted": false,
+      "sourceAndLicenseClosure": false,
+      "parentClosure": false
+    }
+  ],
+  "pendingFindings": [
+    {
+      "items": ["B01", "L01", "L02"],
+      "finding": "READ resource addon counter performs persistent Create/Remove",
+      "sourceInspectionConfirmed": true,
+      "sharedRequestBlockedBeforeUpstream": true,
+      "sourceFixInProgress": true,
+      "runtimeFixAccepted": false,
+      "browserWorkerFinalReportReceived": false
+    }
+  ],
+  "deliveryScope": "Locator review only; independent UI/manual-transaction/model workers remain pending",
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": 0,
+    "directSqlWrites": 0,
+    "businessMutationRequests": 0,
+    "sharedCacheFlushes": 0,
+    "sharedBrokerPublishes": 0,
+    "cloudOperations": 0,
+    "networkDownloads": 0,
+    "ownedBusinessRowsCleaned": false,
+    "retainedKanbanFixture": true,
+    "historicalReceiptsOverwritten": false
+  }
+}
