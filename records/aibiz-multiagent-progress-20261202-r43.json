@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-12-02",
+  "timezone": "America/New_York",
+  "status": "multiagent-round-r43-addon-read-fix-and-real-source-ui",
+  "parentCount": 25,
+  "parentStatus": {"PARTIAL": 16, "ACTIVE": 3, "OPEN": 4, "BLOCKED": 2},
+  "closedParents": [],
+  "all25Accepted": false,
+  "deliveries": [
+    {
+      "items": ["B01", "L01", "L02"],
+      "repository": "plm",
+      "sourceCommit": "24dd8022a",
+      "status": "REVIEWED_COMMITTED_MODEL_COUNTER_FIX",
+      "modelFiles": 13,
+      "codeTokens": 16,
+      "unrelatedDirtySpaceEditsExcluded": true,
+      "allPreTaskFileHashesReproduced": true,
+      "focusedManualNativeTestsPassed": 20,
+      "nativeSamples": 56,
+      "currentSuccessfulSamples": 40,
+      "duplicateRejectedZeroWriteSamples": 8,
+      "oldWriteDenialControls": 8,
+      "coordinatorPostCommitLightweightTestsPassed": 19,
+      "coordinatorPostCommitNativeCaseExecuted": false,
+      "immutableOriginalCommit": "4265dc574c082cf3761a35e4f1b1f740ed505bf2",
+      "conservativePeakRssKiB": 570040,
+      "sharedLoadedModelParity": false,
+      "firstUseSettingsMaterializationAccepted": false,
+      "parentClosure": false
+    },
+    {
+      "items": ["L01", "L02"],
+      "repository": "plm-web",
+      "sourceCommit": "0bf63ffd",
+      "evidenceCommit": "6f376b3",
+      "applicationCommit": "c602a27f60268bfd805346b8279ab117a2c37bb6",
+      "status": "REAL_SOURCE_UI_PARTIALLY_OBSERVED",
+      "coordinatorContractTestsPassed": 7,
+      "implementationHashesMatched": 2,
+      "privateEvidenceHashesMatched": 6,
+      "normalOrdinaryAccountUiLogin": true,
+      "nativeProductRows": 1,
+      "nativeCustomerRows": 0,
+      "languageControlReloadsObserved": true,
+      "productReadCounterBlockedBeforeUpstream": true,
+      "customerOverlayStillCoversInteractions": true,
+      "numericSuffixesAccepted": false,
+      "fullFortyTermInteractionsAccepted": false,
+      "allOwnedSourceProcessesAndTaskTabCleaned": true,
+      "parentClosure": false
+    }
+  ],
+  "pendingFindings": [
+    {
+      "items": ["A03"],
+      "status": "COORDINATOR_REVIEW_REWORK_IN_PROGRESS",
+      "manualCompletionDuringAutomaticExecution": "reproduce-and-reject-before-side-effects",
+      "directUtilityFutureCompletion": "bind-to-actual-physical-outcome",
+      "candidateCommitted": false
+    },
+    {
+      "items": ["B01", "L01", "L02"],
+      "status": "SOURCE_RUNTIME_GAPS_OPEN",
+      "loadedProviderCounterParity": false,
+      "firstUseSettingsWorkflow": false,
+      "originalLoadingLifecycleRepair": "in-progress"
+    }
+  ],
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": 0,
+    "directSqlWrites": 0,
+    "businessMutationRequests": 0,
+    "nativeLoginSessionAuditSideEffectsMayOccur": true,
+    "sharedCacheFlushes": 0,
+    "sharedBrokerPublishes": 0,
+    "cloudOperations": 0,
+    "networkDownloads": 0,
+    "ownedBusinessRowsCleaned": false,
+    "retainedKanbanFixture": true,
+    "historicalReceiptsOverwritten": false
+  }
+}

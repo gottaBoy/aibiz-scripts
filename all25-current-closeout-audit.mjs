@@ -57,7 +57,7 @@ export const EXPECTED_COUNTS = Object.freeze({
   BLOCKED: 2,
 });
 
-export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261202-r42.json';
+export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261202-r43.json';
 export const TASK_SOURCE = 'scripts/docs/ALL-TASKS-20261111.md';
 export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r21.json',
@@ -82,6 +82,7 @@ export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261202-r40.json',
   'scripts/records/aibiz-multiagent-progress-20261202-r41.json',
   'scripts/records/aibiz-multiagent-progress-20261202-r42.json',
+  'scripts/records/aibiz-multiagent-progress-20261202-r43.json',
 ]);
 
 const EVIDENCE_PATHS = Object.freeze({
@@ -96,15 +97,16 @@ const EVIDENCE_PATHS = Object.freeze({
   A02: ['scripts/docs/ALL25-PROGRESS-20261130-R27.md'],
   A03: ['scripts/docs/ALL25-PROGRESS-20261130-R27.md', 'scripts/docs/A03-BACKGROUND-LIFECYCLE-20261202.md'],
   A04: ['scripts/docs/ALL25-PROGRESS-20261130-R26.md'],
-  B01: ['scripts/docs/ALL25-PROGRESS-20261201-R33.md', 'scripts/docs/ALL25-PROGRESS-20261202-R35.md'],
+  B01: ['scripts/docs/ALL25-PROGRESS-20261201-R33.md', 'scripts/docs/ALL25-PROGRESS-20261202-R35.md',
+    'scripts/docs/B01-ADDON-READ-COUNTERS-20261202.md'],
   B02: ['scripts/docs/ALL25-FOLLOWUP-20261128.md'],
   B03: ['scripts/docs/ALL25-PROGRESS-20261201-R33.md'],
   B04: ['scripts/docs/M04-NATIVE-BOOTSTRAP-PREFLIGHT-20261202.md',
     'scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md'],
   L01: ['scripts/docs/ALL25-PROGRESS-20261130-R29.md', 'scripts/docs/L01-BUSINESS-LOCALE-20261202.md',
-    'scripts/docs/L01-NUMERIC-UNIT-20261202.md'],
+    'scripts/docs/L01-NUMERIC-UNIT-20261202.md', 'scripts/docs/L01-NATIVE-SOURCE-UI-20261202.md'],
   L02: ['scripts/docs/ALL25-PROGRESS-20261130-R22.md', 'scripts/docs/L01-BUSINESS-LOCALE-20261202.md',
-    'scripts/docs/L01-NUMERIC-UNIT-20261202.md'],
+    'scripts/docs/L01-NUMERIC-UNIT-20261202.md', 'scripts/docs/L01-NATIVE-SOURCE-UI-20261202.md'],
   L03: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],
   D01: ['scripts/docs/DELIVERY-CLOSEOUT-20261123.md', 'scripts/docs/K01-RECURSIVE-CLOSURE-20261202.md',
     'scripts/docs/K01-MAVEN-CLOSURE-20261202.md', 'scripts/docs/K01-EXACT-PLATFORM-INPUTS-20261202.md'],
@@ -129,11 +131,11 @@ const BLOCKERS = Object.freeze({
   A02: '权威 WXMP 刷新、能力撤权、同 token 多节点事务可见性与延迟未部署验证。',
   A03: '共享 Servlet、剩余调用方、外部/手工事务和后续任务生命周期未验证。',
   A04: 'Cloud 下游、最小服务 scope、密钥轮换及 LB 多节点仍缺当前运行证据。',
-  B01: '知识匿名分享、密码/撤销/过期/子集/附件和项目/测试/知识全角色流程未闭合。',
+  B01: '计数器源码已去写副作用，实际加载、首次设置初始化及知识分享和全角色业务生命周期仍未闭合。',
   B02: '73 插件角色/生命周期、当前模板转义、物理副作用和完整清理矩阵仍未闭合。',
   B03: '受限组织管理员、完整角色矩阵及独立 Modeling/Data Model 能力仍未闭合。',
   B04: 'Data Model/Modeling IDE 原生 CRUD、宿主集成和独立 IDE 实时日志未验收。',
-  L01: '完整共享业务语言名册、角色、刷新和深链验收仍未完成，候选词数不是完成率。',
+  L01: '真实源码登录/列表/语言切换已有证据；产品计数器运行字节、客户加载遮罩、数值后缀和完整角色流程仍未闭合。',
   L02: '其余插件、错误/导出/动态码表和嵌入 IDE 尚未绑定当前发布字节。',
   L03: '真实 DTO mapper/序列化、认证 API、嵌套目标和角色读回仍失败或缺失。',
   D01: '12 组件递归来源、依赖、工具链和完整构建未闭合。',
@@ -157,11 +159,11 @@ const NEXT_GATES = Object.freeze({
   A02: '部署候选并验证同 token、撤权传播、多节点事务可见性和延迟。',
   A03: '迁移剩余调用方，部署 Servlet，验证外部事务和后续任务生命周期。',
   A04: '配置自有 Cloud client，验证 scope、下游、轮换、撤销和多节点读回。',
-  B01: '补知识匿名分享与全领域多角色生命周期、版本、通知、恢复和清理。',
+  B01: '验证计数器实际加载和无写入、首次设置正常初始化，再补分享与多角色业务生命周期。',
   B02: '发布当前模板/插件字节，完成 73 插件角色、转义、拒写和清理矩阵。',
   B03: '补受限组织管理员和完整角色矩阵，独立验收 Modeling/Data Model。',
   B04: '用正常账号完成原生模型 CRUD、IDE 集成、实时日志和断线恢复。',
-  L01: '继续复核业务词条，绑定共享运行版本并重验双语角色/刷新/深链。',
+  L01: '修复原生加载生命周期并验证计数器运行字节，补非空数值后缀、词条交互和双语角色/深链。',
   L02: '完成其余插件/导出/错误/动态码表和嵌入 IDE 的当前发布验收。',
   L03: '补权威 DTO 字段和 nested 目标，完成 mapper/API/角色 HTTP 读回。',
   D01: '闭合 12 组件递归来源、工具链、依赖、构建产物和完整重建。',
