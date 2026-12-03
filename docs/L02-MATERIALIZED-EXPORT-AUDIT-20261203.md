@@ -1,10 +1,12 @@
 # L02 Materialized Export Auditor
 
-Result: **ORDERED_REFERENCE_PARTITION_CANDIDATE_REVIEW_REQUIRED**.
-The r4 outcome below was committed/pushed as `a288902`. A separate,
-unstaged reference-preparation protocol now passes90 light checks,
-including all85 prior controls. V3 canonical/eligibility/domain bytes and
-all old bindings remain unchanged. No r5 run or new real digest is granted.
+Result: **ORDERED_REFERENCE_R5_COMPLETE_V3_DIGESTS_DIFFER_REFUSED**.
+All eight actual r5 phases completed within unchanged bounds. Both v3
+proofs apply, but their complete digests differ; execute/finalize
+exited1/0 with `DIAGNOSTIC_FACTS_REFUSED`. Exact cleanup,
+25,226 stable inputs and84 unchanged legacy payloads independently passed.
+Slot release `msg_98fcea40dc4a` preceded documentation. No rule widening,
+retry or graph continuation occurred.
 
 Retained actual result: **ORDERED_AND_R4_WORK_BOUND_BEFORE_FIRST_SIDE_PROOF**.
 The reviewed ordered-AND candidate was committed/pushed as `39e2e9d` and
@@ -1542,6 +1544,154 @@ new versioned comparison candidate. The current evidence cannot justify
 a full graph continuation or accepting84. Full1401/static194/compile/
 XLSX/CSS/provider/SystemJS/browser/runtime/adoption/parent acceptance
 remains false.
+
+## Measured Reference Partition R5
+
+The independent review
+`l02-ordered-reference-review-20261203-018417d7/report.private.md`,
+SHA-256 `b0f8b38d3ad06ccdc31b3d42ce233d03a83e054b84061226b32d5b640a8b447d`,
+preceded this separate single-run grant. Its actual-fit, generic-I/O
+counter scope, successful-duplicate-preparation and diagnostic-write-
+failure coverage limits remain explicit. All four reviewed hashes matched;
+only those paths were staged/committed/pushed as
+`3c5a0f8841abfa5177e617b7481f357a13359ef6`.
+
+The exact r5 execute/finalize commands shown in the candidate section ran
+once each, finalize after execute exit. Execute1/finalize0; systemd runtime
+14.947s/CPU3.136s. Controller observations span2026-12-03T23:45:58.086Z..
+23:46:11.747Z; linked cleanup finished23:46:12.916Z. After-exit finalizer
+cleanup spans23:46:40.584Z..41.806Z. Source/test/report/record were frozen
+through runtime, cleanup and independent stability. Private pre-run copies
+retain runner/test/report/record:
+
+```text
+4d724b2effb02f798209558593e946939867abb71cbcae1a4a9696ffe1f474f5
+3a6f18129ce6cf8c20b063357ffe6ef89bbe0fc5a8abf67e26cd569e3b5d2315
+3efcaf111446d4bd997f86afe0bcb02654ce321a5ca41d18de849393991e4106
+eaf7bc6b352e9c1201fffb6fef5ddd6ffafed6aac6147a3c5a6c4123a7cea428
+```
+
+| Actual Evidence | Pre | Post |
+| --- | --- | --- |
+| Raw whole hash | `aafddb74812b4cb2b2d10249a0d7f45126ee8417fba12e56e3c51530ae0423ad` | `612f93d88c8245611c74284c6256c35e81a9f5ea8b83a60fc1aca5673b99ede4` |
+| Retained actual v2 digest | `1a15b9f7f365597a6c0d4aca67a3bb59fe6b60a07ed4232a75a5189ab7744aeb` | `3b2dc479aa4f80216e8085bc071af7a4155aa54abf8c1d6eae27d6a1fd56f926` |
+| New actual complete v3 digest | `56fb18acfb2a9b38ef3aa4e1b1734a182aa36dfc8b9389f13200ebe425bb9abd` | `2dfaa5fa0c7e96f0a92ab7f174b7372e19247935635aa8de86442873203733a6` |
+| V3 applicable / strict | true / true | true / true |
+| Canonical bytes / updates | 4,838,183 / 804,890 | 4,838,183 / 804,890 |
+| Admitted AND chains / leaves | 1 / 6 | 1 / 6 |
+| Original v2 wrappers | 5 | 10 |
+| Added side work | 645,915 | 648,125 |
+| Original side findings | empty | empty |
+
+The new decision is REFUSED/accepted=false/equalDigest=false, with exact
+tablesEqual=true and mapEqual=true. Original rawControl retains false
+acceptance, both raw hashes and `NON_SPECIFIER_AST_DIFFERENCE`; original
+v2 decision remains REFUSED. Both sides retain629 uncollapsed
+`LEAF_OUTSIDE_NUMERIC_THIS_MEMBER_EQUALITY` regions and425
+`MIXED_OR_OTHER_LOGICAL_OPERATOR` regions. Equal counts, bytes and updates
+do not establish equality or locate the remaining difference.
+
+The one admitted chain on each side is at the exact actual/comparison path:
+
+```text
+body[34].body.body[42].expression.expressions[15].arguments[2].properties[0].value.body.body[0].argument
+```
+
+Source extent86:13584/index27834..86:13670/index27920; generated
+918:13/index35441..918:113/index35541. This is measured eligibility
+evidence, never a path/property/library whitelist. Both strict/known-field/
+ordered-occurrence checks pass. All six ordered leaf hashes/byte lengths
+match exactly:
+
+```text
+cb3dce257dab9eab71835ca0abab56646f7968ee21b600c7736b5db27d31350e 199
+d9e5a4f2d67e90905408b891b291936c35e254b4c71013aa35b5a151d1dd9f69 200
+155379f889ee0570835f74eb68d1b0f322feb428a5a12ca828e7c9bc8694dbaf 200
+22aa30b2d48cb7c5790c70cd72ead563aa9085daf37902a4c68aa7ce171105e6 199
+4dd12991ab20609af8b61a4f8ddf400a7c236415f3376f272df55e20a3547e77 199
+2166848f19e4b7cbdfa653bb2c2b19463a21853141f1f2317d9ea154946c3a85 199
+```
+
+All original/generated paths, locations, five-node spine shapes, exact
+base/preparation/source/tool/proof bindings and applicability checks are
+retained. The pre right-associated and post left-associated shape becomes
+the same ordered leaf sequence, but the whole v3 stream remains different.
+No exact next field or complete residual difference set is established.
+
+| Phase | UTC Start..Finish | Exit | Work | HWM KiB | Result Bytes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Verify | 23:45:58.256..23:46:02.570 | 0 | original verifier | 354,300 | 140,336 basis |
+| Reuse | 23:46:02.941..04.564 | 0 | original reuse | 335,460 | 462,673 |
+| Reference | 23:46:04.940..04.983 | 0 | 190,739 | 185,868 | 159,225 |
+| Pre | 23:46:05.347..06.616 | 0 | 645,915 | 418,960 | 79,543 |
+| Post | 23:46:07.027..08.327 | 0 | 648,125 | 401,768 | 93,303 |
+| Pre-map | 23:46:08.699..08.925 | 0 | 2,701 | 250,684 | 3,513 |
+| Post-map | 23:46:09.291..09.777 | 0 | 2,756 | 305,008 | 5,354 |
+| Pair | 23:46:10.147..10.494 | 1 | 2,840 | 264,688 | 175,605 |
+
+Both fresh side proofs record one parse/two original traversals, retained
+v2 digest use and no second canonical pass. Reference charges all real
+175,340 retained-input blocks plus2,193 basis/5,014 side/8,192 reserve.
+Pre/post charge2,488 compact-receipt and39,151 actual compact-input blocks;
+whole digest75,597, leaf digest24 and proof reserve8,192 each. Ordinary
+containers132,269/fields318,867/array entries34,878 each remain counted.
+Fresh v2 observer/eligibility work is24,280/825 pre and24,285/1,521 post;
+AND eligibility2,116/2,118 and field checks5,677/5,681. Remaining complete
+category totals are in each side proof; map/pair added metadata scalars
+are distinct from original map validation and generic I/O.
+These counters are not total host parser/scoping/raw-hash/guard/store/read
+CPU/I/O. Full pair/store/read and final-ledger validation actually ran.
+
+Exact compact tables remain imports3/locals129/explicit17/stars0/references5,
+with source/provider/facade/original binding identities preserved.
+Pre-map absence and post map154,998 validated segments/two export origins
+retain the exact source hashes; there are no original side/origin findings.
+This is static provenance, not provider/runtime acceptance.
+All84 original accepted0..83 payloads independently remain byte-equivalent
+`LEGACY_RAW_EQUAL_ONLY` with no new digest. No85/full resolution ran.
+
+The619 monitor samples show main HWM418,960 KiB and aggregate528,184 KiB.
+Audit cgroup peak427,155,456 bytes; controller peak observed60,899,328 and
+final61,501,440 bytes. Swap0/max/OOM/OOM-kill events0, resource violation
+null and original cleanup failure null. Raw/linked controller HWM101,000/
+136,356 KiB and launcher HWM73,696 KiB are separate observations.
+Owned output1,281 regular files/40,682,304 bytes; reservations33,862,980,
+ledger6,283,147, progress19,218, memory log279,760 bytes. Module84 wrapper
+174,148 bytes and every stage wrapper stay below512 KiB. All363 actually
+loaded tool pins independently match; no compiler/auditor child ran.
+
+Integral eight-report `FAILED_TERMINAL`, sequence7 pair, next=null,
+`DIAGNOSTIC_FACTS_REFUSED`, chain
+`86c49c362e5cbda03b516b7cc014a569499de017fb26695090ce3ee5f7653d58`.
+Both exact units independently not-found/inactive/MainPID0, both cgroups
+absent, all five recorded PID/starttime identities exited, waiter767516
+absent with close observed/exit1. Independent complete25,226-input rehash
+passed, ledger
+`cfe9869bd4f1144dd049efa479f0ab353f72ec3325ac02b99b587642d85b47a2`.
+Slot release `msg_98fcea40dc4a` preceded these documentation changes.
+
+| Receipt | SHA-256 |
+| --- | --- |
+| Reference | `d1f3807ccc48154a85eb67dafa4ed3672025f9a3091feb82274e58ed337cd0dc` |
+| Pre | `2aa46f33f59631c3e78cd6850d79d607fcd407ce922c6e4023129e4bfeb9767d` |
+| Post | `9b5ed983505ceee5d5780495da92bb723257df1e25f2a7eb4486d7e4a63402cb` |
+| Pair | `26296caaa5f0f60fb3774386698ae9f531042b796f1980127328d3e04fcaf833` |
+| Module84 | `e944dd4a33d28de602a45dfee356fb8486b3ca62a35096a17ff3edb1514365ac` |
+| Cleanup | `e71e7fd4dbd976d73c0f49a57d789689699c4df13199b41d96db564828257279` |
+| Audit final | `bd3fc69c32c84801383276ec1bb121127eb5a5eb1a17bf20a7cb438d32b12f0d` |
+
+Private observations
+`l02-comparison-r5-verification-20261204-023471e1/observations.private.json`,
+SHA-256 `c0edf521b383dc3155fbdbebaede8f401d3c6c41dd3f528e1443b8e94f76ad7b`;
+cleanup/input check
+`d33a601d3348299909fc48698120a7ff6a9ea94d213f190650c5e48f84b97e3b`.
+Source/test remain frozen. No retry, rule widening, full test rerun or
+extra real parse occurred. Syntax/JSON/scoped diff checks pass.
+The next boundary is separately reviewed authenticated v3 stream
+reconstruction reproducing both measured hashes before any next-field
+locator. This result grants no such run or normalization change.
+Full1401/static194/compile/native-target/XLSX/provider/browser/CSS/runtime/
+adoption/parent acceptance remains false.
 
 ## V2 Comparison View Pager Candidate
 

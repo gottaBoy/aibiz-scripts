@@ -1,7 +1,7 @@
 {
   "schema": "l02-materialized-export-static-auditor-v1",
   "date": "2026-12-03",
-  "status": "ORDERED_REFERENCE_PARTITION_CANDIDATE_REVIEW_REQUIRED_NO_REAL_RUN",
+  "status": "ORDERED_REFERENCE_R5_COMPLETE_V3_DIGESTS_DIFFER_REFUSED",
   "exclusiveFiles": [
     "scripts/audit-vue3-materialized-exports.mjs",
     "scripts/tests/audit-vue3-materialized-exports.test.mjs",
@@ -2986,6 +2986,106 @@
     "noJob85OrFullResolution":true,"allResourceByteWorkTimeAndIsolationCapsUnchanged":true,
     "futureRealWorkObservationSerializationRssTimeOutputFitUnmeasured":true,
     "completeV3ResidualSetUnmeasured":true,
+    "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false,
+    "full1401Static194NativeXlsxProviderBrowserCssRuntimeAdoptionAccepted":false
+  },
+  "orderedReferenceDiagnosticR5": {
+    "status":"DIAGNOSTIC_FACTS_REFUSED_COMPLETE_V3_DIGESTS_DIFFER",
+    "privateLabel":"l02-materialized-export-audit-20261203-job84-comparison-r5",
+    "sourceCommit":"3c5a0f8841abfa5177e617b7481f357a13359ef6",
+    "reviewSha256":"b0f8b38d3ad06ccdc31b3d42ce233d03a83e054b84061226b32d5b640a8b447d",
+    "preRunFourSha256":[
+      "4d724b2effb02f798209558593e946939867abb71cbcae1a4a9696ffe1f474f5",
+      "3a6f18129ce6cf8c20b063357ffe6ef89bbe0fc5a8abf67e26cd569e3b5d2315",
+      "3efcaf111446d4bd997f86afe0bcb02654ce321a5ca41d18de849393991e4106",
+      "eaf7bc6b352e9c1201fffb6fef5ddd6ffafed6aac6147a3c5a6c4123a7cea428"
+    ],
+    "fourReviewedBytesFrozenThroughRuntimeCleanupAndIndependentStability":true,
+    "executeCount":1,"executeExit":1,"finalizeCount":1,"finalizeExit":0,
+    "systemdRuntimeSeconds":14.947,"systemdCpuSeconds":3.136,
+    "actualWholeV3Digests":{
+      "pre":"56fb18acfb2a9b38ef3aa4e1b1734a182aa36dfc8b9389f13200ebe425bb9abd",
+      "post":"2dfaa5fa0c7e96f0a92ab7f174b7372e19247935635aa8de86442873203733a6"
+    },
+    "canonicalBytesPerSide":4838183,"canonicalUpdatesPerSide":804890,
+    "applicableStrictPerSide":[true,true],"chainCounts":[1,1],"leafCounts":[6,6],
+    "originalV2Wrappers":[5,10],"originalSideFindings":[[],[]],
+    "decision":{"mode":"REFUSED","accepted":false,"equalDigest":false,"tablesEqual":true,"mapEqual":true},
+    "retainedRawPre":"aafddb74812b4cb2b2d10249a0d7f45126ee8417fba12e56e3c51530ae0423ad",
+    "retainedRawPost":"612f93d88c8245611c74284c6256c35e81a9f5ea8b83a60fc1aca5673b99ede4",
+    "retainedV2Pre":"1a15b9f7f365597a6c0d4aca67a3bb59fe6b60a07ed4232a75a5189ab7744aeb",
+    "retainedV2Post":"3b2dc479aa4f80216e8085bc071af7a4155aa54abf8c1d6eae27d6a1fd56f926",
+    "rawControlFalseNonSpecifierDifferenceAndOriginalV2RefusalRetained":true,
+    "unsupportedCountsEachSide":{
+      "LEAF_OUTSIDE_NUMERIC_THIS_MEMBER_EQUALITY":629,"MIXED_OR_OTHER_LOGICAL_OPERATOR":425
+    },
+    "equalCountsNotEquivalenceOrCompleteDifferenceSet":true,
+    "chainActualAndComparisonPath":["body",34,"body","body",42,"expression","expressions",15,"arguments",2,"properties",0,"value","body","body",0,"argument"],
+    "chainSourceExtents":[[27834,27920],[35441,35541]],
+    "orderedLeafSha256AndBytes":[
+      ["cb3dce257dab9eab71835ca0abab56646f7968ee21b600c7736b5db27d31350e",199],
+      ["d9e5a4f2d67e90905408b891b291936c35e254b4c71013aa35b5a151d1dd9f69",200],
+      ["155379f889ee0570835f74eb68d1b0f322feb428a5a12ca828e7c9bc8694dbaf",200],
+      ["22aa30b2d48cb7c5790c70cd72ead563aa9085daf37902a4c68aa7ce171105e6",199],
+      ["4dd12991ab20609af8b61a4f8ddf400a7c236415f3376f272df55e20a3547e77",199],
+      ["2166848f19e4b7cbdfa653bb2c2b19463a21853141f1f2317d9ea154946c3a85",199]
+    ],
+    "allSixOrderedLeavesExactlyEqual":true,"remainingExactFieldUnlocated":true,
+    "bodyParses":2,"eachRawTraversalCalls":2,"retainedV2DigestNotRecomputed":true,
+    "phases":[
+      {"phase":"verify","start":"2026-12-03T23:45:58.256Z","finish":"2026-12-03T23:46:02.570Z","exit":0,"hwmKiB":354300},
+      {"phase":"reuse","start":"2026-12-03T23:46:02.941Z","finish":"2026-12-03T23:46:04.564Z","exit":0,"hwmKiB":335460},
+      {"phase":"reference-00084","start":"2026-12-03T23:46:04.940Z","finish":"2026-12-03T23:46:04.983Z","exit":0,"work":190739,"hwmKiB":185868,"bytes":159225},
+      {"phase":"pre","start":"2026-12-03T23:46:05.347Z","finish":"2026-12-03T23:46:06.616Z","exit":0,"work":645915,"hwmKiB":418960,"bytes":79543},
+      {"phase":"post","start":"2026-12-03T23:46:07.027Z","finish":"2026-12-03T23:46:08.327Z","exit":0,"work":648125,"hwmKiB":401768,"bytes":93303},
+      {"phase":"pre-map","start":"2026-12-03T23:46:08.699Z","finish":"2026-12-03T23:46:08.925Z","exit":0,"work":2701,"hwmKiB":250684,"bytes":3513},
+      {"phase":"post-map","start":"2026-12-03T23:46:09.291Z","finish":"2026-12-03T23:46:09.777Z","exit":0,"work":2756,"hwmKiB":305008,"bytes":5354},
+      {"phase":"pair","start":"2026-12-03T23:46:10.147Z","finish":"2026-12-03T23:46:10.494Z","exit":1,"work":2840,"hwmKiB":264688,"bytes":175605}
+    ],
+    "referenceWorkCategories":{"referenceMetadataDigestByteBlocks":2193,"referencePinDigestByteBlocks":175340,"referenceSideDigestByteBlocks":5014,"referenceReceiptDigestReservedByteBlocks":8192},
+    "preWorkCategories":{"preparedReceiptDigestByteBlocks":2488,"preparedInputPinDigestByteBlocks":39151,"v2Eligibility.observerCallbacks":24280,"v2Eligibility.eligibilityVisits":825,"retainedEligibilityDigestByteBlocks":1551,"wholeDigestByteBlocks":75597,"containerVisits":132269,"fieldVisits":318867,"arrayEntryVisits":34878,"andEligibilityVisits":2116,"eligibilityFieldVisits":5677,"leafDigestByteBlocks":24,"proofDigestReservedByteBlocks":8192},
+    "postWorkCategories":{"stageMetadataDigestByteBlocks":1243,"preparedReceiptDigestByteBlocks":2488,"preparedInputPinDigestByteBlocks":39151,"v2Eligibility.observerCallbacks":24285,"v2Eligibility.eligibilityVisits":1521,"retainedEligibilityDigestByteBlocks":1811,"wholeDigestByteBlocks":75597,"containerVisits":132269,"fieldVisits":318867,"arrayEntryVisits":34878,"andEligibilityVisits":2118,"eligibilityFieldVisits":5681,"leafDigestByteBlocks":24,"proofDigestReservedByteBlocks":8192},
+    "comparisonCountersNotTotalGenericIoParserScopingRawHashHostWork":true,
+    "fullPreparationCompactAuthorizationAndPairStoreReadFinalLedgerAllRan":true,
+    "exactSourceMapTablesProviderFacadeToolProducerStartResultAncestorBindingsRetained":true,
+    "compactTableCounts":{"imports":3,"locals":129,"explicit":17,"stars":0,"references":5},
+    "postMapSegmentsValidated":154998,"postMapExportOrigins":2,"originFindingsEmpty":true,
+    "oldPrefixByteEquivalentLegacyRawEqualOnlyNoNewDigest":84,
+    "resources":{
+      "samples":619,"mainHwmKiB":418960,"aggregatePeakKiB":528184,
+      "auditCgroupPeakBytes":427155456,"controllerObservedPeakBytes":60899328,"controllerFinalPeakBytes":61501440,
+      "swapBytes":0,"maxOomOomKillEvents":0,
+      "rawControllerHwmKiB":101000,"linkedControllerHwmKiB":136356,"launcherHwmKiB":73696,
+      "resourceViolation":null,"originalCleanupFailure":null,
+      "regularFiles":1281,"regularBytes":40682304,"reservationsBytes":33862980,
+      "ledgerBytes":6283147,"progressBytes":19218,"memoryLogBytes":279760,"module84Bytes":174148,
+      "allActualStageFactWrappersBelow512KiB":true,
+      "actualLoadedToolPinsIndependentlyVerified":363
+    },
+    "terminal":{"integrity":true,"complete":true,"reason":"FAILED_TERMINAL","reports":8,"sequence":7,"phase":"large-00084-pair","next":null,"failure":"DIAGNOSTIC_FACTS_REFUSED","chainSha256":"86c49c362e5cbda03b516b7cc014a569499de017fb26695090ce3ee5f7653d58"},
+    "independentCleanupAndInputs":{
+      "exactUnitsNotFoundInactiveMainPidZero":2,"exactCgroupsAbsent":2,"pidStarttimeIdentitiesExited":5,
+      "waiterPid":767516,"waiterAbsentCloseObserved":true,"waiterExit":1,
+      "ledgerStable":true,"records":25226,"verifiedSetComplete":true,
+      "ledgerSha256":"cfe9869bd4f1144dd049efa479f0ab353f72ec3325ac02b99b587642d85b47a2",
+      "slotReleaseMessage":"msg_98fcea40dc4a","releaseBeforeDocs":true
+    },
+    "receipts":{
+      "checkpoints/reference-00084.json":"d1f3807ccc48154a85eb67dafa4ed3672025f9a3091feb82274e58ed337cd0dc",
+      "checkpoints/large-00084-pre.json":"2aa46f33f59631c3e78cd6850d79d607fcd407ce922c6e4023129e4bfeb9767d",
+      "checkpoints/large-00084-post.json":"9b5ed983505ceee5d5780495da92bb723257df1e25f2a7eb4486d7e4a63402cb",
+      "checkpoints/large-00084-pair.json":"26296caaa5f0f60fb3774386698ae9f531042b796f1980127328d3e04fcaf833",
+      "module-facts/00084.json":"e944dd4a33d28de602a45dfee356fb8486b3ca62a35096a17ff3edb1514365ac",
+      "final.private.json":"e71e7fd4dbd976d73c0f49a57d789689699c4df13199b41d96db564828257279",
+      "audit-final.private.json":"bd3fc69c32c84801383276ec1bb121127eb5a5eb1a17bf20a7cb438d32b12f0d"
+    },
+    "verificationPrivateLabel":"l02-comparison-r5-verification-20261204-023471e1",
+    "observationsSha256":"c0edf521b383dc3155fbdbebaede8f401d3c6c41dd3f528e1443b8e94f76ad7b",
+    "cleanupInputsSha256":"d33a601d3348299909fc48698120a7ff6a9ea94d213f190650c5e48f84b97e3b",
+    "noFixRetryRuleWideningOrGraphContinuation":true,
+    "sourceTestFrozenDocsOnlyAfterRelease":true,"syntaxJsonScopedDiffChecksPass":true,
+    "documentationOnlyTestsNotRepeated":true,
+    "nextBoundary":"Separately reviewed authenticated v3 stream reconstruction reproducing both measured whole digests before any exact next-field locator",
     "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false,
     "full1401Static194NativeXlsxProviderBrowserCssRuntimeAdoptionAccepted":false
   },
