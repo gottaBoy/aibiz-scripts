@@ -1,0 +1,119 @@
+{
+  "status": "SOURCE_READY_NATIVE_VALIDATION_PENDING",
+  "task": "task_b9cc06b10ffa",
+  "report": "docs/L01-CUSTOMER-GRID-RESPONSIVE-20261203.md",
+  "frontendBaseCommit": "c418e2a431b177c3ece40a9cc2bed1365d3cd601",
+  "sharedBaseCommit": "99d413a2162e39e576a5ebf44e9f68e9b27ffefb",
+  "sharedReviewedCommit": "5f5b5c4b831e11c27a6bfefb58f070241ca29429",
+  "frontendCandidateCommittedByWorker": false,
+  "sourceSha256": {
+    "plm-web/src/runtime/list-toolbar.css": "8538f983da4670e28efa77bb7a5e643cb5115beadafdfdd7f8e7e9fe9c704078",
+    "plm-web/tools/tests/customer-grid-responsive-20261203.test.mjs": "792c4cddd26ede5de2340702fe33d6b9d179df4c7f13287c77088e7eda1c0348",
+    "plm-web/tools/tests/list-toolbar.test.mjs": "ef76f21a0d3ee6c7c1289048a1c719d3a58376ce2ae13d1344635a317c2a9dc8",
+    "ibiz-app-hub/components/ibiz-next-vue3/src/common/pagination/pagination.tsx": "0dd66b09ce42814c5a6c3cc0cde4c94ad501429cb80ada419a33ade46b0c0bf7",
+    "ibiz-app-hub/components/ibiz-next-vue3/src/common/pagination/pagination-range.ts": "4291a1e0c5206239b9fb63c2b53e11b9be9128f957c519ebc6d15c3827157f72",
+    "ibiz-app-hub/components/ibiz-next-vue3/src/locale/en/index.ts": "2eab38ad9e7652f68afefa50137a950a454f613bcbdc7e3bc6ea9b27edbedac0",
+    "ibiz-app-hub/components/ibiz-next-vue3/src/locale/zh-CN/index.ts": "b070a8e258d93aae92708a492da3652d47b9c66c2af2ed7474068cef51d32cae",
+    "ibiz-app-hub/tests/pagination-display-20261203.test.mjs": "f6d3d945923b37ac058734ae5b2f23068ae1da2cc622428273fa2aed1f7618e1"
+  },
+  "scope": {
+    "originalFourListDeclarationMapsPreserved": 7,
+    "newSizingCustomerOnly": true,
+    "mainModelDictionaryUnchanged": true,
+    "sharedSourceMatchesReviewedCommit": true,
+    "sharedDistChanged": false,
+    "sharedPaginationScssChanged": false,
+    "initialBroaderCssSuperseded": true,
+    "existingToolbarContractEditExplicitlyApproved": true
+  },
+  "behavior": {
+    "customerMobileTitleSearchActionsSeparateRows": true,
+    "fullTitleWraps": true,
+    "controlMinimumHeightPx": 44,
+    "featuresHiddenByFix": false,
+    "paginationZero": "Showing 0-0 of 0",
+    "paginationPartialLast": "Showing 41-45 of 45",
+    "paginationBeyondLast": "Showing 0-0 of 21",
+    "paginationZh": "显示 41-45 条，共 45 条数据",
+    "nativeUnknownTotalPagesSemanticsPreserved": true,
+    "propsEventsDataPermissionsUnchanged": true,
+    "domTextReplacement": false,
+    "hardcodedLanguageBranching": false
+  },
+  "tests": {
+    "customerComputedCascadePassed": 5,
+    "existingToolbarPassed": 1,
+    "sharedPaginationPassed": 21,
+    "focusedPassed": 27,
+    "focusedFailed": 0,
+    "manualReferencePassed": 10,
+    "manualReferenceReceiptReusedFromSameTaskR1": true,
+    "scopedWhitespaceDiagnostics": 0,
+    "actualVueVNodeAndVueI18nUsed": true,
+    "cssFixtureDerivedFromNativeCustomerModel": true,
+    "happyDomIsSelectorAstExpansionForTestsOnly": true,
+    "pixelLayoutAcceptance": false,
+    "originalSourceNegatives": {
+      "cssFailedAsExpected": 1,
+      "componentFailedAsExpected": 1,
+      "currentTestHashesMatchPrivateExports": true,
+      "worktreeSourceRevertedForControl": false
+    }
+  },
+  "retainedFailure": {
+    "firstVitestHeapMiB": 192,
+    "firstVitestExitCode": 134,
+    "result": "HEAP_OOM",
+    "oomProcessRssUnavailableAfterExit": true,
+    "remainingVitestWorkerObserved": false,
+    "earlyHarnessAndObsoleteContractFailuresPreserved": true
+  },
+  "resources": {
+    "finalNodeHeapMiB": 192,
+    "finalMeasuredCurrentImageHwmKiB": 239616,
+    "allMeasuredTaskCurrentImageHwmKiB": 244264,
+    "measuredImagesStillRunning": 0,
+    "aggregatePeakClaimed": false,
+    "sourceServerBrowserJvmLaunched": false
+  },
+  "runtime": {
+    "nativeAcceptancePerformed": false,
+    "browserAndSourceServerStillGated": true,
+    "sharedDistDoesNotYetProveNewPaginationSource": true,
+    "priorThemeCssWasServed": true,
+    "priorThemeCssSha256": "bb6c55a7b5950a622e24d8793cb4ecdfc579a3c28ea2bfb82a4f0b26a136c2a8",
+    "actualFontNotMeasuredThisTask": true,
+    "fontRulesChanged": false
+  },
+  "coordinatorCommitObservation": {
+    "sharedCommitContainsReviewedFiles": 5,
+    "sharedWorktreeObservedClean": true,
+    "coordinatorReportedPrecommitGitPull": "Already up to date",
+    "workerExecutedStageCommitPushOrNetwork": false
+  },
+  "remaining": [
+    "Coordinator commit and exact responsive application candidate",
+    "Bounded shared runtime candidate and served-byte proof for pagination source",
+    "Normal ordinary-account en/zh customer mobile, desktop, refresh and deep-link acceptance",
+    "Actual font/layout measurements",
+    "Nonempty legitimate headcount/day data and full workflows",
+    "Product counters remain blocked"
+  ],
+  "privateEvidenceDirectory": ".artifacts/l01-customer-grid-responsive-20261203-r2/",
+  "privateEvidenceSha256": {
+    "final-summary.private.json": "23962dcf787de81126d2f30335439364c6fe1e49be68ae2af3155728b9f5f9c7",
+    "plm-web.private.patch": "c0ec17594c91e0aff7d0d975c0598b83be75efc73916945feb1b13ff3cb41059",
+    "ibiz-app-hub.private.patch": "53503204f3651e5377a6a6e11a1f6525e56b6384b0f335185b91a406211b809a",
+    "responsive-final.private.tap": "6c7e8226682019c52793f0d7e5e92432734264551a57df63025deb4620e84aa0",
+    "pagination-final.private.tap": "df7a535c287df4414ed3b5156c3ccc382125bf9cc2b7b97ffbb772d20d11b9e9",
+    "old-responsive-negative.private.tap": "09e9a8190927a5eca28e0c753a393a3f2426307554bcbafd1c080b63ab90e3da",
+    "old-pagination-negative.private.tap": "858285a3d51d48af024aab820ecc0d808e4bfae9e8373fa9016dba315b551aad",
+    "negative-inputs.private.json": "5e3d14f06f5437d2a4c5fc02d7964c00cd5db6376473c144b300e9949222d141",
+    "../l01-customer-grid-responsive-20261203-r1/pagination-first.private.tap": "55f41759fb7a7230cf5caf4270704a81252311d8d6b0e4a2667a277951a9bc21",
+    "../l01-customer-grid-responsive-20261203-r1/manual-reference.private.tap": "832def6edb4f0856cb7cf9e493ec3d9f88ad12dbd6649406fb7fbaa5934f43db",
+    "../l01-customer-grid-responsive-20261203-r1/plm-web.private.patch": "ea7c37bc4a3411bcc4ffbd5587581c9eda2920c336f6e16358fc6e92b2523713"
+  },
+  "previousLoadingReportAndRecordUnchanged": true,
+  "capabilityItemsClosed": [],
+  "workerStagedCommittedOrPushed": false
+}
