@@ -1,10 +1,13 @@
 # L02 Materialized Export Auditor
 
-Result: **V2_VIEW_FORENSIC_CANDIDATE_LIGHT_TESTED_REVIEW_PENDING**.
-The complete r3 outcome was committed/pushed as scripts/main@7cc14e4 before
-this diagnostic-only implementation. The new candidate passes78 light
-checks; no actual v2-view parse/run or native slot was acquired. It changes
-neither eligibility nor acceptance, and the real residual remains unlocated.
+Result: **V2_VIEW_FIRST_RESIDUAL_LOCATED_ACCEPTANCE_UNCHANGED**.
+The reviewed diagnostic-only candidate was committed/pushed as
+scripts/main@c0e5311 before its separately granted single run. Execute/
+finalize exited0/0;19+19 pages reconstructed both actual r3 v2 digests
+before locating the first residual at canonical byte295076. It is an
+`&&` association shape in `Vt.prototype.isIdentity`, not another located
+If wrapper. Full coverage does not establish a complete difference set
+or semantic equivalence. All acceptance flags and prior refusals remain.
 
 The reviewed v2 diagnostic completed all five actual84 stages. Both proofs
 are applicable, with measured5/10 wrappers, but their complete digests still
@@ -1355,6 +1358,176 @@ The record pins actual assemblies/comparison/locators/proof/native/linked/
 final results. No original r3 bytes or earlier evidence were changed.
 All static194/full1401/compile/provider/browser/runtime/CSS/native target/
 adoption/parent acceptance remains false.
+
+## Measured V2 View R1
+
+The independent source review
+`l02-v2-view-review-20261203-018417d7/report.private.md`,
+SHA-256 `22a7c16c4208888112c911c1422d26bbe15af53f5af42aff83804903b834146c`,
+preceded the separate single-run grant. All four exact reviewed bytes
+matched, only those four paths were staged, and reviewed source/tests/
+candidate documentation were committed/pushed as
+`c0e531163a943d9095cfed68ad90dc7e6eab6e0c`. No tests were repeated.
+The diagnostic view implementation remains
+`7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8`;
+the acceptance-rule implementation remains
+`05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a`.
+
+These exact commands each ran once, with finalization after execute exit:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --comparison-view --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-v2-view-r1
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-v2-view-r1
+```
+
+Execute/finalize exited0/0. Preparation began2026-12-03T21:56:02Z;
+controller observations span21:56:02.259Z..56.851Z (54.592s), linked
+cleanup finished21:56:57.983Z. The systemd waiter reported55.852s runtime
+and4.670 CPU seconds. After-exit finalizer cleanup spans
+21:57:18.271Z..19.460Z. No source/test/report/record changed through
+execution, finalization or independent full-ledger stability checks.
+The four pre-run copies and review are retained privately; their hashes
+in runner/test/report/record order are:
+
+```text
+d0e7c90d2fce659ff03754eee5455eb2101f09c4b64722129a24d0a50a017f55
+3db14f611c590e00a1c0d9cf9e846ecb0030ccbb98db4db86b7b74fe588534cb
+f4b3e5c7d6e827fa94d98d3bb05ed02c3c77444a54792818d1fd0f93d3f12e94
+66644d2f56594d0f7dbe1129ae12c14e646c399843a184b12f5f1f5eb3f27f73
+```
+
+The authenticated reference remains the refused comparison-r3 pair:
+original side/map/proof/producer/start/result/ancestor/tool/source pins,
+raw controls, actual5/10 wrapper catalog and empty original side findings
+are unchanged. Verification authenticated25,226 inputs. The84 original
+accepted0..83 facts were independently compared byte-equivalent to their
+retained r3 reused payloads, with `LEGACY_RAW_EQUAL_ONLY` and no new
+comparison digest. This diagnostic wrote no module facts and did not
+copy the prefix or accept84. No85 or ResolveExport phase ran.
+
+Both parser-free assemblies completed before comparison, including the
+exact36-byte rule-version-plus-NUL prefix:
+
+| Side | Actual Whole V2 Digest | Bytes | Tokens | Pages |
+| --- | --- | ---: | ---: | ---: |
+| Pre | `1a15b9f7f365597a6c0d4aca67a3bb59fe6b60a07ed4232a75a5189ab7744aeb` | 4,838,405 | 804,928 | 19 |
+| Post | `3b2dc479aa4f80216e8085bc071af7a4155aa54abf8c1d6eae27d6a1fd56f926` | 4,838,405 | 804,928 | 19 |
+
+Independent bounded decompression/digest checks reproduced both hashes
+again without a parser. The original raw digests remain
+`aafddb74812b4cb2b2d10249a0d7f45126ee8417fba12e56e3c51530ae0423ad`
+and `612f93d88c8245611c74284c6256c35e81a9f5ea8b83a60fc1aca5673b99ede4`;
+raw/v1/v2 refusals, including `NON_SPECIFIER_AST_DIFFERENCE`, remain
+immutable and separate from successful diagnostic execution.
+
+The first canonical differing byte is zero-based295076: pre116 (`t`),
+post108 (`l`). Both selected page01 windows begin at262144; their relative
+locator offset is32932. The token begins295075 and is the six-byte object
+key `"type"` pre versus `"left"` post. The common actual owner path is:
+
+```text
+body[34].body.body[42].expression.expressions[15].arguments[2].properties[0].value.body.body[0].argument.left.left
+```
+
+Pre field path appends `.type`, owner `NumericLiteral`, canonical keys
+`type,value`, value1, original86:13584/index27834..86:13585/index27835.
+Post appends `.left`, owner `LogicalExpression`, canonical keys
+`left,operator,right,type`, generated918:13/index35441..
+918:79/index35507. Its exact source span is
+`1 === this.sx && 0 === this.shy && 0 === this.shx && 1 === this.sy`.
+For this first residual, logical and source paths are equal; no collapsed
+wrapper lies on that location path. Both location-owner source paths,
+code pins and exact replayed page/hash/end cursor are retained.
+
+The bounded original source span identifies `Vt.prototype.isIdentity`.
+Its return expression is
+`1===this.sx&&(0===this.shy&&(0===this.shx&&(1===this.sy&&(0===this.tx&&0===this.ty))))`;
+generated source is
+`1 === this.sx && 0 === this.shy && 0 === this.shx && 1 === this.sy && 0 === this.tx && 0 === this.ty`.
+This explains the located left/right association shape. It does not prove
+that every residual has that form, establish runtime equivalence, or
+authorize flattening logical expressions. Operators, operands and order
+remain represented. No acceptance rule or normalization was added.
+
+| Phase Group | Images | UTC Start..Finish | Body Parses | Max Work | HWM KiB |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Verify | 1 | 21:56:02.436..06.586 | 0 | separate verifier | 360,140 |
+| Pre pages | 19 | 21:56:06.970..28.973 | 19 | 651,178 | 430,388 |
+| Post pages | 19 | 21:56:29.371..51.863 | 19 | 663,686 | 410,668 |
+| Assemblies | 2 | 21:56:52.169..52.566 | 0 | 266,317 | 163,052 |
+| Compare | 1 | 21:56:52.860..52.907 | 0 | 89,550 | 160,848 |
+| Locate pre | 1 | 21:56:53.288..54.093 | 1 | 620,572 | 382,096 |
+| Locate post | 1 | 21:56:54.485..55.277 | 1 | 620,887 | 410,528 |
+| Proof | 1 | 21:56:55.589..55.634 | 0 | 33,923 | 162,304 |
+
+There are45 successful authenticated reports,40 body parses and38 total
+pages. No prefix replay/atomic whole hash/second parse occurs in page
+images. Per-side page-work sums11,431,840/11,669,015 are accumulated
+across fresh images, not higher per-phase limits. Max cursor depth39,
+serialized cursor9,761 bytes and page262,144 bytes remain bounded.
+Assembly/comparison/proof used no parser. All355 actually loaded tool
+pins independently match; the tool manifest is83,213 bytes.
+
+Retained compressed canonical fragments are402,167/402,174 bytes.
+Page/start/report metadata are298,549/303,483 bytes, plus the83,213-byte
+tool catalog per side. Including139,606-byte basis,57,004 common metadata
+and131,072 conservative receipt reserve, final per-side charges are
+1,111,611/1,116,552 bytes, each below6 MiB. The measured output has
+1,342 regular files/40,765,237 bytes; reservations32,833,826 bytes,
+ledger6,283,147 bytes, progress170,278 bytes and memory log1,213,942 bytes.
+Largest page checkpoint23,302 bytes and actual basis139,606 bytes remain
+below512 KiB. Private post-run verification evidence is outside that
+immutable runtime output.
+
+The2,655 bounded monitor samples show main peak430,388 KiB and aggregate
+539,520 KiB. Audit/controller cgroup peaks432,914,432/62,316,544 bytes;
+both swap limits0 and max/OOM/OOM-kill events0. Original/linked controller
+HWM101,536/134,052 KiB and launcher HWM73,708 KiB are separate observations.
+No resource, work, output, deadline or cleanup failure was recorded.
+The historical `compileAttempted` controller field identifies its owned
+audit route; no native compiler or audit child/worker ran.
+
+Terminal history is integral/complete `AUTHENTICATED_TERMINAL`,
+diagnostic=true,45 reports, sequence44 `page-proof`, next=null, chain
+`d0e486753d622643ab2b9b56a1b854d06eff0f3eb6e95a38e7a0d622c37af0fd`.
+Both exact units independently read not-found/inactive/MainPID0, both
+cgroups are absent, all five PID/starttime identities exited and
+waiter480128 is absent with close observed/exit0. Full ledger rehash
+passed25,226 records, SHA-256
+`fad4e693625358449dfb0eb4eb87d020e9bd8753a6988b14780a0e72fd6f7126`.
+Slot release `msg_6a0c10469899` preceded all documentation changes.
+
+Critical pins:
+
+| Receipt | SHA-256 |
+| --- | --- |
+| Authenticated view basis | `afc420929f4f6760dc5a5105b405ef18622d472a51f91b00c9a6111c80599ddf` |
+| Pre assembly | `ce990c0fe0f41460cd8c77fa6ec93dae8bd872d5821acca63b07fcc8bde05f29` |
+| Post assembly | `a26d3d9e9f3d3d239f70bb701adcceb823b213e33f53697063fa04da321cd152` |
+| Comparison | `5a64d01173b8ab4bd70551887da1edbc78347ab47f08b11d786513c44d0620ec` |
+| Field proof | `c1276e9e5dc05dc4a815afd3270129caf48189c881c7e745c4148df5bf53eaa1` |
+| Cleanup | `8413bba04ac7e94788daafa87263becbfae156cfaabc4166b89a026b3b2fa4ef` |
+| Audit final | `686d3199409cb6a77adfb5cf0c5a6776c872781a44d2bc5b0c8cd14460117f70` |
+
+Private verification is retained at
+`l02-v2-view-r1-verification-20261203-451666ac`:
+observations `540bb51079ac5e1629667186e64786a3ef3617eabcafc0014aa5b4f845ba551c`,
+cleanup/input check `35e434116839e2ee0c0bc9434f82192eb0d3041634fe3c2c16f379d8d2c8469d`.
+Two private metadata-helper first invocations exited1 (incorrect legacy
+field lookup; measurement-helper syntax), then their corrected helpers
+passed. Neither repeated execute/finalize nor altered an audited byte;
+the helper failure details remain private evidence.
+
+Source/test remain at the exact reviewed hashes above. Only sanitized
+report/record changed after release; syntax/JSON/scoped diff checks pass.
+No repeated tests, parsing outside isolation, new rule, second real run,
+graph continuation or cap increase occurred. The next decision is a
+separately scoped semantic investigation of the measured `&&` association,
+with independent completion/side-effect/operand-order controls before any
+new versioned comparison candidate. The current evidence cannot justify
+a full graph continuation or accepting84. Full1401/static194/compile/
+XLSX/CSS/provider/SystemJS/browser/runtime/adoption/parent acceptance
+remains false.
 
 ## V2 Comparison View Pager Candidate
 
