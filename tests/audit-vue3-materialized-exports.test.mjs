@@ -20,7 +20,8 @@ import { BASIS, FROZEN, LIMITS, assertPin, pin, helpers, freshRoot, toolset, ext
   canonicalRetainedBytes, assembleCanonicalPages, runPagedCanonicalStage,
   IF_BLOCK_RULE, IF_LABEL_RULE, ifBlockRuleBinding, ifBlockComparisonDigest, extractComparisonSide,
   validateIfComparison, pairComparisonFacts, normalizePhaseAttempt, phaseArguments, parseAuditArguments,
-  phaseAttemptFromArguments
+  phaseAttemptFromArguments, COMPARISON_VIEW_REFERENCE, comparisonViewBinding, createComparisonView,
+  initialComparisonCursor, emitComparisonPage, authenticateComparisonViewBasis, runComparisonViewStage
 } from '../audit-vue3-materialized-exports.mjs';
 
 assert.ok(process.execArgv.includes('--test-isolation=none'), 'ONE_PROCESS_REQUIRED');
@@ -1034,6 +1035,255 @@ test('v2 target context rule provenance and legacy admission remain sealed throu
   assert.equal(legacy.saved[0].facts.pre.ifComparison, undefined);
   sampleReceipts.push(pin(json(join(root, 'outer-label-provenance-proof.private.json'),
     { run, saved, legacy: legacy.saved, downgradedStoreRefused: true, staticProofComplete: false, compileAccepted: false })));
+});
+let viewInput, viewReference;
+async function tinyViewInput() {
+  if (!viewInput) viewInput = await forensicFixture('v2-view-input',
+    'function exercise(a,b,c){target:{if(a)if(b)if(c)use(1);else one();else two();else three()}}',
+    'function exercise(a,b,c){target:{if(a)if(b)if(c)use(2);else one();else two();else three()}}');
+  return viewInput;
+}
+async function tinyViewReference() {
+  if (viewReference) return viewReference;
+  const data = await tinyViewInput(), program = pin(join(workspace, 'scripts/audit-vue3-materialized-exports.mjs'));
+  const f = phaseFixture('v2-view-reference', data, program.sha256,
+    { comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version), diagnosticIndex: 0, files: t.auditLoaded() });
+  write(join(f.base, 'executor.private.mjs'), fs.readFileSync(program.file));
+  const verify = recordPhaseAttempt(f.base, f.manifest, 'verify',
+    { sequence: 0, previous: null }, { ok: true, exitCode: 0 }, 'reuse');
+  let previous = recordPhaseAttempt(f.base, f.manifest, 'reuse',
+    { sequence: 1, previous: verify }, { ok: true, exitCode: 0 }, 'large-00000-pre');
+  for (const [i, side] of ['pre', 'post', 'pre-map', 'post-map', 'pair'].entries()) {
+    const result = await executeAuditAttempt(f.base, f.manifest, 'large-00000-' + side,
+      { sequence: i + 2, previous }, f.verified, t);
+    assert.equal(result.exitCode, side === 'pair' ? 1 : 0, result.report.failure?.message); previous = result.receipt;
+  }
+  const cleanup = { allOwnedUnitsProcessesExited: true, compileAccepted: false,
+    compileStatus: 'FAILED', fixtureOnlyNoHostUnitsCreated: true };
+  json(join(f.base, 'final.private.json'), cleanup);
+  completeFinalization(f.base, cleanup, rehashLedger(f.base));
+  const facts = JSON.parse(fs.readFileSync(join(f.base, 'module-facts/00000.json'))).facts;
+  const names = ['executor.private.mjs', 'build-inputs.private.json', 'checkpoints/verified.json',
+    ...['pre', 'post', 'pre-map', 'post-map', 'pair'].map(s => 'checkpoints/large-00000-' + s + '.json'),
+    'module-facts/00000.json', 'phase-terminal.private.json', 'final.private.json', 'audit-final.private.json'];
+  const spec = { ...COMPARISON_VIEW_REFERENCE, root: f.base, index: 0, rule: f.manifest.comparisonRule,
+    hashes: { pre: facts.pre.ifComparison.digest, post: facts.post.ifComparison.digest },
+    rawHashes: { pre: facts.pre.astHash, post: facts.post.astHash },
+    pins: Object.fromEntries(names.map(name => [name, pin(join(f.base, name)).sha256])) };
+  viewReference = { ...f, spec, data, facts }; return viewReference;
+}
+function tinyViewTarget(name, reference) {
+  const f = phaseFixture(name, reference.data, 'fixture',
+    { comparisonView: comparisonViewBinding(), astPaged: true, diagnosticIndex: 84 });
+  const envelope = readBatch(f.base, f.verified.jobIndex, 0)[0];
+  const basis = authenticateComparisonViewBasis(envelope, () => {}, reference.spec);
+  const basisPin = checkpoint(f.base, f.manifest, 'comparison-view-basis', basis, basis.inputs, LIMITS.facts);
+  const previous = recordPhaseAttempt(f.base, f.manifest, 'verify', { sequence: 0, previous: null },
+    { ok: true, exitCode: 0, result: basisPin }, 'page-pre-00');
+  return { ...f, basis, basisPin, previous };
+}
+test('virtual v2 pages reproduce the production digest prefix and complete old token bytes with rebased original paths', async () => {
+  const data = await tinyViewInput(), pair = pairComparisonFacts(t, data.jobs[0], data.mapping, data.outputs,
+    providerMaps(prior.external), data.known, ifBlockRuleBinding(IF_LABEL_RULE.version)), records = [];
+  let totalPages = 0;
+  for (const side of ['pre', 'post']) {
+    let cursor = null, count = 0, bytes = [], lastView;
+    while (!cursor?.finished) {
+      const work = canonicalWork(8000), parsed = normalizedForensicAst(t, data.jobs[0], side,
+        data.mapping, data.outputs, providerMaps(prior.external), work);
+      const view = createComparisonView(parsed.ast.program, pair[side], parsed.codePin, work);
+      const start = cursor ?? initialComparisonCursor(view, work);
+      const page = emitComparisonPage(view, start, work, { ...CANONICAL_PAGES, pageBytes: 128, work: 8000 });
+      assert(page.bytes <= 128); assert(page.work.used <= 8000); assert.equal(parsed.parseCount, 1);
+      if (count) {
+        assert.equal(page.work.categories.viewPrefixByteBlocks ?? 0, 0);
+        assert((page.work.categories.canonicalTokenVisits ?? 0) < page.end.tokens);
+      }
+      bytes.push(page.fragment); cursor = page.end; count++; lastView = view;
+      assert(count <= 32);
+    }
+    const stream = Buffer.concat(bytes), prefix = Buffer.from(IF_LABEL_RULE.version + '\0');
+    assert.deepEqual(stream.subarray(0, prefix.length), prefix);
+    assert.equal(hash(stream), pair[side].ifComparison.digest);
+    lastView.useWork(canonicalWork());
+    const oracle = writeStructuralTrace(join(root, 'v2-view-oracle'), side, { program: lastView.root },
+      hash(stream.subarray(prefix.length)));
+    assert.deepEqual(stream.subarray(prefix.length), completeTraceBytes(oracle));
+    records.push({ side, pages: count, bytes: stream.length, sha256: hash(stream), oracle }); totalPages += count;
+  }
+  assert(totalPages <= CANONICAL_PAGES.pages);
+  const identities = await fixture('v2-view-identities', {
+    'entry.js': '"use strict";import{ref}from"vue";import{live}from"./leaf.js";export * as ns from"./leaf.js";' +
+      'export default live;export const copied=live;export const value=ref(live);export const text="\\u{1f600}";export const re=/a/g;',
+    'leaf.js': 'export let live=1;export{live as alias};',
+  });
+  for (const job of identities.jobs) {
+    const pair = pairComparisonFacts(t, job, identities.mapping, identities.outputs, providerMaps(prior.external),
+      identities.known, ifBlockRuleBinding(IF_LABEL_RULE.version));
+    for (const side of ['pre', 'post']) {
+      const budget = canonicalWork(), parsed = normalizedForensicAst(t, job, side, identities.mapping, identities.outputs,
+        providerMaps(prior.external), budget), view = createComparisonView(parsed.ast.program, pair[side], parsed.codePin, budget);
+      let cursor = initialComparisonCursor(view), pieces = [], count = 0;
+      while (!cursor.finished) {
+        const page = emitComparisonPage(view, cursor, canonicalWork(), { ...CANONICAL_PAGES, pageBytes: 256 });
+        pieces.push(page.fragment); cursor = page.end; count++; assert(count <= CANONICAL_PAGES.pages);
+      }
+      const stream = Buffer.concat(pieces);
+      assert.equal(hash(stream), pair[side].ifComparison.digest);
+      records.push({ kind: 'identity-provider-unicode-regex-directive', id: job.id, side,
+        pages: count, bytes: stream.length, sha256: hash(stream) });
+    }
+  }
+  const work = canonicalWork(), parsed = normalizedForensicAst(t, data.jobs[0], 'post', data.mapping, data.outputs,
+    providerMaps(prior.external), work), view = createComparisonView(parsed.ast.program, pair.post, parsed.codePin, work);
+  let cursor = initialComparisonCursor(view), prefixBytes = [];
+  while (cursor.prefixOffset < view.prefix.length) {
+    const budget = canonicalWork(), page = emitComparisonPage(view, cursor, budget,
+      { ...CANONICAL_PAGES, pageBytes: Math.min(7, view.prefix.length - cursor.prefixOffset) });
+    assert.equal(page.work.categories.canonicalTokenVisits ?? 0, 0);
+    prefixBytes.push(page.fragment); cursor = page.end;
+  }
+  assert.deepEqual(Buffer.concat(prefixBytes), view.prefix);
+  const wrong = structuredClone(cursor); wrong.viewSha256 = '0'.repeat(64);
+  assert.throws(() => emitComparisonPage(view, wrong), /COMPARISON_VIEW_CURSOR_BINDING/);
+  const partial = initialComparisonCursor(view); partial.stack[0].index = 7;
+  assert.throws(() => emitComparisonPage(view, partial, canonicalWork(), { ...CANONICAL_PAGES, pageBytes: 1 }),
+    /CANONICAL_CURSOR_POSITION/);
+  const badPrefix = initialComparisonCursor(view); badPrefix.prefixOffset = 1;
+  assert.throws(() => emitComparisonPage(view, badPrefix), /COMPARISON_VIEW_CURSOR_BINDING/);
+  const altered = structuredClone(pair.post);
+  altered.ifComparison.wrappers[0].innerLocation.start.index++;
+  const { proofSha256, ...proofData } = altered.ifComparison;
+  altered.ifComparison.proofSha256 = hash(JSON.stringify(proofData));
+  assert.throws(() => createComparisonView(parsed.ast.program, altered, parsed.codePin), /COMPARISON_VIEW_WRAPPER_SOURCE/);
+  sampleReceipts.push(pin(json(join(root, 'v2-view-byte-proof.private.json'), { records, totalPages,
+    referenceRuleUnchanged: ifBlockRuleBinding(IF_LABEL_RULE.version), prefixBytes: view.prefix.length })));
+});
+test('v2 view authentication anchors original refused side producers starts wrappers and non-immediate history before parsing', async () => {
+  const reference = await tinyViewReference(), envelope = readBatch(reference.base, reference.verified.jobIndex, 0)[0];
+  const basis = authenticateComparisonViewBasis(envelope, () => {}, reference.spec);
+  assert.deepEqual(basis.hashes, reference.spec.hashes); assert.equal(basis.staticProofComplete, false);
+  const preFile = join(reference.base, 'checkpoints/large-00000-pre.json'), original = fs.readFileSync(preFile);
+  const reportFile = join(reference.base, 'receipts/phase-000002-large-00000-pre.json'), reportPin = pin(reportFile);
+  const row = JSON.parse(original); row.data.producer.sequence = 900;
+  fs.writeFileSync(preFile, JSON.stringify(row) + '\n');
+  const fake = pin(json(join(reference.base, 'receipts/phase-000900-large-00000-pre.json'),
+    { ok: true, exitCode: 0, binding: row.binding, result: pin(preFile) }));
+  const resealed = { ...reference.spec, pins: { ...reference.spec.pins,
+    'checkpoints/large-00000-pre.json': pin(preFile).sha256 } };
+  assert.throws(() => authenticateComparisonViewBasis(envelope, () => {}, resealed), /COMPARISON_VIEW_PRODUCER_CHAIN/);
+  assertPin(reportPin); fs.writeFileSync(preFile, original);
+  const ancestor = join(reference.base, 'receipts/phase-000001-reuse.json'), held = ancestor + '.preserved';
+  fs.renameSync(ancestor, held);
+  assert.throws(() => authenticateComparisonViewBasis(envelope, () => {}, reference.spec), /ENOENT/);
+  fs.renameSync(held, ancestor);
+  assert.throws(() => authenticateComparisonViewBasis(envelope, () => {},
+    { ...reference.spec, hashes: { ...reference.spec.hashes, post: '0'.repeat(64) } }), /COMPARISON_VIEW_REFERENCE_PROOF/);
+  assert.throws(() => authenticateComparisonViewBasis({ ...envelope, sha256: '0'.repeat(64) }, () => {}, reference.spec),
+    /COMPARISON_VIEW_REFERENCE_JOB/);
+  const originalVerified = JSON.parse(fs.readFileSync(join(COMPARISON_VIEW_REFERENCE.root, 'checkpoints/verified.json')));
+  const realEnvelope = readBatch(COMPARISON_VIEW_REFERENCE.root, originalVerified.data.jobIndex, 10).find(r => r.index === 84);
+  const actual = authenticateComparisonViewBasis(realEnvelope);
+  assert.deepEqual(actual.hashes, COMPARISON_VIEW_REFERENCE.hashes);
+  assert.equal(actual.sides.post.ifComparison.wrapperCount, 10);
+  sampleReceipts.push(pin(json(join(root, 'v2-view-authentication-proof.private.json'),
+    { tiny: basis, unlinkedProducer: fake, genuineProducerUnchanged: reportPin, actualReference: actual,
+      realModuleParsed: false, originalRefusalRemains: true })));
+});
+test('maintained v2 view dispatcher assembles both measured streams before locating a real residual field without acceptance', async () => {
+  const reference = await tinyViewReference(), f = tinyViewTarget('v2-view-pipeline', reference);
+  let phase = 'page-pre-00', sequence = 1, previous = f.previous, parses = 0;
+  const counted = { ...t, babel: { ...t.babel, parseSync(...args) { parses++; return t.babel.parseSync(...args); } } };
+  const reports = [], stages = [];
+  while (phase) {
+    const result = await executeAuditAttempt(f.base, f.manifest, phase, { sequence: sequence++, previous },
+      f.verified, ['page-assemble-pre', 'page-assemble-post', 'page-compare', 'page-proof'].includes(phase) ? null : counted,
+      { viewStage(output, manifest, verified, name, tools, observe, number) {
+        return runComparisonViewStage(output, manifest, verified, name, tools, observe, number,
+          reference.spec, { ...CANONICAL_PAGES, pageBytes: 192 });
+      } });
+    assert.equal(result.exitCode, 0, result.report.failure?.message);
+    reports.push(result.receipt); stages.push(JSON.parse(fs.readFileSync(result.report.result.file)).data);
+    previous = result.receipt; phase = result.next; assert(sequence <= CANONICAL_PAGES.pages + 7);
+  }
+  const proof = stages.at(-1).proof, pages = stages.filter(row => row.index !== undefined);
+  assert.equal(parses, pages.length + 2); assert.equal(proof.before.token, '1'); assert.equal(proof.after.token, '2');
+  assert.equal(proof.before.nodeKind, 'NumericLiteral'); assert.equal(proof.after.nodeKind, 'NumericLiteral');
+  assert.equal(proof.actualWholeHashes.pre.sha256, reference.spec.hashes.pre);
+  assert.equal(proof.actualWholeHashes.post.sha256, reference.spec.hashes.post);
+  const catalogs = Object.fromEntries(['pre', 'post'].map(side => {
+    const rows = pages.filter(row => row.side === side);
+    return [side, { pages: rows.map(data => ({ data, pin: pin(join(f.base, 'checkpoints', data.phase + '.json')) })),
+      cursor: rows.at(-1).end }];
+  }));
+  assert.throws(() => assembleCanonicalPages(catalogs, { ...reference.spec.hashes, post: '0'.repeat(64) }),
+    /CANONICAL_FINAL_DIGEST/);
+  assert.throws(() => assembleCanonicalPages({ ...catalogs, pre: { ...catalogs.pre,
+    pages: [catalogs.pre.pages[0], ...catalogs.pre.pages] } }, reference.spec.hashes), /CANONICAL_FINAL_DIGEST/);
+  assert.equal(proof.classification, 'V2_COMPARISON_FIRST_FIELD_LOCATED');
+  assert.equal(proof.completeCanonicalCoverage, true); assert.equal(proof.completeDifferenceSet, false);
+  assert.notDeepEqual(proof.after.path, proof.after.sourcePath);
+  for (const [side, event] of [['pre', proof.before], ['post', proof.after]]) {
+    const code = fs.readFileSync(event.source.pin.file, 'utf8');
+    assert.equal(code.slice(event.location.start.index, event.location.end.index), side === 'pre' ? '1' : '2');
+    assert(event.locationSourcePath); assert(event.sourcePath);
+  }
+  const history = inspectPhaseHistory(f.base, f.manifest);
+  assert.equal(history.integrity, true); assert.equal(history.successfulTerminal, true);
+  const compile = JSON.parse(fs.readFileSync(join(f.base, 'compile-result.private.json')));
+  for (const field of ['staticProofComplete', 'compileAccepted', 'successfulCompilation', 'providerAcceptance', 'browserAcceptance'])
+    assert.equal(compile[field], false);
+  sampleReceipts.push(pin(json(join(root, 'v2-view-pipeline-proof.private.json'),
+    { reports, stages, proof, history, compile, parses, noHostExecveOrUnits: true })));
+});
+test('v2 view substituted basis page producer and interrupted bounds retain failure before another parser or proof', async () => {
+  const reference = await tinyViewReference(), controls = [];
+  for (const attack of ['basis-wrapper', 'page-producer900', 'source-bytes']) {
+    const f = tinyViewTarget('v2-view-refusal-' + attack, reference);
+    let sequence = 1, previous = f.previous, phase = 'page-pre-00';
+    if (attack === 'page-producer900') {
+      const first = await executeAuditAttempt(f.base, f.manifest, phase, { sequence, previous }, f.verified, t,
+        { viewStage: (...args) => runComparisonViewStage(...args, reference.spec, { ...CANONICAL_PAGES, pageBytes: 96 }) });
+      assert.equal(first.exitCode, 0); previous = first.receipt; sequence++; phase = first.next;
+      const file = join(f.base, 'checkpoints/page-pre-00.json'), row = JSON.parse(fs.readFileSync(file));
+      row.data.sequence = 900; fs.writeFileSync(file, JSON.stringify(row) + '\n');
+      json(join(f.base, 'receipts/phase-000900-page-pre-00.json'),
+        { ok: true, exitCode: 0, binding: row.binding, result: pin(file) });
+    } else if (attack === 'basis-wrapper') {
+      const file = join(f.base, 'checkpoints/comparison-view-basis.json'), row = JSON.parse(fs.readFileSync(file));
+      row.data.sides.post.ifComparison.wrappers.pop(); fs.writeFileSync(file, JSON.stringify(row) + '\n');
+    }
+    const sourceFile = reference.data.jobs[0].code.file;
+    const originalSource = attack === 'source-bytes' ? fs.readFileSync(sourceFile) : null;
+    if (originalSource) fs.writeFileSync(sourceFile, Buffer.concat([originalSource, Buffer.from('\n// changed tiny input')]));
+    let parses = 0;
+    const counted = { ...t, babel: { ...t.babel, parseSync(...args) { parses++; return t.babel.parseSync(...args); } } };
+    let result;
+    try {
+      result = await executeAuditAttempt(f.base, f.manifest, phase, { sequence, previous }, f.verified, counted,
+        { viewStage: (...args) => runComparisonViewStage(...args, reference.spec, { ...CANONICAL_PAGES, pageBytes: 96 }) });
+    } finally { if (originalSource) fs.writeFileSync(sourceFile, originalSource); }
+    assert.equal(result.exitCode, 1); assert.equal(result.next, null); assert.equal(parses, 0);
+    assert.match(result.report.failure.code, /COMPARISON_VIEW_REPORT_(?:ANCESTOR|RESULT)|INPUT_PIN_DRIFT/);
+    assert.equal(fs.existsSync(join(f.base, 'checkpoints', phase + '.json')), false);
+    assertPin(previous); controls.push({ attack, result, parses, genuineIncoming: previous });
+  }
+  const bounded = tinyViewTarget('v2-view-count-bound', reference);
+  let phase = 'page-pre-00', sequence = 1, previous = bounded.previous, result;
+  while (phase) {
+    result = await executeAuditAttempt(bounded.base, bounded.manifest, phase, { sequence: sequence++, previous },
+      bounded.verified, t, { viewStage: (...args) => runComparisonViewStage(...args, reference.spec,
+        { ...CANONICAL_PAGES, pageBytes: 16, pages: 2 }) });
+    previous = result.receipt; phase = result.next;
+  }
+  assert.equal(result.exitCode, 1); assert.equal(result.report.failure.code, 'CANONICAL_PAGE_COUNT_BOUND');
+  assert.equal(inspectPhaseHistory(bounded.base, bounded.manifest).reason, 'FAILED_TERMINAL');
+  assert.equal(fs.existsSync(join(bounded.base, 'checkpoints/page-proof.json')), false);
+  const stripped = { ...bounded.manifest }; delete stripped.comparisonView;
+  assert.throws(() => storeModuleFact(bounded.base, stripped, bounded.verified,
+    readBatch(bounded.base, bounded.verified.jobIndex, 0)[0], reference.facts), /IF_COMPARISON_RULE_SUBSTITUTION/);
+  sampleReceipts.push(pin(json(join(root, 'v2-view-refusal-proof.private.json'),
+    { controls, firstPageCountFailure: result, bounds: CANONICAL_PAGES, realInputParsed: false })));
 });
 function completeTraceBytes(trace) {
   const pieces = [];

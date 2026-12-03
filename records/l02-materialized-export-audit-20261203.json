@@ -1,7 +1,7 @@
 {
   "schema": "l02-materialized-export-static-auditor-v1",
   "date": "2026-12-03",
-  "status": "COMPARISON_R3_V2_GRAMMAR_REFUSED_CLEANUP_VERIFIED",
+  "status": "V2_VIEW_FORENSIC_CANDIDATE_LIGHT_TESTED_REVIEW_PENDING",
   "exclusiveFiles": [
     "scripts/audit-vue3-materialized-exports.mjs",
     "scripts/tests/audit-vue3-materialized-exports.test.mjs",
@@ -9,8 +9,8 @@
     "scripts/records/l02-materialized-export-audit-20261203.json"
   ],
   "source": {
-    "runnerSha256": "1adc99b2f7a538fc32b934f3b17492209cbdbb48424171a953bcab7442a8fd8f",
-    "testSha256": "4ff7fca32f2cc9869101b0ef742fea68a83953cb21d10fdb50fd910dd1abf5bd",
+    "runnerSha256": "d0e7c90d2fce659ff03754eee5455eb2101f09c4b64722129a24d0a50a017f55",
+    "testSha256": "3db14f611c590e00a1c0d9cf9e846ecb0030ccbb98db4db86b7b74fe588534cb",
     "frozenForwardingDeliveries": {
       "runner": "a921b77921d4de47344f5ff0645dee18d68e966597be8f9380eb837657ed8788",
       "test": "55e713d7bafc05034095d107baa9ea71475cbf37dfc4cb6fe6c3281da7165c59",
@@ -2284,6 +2284,145 @@
     "nextJustifiedProposal":"Separately reviewed bounded v2-normalized first-difference evidence reproducing the two actual whole digests before explaining residual fields; fresh side images and parser-free bounded assembly; no extension or run granted here",
     "fullGraphContinuationNotJustifiedByRefusedPair":true,
     "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false
+  },
+  "v2ComparisonViewForensicCandidate": {
+    "status":"LIGHT_TESTED_INDEPENDENT_REVIEW_REQUIRED_NO_REAL_RUN",
+    "priorR3OutcomeCommit":"7cc14e4af9383b7807f836a139b2fcbf3b078262",
+    "priorR3OutcomeCommitPushedOriginMain":true,
+    "priorCommitOnlyOwnedReportAndRecord":true,
+    "unrelatedDirtyPathsAndIndexPreserved":true,
+    "preChangeFourSha256":[
+      "1adc99b2f7a538fc32b934f3b17492209cbdbb48424171a953bcab7442a8fd8f",
+      "4ff7fca32f2cc9869101b0ef742fea68a83953cb21d10fdb50fd910dd1abf5bd",
+      "e16ecf14c15ffaa060e67e9fbf70ac8e0a2f8cb35b0d6fa6a208d703660f390d",
+      "5cb42bd5d9b5ffc3864cc41cdde36ae9de134233878292eeef17ee1a0d96820f"
+    ],
+    "preChangeCopies":"l02-v2-view-forensic-candidate-20261204-951fb130/prior/scripts",
+    "allRealR3RawV1V2FailuresInputsProgramsAndCleanupImmutable":true,
+    "mode":"--comparison-view",
+    "diagnosticBindingSchema":"retained-v2-comparison-view-v1",
+    "diagnosticImplementationSha256":"7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8",
+    "ruleVersionUnchanged":"strict-if-consequent-outer-label-v2",
+    "ruleImplementationUnchanged":"05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a",
+    "boundEligibilityDigestAndRawFunctionsNotChanged":true,
+    "originalReference":"l02-materialized-export-audit-20261203-job84-comparison-r3",
+    "referenceWholeDigests":[
+      "1a15b9f7f365597a6c0d4aca67a3bb59fe6b60a07ed4232a75a5189ab7744aeb",
+      "3b2dc479aa4f80216e8085bc071af7a4155aa54abf8c1d6eae27d6a1fd56f926"
+    ],
+    "authentication":{
+      "exactOldExecutorManifestJobSourceCodeMapPins":true,
+      "oldSideMapPairAndModuleFactPins":true,
+      "oldActualAncestorProducerStartResultAndToolChain":true,
+      "oldFailedTerminalAndCleanupRequired":true,
+      "rawAndV2HashesSchemaRuleWrapperCatalogRequired":true,
+      "currentVerifyReportAnchorsBasisPin":true,
+      "newPageProducerChosenFromCurrentAuthenticatedAncestors":true,
+      "strippedSuppliedManifestViewCannotDisableMode":true
+    },
+    "virtualView":{
+      "onlyExactAuthenticatedEligibleWrapperPathsCollapse":true,
+      "actualParsedBlockInnerShapeAndLocationsChecked":true,
+      "allOtherFieldsArraysLabelsTargetsSpecifiersPreserved":true,
+      "boundedWrapperTrieNotWholeAstCloneOrHashTable":true,
+      "existingNormalizedForensicAstOneParsePerSideImage":true,
+      "noFullOriginalRawOrV2HashWalkBeforePage":true,
+      "exactUtf8VersionPlusNulPrefix":true,
+      "sourceProofBoundDirectDfsCursorRestorationNoPrefixReplay":true,
+      "parserFreeActualHashAssemblyBeforeComparison":true,
+      "freshLocatorReplaysOnlySelectedPageWindow":true,
+      "comparisonPathActualSourcePathNodeLocationChecked":true,
+      "firstDifferenceOnlyNoSemanticClassificationOrEqualityClaim":true
+    },
+    "productionCaps":{
+      "controllerAuditLauncherMiB":[160,576,32],"aggregateMiB":768,
+      "mainHeapMiB":256,"mainRssMiB":448,"everyProcessMiB":512,"swapBytes":0,
+      "auditChildrenWorkers":0,"deadlinesSeconds":[570,580,590],
+      "diagnosticWorkPerPhase":750000,"pageBytes":262144,"totalPages":64,
+      "retainedBytesPerSideIncludingMetadata":6291456,
+      "actualWrapperBytes":524288,"regularOutputBytes":50331648,
+      "ledgerBytes":16777216,"progressBytes":4194304,"depth":256,"pathBytes":4096
+    },
+    "diagnosticWorkCounterIncludesNormalizationVirtualCursorTokenAndFragmentAssemblyCategories":true,
+    "inputPinAuthenticationRetainsExistingSeparateFileLedgerAndDeadlineBounds":true,
+    "phasePlan":["verify","pre-pages","post-pages","assemble-pre","assemble-post","compare","locate-pre","locate-post","proof"],
+    "maximumPhases":71,"maximumOneBodyParses":66,
+    "noReuseCopyOrNewControlDigestsAndNo85PlusBodyOrResolveExport":true,
+    "tinyPipeline":{
+      "pages":[7,7],"phasesAfterFixtureVerify":20,"parses":16,
+      "canonicalBytes":[1216,1216],"canonicalTokens":[205,205],"maximumPhaseWork":16537,
+      "actualWholeDigests":[
+        "b52ecfc33005e92a2cdabb34472f0ff2e0d36489e007e76bd0ce33f571a63fed",
+        "17e2fb5512f2bfffcfe2e9edc837f444827e8f0db0db7abd53e24da71bebf6de"
+      ],
+      "firstByte":567,"beforeAfter":["1","2"],"nodeKind":"NumericLiteral",
+      "logicalPath":["body",0,"body","body",0,"body","body",0,"consequent","consequent","consequent","expression","arguments",0,"value"],
+      "generatedActualPath":["body",0,"body","body",0,"body","body",0,"consequent","body",0,"consequent","body",0,"consequent","expression","arguments",0,"value"],
+      "locations":[{"line":1,"column":52,"index":52},{"line":5,"column":19,"index":88}],
+      "actualJspdfDifference":false
+    },
+    "testCoverage":[
+      "exact production v2 digest prefix and old complete token bytes",
+      "prefix crossing tiny page boundaries without replay",
+      "multiple nested collapse path and source-location rebasing",
+      "provider import namespace default copy Unicode directive regex",
+      "original unlinked producer900 and missing non-immediate ancestor",
+      "wrong old job or expected proof digest",
+      "re-sealed basis wrapper and new unlinked page producer900 before parsing",
+      "changed code bytes before parsing",
+      "stale or foreign cursor binding and malformed prefix cursor",
+      "wrong final digest and duplicate page before classification",
+      "incomplete page-count failure with partial pages and failed terminal",
+      "all earlier74 tests and static-only flags"
+    ],
+    "substitutionParserCalls":0,
+    "actualR3ReferenceAuthenticatedByBoundedMetadataOnly":true,
+    "realJspdfOrXlsxParsed":false,
+    "noHostExecveNamespaceUnitsOrChildrenInLightTests":true,
+    "lightCommand":"node --max-old-space-size=192 --test --test-isolation=none --test-concurrency=1 scripts/tests/audit-vue3-materialized-exports.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+    "lightTests":78,"lightFocused":68,"lightManual":10,
+    "lightPass":78,"lightFail":0,"lightSkipped":0,"lightExit":0,
+    "lightDurationMs":3845.16755,"lightHeapMiB":192,
+    "lightPid":418639,"lightStartTicks":"101494563",
+    "lightExe":"/home/my/.nvm/versions/node/v24.21.0/bin/node",
+    "lightRssKiB":408392,"lightHwmKiB":418144,"lightRssHwmLimitKiB":458752,
+    "lightProcessIndependentlyAbsent":true,
+    "lightChildrenEmptyGlobalsResolverRestored":true,
+    "loadedToolPinsIndependentlyVerified":415,"summaryPinsIndependentlyVerified":82,
+    "lightPrivateLabel":"l02-materialized-export-audit-light-7b554bec-097c-40be-80d0-3b7033c22e5b",
+    "receipts":{
+      "light-final.private.json":"d0b2f81d979b77b0d382a755544ca669154b7fd391e1aadb35cc9ca84609d870",
+      "v2-view-byte-proof.private.json":"5aaa795e01063f2ad1212cb88bcfde902fc5f253487ea4f059268657ceeec6c8",
+      "v2-view-authentication-proof.private.json":"4bba2edd8ea3cf110d814d930f3ceecd61ea5875e36cacfcb18b3e5d9edbbf49",
+      "v2-view-pipeline-proof.private.json":"87bcb659871dabe9e3cca2169f671d1c8650c9604508077f5500f7a03d5cdf61",
+      "v2-view-refusal-proof.private.json":"238b47b51f5cb3a0b04ad192d5dcb523811349ef2105b37e2351083e242e4082"
+    },
+    "runLogPrivateLabel":"l02-v2-view-forensic-candidate-20261204-951fb130/light-4.log",
+    "runLogSha256":"274b2b9990e1b61248afb777c8c8d7dba24b697544f3aace995c05ded93a0157",
+    "firstLightFailure":{
+      "privateLabel":"l02-materialized-export-audit-light-f395ffce-302b-4400-8fa1-1e17851f61d3",
+      "pass":77,"fail":1,"exit":1,"durationMs":3740.829484,
+      "pid":385291,"startTicks":"101418755","hwmKiB":405300,"processAbsent":true,
+      "finalSha256":"9a0cae45adad500b3a0a19336894f8fed9b7b56d7c8567ed5e8a0a6b319d8ff0",
+      "logSha256":"9ec0752ecc84fa7eb02c3525a9f976cea845877fe2317d52b8c7ec8ee18220bd",
+      "reason":"Independent old tracer required ordinary virtual-array forEach read support",
+      "preserved":true
+    },
+    "intermediatePassingRevisionsRetained":[
+      {"privateLabel":"l02-materialized-export-audit-light-e1528766-ade9-4d50-866d-e435e49559dc","pass":78,"fail":0,"exit":0,"finalSha256":"f4077141ef1b60e14546864ad8dd6ffe544d87194f92434d73a137c6d7572ae3"},
+      {"privateLabel":"l02-materialized-export-audit-light-9b23ba3e-e776-47c8-b711-0d1b74787db0","pass":78,"fail":0,"exit":0,"finalSha256":"414a62befcab0baaaf92148ded6600ebd11452f0953cc70c9dd842a11f2a84ad"}
+    ],
+    "syntaxJsonOwnedDiffChecksPass":true,
+    "proposedOutputRootConfirmedAbsent":true,
+    "reviewOnlyExecute":"node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --comparison-view --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-v2-view-r1",
+    "reviewOnlyFinalizeAfterExit":"node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-v2-view-r1",
+    "independentReviewAndSeparateNativeGrantRequired":true,
+    "nativeOrAuditSlotAcquiredForCandidate":false,
+    "realV2ViewHashesReconstructedOrResidualLocated":false,
+    "realMemoryWorkPageCountCursorTimeOutputFitUnmeasured":true,
+    "noEligibilityAcceptanceOrOriginalCodeBytesChanged":true,
+    "newCandidateAwaitingReviewNotCommittedOrPushed":true,
+    "full1401Static194CompileRuntimeProviderBrowserCssParentAccepted":false
   },
   "futureLaunch": {
     "implemented": true,

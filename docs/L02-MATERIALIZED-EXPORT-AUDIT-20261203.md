@@ -1,6 +1,11 @@
 # L02 Materialized Export Auditor
 
-Result: **COMPARISON_R3_V2_GRAMMAR_REFUSED_CLEANUP_VERIFIED**.
+Result: **V2_VIEW_FORENSIC_CANDIDATE_LIGHT_TESTED_REVIEW_PENDING**.
+The complete r3 outcome was committed/pushed as scripts/main@7cc14e4 before
+this diagnostic-only implementation. The new candidate passes78 light
+checks; no actual v2-view parse/run or native slot was acquired. It changes
+neither eligibility nor acceptance, and the real residual remains unlocated.
+
 The reviewed v2 diagnostic completed all five actual84 stages. Both proofs
 are applicable, with measured5/10 wrappers, but their complete digests still
 differ. Execute/finalize exited1/0; exact cleanup, all25,197 stable inputs
@@ -1350,6 +1355,156 @@ The record pins actual assemblies/comparison/locators/proof/native/linked/
 final results. No original r3 bytes or earlier evidence were changed.
 All static194/full1401/compile/provider/browser/runtime/CSS/native target/
 adoption/parent acceptance remains false.
+
+## V2 Comparison View Pager Candidate
+
+The initial requested outcome commit
+`7cc14e4af9383b7807f836a139b2fcbf3b078262` contains only the two r3
+report/record files and was pushed successfully to `origin/main`.
+The index was empty before and after; unrelated dirty paths were preserved.
+Before this new implementation, the exact four files were copied to
+`l02-v2-view-forensic-candidate-20261204-951fb130/prior/scripts`:
+
+```text
+1adc99b2f7a538fc32b934f3b17492209cbdbb48424171a953bcab7442a8fd8f
+4ff7fca32f2cc9869101b0ef742fea68a83953cb21d10fdb50fd910dd1abf5bd
+e16ecf14c15ffaa060e67e9fbf70ac8e0a2f8cb35b0d6fa6a208d703660f390d
+5cb42bd5d9b5ffc3864cc41cdde36ae9de134233878292eeef17ee1a0d96820f
+```
+
+New mode `--comparison-view` is restricted to original84 and the exact
+fresh `l02-materialized-export-audit-20261203-job84-v2-view-r1` root. It
+cannot combine acceptance-rule or other forensic flags. The diagnostic
+binding is `retained-v2-comparison-view-v1`,
+`7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8`.
+The actual v2 rule and its bound eligibility/digest functions remain
+unchanged at `strict-if-consequent-outer-label-v2` /
+`05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a`.
+
+Verification authenticates the immutable comparison-r3 executor/manifest,
+verified job shard, all side/map/pair checkpoints, source/code/map pins,
+module fact, actual complete ancestor/start/report/result chain, sealed
+loaded-tool manifest and failed terminal/cleanup. Both side proofs must
+match their original raw hashes, actual v2 hashes, schema/rule and exact
+eligible wrapper catalog. The retained failed pair is used as diagnostic
+reference evidence; it never becomes an accepted fact. No new digest is
+computed for0..83 controls, and this mode goes directly from verification
+to paging rather than copying a new prefix or running extraction/ResolveExport.
+
+The new basis is pinned by the current successful verify report. Every
+later page/basis report is selected from the private authenticated incoming
+ancestor set, with its actual result and start pin. A checkpoint sequence
+cannot choose an unrelated report. On-disk mode binding also prevents a
+supplied manifest from stripping the diagnostic view. Changed/resealed
+proofs or wrapper lists cannot replace this root authorization.
+
+Each side image calls the existing `normalizedForensicAst` once. It does
+not call the original whole raw hasher or scope-bearing fact extractor
+again. A bounded trie validates the original eligible block/inner-node
+paths and exact locations against that parsed AST. Lazy virtual reads
+substitute only those authenticated wrappers with their recorded inner If;
+all other keys, values, ordered arrays, labels, targets and normalized
+specifier fields remain represented. There is no whole-AST clone, subtree
+hash table or new eligibility decision.
+
+The canonical stream includes the exact UTF-8 rule version plus NUL prefix,
+then the original structural token representation over the virtual view.
+Prefix offsets and direct DFS cursor frames are source/proof-bound; fresh
+images restore only those paths rather than replaying earlier bytes.
+The prefix may itself cross a tiny test-page boundary. Pages are compressed
+and authenticated using the existing bounded pager.
+
+Parser-free pre/post assembly computes actual SHA-256 from all authenticated
+fragments and requires the two measured r3 digests:
+
+```text
+pre  1a15b9f7f365597a6c0d4aca67a3bb59fe6b60a07ed4232a75a5189ab7744aeb
+post 3b2dc479aa4f80216e8085bc071af7a4155aa54abf8c1d6eae27d6a1fd56f926
+```
+
+Only after both reconstructions pass may comparison select a mismatching
+page. Fresh side locator images replay only that page/window, verify its
+hash/end cursor, rebase the comparison path to the actual parsed source
+path and check the original node kind/location. The final parser-free
+proof binds original side proof/producer through basis/page/assembly/locator
+to actual field values. It labels one first difference, never a complete
+set or semantic classification. Wrong final hashes prevent comparison;
+incomplete roots cannot become equality.
+
+The exact existing resource contract remains: controller160 + audit576 +
+launcher32 MiB, main heap256/RSS448 MiB, every process512 MiB, swap0,
+no audit children/workers,570/580/590sec. Diagnostic work remains750,000
+per phase, including normalization/virtual access/cursor/token and
+compression/assembly accounting. Input authentication still uses the
+existing separately bounded pins/ledger and deadline checks. Wrappers and
+checkpoints stay512 KiB, pages256 KiB, retained evidence6 MiB per side
+including conservative metadata charge,64 total pages, depth256/path4096,
+regular output48 MiB/ledger16 MiB/progress4 MiB. The phase plan is verify,
+all pre pages, all post pages, two assembly phases, compare, two locators,
+proof: at most71 phases and66 one-body parses. No85+ body is parsed.
+
+The meaningful tiny pipeline uses7+7 pages,20 phases after its fixture
+verify and16 parses. It reconstructs both1,216-byte/205-token streams
+before locating NumericLiteral1->2 at byte567, logical
+`body[0].body.body[0].body.body[0].consequent.consequent.consequent.expression.arguments[0].value`.
+Generated source rebasing inserts the two actual `body[0]` wrapper steps;
+locations are original1:52/index52 and generated5:19/index88. Maximum
+measured tiny phase work is16,537. This is a tiny control, not the real
+jsPDF residual.
+
+Exact byte/hash equivalence is checked against the production v2 digest
+and the complete old token tracer, including version-prefix boundaries,
+multiple nested collapses, provider/import/namespace/default/copy identity,
+Unicode, directives and regex. Actual r3 reference authentication is also
+tested by reading only bounded required metadata and hashing its exact
+code/map pins; the real module is not parsed.
+
+Original producer900, missing non-immediate ancestor, wrong job/hash,
+re-sealed basis wrapper, new page producer900, changed source bytes,
+stale/foreign cursor binding, malformed cursor, wrong final digest,
+duplicate page and incomplete page-count controls refuse. Basis/page/source
+substitutions cause zero next-parser calls and no new page publication.
+The count-bound path preserves its first partial pages and failed terminal
+without a proof. All earlier74 controls remain passing. No host execve,
+unit or namespace was invoked by these tests.
+
+Final light command is the same heap192/isolation-none/concurrency1
+one-process command above:78/78 (68 focused plus ten manual),0 failures/
+skips,3,845.16755ms, exit0. RSS408,392/HWM418,144 KiB below458,752;
+PID418639/startticks101494563 independently absent, children empty and
+globals/resolver restored. All415 sealed tool and82 summary pins
+independently match. First77-pass/one-failure root/log is retained: the
+independent old tracer required array `forEach`, which was then added as
+ordinary virtual-array read behavior. Two subsequent78-pass revisions
+also remain retained.
+
+Final light root
+`l02-materialized-export-audit-light-7b554bec-097c-40be-80d0-3b7033c22e5b`:
+final `d0b2f81d979b77b0d382a755544ca669154b7fd391e1aadb35cc9ca84609d870`,
+bytes `5aaa795e01063f2ad1212cb88bcfde902fc5f253487ea4f059268657ceeec6c8`,
+authentication `4bba2edd8ea3cf110d814d930f3ceecd61ea5875e36cacfcb18b3e5d9edbbf49`,
+pipeline `87bcb659871dabe9e3cca2169f671d1c8650c9604508077f5500f7a03d5cdf61`,
+refusals `238b47b51f5cb3a0b04ad192d5dcb523811349ef2105b37e2351083e242e4082`.
+Current runner/test:
+`d0e7c90d2fce659ff03754eee5455eb2101f09c4b64722129a24d0a50a017f55` /
+`3db14f611c590e00a1c0d9cf9e846ecb0030ccbb98db4db86b7b74fe588534cb`.
+Syntax/JSON/diff checks pass. New implementation remains for review.
+
+Review-only proposed commands, NOT executed or granted:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --comparison-view --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-v2-view-r1
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-v2-view-r1
+```
+
+The destination was confirmed absent. Real wrapper/proxy overhead, cursor/
+page counts, memory, work, time and full regular-output fit remain unmeasured;
+a first bound failure must be retained without raising caps. No actual
+v2-view digest reconstruction or residual classification exists yet.
+Independent source review and a separately scoped single run grant must
+precede execution. No acceptance rule, original code bytes or historical
+raw/v1/v2 refusal changed. Full1401/194/compile/runtime/provider/browser/
+CSS/SystemJS/adoption/parent acceptance remains false.
 
 ### Strict Consequent-Block Comparison Candidate
 
