@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-12-03",
+  "timezone": "America/New_York",
+  "status": "multiagent-round-r45-explicit-initialization-and-caller-ownership",
+  "parentCount": 25,
+  "parentStatus": {"PARTIAL": 16, "ACTIVE": 3, "OPEN": 4, "BLOCKED": 2},
+  "closedParents": [],
+  "all25Accepted": false,
+  "deliveries": [
+    {
+      "items": ["B01"],
+      "repository": "plm",
+      "sourceCommit": "b3cfdb034",
+      "status": "EXPLICIT_UPDATE_INITIALIZER_AND_NORMAL_SERVICE_DECLARATION",
+      "originalCreateBytesPreserved": true,
+      "newCreateHook": false,
+      "coordinatorLightManualPassed": 20,
+      "lightNativeCaseExplicitlySkipped": true,
+      "dedicatedNativeTestsPassed": 11,
+      "acceptedNativeBehaviorCases": 27,
+      "coordinatorSourceFilesMatched": 7,
+      "nativeSourceInputBindingsMatched": 17,
+      "sealedDependencyBindingsMatched": 488,
+      "coordinatorPreservedCounterTestsPassed": 9,
+      "actualMappingControllerCoreAndServiceDispatch": true,
+      "physicalHttpAccepted": false,
+      "wholeCreateAttemptAccepted": false,
+      "sourceBuiltPlatformParity": false,
+      "nativeAggregatePeakKiB": 678720,
+      "parentClosure": false
+    },
+    {
+      "items": ["A03"],
+      "repository": "ibiz-service-hub",
+      "sourceCommit": "7fc57c8b",
+      "status": "TEST_EXECUTE_CALLER_OWNERSHIP_VERIFIED",
+      "newOwnershipPassed": 14,
+      "completionPassed": 57,
+      "sessionRegressionPassed": 73,
+      "oldCallerPassed": 4,
+      "oldCallerFailed": 10,
+      "coordinatorCurrentReceiptBindings": 2077,
+      "coordinatorNegativeReceiptBindings": 2077,
+      "coordinatorSourceBindingsMatched": 7,
+      "coordinatorLoadedClassBindingsMatched": 5,
+      "coordinatorNodeManualPassed": 14,
+      "currentAggregatePeakKiB": 492620,
+      "ownedProcessesAndDatabasesCleaned": true,
+      "sharedServletOrBusinessAcceptance": false,
+      "parentClosure": false
+    },
+    {
+      "items": ["L01", "L02"],
+      "repository": "ibiz-app-hub",
+      "sourceCommit": "5f5b5c4b",
+      "status": "SHARED_PAGINATION_SOURCE_FIXED_NATIVE_UI_PENDING",
+      "coordinatorFocusedTestsPassed": 21,
+      "coordinatorFrozenHashesMatched": 5,
+      "emptyAndLastPageBoundsFixed": true,
+      "fullSentenceLocalization": ["en", "zh-CN"],
+      "navigationEventsPreserved": true,
+      "sharedDistChanged": false,
+      "servedBytesAccepted": false,
+      "parentClosure": false
+    }
+  ],
+  "pendingFindings": [
+    {
+      "items": ["B01"],
+      "status": "NATIVE_SETTINGS_EXPLICIT_COMMAND_IN_PROGRESS",
+      "normalCreateFullWorkflowOpen": true,
+      "physicalHttpAndSharedModelParityOpen": true
+    },
+    {
+      "items": ["L01", "L02"],
+      "status": "CUSTOMER_ONLY_MOBILE_CSS_REVIEW_AND_RUNTIME_PROOF_PENDING",
+      "existingFourListBehaviorMustBePreserved": true
+    },
+    {
+      "items": ["A03"],
+      "status": "DELOGIC_SESSION_OWNERSHIP_FOLLOWUP",
+      "sharedServletParentGateOpen": true
+    }
+  ],
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": 0,
+    "directSqlWrites": 0,
+    "businessMutationRequests": 0,
+    "ownedH2FixtureWrites": true,
+    "sharedCacheFlushes": 0,
+    "sharedBrokerPublishes": 0,
+    "cloudOperations": 0,
+    "networkDownloads": 0,
+    "dependencyInstalls": 0,
+    "existingCommitHookGitPullRequests": 1,
+    "commitHookReportedAlreadyUpToDate": true,
+    "commitContainsOnlyReviewedFiles": true,
+    "ownedBusinessRowsCleaned": false,
+    "retainedKanbanFixture": true,
+    "historicalReceiptsOverwritten": false
+  }
+}

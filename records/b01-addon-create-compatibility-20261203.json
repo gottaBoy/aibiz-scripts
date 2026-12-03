@@ -1,0 +1,212 @@
+{
+  "contract": "product-addon-create-compatibility-source-candidate-v2",
+  "evidenceTimestamp": "2026-12-03T04:50:26.922Z",
+  "status": "original-create-restored-explicit-api-with-controlled-native-dispatch",
+  "parentGateClosed": false,
+  "originalCreateCommit": "24dd8022a2d3df50a204977c06acf0318acbe682",
+  "generationCommand": "node --max-old-space-size=192 scripts/prepare-resource-addon-settings-initialization.mjs --apply",
+  "sourceFiles": [
+    {
+      "path": "plm/model/PSMODULES/ProdMgmt/PSDATAENTITIES/product.json",
+      "originalSha256": "7915ead75ba4479a74ce6e4436727777dfe1a1f71cc925e46edcfe1b56aeba7a",
+      "sha256": "2c8093e2ccb04402fbac785d2fd4915f0ad9568b08f41d774f7a41fac4f9f454",
+      "retainedInitializerInsertions": 2,
+      "exactInverseProven": true
+    },
+    {
+      "path": "plm/model/PSMODULES/ProdMgmt/PSDATAENTITIES/product/PSDEACTIONS/Create.json",
+      "sha256": "4ceb7f993922a1957cb7255a72b447c86f8a33ff08fd6ce72db0f6287118132b",
+      "exactImmutableOriginalBytesRestored": true,
+      "newInitializerHooks": 0
+    },
+    {
+      "path": "plm/model/PSMODULES/ProdMgmt/PSDATAENTITIES/product/PSDEACTIONS/initialize_addon_settings.json",
+      "sha256": "1b359108246a4346aa366a86eb61ddb0c11f3cbc578db6d5e5e0d1fe28145d64",
+      "unchangedFromPriorCandidate": true
+    },
+    {
+      "path": "plm/model/PSMODULES/ProdMgmt/PSDATAENTITIES/product/PSDELOGICS/initialize_addon_settings.json",
+      "sha256": "948b24b83e8188c6b5d9b9589fdeeef7ee84449488d1dcdc240ad0f0fbb925c3",
+      "unchangedFromPriorCandidate": true
+    },
+    {
+      "path": "plm/model/PSSYSSERVICEAPIS/ServiceAPI.json",
+      "baselineCleanBeforeEdit": true,
+      "beforeSha256": "a7d1e0969b12490870fb813fbfa62017706e85df035979f819252a214e191f28",
+      "sha256": "4d0bffb1ac16c1603e437ff042731a913b8f09da713f067ce2786a5bb4b89ecb",
+      "productMethodInsertions": 1,
+      "exactInverseProven": true
+    },
+    {
+      "path": "scripts/prepare-resource-addon-settings-initialization.mjs",
+      "sha256": "6b415152ee0616ae7542369338bb8a509890ea9166af4e9bdb3b4306537dd2fb"
+    },
+    {
+      "path": "scripts/tests/resource-addon-settings-initialization.test.mjs",
+      "sha256": "e4c7c663410903bee5f04b83cec7e7f3e28d38b71800aee32aa3e3bf872b5a44"
+    }
+  ],
+  "historicalCandidateFrozen": {
+    "reportSha256": "da3ad62a25b80dade6f0822b5ebf1e3f8c7aca58bf44854ff23f0146425d3d63",
+    "recordSha256": "6d48937e7ae5bdeb0336f578deea9446860a13d3b80bf0a154c3cdf3bcd175b5",
+    "currentExecutableHashesSupersedeHistoricalExecutableBindings": true
+  },
+  "createCompatibility": {
+    "newUpdateMembershipRequirementRemoved": true,
+    "newAddonEffectsInCreate": false,
+    "originalBeforeAndFourAfterHooksPreserved": true,
+    "standaloneAndEmbeddedCreateEqual": true,
+    "memberlessCallerCompatibilityEvidence": "exact immutable Create source identity",
+    "fullBusinessCreateAccepted": false,
+    "actualNativeCreateBoundaryAttempted": true,
+    "attemptedMethods": [
+      "central.DataEntityRuntime.onExecuteAction",
+      "central.DataEntityRuntime.onExecuteActionSingle",
+      "runtime.DataEntityRuntimeBase.onExecuteAction"
+    ],
+    "attemptFailure": {
+      "class": "java.lang.IllegalArgumentException",
+      "reason": "bounded adapter lacks initialized field-runtime metadata",
+      "site": "DataEntityRuntime.getFieldValue from base onExecuteAction key-field handling",
+      "beforeProductPersistenceAndRequiredHooks": true,
+      "countedAsAcceptedBehavioralCase": false,
+      "privateStackRetained": true
+    }
+  },
+  "apiDeclaration": {
+    "productMethod": "initialize_addon_settings",
+    "methodType": "DEACTION",
+    "requestMethod": "POST",
+    "resourceSuffix": "/products/{key}/initialize_addon_settings",
+    "needResourceKey": true,
+    "dataAccessAction": "UPDATE",
+    "transactionMode": "REQUIRED",
+    "inputDto": "product_dto",
+    "returnType": "VOID",
+    "duplicatesAndConflictsRejected": true,
+    "unreviewedBaselineBeforeInsertionRejected": true,
+    "idempotenceProven": true,
+    "frontendCatalogChanged": false,
+    "httpAcceptance": false,
+    "sharedRegistrationVerified": false
+  },
+  "counterPreservation": {
+    "standaloneHashesVerified": 8,
+    "embeddedDefinitionsVerified": 8,
+    "writesAddedToRead": false
+  },
+  "lightweightValidation": {
+    "command": "node --max-old-space-size=192 --test scripts/tests/resource-addon-settings-initialization.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+    "passed": 20,
+    "failed": 0,
+    "explicitNativeSkip": 1,
+    "nodeChecksPassed": true,
+    "diffChecksPassed": true
+  },
+  "nativeValidation": {
+    "command": "AIBIZ_ADDON_INIT_NATIVE=1 node --max-old-space-size=192 --test --test-isolation=none scripts/tests/resource-addon-settings-initialization.test.mjs",
+    "passedTests": 11,
+    "failedTests": 0,
+    "acceptedBehavioralCases": 27,
+    "wholeCreateAccepted": false,
+    "actualStandardMappingAndControllerCore": true,
+    "actualSysAndDEServiceApiDispatch": true,
+    "actualNativeActionDELogicSelection": true,
+    "actualNativeActionSessionRequiredTransaction": true,
+    "actualGenericBeginParameterRawEndGraph": true,
+    "actualIndependentJdbcReadback": true,
+    "actualNativeAddonUnionKey": true,
+    "actualSqlState23505Concurrency": true,
+    "unexpectedRaceErrorsRethrown": true,
+    "controllerCoreInvocation": "captured real native handler onExecute; servlet/filter/transport wrappers not executed",
+    "controlledAdapters": [
+      "mapping registration collector",
+      "system/entity lookup",
+      "explicit fixture DTO and reference fields",
+      "role supply and scope query with synthetic organization boundary",
+      "H2 addon persistence"
+    ],
+    "deployedAclOrTenantIsolationAccepted": false,
+    "newServiceCases": [
+      "service-denied-member",
+      "service-denied-reader",
+      "service-denied-nonmember",
+      "service-denied-foreign",
+      "service-denied-anonymous",
+      "service-explicit-initialization",
+      "service-initializer-retry",
+      "service-native-required-rollback"
+    ],
+    "urlResourceKeyWinsOverBodyId": true,
+    "sourceInputsFingerprint": "6f1017a76ea008747911410669e1608b6fa8101b65b174dd35ca762cf7b9f227",
+    "evidenceSha256": "a20ab743056beb80bdaedc13816cb16912b61c55dd83795b851d94ceb73aaf20",
+    "finalPrivateReceiptSha256": "79e6844a7977b4af07ae935330c34b28addea1bf9995135d07056a0eb940817b",
+    "providerReceiptSha256": "57b4be760a3f0ec4e90d14fa851bee318ad337206b65fe5df74fa2fbabe65b24",
+    "sealedDependencyCount": 488,
+    "dependenciesFingerprint": "be1f8fe08147325995b9cd4b4aae0e6b6066a7acfcf1b964b80b2d7585bcd6ef",
+    "recordedInputsAndDependenciesVerifiedBeforeAndAfter": true,
+    "javaExecutableSha256": "0cd543f9949605b5eccb1d2b98c2b8637bb0953f0b5087208393b4b7ded73c1a",
+    "runtimeOrigins": [
+      {
+        "artifact": "ibiz-runtime-8.1.0.584.1.jar",
+        "sha256": "e2099848b5e6ac89507a3b7b2f8a9399747a545508889e15633bde8d8e406d7a"
+      },
+      {
+        "artifact": "ibiz-cloud-core-8.1.0.584.1.jar",
+        "sha256": "f077b80cf21a54d15b928774f7212f27bbf6ad4d5ae6b8ac96610bc06e334496"
+      },
+      {
+        "artifact": "spring-jdbc-5.3.1.jar",
+        "sha256": "c49f39faceab0f3a2b2ecc2d5fb714daa03495b3228de2c13eb92e9b2bfda276"
+      },
+      {
+        "artifact": "h2-1.4.200.jar",
+        "sha256": "3ad9ac4b6aae9cd9d3ac1c447465e1ed06019b851b893dd6a8d76ddb6d85bca6"
+      }
+    ],
+    "followupAttemptsRetained": [
+      {
+        "privateReceiptSha256": "0635254b31f31c8a05c5811a9728dac47afa0af87ec89534522924ecd4a489ae",
+        "status": 1,
+        "reason": "missing owned DB datasource tag bypassed native transaction wrapping; initializer rejected ADDON_INIT_TRANSACTION",
+        "accepted": false
+      },
+      {
+        "privateReceiptSha256": "5b52d75b339d8abad1857a2f8a3f65cbfa17516ee022542768fb065ac1f12387",
+        "status": 0,
+        "scope": "intermediate native ServiceAPI dispatch without mapping/controller core"
+      },
+      {
+        "privateReceiptSha256": "79e6844a7977b4af07ae935330c34b28addea1bf9995135d07056a0eb940817b",
+        "status": 0,
+        "scope": "final mapping/controller core and native ServiceAPI/action/transaction dispatch"
+      }
+    ],
+    "resources": {
+      "vmHwmSource": "/proc/self/status in each current process image",
+      "jvmHeapMiB": 192,
+      "nodeOldSpaceMiB": 192,
+      "jvmPeakRssKiB": 359436,
+      "nodePeakRssKiB": 319284,
+      "conservativeAggregatePeakKiB": 678720,
+      "jvmRssLimitMiB": 384,
+      "aggregateLimitMiB": 768
+    },
+    "cleanup": {
+      "allOwnedCommandsAndJvmsExited": true,
+      "h2MemoryDatabaseEnded": true,
+      "nativeSlotExplicitlyReleased": true,
+      "sharedServletMappingRegistered": false,
+      "privateReceiptsRetained": true
+    }
+  },
+  "remaining": [
+    "original full Create, required hooks, membership readiness, clone/retry and product transaction acceptance",
+    "deployed API registration, servlet authentication, physical HTTP ACL and shared loaded-model parity",
+    "normal frontend settings initializer entry and real settings editing UI/API",
+    "source-built platform runtime parity and other resource initialization"
+  ],
+  "sharedHttpOrDatabaseExecuted": false,
+  "servicesContainersOrProviderChanged": false,
+  "stageCommitOrPushPerformed": false
+}
