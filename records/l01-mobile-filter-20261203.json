@@ -1,0 +1,116 @@
+{
+  "status": "SOURCE_READY_NATIVE_VALIDATION_PENDING",
+  "task": "task_340bf3973a08",
+  "report": "docs/L01-MOBILE-FILTER-20261203.md",
+  "sourceBaseCommit": "5f5b5c4b831e11c27a6bfefb58f070241ca29429",
+  "cleanBaselineSnapshottedBeforeEdit": true,
+  "baselineSha256": {
+    "components/ibiz-next-vue3/src/control/search-bar/search-bar.tsx": "040b14b5f30d7f0a6b5d7871a17612573df06a2bbc6a2e741e428fc9b22814a3",
+    "components/ibiz-next-vue3/src/control/search-bar/filter-tree/filter-tree.scss": "aee3ef33c96161473ee2a076de07d24725b13cbde703efafb0debdfbeb88bc30"
+  },
+  "sourceSha256": {
+    "components/ibiz-next-vue3/src/control/search-bar/search-bar.tsx": "42cb443416ad250c449f9e20e72afa2e39834b6c4a3708aab571187fa88b2063",
+    "components/ibiz-next-vue3/src/control/search-bar/filter-tree/filter-tree.scss": "d8248a045e123c03041dfa7b210fa6639c5ea5e585017d552b0dc33b01eccd07",
+    "tests/mobile-filter-20261203.test.mjs": "f299594cffd9e7f58e6296b92bdb6dacc3d896349f1bea1ec0130bbcda3dec1f"
+  },
+  "scopedDiff": {
+    "components/ibiz-next-vue3/src/control/search-bar/search-bar.tsx": {"added": 20, "removed": 1},
+    "components/ibiz-next-vue3/src/control/search-bar/filter-tree/filter-tree.scss": {"added": 101, "removed": 1},
+    "tests/mobile-filter-20261203.test.mjs": {"added": 453, "removed": 0}
+  },
+  "behavior": {
+    "nativePopoverWidthStringAndModalClass": true,
+    "filterPopupOnly": true,
+    "mobileBreakpointPx": 767,
+    "mobileWidthExpression": "calc(100vw - 24px)",
+    "mobileMarginPx": 12,
+    "mobileDvhFallback": true,
+    "mobileOverflowY": "auto",
+    "mobileStickyFooter": true,
+    "mobileMinActionHeightPx": 44,
+    "mobileDecorativeArrowOmitted": true,
+    "actualFloatingUiMiddleware": ["offset", "flip", "shift"],
+    "mobileMiddlewareMarginBothAxes": true,
+    "desktopMaxContentArrowAndPlacementPreserved": true,
+    "nestedItemEditorWidthsResponsive": true,
+    "featuresHidden": false,
+    "confirmCancelResetSearchCallbacksPreserved": true,
+    "andOrExistsNotExistsPqlSerializationPreserved": true,
+    "originalContextParamsNodesReferencesPreserved": true,
+    "permissionAndModelVisibilityPreserved": true,
+    "localeFilesOrStoredValuesChanged": false,
+    "globalOverlayRefactor": false
+  },
+  "tests": {
+    "newFilterPassed": 11,
+    "existingPaginationPassed": 21,
+    "focusedPassed": 32,
+    "focusedFailed": 0,
+    "manualReferencePassed": 10,
+    "manualReferenceFailed": 0,
+    "scopedWhitespaceDiagnostics": 0,
+    "realVueComponentCallbacks": true,
+    "realOverlayApiConsumerPath": true,
+    "realFloatingUiPlacementWithTestPlatformRectangles": true,
+    "realConditionSerializerRoundTrip": true,
+    "nativeScssComputedWithHappyDom": true,
+    "desktopAndUnscopedWidthsChecked": [574, 600, 185, 180],
+    "unicodeAndSpecialCharactersPreserved": true,
+    "hiddenAndDisabledNodesChecked": true,
+    "oldSourceNegative": {
+      "tests": 2,
+      "failedAsExpected": 2,
+      "exitCode": 1,
+      "currentTestSha256Matches": true,
+      "worktreeSourceReverted": false
+    },
+    "happyDomLimitationsHandledInFixtureOnly": [
+      "var() width setter drops values; HTML style attribute used",
+      "multiline selector whitespace normalized through existing parser"
+    ],
+    "earlyFixtureFailuresPreserved": true,
+    "nativePixelAcceptance": false
+  },
+  "resources": {
+    "taskAggregateBudgetMiB": 768,
+    "nodeHeapMiB": 192,
+    "testIsolation": "none",
+    "testConcurrency": 1,
+    "maxMeasuredCurrentImageHwmKiB": 253736,
+    "measuredImagesStillRunning": 0,
+    "continuousAggregatePeakClaimed": false,
+    "jvmLaunched": false,
+    "sourceServerOrBrowserLaunched": false,
+    "fullBuildOrInstallOrDownload": false
+  },
+  "scopePreserved": {
+    "filterTreeTsxUnchanged": true,
+    "serializerUnchanged": true,
+    "globalOverlayUnchanged": true,
+    "localeUnchanged": true,
+    "paginationSourceUnchanged": true,
+    "sharedDistUnchanged": true,
+    "previousNativeReportAndRecordUnchanged": true
+  },
+  "remaining": [
+    "Coordinator review and exact committed runtime candidate",
+    "Actual served-byte proof for shared filter source",
+    "Normal zh/en 393px popup margin and long nested/PQL/footer operation",
+    "Desktop and reload/deep-link native validation",
+    "Independent DPR3 input/capture fidelity diagnostics",
+    "Existing shared pagination runtime and complete business acceptance"
+  ],
+  "privateEvidenceDirectory": ".artifacts/l01-mobile-filter-20261203-r1/",
+  "privateEvidenceSha256": {
+    "final-summary.private.json": "36def19ee8bff4da60ce96491f9e1393aaccf305346c0a9d2d514a0418508cdb",
+    "baseline.private.json": "7be6e2b779c76d0e1b262a660f8116b39d835cbe3f85282546b7b2c5a8ad225d",
+    "source.private.patch": "7899fdd5b233ed5c5748dd20ce22bac55d389857cd673c34dc8988345830fd79",
+    "focused-reviewed.private.tap": "960c3c118bed97c65233c9c1ac31681c402f20e1db1b59481e7394e8d366c4f2",
+    "old-source-final-negative.private.tap": "a6a2c8f71ddd42251d644bc182e1ca0ebb7dc03270e35bdc8bfb7bfd4aa63abb",
+    "negative-inputs-r3.private.json": "15f2b1725267d149988684d5a3083ce8fd24d8d2ceaf97d4a84fc8c76d6ff749",
+    "manual-reference.private.tap": "cc950a7d60a5ab6dca2cdb19184db23d0f9116e9707e05a18f4ea96353fc2cc5"
+  },
+  "workerStagedCommittedOrPushed": false,
+  "sharedOperationsPerformed": false,
+  "capabilityItemsClosed": []
+}
