@@ -1,0 +1,194 @@
+{
+  "contract": "product-addon-first-use-source-candidate-v1",
+  "evidenceTimestamp": "2026-12-03T04:30:58.349Z",
+  "scope": "product-only maintained-model first-use initialization",
+  "status": "source-candidate-with-controlled-native-integration",
+  "parentGateClosed": false,
+  "sharedDeploymentAccepted": false,
+  "originalSourceCommit": "24dd8022a2d3df50a204977c06acf0318acbe682",
+  "negativeControl": {
+    "selection": "immutable original product Create source; no initializer hook",
+    "oldCreateExecuted": false,
+    "mutableHeadUsed": false
+  },
+  "generationCommand": "node --max-old-space-size=192 scripts/prepare-resource-addon-settings-initialization.mjs --apply",
+  "sourceFiles": [
+    {
+      "path": "plm/model/PSMODULES/ProdMgmt/PSDATAENTITIES/product.json",
+      "beforeSha256": "7915ead75ba4479a74ce6e4436727777dfe1a1f71cc925e46edcfe1b56aeba7a",
+      "sha256": "0d4c2f61495c72a6a252e8241563d8c95a0dd79dbbfbb4978f2ee8490a7bfa52",
+      "insertions": 3,
+      "exactRemovalRestoresOriginal": true
+    },
+    {
+      "path": "plm/model/PSMODULES/ProdMgmt/PSDATAENTITIES/product/PSDEACTIONS/Create.json",
+      "beforeSha256": "4ceb7f993922a1957cb7255a72b447c86f8a33ff08fd6ce72db0f6287118132b",
+      "sha256": "d5aae56d8031c63d04985c031dd52abb6b04648d8dc4275b4ffaa187d91b9c26",
+      "insertions": 1,
+      "exactRemovalRestoresOriginal": true
+    },
+    {
+      "path": "plm/model/PSMODULES/ProdMgmt/PSDATAENTITIES/product/PSDEACTIONS/initialize_addon_settings.json",
+      "beforeSha256": null,
+      "sha256": "1b359108246a4346aa366a86eb61ddb0c11f3cbc578db6d5e5e0d1fe28145d64"
+    },
+    {
+      "path": "plm/model/PSMODULES/ProdMgmt/PSDATAENTITIES/product/PSDELOGICS/initialize_addon_settings.json",
+      "beforeSha256": null,
+      "sha256": "948b24b83e8188c6b5d9b9589fdeeef7ee84449488d1dcdc240ad0f0fbb925c3"
+    },
+    {
+      "path": "scripts/prepare-resource-addon-settings-initialization.mjs",
+      "sha256": "2af4a7e71c4d8a1f5f3f3db965a2b7818fb8e06ebb37af9f805da6ba8a0ff225"
+    },
+    {
+      "path": "scripts/tests/resource-addon-settings-initialization.test.mjs",
+      "sha256": "b6e5a7e480a860d597d9f94900d1a05fcca1215a67a08cb8d32af8853a37cb46"
+    }
+  ],
+  "semantics": {
+    "actionDataAccess": "UPDATE",
+    "transactionMode": "REQUIRED",
+    "createHookPosition": "synchronous AFTER existing auto_create_members",
+    "nativeUpdateGrantRequiredBeforeAddonAccess": true,
+    "targetIdentity": "exact input ID plus persisted product identity and native ACL",
+    "navigationContextSelectsTarget": false,
+    "existingPartialOrStaleOwnerRows": "validate then leave unchanged",
+    "emptyTemplates": "zero creates",
+    "missingEnabledDefault": 1,
+    "defaultSource": "existing ADDON.IS_ENABLED model defaultValue",
+    "nativeKey": "existing ADDON DIGEST union-key generator and ID primary key",
+    "saveOrUpsertUsed": false,
+    "readCountersChanged": false,
+    "standaloneCountersHashVerified": 8,
+    "embeddedCounterDefinitionsVerified": 8,
+    "inputEntitiesMutated": false
+  },
+  "lightweightValidation": {
+    "command": "node --max-old-space-size=192 --test scripts/tests/resource-addon-settings-initialization.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+    "passed": 20,
+    "failed": 0,
+    "nativeExplicitlySkipped": 1,
+    "nodeCheckPassed": true,
+    "diffCheckPassed": true,
+    "generatorIdempotent": true
+  },
+  "nativeValidation": {
+    "command": "AIBIZ_ADDON_INIT_NATIVE=1 node --max-old-space-size=192 --test --test-isolation=none scripts/tests/resource-addon-settings-initialization.test.mjs",
+    "passedTests": 11,
+    "failedTests": 0,
+    "behavioralCases": 19,
+    "actualGenericModelLogicGraphExecuted": true,
+    "actualNormalCreateLifecycleExecuted": false,
+    "controlledPersistenceAdapter": true,
+    "controlledAccessAdapter": true,
+    "deployedAclOrTenantBoundaryAccepted": false,
+    "editingEvidence": "controlled authorized adapter update and independent JDBC readback",
+    "actualSettingsUpdateHttpOrUiExecuted": false,
+    "physicalTransactions": "Spring DataSourceTransactionManager with isolated H2 memory database",
+    "independentJdbcReadback": true,
+    "nativeUnionKeyGeneration": true,
+    "concurrentOutcomes": [
+      "one committed",
+      "one rolled back on SQLException SQLState 23505 and vendorCode 23505",
+      "retry made no changes"
+    ],
+    "denialEvidence": "matching ErrorException ACCESSDENY 2 or INPUTERROR 5 plus exact ADDON_INIT marker",
+    "midFailureEvidence": "exact injected IllegalStateException propagated and inserted rows rolled back",
+    "caseIds": [
+      "denied-member",
+      "denied-reader",
+      "denied-nonmember",
+      "denied-foreign",
+      "denied-anonymous",
+      "forged-association",
+      "without-transaction",
+      "readonly-transaction",
+      "duplicate-template",
+      "foreign-template",
+      "invalid-template-enabled",
+      "foreign-template-subtype",
+      "first-use-commit",
+      "repeat-idempotent",
+      "edit-and-template-change-preserved",
+      "partial-stale-not-migrated",
+      "no-template-empty",
+      "mid-initialization-rollback",
+      "concurrent-key-collision-and-retry"
+    ],
+    "sourceInputsFingerprint": "ba3aff035c3837376f02240cefc642b9653aa6b69db49cc40c2cff283945158f",
+    "evidenceSha256": "352b8ce76d0e0b970a8e4a6a717bd152bdc36097ab660e0c6c5778f15bac886f",
+    "privateReceiptSha256": "e89f97067d78cdd770029ed7bff95de7db2cf1168bffa6b874304b84e453585d",
+    "providerReceiptSha256": "57b4be760a3f0ec4e90d14fa851bee318ad337206b65fe5df74fa2fbabe65b24",
+    "sealedDependencyCount": 488,
+    "dependenciesFingerprint": "be1f8fe08147325995b9cd4b4aae0e6b6066a7acfcf1b964b80b2d7585bcd6ef",
+    "dependenciesVerifiedBeforeAndAfter": true,
+    "inputsVerifiedBeforeAndAfter": true,
+    "javaExecutableSha256": "0cd543f9949605b5eccb1d2b98c2b8637bb0953f0b5087208393b4b7ded73c1a",
+    "runtimeOrigins": [
+      {
+        "role": "script and native union-key runtime",
+        "artifact": "ibiz-runtime-8.1.0.584.1.jar",
+        "sha256": "e2099848b5e6ac89507a3b7b2f8a9399747a545508889e15633bde8d8e406d7a"
+      },
+      {
+        "role": "native cloud access manager",
+        "artifact": "ibiz-cloud-core-8.1.0.584.1.jar",
+        "sha256": "f077b80cf21a54d15b928774f7212f27bbf6ad4d5ae6b8ac96610bc06e334496"
+      },
+      {
+        "role": "physical transaction manager",
+        "artifact": "spring-jdbc-5.3.1.jar",
+        "sha256": "c49f39faceab0f3a2b2ecc2d5fb714daa03495b3228de2c13eb92e9b2bfda276"
+      },
+      {
+        "role": "isolated JDBC database",
+        "artifact": "h2-1.4.200.jar",
+        "sha256": "3ad9ac4b6aae9cd9d3ac1c447465e1ed06019b851b893dd6a8d76ddb6d85bca6"
+      }
+    ],
+    "failedAttemptsRetained": [
+      {
+        "privateReceiptSha256": "bf594faa07b49cca87375722810efb616b09fbbdb918a87f222778a671de93ad",
+        "status": 1,
+        "reason": "fixture illegally overrode final getPSDataEntity method",
+        "accepted": false
+      },
+      {
+        "privateReceiptSha256": "26fd865ada289d2e008f82996c615ccea53f10b239a21c7dab39d1e632396e00",
+        "status": 1,
+        "reason": "fixture report used incompatible Groovy property access",
+        "accepted": false
+      }
+    ],
+    "resources": {
+      "vmHwmSource": "/proc/self/status in each current process image",
+      "jvmHeapMiB": 256,
+      "nodeOldSpaceMiB": 192,
+      "jvmPeakRssKiB": 301824,
+      "nodePeakRssKiB": 209564,
+      "conservativeAggregatePeakKiB": 511388,
+      "jvmRssLimitMiB": 384,
+      "aggregateLimitMiB": 768
+    },
+    "cleanup": {
+      "jvmExited": true,
+      "nodeCommandExited": true,
+      "memoryDatabaseEndedWithJvm": true,
+      "nativeSlotReleased": true,
+      "privateAttemptReceiptsRetained": true
+    }
+  },
+  "remaining": [
+    "full normal Create or clone runtime chain, membership readiness and no-members callers",
+    "source-built transaction runtime and shared loaded-model parity",
+    "new action absent from declared ServiceAPI/application API routes",
+    "existing empty products still lack an exposed authorized initialization entry point",
+    "real settings Update HTTP/UI and cross-role language/refresh acceptance",
+    "other resource initialization and any explicit partial/stale configuration migration"
+  ],
+  "sharedHttpExecuted": false,
+  "sharedDatabaseAccessed": false,
+  "servicesOrContainersChanged": false,
+  "stageCommitOrPushPerformed": false
+}
