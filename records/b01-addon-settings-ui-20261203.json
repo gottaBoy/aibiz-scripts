@@ -1,0 +1,183 @@
+{
+  "contract": "product-addon-settings-explicit-ui-source-v1",
+  "status": "SOURCE_READY",
+  "parentGateClosed": false,
+  "scope": "product-only explicit settings initialization command",
+  "generationCommand": "node --max-old-space-size=192 scripts/prepare-product-addon-settings-ui.mjs --apply",
+  "officialGeneratorExecuted": false,
+  "officialWrapperObservation": "pub:code local-mode wrapper can install global templates; not invoked",
+  "allFiveExistingFilesCleanBeforeEdits": true,
+  "sourceFiles": [
+    {
+      "path": "plm/model/PSSYSAPPS/plmweb/PSAPPDATAENTITIES/product.json",
+      "beforeSha256": "d2963a530efc689886d73e744349944d6da0b30cf4cae96ce9407ed3f7620e01",
+      "sha256": "9cca1063302f73223672f3926d46b73269ed2474a7283f0e6ba72e2a99bc87bd",
+      "ownedInsertions": 2
+    },
+    {
+      "path": "plm/model/PSSYSAPPS/plmweb/PSAPPDEVIEWS/addon_product_setting_grid_view.json",
+      "beforeSha256": "422e82b9c14c3a310ef2dc41a025b60b6fac6436675f35f7e253bec40b50794e",
+      "sha256": "765e9c255c3ea952d67ddd3fdf8667ae9feb104147d4cf8f82554cf81d0aa066",
+      "ownedInsertions": 1
+    },
+    {
+      "path": "plm-web/src/publish/model/entities/product.ts",
+      "beforeSha256": "535b8eecd3fcd8db1b65badfda726b8610c9ac53c2045d6963124fe54046e298",
+      "sha256": "7788d16a3be533db2fa6654c64fe14e91178f09edf411b2559acc1a667fb457f",
+      "ownedInsertions": 2
+    },
+    {
+      "path": "plm-web/src/publish/model/views/addon-product-setting-grid-view.ts",
+      "beforeSha256": "acdfc170c3c452b682afc44d0c5ad4472b8defed41e9366f59cf4d1dac51e873",
+      "sha256": "207086e179ca5722e41ec4da18cd6f732b21a0a5c438d712737df25b1e3a0425",
+      "ownedInsertions": 1
+    },
+    {
+      "path": "plm-web/src/locale/en.json",
+      "beforeSha256": "3a95d900172aab88dcc06a65ff309d09ccdf4c1c53e32d93192ad48dbfb4b0ae",
+      "sha256": "c7ee3f998f208dcb728d6205b7548f40c93ccc2fc70d96b30a5f58a8e9d58133",
+      "ownedDisplayTranslations": 2
+    },
+    {
+      "path": "scripts/prepare-product-addon-settings-ui.mjs",
+      "sha256": "67c54e4d2774448268979ddd228091cb86f52b01d7ebe146a74531ef92f66984"
+    },
+    {
+      "path": "scripts/tests/product-addon-settings-ui.test.mjs",
+      "sha256": "c4ff6dcf4037855d53ec362f9b038892ab7c3a5420899ed58cfde6f70e4d56ba"
+    }
+  ],
+  "actionContract": {
+    "id": "initialize_addon_settings@product",
+    "mode": "FRONT/OTHER",
+    "target": "NONE",
+    "dataAccessAction": "UPDATE",
+    "deopPrivilege": "UPDATE",
+    "toolbarAuthorityEntity": "plmweb.addon",
+    "parentAuthorityContext": "product",
+    "methodEntity": "plmweb.product",
+    "method": "initialize_addon_settings",
+    "payload": "exactly {id: context.product}",
+    "rowOrParameterFallback": false,
+    "navigationOrRoleMutation": false,
+    "normalConfirmation": true,
+    "successRefresh": "existing UIActionUtil refresh mode 1, once",
+    "cancelOrFailureSuccessRefresh": false,
+    "localRowsFabricated": false,
+    "fetchStartupOrReadInitialization": false,
+    "scriptSha256": "dd9cc5c1beb7868ad02a7f35492714b71573f6ebfb7f22ef1be25564cb5e54eb",
+    "bilingualDisplayAndExistingErrorResource": true,
+    "backendAuthorizationAuthoritative": true
+  },
+  "generationValidation": {
+    "authorityPublishedParity": true,
+    "freshGenerationMatchesAllFiveCurrentFiles": true,
+    "idempotent": true,
+    "exactInverseRestoresAllFiveOriginalHashes": true,
+    "dirtyNeighborConflictsRefused": true,
+    "existingSettingsEditingAndFetchMetadataPreserved": true,
+    "backendModelsAndCountersHashVerified": true
+  },
+  "lightweightValidation": {
+    "command": "node --max-old-space-size=192 --test scripts/tests/product-addon-settings-ui.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+    "passed": 24,
+    "failed": 0,
+    "focusedUiAndGenerationTests": 14,
+    "manualTests": 10,
+    "nodeSyntaxChecksPassed": true,
+    "diffChecksPassed": true,
+    "actualSourceMethodsExecuted": [
+      "FrontUIActionProvider.doOther",
+      "UIActionProviderBase.exec/confirmation/parameter handling/cancellation",
+      "UIActionUtil.execAndResolved",
+      "UIActionButtonState.init/update",
+      "AuthorityService.calcByNoDataAccessAction",
+      "DeAuthorityService.calcMajorDataAccAction",
+      "service utility convertToObject",
+      "PLM model locale adapter"
+    ],
+    "controlledAdapters": [
+      "app and service transport",
+      "ScriptFactory hosting",
+      "view refresh receiver",
+      "empty navigation helpers and unused peripheral imports"
+    ],
+    "actualServiceOrHttpExecuted": false
+  },
+  "authorityEvidenceCorrection": {
+    "priorJsonConverterMockSuperseded": true,
+    "supersededTestSha256": "76ba335f9a1b074bfcee0cfeccb71db6fdc3b24b96dac49142b616931231123c",
+    "actualPrivilegeFormat": "READ:1,UPDATE:1",
+    "permissionValidationEnabled": true,
+    "coldCacheWithoutSeeding": "hidden and disabled",
+    "missingProductParent": "hidden and disabled",
+    "emptyOrGarbageOrMissingUpdate": "hidden and disabled",
+    "malformedNonzeroCases": [
+      "UPDATE:-1",
+      "UPDATE:2",
+      "UPDATE:1garbage",
+      "UPDATE:0,UPDATE:1"
+    ],
+    "malformedNonzeroOutcome": "visible and enabled under existing shared parseInt/nonzero/last-entry behavior",
+    "nonStringCacheOutcome": "authority calculation throws before invoking action",
+    "sharedAuthoritySourceChanged": false,
+    "newActionLocalCacheContractAdded": false,
+    "controlledBackendRejectionAfterAttempt": "typed refusal propagates, no success refresh or fabricated rows",
+    "nativePersistentNoSideEffectProofForUiRequest": "pending native bridge"
+  },
+  "executedRuntimeSourceInputs": [
+    {
+      "path": "ibiz-app-hub/packages/runtime/src/ui-action/provider/front-ui-action-provider.ts",
+      "sha256": "466464da3615d0218e7424d2db6afb44d53f92ea8a7fed054925810167535196"
+    },
+    {
+      "path": "ibiz-app-hub/packages/runtime/src/ui-action/provider/ui-action-provider-base.ts",
+      "sha256": "f9d0850295d08956097860364bc2ea9ea2ac7ddba76694afc0b705d77f70bbc3"
+    },
+    {
+      "path": "ibiz-app-hub/packages/runtime/src/ui-action/uiaction-util.ts",
+      "sha256": "6eb8f4c03d4d11b3e327bf81590375a1d67c1b3072d262ffe4f2e0dd33f51b58"
+    },
+    {
+      "path": "ibiz-app-hub/packages/runtime/src/controller/utils/button-state/ui-action-button.state.ts",
+      "sha256": "a70464cecab597da86364307cda3a247c12c833bac73b1584b87612b0c78d91e"
+    },
+    {
+      "path": "ibiz-app-hub/packages/runtime/src/service/service/authority/authority.service.ts",
+      "sha256": "18bf054f1f081e65614bb81367354e2c208769dfe1b062b6b231d14fbd29b1eb"
+    },
+    {
+      "path": "ibiz-app-hub/packages/runtime/src/service/service/authority/de-authority.service.ts",
+      "sha256": "a223b606fd994e0d76407d917cd83871afdb617a79bc07738b25d793bb30b6c5"
+    },
+    {
+      "path": "ibiz-app-hub/packages/runtime/src/service/utils/util/util.ts",
+      "sha256": "7ecee82a4dde7e6135a7be39add9e40c042eb099ee6b927a6d14f012af4650c4"
+    },
+    {
+      "path": "plm-web/src/locale/model-locale.ts",
+      "sha256": "b11d78731a45b62f7b0705e5d9557f0b2b0d261c7daa0cce91b84a534cb0ac7b"
+    },
+    {
+      "path": "plm-web/src/publish/model/entities/addon.ts",
+      "sha256": "f1da4ac147f0686bce12343283928098c67efc71d9e2593ffc723c995c213e16"
+    }
+  ],
+  "nativeBridge": {
+    "status": "WAITING_FOR_EXPLICIT_SLOT_RELEASE",
+    "jvmStarted": false,
+    "browserStarted": false,
+    "plannedScope": "exact maintained provider request through reviewed native controller/API/H2 fixture with typed refusal, rollback/readback and normal refresh",
+    "controlledTransportOnly": true,
+    "httpOrBrowserAcceptance": false
+  },
+  "remaining": [
+    "native bridge evidence for current UI request",
+    "shared loaded-model and deployed API/browser parity",
+    "physical HTTP authentication/ACL/tenant scope",
+    "normal language/deep-link/mobile/editing browser acceptance",
+    "shared malformed privilege parser limitation and other resources"
+  ],
+  "sharedOperationsOrWrites": false,
+  "stageCommitOrPushPerformed": false
+}
