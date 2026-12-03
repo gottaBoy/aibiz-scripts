@@ -137,6 +137,8 @@ export const CANONICAL_PAGES = Object.freeze({ work: 750000, pageBytes: 256 * 10
   cursorBytes: 64 * 1024, sideBytes: 6 * 1024 ** 2 });
 export const IF_BLOCK_RULE = Object.freeze({ version: 'strict-if-consequent-block-v1',
   schema: 'strict-module-if-comparison-v1', observations: 128, risks: 16, work: 750000 });
+export const IF_LABEL_RULE = Object.freeze({ ...IF_BLOCK_RULE, version: 'strict-if-consequent-outer-label-v2',
+  schema: 'strict-module-if-comparison-v2' });
 export function pin(file, bound = LIMITS.manifest) {
   const real = fs.realpathSync(file);
   need(real === resolve(file), 'SYMLINK_INPUT_IDENTITY', file);
@@ -799,7 +801,79 @@ function comparisonPath(path) {
     'IF_COMPARISON_PATH_BOUND');
   return result;
 }
-function comparisonObserver(ast, budget) {
+const preservedLabelTargets = ['BlockStatement', 'IfStatement', 'LabeledStatement', 'SwitchStatement',
+  'TryStatement', 'ForStatement', 'ForInStatement', 'ForOfStatement', 'WhileStatement', 'DoWhileStatement'];
+const loopTargets = ['ForStatement', 'ForInStatement', 'ForOfStatement', 'WhileStatement', 'DoWhileStatement'];
+function comparisonRuleDefinition(version) {
+  need([IF_BLOCK_RULE.version, IF_LABEL_RULE.version].includes(version), 'IF_COMPARISON_RULE_SUBSTITUTION');
+  return version === IF_LABEL_RULE.version ? IF_LABEL_RULE : IF_BLOCK_RULE;
+}
+function comparisonRuleMatches(rule) {
+  return rule && [IF_BLOCK_RULE.version, IF_LABEL_RULE.version].includes(rule.version) &&
+    equal(rule, ifBlockRuleBinding(rule.version));
+}
+function outerLabelContext(path, ancestors, completions, budget) {
+  const region = path.getFunctionParent() ?? path.findParent(parent => parent.isProgram());
+  need(region, 'IF_COMPARISON_CONTROL_REGION');
+  const regionPath = comparisonPath(region);
+  budget.charge('eligibilityVisits', regionPath.length + 1);
+  const definitions = ancestors.map(ancestor => {
+    const definitionPath = comparisonPath(ancestor), target = ancestor.get('body');
+    budget.charge('eligibilityVisits', definitionPath.length + 1);
+    return { name: ancestor.node.label.name, definitionPath, targetPath: [...definitionPath, 'body'],
+      targetType: target.node.type, location: ancestor.node.loc?.start ?? null,
+      targetLocation: target.node.loc?.start ?? null };
+  });
+  return { schema: 'preserved-outer-label-context-v1', wrapperUnlabelled: true,
+    sameFunctionRegion: true, region: { path: regionPath, type: region.node.type },
+    targetDefinitionsRemainInWholeTree: true, definitions, completions };
+}
+function validOuterLabelContext(checks, actualPath) {
+  const context = checks.outerLabelContext;
+  if (!checks.labelledAncestors.length) return context === null;
+  if (!context || context.schema !== 'preserved-outer-label-context-v1' || !context.wrapperUnlabelled ||
+    !context.sameFunctionRegion || !context.targetDefinitionsRemainInWholeTree ||
+    !Array.isArray(context.definitions) || context.definitions.length !== checks.labelledAncestors.length ||
+    context.definitions.length > IF_BLOCK_RULE.risks || !Array.isArray(context.completions) ||
+    context.completions.length > IF_BLOCK_RULE.risks) return false;
+  const validPath = value => Array.isArray(value) && value.length <= AST_FORENSIC.depth &&
+    value.every(key => typeof key === 'string' || (Number.isInteger(key) && key >= 0)) &&
+    Buffer.byteLength(JSON.stringify(value)) <= AST_FORENSIC.pathBytes;
+  const prefix = (a, b) => validPath(a) && validPath(b) && a.length < b.length && equal(a, b.slice(0, a.length));
+  const region = context.region;
+  if (!region || !['Program', 'FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression',
+    'ObjectMethod', 'ClassMethod', 'ClassPrivateMethod'].includes(region.type) || !prefix(region.path, actualPath)) return false;
+  const names = new Set();
+  const position = value => value && Number.isSafeInteger(value.line) && value.line >= 1 &&
+    Number.isSafeInteger(value.column) && value.column >= 0 && Number.isSafeInteger(value.index) &&
+    value.index >= 0 && value.index <= LIMITS.perCode;
+  for (const [i, definition] of context.definitions.entries()) {
+    if (typeof definition.name !== 'string' || !definition.name.length ||
+      Buffer.byteLength(definition.name) > AST_FORENSIC.pathBytes ||
+      definition.name !== checks.labelledAncestors[i] || names.has(definition.name) ||
+      !prefix(region.path, definition.definitionPath) ||
+      !equal(definition.targetPath, [...definition.definitionPath, 'body']) ||
+      !prefix(definition.targetPath, actualPath) || !preservedLabelTargets.includes(definition.targetType) ||
+      !position(definition.location) || !position(definition.targetLocation))
+      return false;
+    names.add(definition.name);
+  }
+  for (const completion of context.completions) {
+    if (!prefix(actualPath, completion.path) || !prefix(completion.targetPath, completion.path) ||
+      completion.label !== null || completion.sameFunctionRegion !== true) return false;
+    if (completion.type === 'BreakStatement') {
+      if (![...loopTargets, 'SwitchStatement'].includes(completion.targetType)) return false;
+    } else if (completion.type === 'ContinueStatement') {
+      if (!loopTargets.includes(completion.targetType)) return false;
+    } else if (completion.type === 'ReturnStatement' || completion.type === 'ThrowStatement') {
+      if (!equal(completion.targetPath, region.path) || completion.targetType !== region.type ||
+        (completion.type === 'ReturnStatement' && region.type === 'Program')) return false;
+    } else return false;
+  }
+  return true;
+}
+function comparisonObserver(ast, budget, version = IF_BLOCK_RULE.version) {
+  const rule = comparisonRuleDefinition(version);
   const observations = [], eligible = new Map(), moduleRisks = [];
   const unmodifiedShapes = { directNonSingleIf: 0, sampledNonSingleIf: 0 };
   const strictModule = ast?.program.sourceType === 'module';
@@ -830,12 +904,12 @@ function comparisonObserver(ast, budget) {
       budget.charge('eligibilityVisits', names.length);
       const bindings = names.map(name => ({ name, kind: path.scope.bindings[name].kind,
         declarationType: path.scope.bindings[name].path.type }));
-      const labels = [];
+      const labels = [], labelPaths = [];
       for (let ancestor = path.parentPath; ancestor && !ancestor.isFunction() && !ancestor.isProgram(); ancestor = ancestor.parentPath) {
         budget.charge('eligibilityVisits');
-        if (ancestor.isLabeledStatement()) labels.push(ancestor.node.label.name);
+        if (ancestor.isLabeledStatement()) { labels.push(ancestor.node.label.name); labelPaths.push(ancestor); }
       }
-      const innerRisks = [];
+      const innerRisks = [], completions = [];
       if (direct && singleIf) path.traverse({
         enter(child) {
           budget.charge('eligibilityVisits');
@@ -844,6 +918,24 @@ function comparisonObserver(ast, budget) {
             ((child.isBreakStatement() || child.isContinueStatement()) && child.node.label)) {
             need(innerRisks.length < IF_BLOCK_RULE.risks, 'IF_COMPARISON_RISK_BOUND');
             innerRisks.push({ type: child.node.type, kind: child.node.kind ?? null, path: comparisonPath(child) });
+          }
+          if (rule.version === IF_LABEL_RULE.version && labels.length && !child.node.label &&
+            ['BreakStatement', 'ContinueStatement', 'ReturnStatement', 'ThrowStatement'].includes(child.node.type)) {
+            need(completions.length < IF_BLOCK_RULE.risks, 'IF_COMPARISON_RISK_BOUND');
+            const type = child.node.type;
+            let target = child.parentPath;
+            for (; target; target = target.parentPath) {
+              budget.charge('eligibilityVisits');
+              if (target.isFunction() || target.isProgram() ||
+                (type === 'BreakStatement' && target.isSwitchStatement()) ||
+                (['BreakStatement', 'ContinueStatement'].includes(type) && target.isLoop())) break;
+            }
+            const region = child.getFunctionParent() ?? child.findParent(parent => parent.isProgram());
+            const childPath = comparisonPath(child), targetPath = comparisonPath(target);
+            budget.charge('eligibilityVisits', 2 * childPath.length + targetPath.length + 1);
+            completions.push({ type, path: childPath, label: null,
+              targetPath, targetType: target.node.type,
+              sameFunctionRegion: region === (path.getFunctionParent() ?? path.findParent(parent => parent.isProgram())) });
           }
           if (child.isFunction() || child.isClass()) child.skip();
         },
@@ -854,6 +946,11 @@ function comparisonObserver(ast, budget) {
         directives: node.directives?.length ?? 0, ownedBlockScope: ownedScope,
         ownBindingsMeasured: measuredBindings, ownBindings: bindings,
         labelledAncestors: labels, innerRisks };
+      if (rule.version === IF_LABEL_RULE.version) {
+        need(labelPaths.length <= IF_BLOCK_RULE.risks, 'IF_COMPARISON_RISK_BOUND');
+        checks.outerLabelContext = labels.length && direct && singleIf && !innerRisks.length ?
+          outerLabelContext(path, labelPaths, completions, budget) : null;
+      }
       const reasons = [];
       if (!checks.strictModule || !checks.strictPath) reasons.push('STRICT_ES_MODULE_REQUIRED');
       if (!checks.directConsequent) reasons.push('NOT_DIRECT_IF_CONSEQUENT');
@@ -861,7 +958,9 @@ function comparisonObserver(ast, budget) {
       if (checks.directives) reasons.push('BLOCK_DIRECTIVES');
       if (!checks.ownedBlockScope || !checks.ownBindingsMeasured || checks.ownBindings.length)
         reasons.push('OWN_BINDINGS_OR_SCOPE_UNPROVED');
-      if (checks.labelledAncestors.length) reasons.push('LABELLED_ANCESTOR');
+      if (checks.labelledAncestors.length &&
+        (rule.version !== IF_LABEL_RULE.version || !validOuterLabelContext(checks, comparisonPath(path))))
+        reasons.push(rule.version === IF_LABEL_RULE.version ? 'OUTER_LABEL_CONTEXT_UNPROVED' : 'LABELLED_ANCESTOR');
       if (checks.innerRisks.length) reasons.push('DECLARATION_OR_LABEL_REGION_UNPROVED');
       if (!node.loc || !node.body[0]?.loc) reasons.push('SOURCE_LOCATION_UNPROVED');
       if (!checks.canonicalBlockKeys.every(key => ['type', 'body', 'directives'].includes(key)))
@@ -873,19 +972,27 @@ function comparisonObserver(ast, budget) {
       observations.push(row); if (row.eligible) eligible.set(node, row);
     },
   };
-  return { strictModule, observations, eligible, moduleRisks, unmodifiedShapes, visitor };
+  return { version, strictModule, observations, eligible, moduleRisks, unmodifiedShapes, visitor };
 }
-export function ifBlockRuleBinding() {
-  return { version: IF_BLOCK_RULE.version, implementationSha256: hash(JSON.stringify({
-    rule: IF_BLOCK_RULE, ignored: [...astIgnored], budget: comparisonBudget.toString(),
+export function ifBlockRuleBinding(version = IF_BLOCK_RULE.version) {
+  const rule = comparisonRuleDefinition(version);
+  return { version, implementationSha256: hash(JSON.stringify({
+    rule, ignored: [...astIgnored], budget: comparisonBudget.toString(),
     path: comparisonPath.toString(), observer: comparisonObserver.toString(),
+    targets: preservedLabelTargets, loops: loopTargets, definition: comparisonRuleDefinition.toString(),
+    context: outerLabelContext.toString(), contextValidation: validOuterLabelContext.toString(),
+    ruleValidation: comparisonRuleMatches.toString(),
     digest: ifBlockComparisonDigest.toString(), validation: validateIfComparison.toString(),
     extraction: extractComparisonSide.toString(), pairing: compareIfGrammarPair.toString(),
     pairValidation: validateComparisonPair.toString(), smallPair: pairComparisonFacts.toString(),
   })) };
 }
-export function ifBlockComparisonDigest(babel, ast, rawHash, actualFile, observed = null, budget = comparisonBudget()) {
-  const state = observed ?? comparisonObserver(ast, budget);
+export function ifBlockComparisonDigest(babel, ast, rawHash, actualFile, observed = null, budget = comparisonBudget(),
+  rule = ifBlockRuleBinding()) {
+  need(comparisonRuleMatches(rule), 'IF_COMPARISON_RULE_SUBSTITUTION');
+  const definition = comparisonRuleDefinition(rule.version);
+  const state = observed ?? comparisonObserver(ast, budget, rule.version);
+  need(state.version === rule.version, 'IF_COMPARISON_RULE_SUBSTITUTION');
   if (!observed) babel.traverse(ast, state.visitor);
   const refusals = [...(!state.strictModule ? [{ code: 'STRICT_ES_MODULE_REQUIRED' }] : []),
     ...state.moduleRisks];
@@ -916,19 +1023,21 @@ export function ifBlockComparisonDigest(babel, ast, rawHash, actualFile, observe
   }
   let actualDigest = null;
   if (!refusals.length) {
-    update(IF_BLOCK_RULE.version + '\0'); visit(ast.program, [], [], 0); actualDigest = digest.digest('hex');
+    update(rule.version + '\0'); visit(ast.program, [], [], 0); actualDigest = digest.digest('hex');
   }
-  const data = { schema: IF_BLOCK_RULE.schema, rule: ifBlockRuleBinding(), rawHash, actualFile,
+  const data = { schema: definition.schema, rule, rawHash, actualFile,
     strictModule: state.strictModule, applicable: refusals.length === 0, digest: actualDigest,
     wrapperCount: wrappers.length, wrappers, observations: state.observations,
     unmodifiedShapes: state.unmodifiedShapes, refusals, metrics: budget.metrics };
   return { ...data, proofSha256: hash(JSON.stringify(data)) };
 }
-export function extractComparisonSide(t, job, side, mapping, outputs, providerSet) {
+export function extractComparisonSide(t, job, side, mapping, outputs, providerSet, rule = ifBlockRuleBinding()) {
+  need(comparisonRuleMatches(rule), 'IF_COMPARISON_RULE_SUBSTITUTION');
+  const definition = comparisonRuleDefinition(rule.version);
   let ast = null, observed = null, parseCalls = 0, traversalCalls = 0;
   const budget = comparisonBudget(), babel = { ...t.babel,
     parseSync(...args) { need(++parseCalls === 1, 'IF_COMPARISON_SECOND_PARSE');
-      ast = t.babel.parseSync(...args); observed = comparisonObserver(ast, budget); return ast; },
+      ast = t.babel.parseSync(...args); observed = comparisonObserver(ast, budget, rule.version); return ast; },
     traverse(tree, visitor, ...args) {
       traversalCalls++;
       if (traversalCalls !== 1) return t.babel.traverse(tree, visitor, ...args);
@@ -941,9 +1050,9 @@ export function extractComparisonSide(t, job, side, mapping, outputs, providerSe
     },
   };
   const facts = extractSide({ ...t, babel }, job, side, mapping, outputs, providerSet);
-  if (ast) facts.ifComparison = ifBlockComparisonDigest(t.babel, ast, facts.astHash, facts.actualFile, observed, budget);
+  if (ast) facts.ifComparison = ifBlockComparisonDigest(t.babel, ast, facts.astHash, facts.actualFile, observed, budget, rule);
   else {
-    const data = { schema: IF_BLOCK_RULE.schema, rule: ifBlockRuleBinding(), rawHash: facts.astHash,
+    const data = { schema: definition.schema, rule, rawHash: facts.astHash,
       actualFile: facts.actualFile, strictModule: false, applicable: false, digest: null, wrapperCount: 0,
       wrappers: [], observations: [], unmodifiedShapes: { directNonSingleIf: 0, sampledNonSingleIf: 0 },
       refusals: [{ code: 'NO_PARSED_STRICT_MODULE' }], metrics: budget.metrics };
@@ -954,7 +1063,7 @@ export function extractComparisonSide(t, job, side, mapping, outputs, providerSe
 }
 export function validateIfComparison(fact, rule = ifBlockRuleBinding()) {
   const proof = fact.ifComparison;
-  need(proof && proof.schema === IF_BLOCK_RULE.schema && equal(proof.rule, rule) &&
+  need(comparisonRuleMatches(rule) && proof && proof.schema === comparisonRuleDefinition(rule.version).schema && equal(proof.rule, rule) &&
     proof.rawHash === fact.astHash && proof.actualFile === fact.actualFile, 'IF_COMPARISON_BINDING');
   const { proofSha256, ...data } = proof;
   need(proofSha256 === hash(JSON.stringify(data)), 'IF_COMPARISON_PROOF_HASH');
@@ -973,7 +1082,8 @@ export function validateIfComparison(fact, rule = ifBlockRuleBinding()) {
       equal(row.innerPath, [...row.actualPath, 'body', 0]) && row.actualFile === fact.actualFile &&
       row.eligible && row.reasons.length === 0 && c.strictModule && c.strictPath && c.directConsequent &&
       c.bodyCount === 1 && c.innerType === 'IfStatement' && c.directives === 0 && c.ownedBlockScope && c.ownBindingsMeasured &&
-      c.ownBindings.length === 0 && c.labelledAncestors.length === 0 && c.innerRisks.length === 0 &&
+      c.ownBindings.length === 0 && c.innerRisks.length === 0 &&
+      (rule.version === IF_LABEL_RULE.version ? validOuterLabelContext(c, row.actualPath) : c.labelledAncestors.length === 0) &&
       c.canonicalBlockKeys.every(key => ['type', 'body', 'directives'].includes(key)) &&
       positions.every(position => position && Number.isSafeInteger(position.line) && position.line >= 1 &&
         Number.isSafeInteger(position.column) && position.column >= 0 &&
@@ -1008,7 +1118,7 @@ export function compareIfGrammarPair(job, pre, post, preMap, postMap, rule = ifB
       wrapperCounts: { pre: before.wrapperCount, post: after.wrapperCount }, staticOnly: true, compileAccepted: false } };
 }
 function validateComparisonPair(facts, rule) {
-  need(equal(rule, ifBlockRuleBinding()), 'IF_COMPARISON_RULE_SUBSTITUTION');
+  need(comparisonRuleMatches(rule), 'IF_COMPARISON_RULE_SUBSTITUTION');
   need(facts.pre.ifComparison && facts.post.ifComparison && facts.rawControl && facts.comparisonDecision,
     'IF_COMPARISON_PROOFS_REQUIRED');
   const pre = validateIfComparison(facts.pre, rule), post = validateIfComparison(facts.post, rule);
@@ -1061,8 +1171,8 @@ export function pairComparisonFacts(t, job, mapping, outputs, providerSet, known
   if (job.kind === 'style' || job.kind === 'json') return pairFacts(t, job, mapping, outputs, providerSet, known);
   need(['module', 'bridge'].includes(job.kind), 'UNSUPPORTED_MATERIALIZATION_KIND');
   assertJobPins(job);
-  const pre = extractComparisonSide(t, job, 'pre', mapping, outputs, providerSet);
-  const post = extractComparisonSide(t, job, 'post', mapping, outputs, providerSet);
+  const pre = extractComparisonSide(t, job, 'pre', mapping, outputs, providerSet, rule);
+  const post = extractComparisonSide(t, job, 'post', mapping, outputs, providerSet, rule);
   return compareIfGrammarPair(job, pre, post, verifyMap(t, job.code, job.map, known, pre.locations),
     verifyMap(t, job.after.output, job.after.map, known, post.locations), rule);
 }
@@ -1315,7 +1425,7 @@ function assertManifestComparisonRule(output, manifest, manifestSha256) {
 function extractionContext(output, manifest, verified, envelope) {
   need(hash(JSON.stringify(envelope.data)) === envelope.sha256, 'JOB_ENVELOPE_DRIFT');
   const basis = binding(output, manifest); assertManifestComparisonRule(output, manifest, basis.manifest);
-  if (manifest.comparisonRule) need(equal(manifest.comparisonRule, ifBlockRuleBinding()), 'IF_COMPARISON_RULE_SUBSTITUTION');
+  if (manifest.comparisonRule) need(comparisonRuleMatches(manifest.comparisonRule), 'IF_COMPARISON_RULE_SUBSTITUTION');
   return { binding: basis, jobIndex: envelope.index, jobSha256: envelope.sha256,
     semantic: semanticRevision(), verified: pin(join(output, 'checkpoints/verified.json')).sha256,
     ...(manifest.comparisonRule ? { comparisonRule: manifest.comparisonRule } : {}) };
@@ -1401,7 +1511,7 @@ function legacyComparisonProvenance(rule, spec, contract, origin) {
       newDigestComputed: false, sourceIndex: origin.index, sourceReceipt: origin.receipt } };
 }
 function validateLegacyComparisonFact(output, manifest, verified, envelope, facts, inputs, provenance, writing = false) {
-  need(equal(manifest.comparisonRule, ifBlockRuleBinding()), 'IF_COMPARISON_RULE_SUBSTITUTION');
+  need(comparisonRuleMatches(manifest.comparisonRule), 'IF_COMPARISON_RULE_SUBSTITUTION');
   need(Number.isInteger(envelope.index) && envelope.index >= 0 && envelope.index < REUSE_R2.count,
     'IF_COMPARISON_LEGACY_PREFIX');
   need(!facts.pre.ifComparison && !facts.post.ifComparison && !facts.rawControl && !facts.comparisonDecision &&
@@ -1504,7 +1614,7 @@ export function readModuleFact(output, manifest, verified, envelope) {
 export function storeModuleFact(output, manifest, verified, envelope, facts, inputs = [], provenance = null) {
   const context = extractionContext(output, manifest, verified, envelope);
   if (manifest.comparisonRule) {
-    need(equal(manifest.comparisonRule, ifBlockRuleBinding()), 'IF_COMPARISON_RULE_SUBSTITUTION');
+    need(comparisonRuleMatches(manifest.comparisonRule), 'IF_COMPARISON_RULE_SUBSTITUTION');
     if (!facts.pre.ifComparison && !facts.post.ifComparison)
       validateLegacyComparisonFact(output, manifest, verified, envelope, facts, inputs, provenance, true);
     else {
@@ -1596,7 +1706,7 @@ export function runLargeStage(output, manifest, verified, index, side, t, observ
   observe({ event: 'start', index, side, sizes: extractionRoute(job).sizes, jobSha256: envelope.sha256 });
   let payload;
   if (side === 'pre' || side === 'post') payload = manifest.comparisonRule ?
-    extractComparisonSide(t, job, side, mapping, outputs, providers(verified.providers)) :
+    extractComparisonSide(t, job, side, mapping, outputs, providers(verified.providers), manifest.comparisonRule) :
     extractSide(t, job, side, mapping, outputs, providers(verified.providers));
   else if (side === 'pre-map') payload = verifyMap(t, job.code, job.map, known, data.pre.locations);
   else if (side === 'post-map') payload = verifyMap(t, job.after.output, job.after.map, known, data.post.locations);
@@ -3059,9 +3169,11 @@ export async function prepare(output, input, options = {}) {
       options.diagnosticIndex === AST_FORENSIC.index &&
       output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-ast-r3')),
     'EXACT_CANONICAL_OUTPUT_TARGET');
-    need(!options.comparisonRule || (options.comparisonRule === IF_BLOCK_RULE.version &&
+    need(!options.comparisonRule || ([IF_BLOCK_RULE.version, IF_LABEL_RULE.version].includes(options.comparisonRule) &&
       options.diagnosticIndex === AST_FORENSIC.index && !options.astPaged && !options.astForensic &&
-      !options.astRefinement && output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r2')),
+      !options.astRefinement && output === join(workspace, options.comparisonRule === IF_LABEL_RULE.version ?
+        '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r3' :
+        '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r2')),
     'EXACT_IF_COMPARISON_CANDIDATE_TARGET');
     for (const part of ['empty', 'tmp', 'receipts', 'source/components/ibiz-next-vue3'])
       fs.mkdirSync(join(directory, part), { recursive: true, mode: 0o700 });
@@ -3080,7 +3192,7 @@ export async function prepare(output, input, options = {}) {
       ...(options.astForensic ? { astForensic: true } : {}),
       ...(options.astRefinement ? { astRefinement: true, astForensic: true } : {}),
       ...(options.astPaged ? { astPaged: true, astForensic: true } : {}),
-      ...(options.comparisonRule ? { comparisonRule: ifBlockRuleBinding() } : {}),
+      ...(options.comparisonRule ? { comparisonRule: ifBlockRuleBinding(options.comparisonRule) } : {}),
       sources: [...previous.sources, ...fixed], builderSha256: pin(join(directory, 'executor.private.mjs')).sha256,
       compileUnit: `aibiz-l02-export-audit-${id}.service`, controllerUnit: `aibiz-l02-export-audit-controller-${id}.service`,
       launcherImage: image(h.support), outerNamespaces: Object.fromEntries(['net', 'mnt', 'pid']

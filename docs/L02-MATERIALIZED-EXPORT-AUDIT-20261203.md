@@ -1,20 +1,30 @@
 # L02 Materialized Export Auditor
 
-Result: **COMPARISON_TRANSPORT_FIX_LIGHT_TESTED_REVIEW_PENDING**.
-The independently reviewed comparison diagnostic executed once and failed
+Result: **OUTER_LABEL_V2_COMPARISON_CANDIDATE_LIGHT_TESTED_REVIEW_PENDING**.
+The separately authorized v2 candidate passes74 light checks and preserves
+the complete refused v1 result below. No actual v2 module84 digest or new
+native/audit attempt has run. Independent semantic review and a separate
+grant are required before a real comparison-r3.
+
+The reviewed r2 diagnostic completed exact verification,84-fact reuse and
+all five stages. Its applicable whole-tree grammar digests differ, so the
+pair remains refused with the original raw mismatch. Execute/finalize
+exited1/0; cleanup and all25,197 input rehashes passed. The slot was released
+as `msg_2a69ee66c174` before these documentation edits.
+
+The earlier comparison-r1 diagnostic executed once and failed
 at reuse start validation, before any reused fact or job84 parse. Execute/
 finalize exited1/0. All25,197 verified inputs remain stable and exact cleanup
 is independently confirmed; slot release is `msg_27f1158e6dfb`.
-The immutable failed run is retained below. The authorized narrow CLI
-transport correction passes70 light checks; no second real diagnostic
-has run and a new source review/run grant is required.
+The immutable failed run is retained below. Its narrow CLI transport
+correction passed70 light checks, was reviewed and then used by r2.
 
 The r3 work-paged outcome is retained below. The comparison candidate and
 two provenance fixes passed68 small checks and independent recheck; no actual
 job84 grammar-aware pair or full audit has completed. It keeps original raw
 digests/refusals and supplements them only with a versioned, scope-checked
-strict consequent-block comparison digest. The current CLI transport
-correction requires source review and a new isolated run grant before any
+strict consequent-block comparison digest. The new outer-label v2
+candidate requires source review and a new isolated run grant before any
 real acceptance.
 
 The separately granted work-paged diagnostic completed45 authenticated
@@ -1735,3 +1745,247 @@ Actual original84 candidate digests/wrapper counts/applicability and
 added-pass work/memory/time/output fit remain unmeasured. Full1401/194,
 compile/runtime/provider/SystemJS/browser/CSS/XLSX/native-target/adoption
 and parent acceptance remain false.
+
+## Measured V1 Comparison R2
+
+The exact comparison-r2 execute/finalize commands above ran once each.
+Preparation was2026-12-03T20:01:59.897Z..59.955Z; controller
+20:02:00.078Z..12.839Z and linked cleanup finished14.006Z. Systemd reported
+14.032s runtime/3.073 CPU seconds, exit1. Finalization after exit ran
+20:02:33.811Z..35.060Z, wrote its audit final36.535Z and exited0.
+No running source/test change, retry or second native operation occurred.
+
+Verification completed25,197 pins in16,000+9,197 partitions for the unchanged
+1,401-job graph/264 styles/38 providers. All84 old accepted facts were
+reused with byte-equivalent payloads and `LEGACY_RAW_EQUAL_ONLY` /
+`newDigestComputed=false`; source receipt identity fingerprint is
+`224e770eafa331a5287f1a3d489f214f288ecfa74af09771c74bd39c047ad0d6`.
+Actual CLI handoffs now have canonical full predecessors, genuine starts
+and seven authenticated reports. All five stage checkpoints were written;
+the pair then emitted `DIAGNOSTIC_FACTS_REFUSED`, next=null.
+
+| Evidence | Pre | Post |
+| --- | --- | --- |
+| Original raw digest | `aafddb74812b4cb2b2d10249a0d7f45126ee8417fba12e56e3c51530ae0423ad` | `612f93d88c8245611c74284c6256c35e81a9f5ea8b83a60fc1aca5673b99ede4` |
+| Actual v1 whole grammar digest | `7c1a00b70900b46c334e52c0e0502bcd444cbd67b6fb6fde780f53894a1ca5a1` | `d80ec2fca0d66b996571e81a00fa32834c1408cc0c24812dca806365fe483df6` |
+| Applicable strict module | true | true |
+| Eligible collapsed wrappers | 4 | 8 |
+| Recorded observations | 52 | 57 |
+| Extra comparison work | 698,009 | 698,694 |
+| Parse calls / original traversals | 1 / 2 | 1 / 2 |
+| Original side findings | empty | empty |
+
+The unchanged rule is `strict-if-consequent-block-v1`, implementation
+`8b7108d1b6dfabd19d2666fed994bb05bf064c9fc4f2c83e2ba8d6e5f974277f`.
+Each collapsed wrapper records strict module/path/direct-consequent,
+single inner If, body/directives/type keys only, zero directives, owned
+Babel scope with measured empty bindings, empty labelled ancestors and
+empty inner risks. All actual/comparison/inner field paths and node
+locations for all4+8 wrappers remain in the immutable facts and supplemental
+observations. No wrapper count or whole-tree equality is inferred from
+the earlier byte/token delta.
+
+Imports3, locals129, explicit exports17, stars0 and references5 are
+byte-equivalent normalized tables. Their equality does not waive the
+different whole-tree digests. The pre map is absent as pinned; the post
+map validates154,998 segments and both recorded export locations to the
+exact original source, with no unmapped location or origin difference.
+`rawControl` retains accepted=false, both original raw hashes and
+`NON_SPECIFIER_AST_DIFFERENCE`. The supplemental decision is REFUSED,
+grammarEqual=false and accepted=false. There is no eval/with applicability
+refusal, serialization failure or resource/work bound failure.
+
+V1 retained every labelled-ancestor exclusion. Recorded label rejection
+counts are3 pre/4 post; declaration-or-label-region rejections2/2. One
+post-only candidate has sole reason `LABELLED_ANCESTOR`, path
+`body[92].body.body[7].declarations[0].init.body.body[193].body.body[3].body.body[1].alternate.body[1].consequent`,
+block9162:76/index359342..9171:11/index359980, inner If9163:12/index359356..
+9170:13/index359968, ancestor label `t` and no inner risks. This is a
+specific eligibility boundary for separate investigation; it is not proof
+that changing that rule makes the whole digests equal.
+
+| Phase | HWM KiB | Checkpoint Bytes |
+| --- | ---: | ---: |
+| verify | 347,844 | separate verified index |
+| reuse | 338,476 | 462,673 |
+| pre | 417,272 | 62,073 |
+| post | 406,540 | 71,591 |
+| pre-map | 251,972 | 2,477 |
+| post-map | 305,208 | 4,318 |
+| pair | 252,756 | 136,658 |
+
+573 monitor samples report aggregate peak525,888 KiB; audit/controller
+cgroup peaks423,612,416/61,038,592 bytes, max/OOM/OOM-kill events0 and no
+resource violation. Raw/linked controller HWM99,648/132,864 KiB and launcher
+73,776 KiB are distinct observations. Output reservations33,268,909 bytes;
+a bounded metadata-only measurement of this owned root found1,276 regular
+files/40,061,997 bytes, within48 MiB. This does not measure full graph fit.
+
+The seven-report history is integral and complete `FAILED_TERMINAL` at
+pair sequence6, chain
+`88696c84a5d78df2e4e7fa1e250259e8fa97c4dd99122df5760ebfae4c46ec97`.
+Both exact units/cgroups, all five recorded PID/starttime identities and
+waiter183177 independently exited. The original cleanup failure is null;
+original/linked statuses remain FAILED/COMPILE_FAILED_CLEANUP_VERIFIED.
+Independent full input rehash passed25,197 records/6,276,128 bytes, ledger
+`7faf52e26321d33a67e3d85242d0a9f28e2115b73047b746c5bb3d3ed4910c34`.
+Cleanup `8dfc955aac737f88286f5927804231fb6e66c8c788f90fb8aa142f7924ec674f`,
+audit final `5783f7df69e487d8d19bbbed7b739fa4714bfe64ce8d72cc209afc028cec5f3f`.
+
+All exact stage/input/producer/resource/cleanup pins and12 wrapper paths
+are retained in
+`l02-materialized-export-audit-comparison-r2-verification-20261204-26b9fabc/observations.private.json`
+(`f2defe1a0f2a590a8aa9aac6104c84973fea59ae0f05fd3e404f0f4d4aa2c9d5`).
+The separate `tables.private.json`
+(`26a1e6213a505bcb32a1bf3cf7bd3021d34c229caf6d70b9cc1801f878279454`)
+retains authoritative actual `exported` fields; the first supplemental
+summary's unused `explicitNames` projection had nulls from a wrong field
+name, and is preserved as written. Original fact tables were never changed.
+
+The exact pre-run four copies are retained under that supplemental root's
+`scripts` directory, hashes:
+
+```text
+1ba484b8fe81fe490f81cf723f9b8e48881d8e11a25d5482c4daecdf19c62eac
+828070cf7da233077378a0743a010ebeae89f797a7be8a1e994b099537a2e896
+1b66efb07b791535cd565296828beb9168f16c163a7409f28f029e16e92aac09
+8d5f6ee564282c8265fc077123596b51118746a5221cc381e630da45cff105ac
+```
+
+Runtime source/test and launch inputs were stable through finalization;
+these intentional later documentation changes are separate. No complete
+graph continuation is justified by this refused pair. Any label-boundary
+candidate needs an explicit new version, semantic evidence and independent
+review before another separately granted actual84 measurement. Full1401/
+194/native-target/XLSX/CSS/provider/SystemJS/browser/runtime/adoption/
+parent acceptance remains false.
+
+## Outer Label V2 Candidate
+
+The complete measured r2 outcome was recorded before source changes.
+The exact pre-change four files are retained under
+`l02-materialized-export-audit-comparison-r2-verification-20261204-26b9fabc/pre-label-rule/scripts`:
+
+```text
+1ba484b8fe81fe490f81cf723f9b8e48881d8e11a25d5482c4daecdf19c62eac
+828070cf7da233077378a0743a010ebeae89f797a7be8a1e994b099537a2e896
+7a031a86eb531fa4a7b45021fd7be24738654545f36a3a640aaa6b0aca374cb7
+2a4920bb5a3a504159095194239155d5c663b9ee92c48a2a342e95f569d4cf89
+```
+
+The opt-in candidate is `strict-if-consequent-outer-label-v2`, schema
+`strict-module-if-comparison-v2`, implementation
+`05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a`.
+Default v1 eligibility still rejects all labelled ancestors. V1's current
+implementation binding changes to
+`18bef36de0fcff26bb0fd55c2cd6c8207a7c64fc84bf116f45c55668a9fe5798`
+because version selection and shared validators are bound source text;
+its canonical stream and eligibility behavior remain unchanged. The actual
+old v1 executor/binding8b7108... and actual refused4/8 proofs are immutable.
+The new version never relabels those facts as accepted.
+
+V2 changes only one eligibility boundary. An otherwise eligible strict,
+unlabelled, direct consequent block containing exactly one inner If may
+have outer labelled ancestors when their definitions/targets are proven
+in the same function/control region and remain represented in the whole
+canonical tree. Babel NodePaths provide label definition and target paths,
+node kinds and locations. The proof records the enclosing function/Program,
+unique ancestor labels and each unlabelled break/continue/return/throw
+context. A bounded target-kind set refuses unsupported contexts; it does
+not whitelist label names, files, libraries, indexes or exports.
+
+The argument is syntactic and limited. This added block introduces no own
+binding, directive, disposal/declaration lifetime, labelled target,
+iteration target, switch target or finalizer. Its only statement is the
+same complete If. Removing this comparison wrapper propagates that
+statement's normal/abrupt completion unchanged. Unlabelled break/continue
+still reach the same nearest iteration/switch; return still reaches the
+same function; throw sees the same enclosing handlers/finalizers. The outer
+labelled statement and labelled body remain in the AST and are fully
+hashed. Label references outside the wrapper also remain fully hashed.
+Any changed label name/reference/target/branch therefore remains a real
+whole-tree difference.
+
+Every LabelledStatement or labelled Break/Continue inside the wrapped
+same-function region remains an exclusion. Nested function/class bodies
+are their own control regions; existing declaration hazards still refuse.
+Direct-consequent/single-If, strict module/path, no directives, measured
+empty owned Babel scope, declaration/label risks, eval/with and unknown
+canonical-field exclusions remain mandatory. Labelled wrappers, alternate/
+non-consequent blocks, sloppy/AnnexB and unknown target/lifetime forms are
+not guessed equivalent. Empty-scope reasoning is a static comparison
+candidate, not application/runtime acceptance.
+
+The same single parsed AST supplies raw extraction and the additional
+streaming digest. There is no second parse or whole-AST clone/table.
+New label contexts/target walks/path lengths charge the same750,000-work
+budget. Definitions and completions are bounded by16, wrapper observations
+by128, paths by256 depth/4096 bytes, and all stage/module/file/output/
+resource caps are unchanged. Larger real context receipts/work may still
+refuse; their full actual fit is unmeasured.
+
+The specifically pinned map was decoded only by the bounded light helper.
+The selected original inner span is359 characters at original236:46139..
+46497 and the generated inner span612 characters at9163:12..9170:13.
+Both bounded function-wrapped statement parses reproduce structural hash
+`d2194f5e37934532578787bc5f88be8fba3612c1587ce642e4c36566ae1dd0e9`,
+with empty findings. Original/post code and map hashes remain a49b3c.../
+e41e29.../f2c1a2... from the measured r2 job. This proves that selected
+inner statement's identity. The actual complete outer target context was
+not parsed outside isolation, and actual whole v2 digests/counts were not
+computed. Eligibility for the real module remains a hypothesis that a
+future fresh MAIN must prove; this is not a complete residual difference set.
+
+Four actual frozen-generator tiny positives cover ancestor labelled loops,
+blocks, If statements and nested labels. V1 refuses their raw mismatches;
+v2 retains those raw controls and obtains matching complete digests.
+116 independent strict VM comparisons cover every outer/inner truth
+combination, repeated iterations, outside labelled break, unlabelled
+break/continue, normal return, explicit throw and injected call-site
+throws. Values, thrown values/messages, exact call order and iteration
+counts match actual original/generated tiny bodies.
+
+30 negative/boundary controls preserve labelled abrupt hazards and label
+definitions/references/target changes, loop/condition/else association,
+side effects, directives, declarations, default snapshot/copy identity,
+regex/operators/literals and unknown block fields. V2 target-context/rule
+substitutions refuse; maintained side/map/pair stages keep authenticated
+starts/chain producers and both proofs/raw controls/decision. Tiny exact
+legacy reuse remains byte-equivalent with no new digest. A proof-stripped
+new v2 store cannot become legacy. All original70 controls still pass.
+
+Final command is the same one-process heap192/isolation-none/concurrency1
+command already shown:74/74 (64 focused plus ten manual),0 failures/skips,
+3,331.162353ms, exit0. RSS408,648/HWM416,840 KiB below458,752; PID253619/
+startticks101118125 independently absent, children empty and globals/
+resolver restored. All415 sealed tool pins and77 summary/evidence pins
+independently match. Negative evidence retains all30 actual results in
+two authenticated pieces153,603/122,607 bytes and an845-byte index.
+Three earlier74-pass roots remain retained; the last rerun follows explicit
+context-work charging. The earlier533,231-byte aggregate test summary is
+preserved; no production bound was increased or failure erased.
+
+Final light root
+`l02-materialized-export-audit-light-ca6c249e-a8d3-484c-a47f-92d75dfa038d`:
+final `6303aded398e1163b56be71f7fdadda5655823d18c165ea19bfe0bc637bbf5d9`,
+positive `e94e90aa45232d0c35aaabd486f4809ec3726fee89886b42a48a2a8f594a2bdb`,
+actual-span `05c7fcf0db12baa5aeb7dad914cd62a5b637d3fe4e030c4d147a32333d49b0be`,
+negative index `63ed44d060e8eb28f1ff2d0b28be4369d87a187657a899b43c00e8c7b754f31f`,
+provenance `228a5f69c153794b2c0fd41ecae1df846c6ab65f64c7deecb4c39d35bad2c336`.
+Current runner/test:
+`1adc99b2f7a538fc32b934f3b17492209cbdbb48424171a953bcab7442a8fd8f` /
+`4ff7fca32f2cc9869101b0ef742fea68a83953cb21d10fdb50fd910dd1abf5bd`.
+Syntax/JSON/diff checks pass.
+
+Review-only next commands, NOT executed or granted:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --comparison-rule strict-if-consequent-outer-label-v2 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r3
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r3
+```
+
+Independent semantic source review precedes any separate grant. No new
+native/audit slot, real whole jsPDF/XLSX parse, graph continuation or
+normalization of source/generated bytes occurred in this candidate scope.
+All actual v2 whole-module/1401/194/compile/runtime/provider/SystemJS/
+browser/CSS/adoption/parent acceptance remains unmeasured or false.

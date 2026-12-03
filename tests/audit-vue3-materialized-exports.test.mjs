@@ -18,7 +18,7 @@ import { BASIS, FROZEN, LIMITS, assertPin, pin, helpers, freshRoot, toolset, ext
   AST_REFINEMENT, structuralSnapshot, chooseStructuralRefinement, runStructuralRefinement, refinementRetainedBytes,
   CANONICAL_PAGES, canonicalWork, normalizedForensicAst, initialCanonicalCursor, emitCanonicalPage,
   canonicalRetainedBytes, assembleCanonicalPages, runPagedCanonicalStage,
-  IF_BLOCK_RULE, ifBlockRuleBinding, ifBlockComparisonDigest, extractComparisonSide,
+  IF_BLOCK_RULE, IF_LABEL_RULE, ifBlockRuleBinding, ifBlockComparisonDigest, extractComparisonSide,
   validateIfComparison, pairComparisonFacts, normalizePhaseAttempt, phaseArguments, parseAuditArguments,
   phaseAttemptFromArguments
 } from '../audit-vue3-materialized-exports.mjs';
@@ -139,8 +139,8 @@ async function comparisonStages(f) {
   }
   return { stages, previous, sequence };
 }
-async function comparisonReuse(name, source, data) {
-  const f = phaseFixture(name, data, 'fixture', { comparisonRule: ifBlockRuleBinding(),
+async function comparisonReuse(name, source, data, rule = ifBlockRuleBinding()) {
+  const f = phaseFixture(name, data, 'fixture', { comparisonRule: rule,
     reuseAudit: source.spec.root, diagnosticIndex: 0 });
   const verify = recordPhaseAttempt(f.base, f.manifest, 'verify',
     { sequence: 0, previous: null }, { ok: true, exitCode: 0 }, 'reuse');
@@ -802,6 +802,238 @@ test('production predecessor transport rejects hash bytes missing partial foreig
   assert.deepEqual(normalizePhaseAttempt(f.base, f.manifest, 'reuse', reduced), { sequence: 1, previous });
   sampleReceipts.push(pin(json(join(f.base, 'cli-refusal-proof.private.json'),
     { controls, manifestAndStartSubstitutionsRefused: true, originalPrevious: previous, trustedOutputPublished: false })));
+});
+const outerLabelSource = `function exercise(outer,inner,mode){
+  let rounds=0,total=0;
+  destination: for(let n=0;n<3;n++){
+    rounds++;
+    if(mark("outer-test",outer))
+      if(mark("inner-test",inner)){
+        if(mode==="continue")continue;
+        if(mode==="break")break;
+        if(mode==="return")return mark("return",n);
+        if(mode==="throw")throw mark("throw",n);
+        total+=mark("then",n+1)
+      }else total+=mark("inner-else",10);
+    else total+=mark("outer-else",20);
+    mark("after",n)
+  }
+  return {rounds,total}
+}`;
+function outerLabelObservation(code, outer, inner, mode, throwAt = null) {
+  const trace = [], globals = { outer, inner, mode, mark(label, value) {
+    trace.push([label, value]); if (label === throwAt) throw new Error('fixture:' + label); return value;
+  } };
+  try {
+    const value = vm.runInNewContext('"use strict";\n' + code + '\nexercise(outer,inner,mode)', globals, { timeout: 1000 });
+    return { value: value === undefined ? null : JSON.parse(JSON.stringify(value)), trace, thrown: null };
+  } catch (error) { return { value: null, trace, thrown: error.message ?? String(error) }; }
+}
+test('v2 preserves outer label targets and independent loop block If completions while v1 keeps its refusal', async () => {
+  const rule = ifBlockRuleBinding(IF_LABEL_RULE.version), observations = [];
+  const forms = [outerLabelSource,
+    `function exercise(outer,inner,mode){let total=0;destination:{
+      if(mode==="outside-break"){mark("outside",0);break destination}
+      if(mark("outer-test",outer))if(mark("inner-test",inner))total=mark("then",10);else total=mark("inner-else",20);
+      else total=mark("outer-else",30);mark("after",total)}return total}`,
+    `function exercise(outer,inner,mode){destination:
+      if(mark("outer-test",outer))if(mark("inner-test",inner))return mark("then",10);else return mark("inner-else",20);
+      else return mark("outer-else",30)}`,
+    outerLabelSource.replace('destination: for', 'far: destination: for'),
+  ];
+  for (const [index, code] of forms.entries()) {
+    const data = await forensicFixture('outer-label-positive-' + index, code);
+    const job = data.jobs[0], v1 = pairComparisonFacts(t, job, data.mapping, data.outputs, providerMaps(prior.external), data.known);
+    let parses = 0;
+    const counted = { ...t, babel: { ...t.babel, parseSync(...args) { parses++; return t.babel.parseSync(...args); } } };
+    const v2 = pairComparisonFacts(counted, job, data.mapping, data.outputs, providerMaps(prior.external), data.known, rule);
+    assert.equal(v1.accepted, false); assert.equal(v2.accepted, true); assert.equal(v2.rawControl.accepted, false);
+    assert.equal(parses, 2); assert.equal(v2.pre.ifComparisonExecution.parseCalls, 1);
+    assert.equal(v2.post.ifComparisonExecution.parseCalls, 1);
+    assert.equal(v2.pre.astHash, v1.pre.astHash); assert.equal(v2.post.astHash, v1.post.astHash);
+    assert(v1.post.ifComparison.observations.some(o => o.reasons.includes('LABELLED_ANCESTOR')));
+    assert.equal(v1.post.ifComparison.wrappers.filter(o => o.checks.labelledAncestors.length).length, 0);
+    const row = v2.post.ifComparison.wrappers.find(o => o.checks.labelledAncestors.length);
+    assert(row); assert.equal(row.checks.outerLabelContext.sameFunctionRegion, true);
+    assert.equal(row.checks.outerLabelContext.targetDefinitionsRemainInWholeTree, true);
+    assert.equal(row.checks.innerRisks.length, 0);
+    const generated = fs.readFileSync(job.after.output.file, 'utf8'), runs = [];
+    const modes = index === 1 ? ['normal', 'outside-break'] : index === 2 ? ['normal'] :
+      ['normal', 'continue', 'break', 'return', 'throw'];
+    for (const outer of [false, true]) for (const inner of [false, true])
+      for (const mode of modes)
+        for (const throwAt of mode === 'normal' ? [null, 'outer-test', 'inner-test', 'then', 'after'] : [null]) {
+          const before = outerLabelObservation(code, outer, inner, mode, throwAt);
+          const after = outerLabelObservation(generated, outer, inner, mode, throwAt);
+          assert.deepEqual(after, before); runs.push({ outer, inner, mode, throwAt, before, after });
+        }
+    observations.push({ index, v1, v2, runs, sourceBytesUnchanged: [pin(job.code.file), pin(job.after.output.file)] });
+  }
+  sampleReceipts.push(pin(json(join(root, 'outer-label-positive-proof.private.json'), observations)));
+});
+test('bounded retained residual map and snippets retain actual v1 failure and distinguish proven span identity from hypothesis', async () => {
+  await tools();
+  const oldRoot = join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r2');
+  const oldPin = assertPin({ file: join(oldRoot, 'module-facts/00084.json'),
+    sha256: '42df6b26653d08f0cd12f037978f18184c50b260ee277cfd490f4d55414f7e2d' });
+  const old = JSON.parse(fs.readFileSync(oldPin.file)).facts;
+  assert.equal(old.accepted, false); assert.equal(old.comparisonDecision.mode, 'REFUSED');
+  assert.deepEqual([old.pre.ifComparison.wrapperCount, old.post.ifComparison.wrapperCount], [4, 8]);
+  const row = old.post.ifComparison.observations.find(o => o.location?.start.index === 359342);
+  assert.deepEqual(row.reasons, ['LABELLED_ANCESTOR']); assert.deepEqual(row.checks.innerRisks, []);
+  assert.deepEqual(row.checks.labelledAncestors, ['t']);
+  const mapPin = assertPin(old.maps.post.pin, LIMITS.perMap), codePin = assertPin(old.maps.post.code, LIMITS.perCode);
+  const map = JSON.parse(fs.readFileSync(mapPin.file)), generated = fs.readFileSync(codePin.file, 'utf8');
+  assert.equal(map.sources.length, 1); assert.equal(hash(map.sourcesContent[0]), old.maps.post.sources[0].sha256);
+  const consumer = new t.SourceMapConsumer(map), start = consumer.originalPositionFor(row.innerLocation.start);
+  const end = consumer.originalPositionFor({ line: row.innerLocation.end.line, column: row.innerLocation.end.column - 1 });
+  const source = map.sourcesContent[0], sourceLines = source.split('\n');
+  function offset(position) {
+    assert(position.line >= 1 && position.line <= sourceLines.length);
+    return sourceLines.slice(0, position.line - 1).reduce((sum, line) => sum + line.length + 1, 0) + position.column;
+  }
+  const originalStart = offset(start), originalEnd = offset(end) + 1;
+  assert(originalEnd > originalStart && originalEnd - originalStart <= 64 * 1024);
+  const originalSpan = source.slice(originalStart, originalEnd);
+  const generatedSpan = generated.slice(row.innerLocation.start.index, row.innerLocation.end.index);
+  assert(generatedSpan.length <= 64 * 1024);
+  const originalWrapped = 'function residual(){' + originalSpan + '}', generatedWrapped = 'function residual(){' + generatedSpan + '}';
+  let identity = { proven: false };
+  try {
+    const a = extractFacts(t.babel, originalWrapped, 'bounded-residual', 'bounded-residual.js', () => null);
+    const b = extractFacts(t.babel, generatedWrapped, 'bounded-residual', 'bounded-residual.js', () => null);
+    identity = { proven: Boolean(a.astHash && a.astHash === b.astHash && !a.findings.length && !b.findings.length),
+      beforeHash: a.astHash, afterHash: b.astHash, beforeFindings: a.findings, afterFindings: b.findings };
+  } catch (error) { identity.failure = { code: error.code, message: error.message }; }
+  const data = await forensicFixture('outer-label-actual-selected', 'function residual(o){target:{if(o)' + originalSpan + 'else fallback()}}',
+    'function residual(o){target:{if(o){' + generatedSpan + '}else fallback()}}');
+  const v2 = pairComparisonFacts(t, data.jobs[0], data.mapping, data.outputs, providerMaps(prior.external), data.known,
+    ifBlockRuleBinding(IF_LABEL_RULE.version));
+  if (identity.proven) assert.equal(v2.accepted, true);
+  sampleReceipts.push(pin(json(join(root, 'outer-label-actual-span-proof.private.json'), {
+    oldPin, oldRawControl: old.rawControl, actualV1Digests: old.comparisonDecision,
+    selectedObservation: row, mapPin, codePin, mappedEndpoints: { start, end },
+    originalSpan: { start: originalStart, end: originalEnd, text: originalSpan, sha256: hash(originalSpan) },
+    generatedSpan: { start: row.innerLocation.start.index, end: row.innerLocation.end.index, text: generatedSpan, sha256: hash(generatedSpan) },
+    innerIdentity: identity, tinyV2: v2, actualOuterTargetParsed: false, actualWholeV2DigestMeasured: false,
+    candidateActualApplicabilityIsHypothesisUntilFreshMainMeasurement: true,
+  })));
+});
+test('v2 retains labelled abrupt declaration lifetime and full-tree distinctions without arbitrary label or block omission', async () => {
+  const rule = ifBlockRuleBinding(IF_LABEL_RULE.version), controls = [];
+  for (const [index, code] of [
+    'function exercise(o,i){target:for(;;){if(o)if(i)break target;else other();else fallback();break}}',
+    'function exercise(o,i){target:for(;;){if(o)if(i)continue target;else other();else fallback();break}}',
+    'function exercise(o,i){target:{if(o)if(i)inside:{use()}else other();else fallback()}}',
+    'function exercise(o,i){target:{if(o){let local=1;if(i)use(local);else other()}else fallback()}}',
+    'function exercise(o,i){target:{if(o){"directive";if(i)use();else other()}else fallback()}}',
+    'function exercise(o,i){target:{if(o){function local(){}if(i)use();else other()}else fallback()}}',
+    'function exercise(o,i){target:{if(o){class Local{}if(i)use();else other()}else fallback()}}',
+    'function exercise(o,i){target:{if(o)if(i)eval("use()");else other();else fallback()}}',
+    'function exercise(o,i){if(o)inside:{if(i)use();else other()}else fallback()}',
+    'function exercise(o,i){target:{if(o)use();else{if(i)other();else fallback()}}}',
+  ].entries()) {
+    const data = await forensicFixture('outer-label-hazard-' + index, code), job = data.jobs[0];
+    const result = pairComparisonFacts(t, job, data.mapping, data.outputs, providerMaps(prior.external), data.known, rule);
+    assert.equal(result.post.ifComparison.wrappers.filter(w => w.checks.labelledAncestors.length).length, 0);
+    if (index < 3 || index === 7) assert.equal(result.accepted, false);
+    controls.push(result);
+  }
+  const variants = [
+    outerLabelSource.replace('destination:', 'other:'),
+    outerLabelSource.replace('n<3', 'n<2'),
+    outerLabelSource.replace('inner-test",inner', 'inner-test",!inner'),
+    outerLabelSource.replace('total+=mark("then",n+1)', 'total-=mark("then",n+1)'),
+    outerLabelSource.replace('return mark("return",n)', 'throw mark("return",n)'),
+    outerLabelSource.replace('mark("after",n)', 'mark("extra",n);mark("after",n)'),
+    outerLabelSource.replace('let rounds=0,total=0', 'let rounds=1,total=0'),
+    outerLabelSource.replace('destination: for', 'destination: {for').replace('return {rounds,total}', '}return {rounds,total}'),
+  ];
+  for (const [index, changed] of variants.entries()) {
+    const data = await forensicFixture('outer-label-changed-' + index, outerLabelSource, changed);
+    const result = pairComparisonFacts(t, data.jobs[0], data.mapping, data.outputs, providerMaps(prior.external), data.known, rule);
+    assert.equal(result.accepted, false); assert.notEqual(result.pre.ifComparison.digest, result.post.ifComparison.digest);
+    controls.push(result);
+  }
+  for (const [index, [before, after]] of [
+    ['function value(o,i){target:{if(o)if(i)use();else other();else fallback()}}',
+      'function value(o,i){target:{if(o)if(i)use();else changed();else fallback()}}'],
+    [outerLabelSource + ';const re=/a/g;', outerLabelSource + ';const re=/b/g;'],
+    [outerLabelSource + ';let live=1;export default live;', outerLabelSource + ';let live=1;export{live as default};'],
+    [outerLabelSource + ';let live=1;export{live as copied};', outerLabelSource + ';let live=1;export const copied=live;'],
+    ['"use strict";' + outerLabelSource, '"changed";' + outerLabelSource],
+    ['function value(o,i){target:{if(o)if(i)break target;else other();else fallback()}}',
+      'function value(o,i){other:{target:{if(o)if(i)break other;else other();else fallback()}}}'],
+    ['function value(o,i,stop){outside:{target:{if(stop)break target;if(o)if(i)use();else other();else fallback()}}}',
+      'function value(o,i,stop){outside:{target:{if(stop)break outside;if(o)if(i)use();else other();else fallback()}}}'],
+    ['function value(o,i){target:{if(o){if(i)use()}else fallback()}}',
+      'function value(o,i){target:{if(o){if(i)use();else fallback()}}}'],
+  ].entries()) {
+    const data = await forensicFixture('outer-label-other-change-' + index, before, after);
+    const result = pairComparisonFacts(t, data.jobs[0], data.mapping, data.outputs, providerMaps(prior.external), data.known, rule);
+    assert.equal(result.accepted, false); controls.push(result);
+  }
+  for (const code of ['target:{if(o){if(i)use();else other()}else fallback()}',
+    'with(object){if(o){if(i)use();else other()}else fallback()}',
+    'if(o){function annexB(){}if(i)use()}']) {
+    const ast = t.babel.parseSync(code, { configFile: false, babelrc: false, sourceType: 'script' });
+    const proof = ifBlockComparisonDigest(t.babel, ast, 'raw-script', 'script.js', null, undefined, rule);
+    assert.equal(proof.applicable, false); controls.push(proof);
+  }
+  const unknown = t.babel.parseSync('function value(o,i){target:{if(o){if(i)use();else other()}else fallback()}}',
+    { configFile: false, babelrc: false, sourceType: 'module' });
+  t.babel.traverse(unknown, { BlockStatement(path) {
+    if (path.parentPath.isIfStatement() && path.key === 'consequent' && path.node.body[0]?.type === 'IfStatement')
+      path.node.semanticExtension = 'unproved';
+  } });
+  const unknownProof = ifBlockComparisonDigest(t.babel, unknown, 'unknown-field', 'unknown.js', null, undefined, rule);
+  assert.equal(unknownProof.wrapperCount, 0);
+  assert(unknownProof.observations.some(o => o.reasons.includes('EXTRA_BLOCK_FIELDS')));
+  controls.push(unknownProof);
+  const index = writeIndex(root, 'outer-label-negative-evidence',
+    controls.map((result, i) => ({ id: String(i), result })), 16);
+  assert(index.shards.every(row => row.bytes <= LIMITS.facts));
+  sampleReceipts.push(...index.shards, pin(json(join(root, 'outer-label-negative-proof.private.json'),
+    { cases: controls.length, index })));
+});
+test('v2 target context rule provenance and legacy admission remain sealed through maintained production stages', async () => {
+  const rule = ifBlockRuleBinding(IF_LABEL_RULE.version), data = await forensicFixture('outer-label-seal-input', outerLabelSource);
+  const pair = pairComparisonFacts(t, data.jobs[0], data.mapping, data.outputs, providerMaps(prior.external), data.known, rule);
+  for (const mutation of [
+    c => { c.sameFunctionRegion = false; },
+    c => { c.definitions[0].targetPath = ['foreign']; },
+    c => { c.definitions[0].name = 'foreign'; },
+    c => { c.definitions[0].targetType = 'VariableDeclaration'; },
+    c => { c.completions[0].targetType = 'BlockStatement'; },
+  ]) {
+    const changed = structuredClone(pair.post), proof = changed.ifComparison;
+    const row = proof.wrappers.find(w => w.checks.labelledAncestors.length);
+    mutation(row.checks.outerLabelContext);
+    proof.observations.find(o => JSON.stringify(o.actualPath) === JSON.stringify(row.actualPath)).checks = structuredClone(row.checks);
+    const { proofSha256, ...payload } = proof; proof.proofSha256 = hash(JSON.stringify(payload));
+    assert.throws(() => validateIfComparison(changed, rule), /IF_COMPARISON_ELIGIBILITY/);
+  }
+  assert.throws(() => validateIfComparison(pair.post, ifBlockRuleBinding()), /IF_COMPARISON_BINDING/);
+  const f = comparisonFixture('outer-label-staged', data, { comparisonRule: rule, diagnosticIndex: 0 });
+  const run = await comparisonStages(f), envelope = readBatch(f.base, f.verified.jobIndex, 0)[0];
+  const saved = readModuleFact(f.base, f.manifest, f.verified, envelope);
+  assert.equal(saved.facts.accepted, true); assert.equal(saved.facts.rawControl.accepted, false);
+  assert.equal(saved.facts.post.ifComparison.rule.version, IF_LABEL_RULE.version);
+  const downgraded = structuredClone(saved.facts);
+  delete downgraded.pre.ifComparison; delete downgraded.post.ifComparison;
+  delete downgraded.rawControl; delete downgraded.comparisonDecision;
+  downgraded.post.astHash = downgraded.pre.astHash; downgraded.accepted = true;
+  assert.throws(() => storeModuleFact(f.base, f.manifest, f.verified, envelope, downgraded, [], null),
+    /IF_COMPARISON_AUTHENTICATED_LEGACY_REQUIRED/);
+  const legacyData = await fixture('outer-label-legacy-input', {
+    'entry.js': 'export{value}from"./leaf.js";', 'leaf.js': 'export const value=1;',
+  });
+  const source = await reuseFixture('outer-label-legacy-source', 1, legacyData);
+  const legacy = await comparisonReuse('outer-label-legacy-target', source, legacyData, rule);
+  assert.equal(legacy.saved[0].provenance.comparisonReuse.newDigestComputed, false);
+  assert.equal(legacy.saved[0].facts.pre.ifComparison, undefined);
+  sampleReceipts.push(pin(json(join(root, 'outer-label-provenance-proof.private.json'),
+    { run, saved, legacy: legacy.saved, downgradedStoreRefused: true, staticProofComplete: false, compileAccepted: false })));
 });
 function completeTraceBytes(trace) {
   const pieces = [];
