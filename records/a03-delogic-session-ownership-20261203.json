@@ -1,0 +1,173 @@
+{
+  "contract": "a03-delogic-session-ownership-sanitized-v1",
+  "status": "NATIVE_PASS_22_PLUS_14_PLUS_57_PLUS_73_PARENT_BLOCKED",
+  "baseRevision": "7fc57c8bd444a07ed395b17fe22d4e957177c24b",
+  "finishedAt": "2026-12-03T06:01:48.902Z",
+  "userTime": "2026-12-03 01:01:48 America/New_York",
+  "productionScope": ["DELogicSession.java", "TransactionalUtil.java optional getter only"],
+  "coordinatorApprovalMessageId": "msg_cd067e61e791",
+  "utilityContract": "Optional public Object getCurrentManualTransactionToken, opaque identity only, no mutation/interface change",
+  "sessionContract": "Exact utility/token/creating-thread frame, validate before completion, retain on pre-completion refusal, discard only after token no longer current",
+  "closeContract": "Guarded completion, legacy log-and-stop on failure, no spin or advance to unrelated owner",
+  "unsupportedOlderUtilities": "Missing or wrong-shaped token getter refuses before begin",
+  "native": {
+    "class": "net.ibizsys.runtime.util.A03DELogicSessionOwnershipTest",
+    "writtenTestDeclarations": 22,
+    "expectedCount": 22,
+    "countSetOnlyAfterActualDiscovery": true,
+    "nativeStarted": true,
+    "result": "PASS",
+    "found": 22,
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0,
+    "aborted": 0
+  },
+  "frozenCompatibilityStages": [
+    {"stage": "caller", "found": 14, "passed": 14, "failed": 0, "skipped": 0, "aborted": 0},
+    {"stage": "manual", "found": 57, "passed": 57, "failed": 0, "skipped": 0, "aborted": 0},
+    {"stage": "regression", "found": 73, "passed": 73, "failed": 0, "skipped": 0, "aborted": 0}
+  ],
+  "current": {
+    "status": "PASS",
+    "receiptPath": ".artifacts/a03-delogic-session-ownership-20261203-current-r1/report.private.json",
+    "receiptSha256": "9e9c6e3ed9e4c8f467f1a2069f769dbfee98479188081b62f6aa80107c7555f5",
+    "sourceStable": true,
+    "inputStable": true,
+    "exitStatuses": {"compile": 0, "ownership": 0, "caller": 0, "manual": 0, "regression": 0},
+    "memoryKiB": {"compile": 317172, "ownership": 176764, "caller": 174200, "manual": 188748, "regression": 174328, "nodeVmHwm": 180628, "aggregateUpperBound": 497800}
+  },
+  "negativeControl": {
+    "status": "FAILED_TESTS_EXPECTED",
+    "receiptPath": ".artifacts/a03-delogic-session-ownership-20261203-negative-r1/report.private.json",
+    "receiptSha256": "badfe47d4b9d89c35d8cae2b7fb04c1bdba4440a41f2834c230d424bb2d01803",
+    "finishedAt": "2026-12-03T06:00:35.536Z",
+    "userTime": "2026-12-03 01:00:35 America/New_York",
+    "oldPairRevision": "7fc57c8bd444a07ed395b17fe22d4e957177c24b",
+    "changedCompiledProductionSources": ["DELogicSession.java", "TransactionalUtil.java"],
+    "currentNativeFixtureBytesUnchanged": true,
+    "found": 22,
+    "passed": 5,
+    "failed": 17,
+    "skipped": 0,
+    "aborted": 0,
+    "historicalRunnerExpectedCount": null,
+    "junitFailuresIndependentOfCountGate": true,
+    "staleCountOrConsumedContextFailureMethods": [
+      "afterCommitFailureThenClosePreservesOuterCommit",
+      "afterCommitFailureThenClosePreservesOuterRollback",
+      "rollbackCallbackFailureThenClosePreservesOuterCommit",
+      "rollbackCallbackFailureThenClosePreservesOuterRollback",
+      "physicalRollbackFailureThenClosePreservesOuterCommit",
+      "physicalRollbackFailureThenClosePreservesOuterRollback",
+      "commitCallbackFailureThenClosePreservesOuterAndOriginalFailure",
+      "closeCommitFailureStopsAndRepeatedCloseCannotReachOuter",
+      "closeRollbackFailureStopsAndRepeatedCloseCannotReachOuter",
+      "participatingRequiredCommitFailureConsumesOnlyItsManualContext",
+      "participatingRequiredRollbackFailureConsumesOnlyItsManualContext",
+      "sameWorkerCanCompleteFailedInnerCloseAndThenIndependentWork"
+    ],
+    "ownershipGuardFailureMethods": [
+      "differentUtilityInstanceRefusesAndRetainsTheOwnedFrame",
+      "anotherThreadRefusesBeforeCallingTheUtilityAndRetainsTheFrame",
+      "foreignTopTokenRefusesAndCannotCompleteAnotherOwnersStatus"
+    ],
+    "newIntegrationContractFailureMethods": [
+      "utilityWithoutTokenHookRefusesBeforeBegin",
+      "tokenGetterIsOpaqueStableAndDoesNotMutateTheStatus"
+    ],
+    "frozenCompatibilityPassed": [14, 57, 73],
+    "sourceStable": true,
+    "inputStable": true,
+    "exitStatuses": {"compile": 0, "ownership": 1, "caller": 0, "manual": 0, "regression": 0},
+    "memoryKiB": {"compile": 319312, "ownership": 176672, "caller": 170316, "manual": 182492, "regression": 170712, "nodeVmHwm": 177284, "aggregateUpperBound": 496596}
+  },
+  "lightChecks": {"runnerContractPassed": 4, "manualReferencePassed": 10, "runnerSyntaxPassed": true, "diffCheckPassed": true},
+  "frozenSourcesInterfacesAndPriorA03FilesUnchanged": true,
+  "utilityDelta": "Exactly approved seven-line getter",
+  "sourceBindings": {
+    "DELogicSession.java": "92d6eeaf06fc81f33a3cd4cfd83451f831e362fde63bdf8c80cf680722d8abbb",
+    "TransactionalUtil.java": "d0efccf73bdd7aac0a8cec2a6cb210be1220d6a0fd4923b2a8dba00ffaf55023",
+    "A03DELogicSessionOwnershipTest.java": "ce79ebedcefdfd733d1a762832fd6b3ea4841823bebdbb55b7fb03ef5a9bcd13",
+    "run-a03-delogic-session-ownership.mjs": "db5269b47e6f1e7b306d1483cef4a6df20581b676a5ff96b2db4785d41ee5062",
+    "run-a03-delogic-session-ownership.test.mjs": "66617ca71148f823a0b73a4c3d389a6813a205d879803d0e5a6d24c45b02ed27"
+  },
+  "baselineSourceBindings": {
+    "DELogicSession.java": "b81363a1ed06b5b836cc5a3dfa112a5afbb34eca3c157f4e9863a2ad0cc5869a",
+    "TransactionalUtil.java": "614dc583606b2faa3b2109787f2a66db7c75f8522d3a664e35fe3c1fa7aec99f"
+  },
+  "loadedClassBindings": {
+    "net.ibizsys.central.dataentity.logic.DELogicSession": "cf8d0679e71d15163a2bfef128c7a5dbf9017bca42509af702d92699e8f1c0bd",
+    "net.ibizsys.central.cloud.core.spring.rt.util.TransactionalUtil": "414a4db926d7b318ccf93f3cceb850c6046f86ec7a1fca5769d56537fc84c827",
+    "net.ibizsys.runtime.util.A03DELogicSessionOwnershipTest": "33e3b8fd121b164fbea00194bdc2a448287285afbc9c99f0c25e730f4ffe7ca9",
+    "net.ibizsys.runtime.util.ActionSession": "f11e37f952fc744cd81d1b64fe07cb0db8c68c429494cedb0b3539293b1a7f34",
+    "net.ibizsys.runtime.util.ActionSessionManager": "43467d61e4419623301b0aba59207144aade6f2fca2c1f20a8f400ec450db996",
+    "net.ibizsys.central.dataentity.DataEntityRuntime": "b9dc079b0123297f017dc43892b075ea8afc18b94dfaa976a7b3c7ac67f33800"
+  },
+  "baselineLoadedClassBindings": {
+    "net.ibizsys.central.dataentity.logic.DELogicSession": "7faed5bbe5a5771b70fdb014e03c22bc5b11dbfdc38f5684409d1980d66ec065",
+    "net.ibizsys.central.cloud.core.spring.rt.util.TransactionalUtil": "ac6fd0361caa00d54bcf7916f9cf4761a399f741fc77857bef05e510bc5bbda6"
+  },
+  "bindings": {
+    "maintainedClassOriginsCheckedEachStage": 17,
+    "dependencyClassOriginsCheckedEachStage": 3,
+    "origin": "Each run's exclusive private classes directory with actual class-resource byte comparison",
+    "sealedInputs": 1938,
+    "dependencyJars": 688,
+    "supportingClassFiles": 1242,
+    "currentGeneratedClassFiles": 117,
+    "negativeGeneratedClassFiles": 116,
+    "inputInventorySha256": "f8151cef49a69d02948c5cd1a47d859d9ec5eeead9d5f936f53c78eabf59e9b2",
+    "currentCompiledSourceInventorySha256": "2ccf923e1d405962d54c090e57c1f0a8855401a4a2c26a9c475125688f3a8e4a",
+    "negativeCompiledSourceInventorySha256": "1405f416ed386a9315946a9669cf857a8701cbc1a7ab272f3b40b2995524e48d",
+    "currentAndNegativeInputsIdentical": true,
+    "threeFrozenProductionSourcesMatchBaseCommit": true,
+    "candidatePairCommitted": false,
+    "jdk": "Sealed Temurin 17.0.20+8 Linux aarch64, --release 11",
+    "database": "H2 1.4.200 unique per-test in-process with independent readback",
+    "spring": "JDBC/TX 5.3.1 DataSourceTransactionManager",
+    "supportingClassesAreCurrentSourceBuild": false,
+    "cleanReactorBuild": false
+  },
+  "verifiedBehavior": {
+    "exactPrimaryCompletionExceptionRetained": true,
+    "outerManualStatusResourceUncommittedDataPreserved": true,
+    "outerOwnerIndependentCommitAndRollback": true,
+    "participatingContextConsumedWithPhysicalExternalTransactionStillActive": true,
+    "preCompletionRefusalsRetainFrameForRetry": true,
+    "closeStopsAndRepeatedCloseCannotReachUnrelatedOuter": true,
+    "unknownRollback": "JDBC readback observes rollback but future receives neither commit nor rollback",
+    "callbackOutcomesExactlyOnce": true,
+    "sameWorkerIndependentRequestPassed": true
+  },
+  "cleanup": {
+    "allCommandsExited": true,
+    "allSignalsNull": true,
+    "timeoutOrForcedCleanupNeeded": false,
+    "ownedNativeProcessesRemaining": 0,
+    "h2Shutdown": "Per-test fixture finally",
+    "workerExecutorsTerminated": true,
+    "jvmOverlap": false,
+    "perJvmLimitKiB": 393216,
+    "aggregateLimitKiB": 786432,
+    "nativeSlotReleased": true,
+    "nativeSlotReleaseMessageId": "msg_277c7311d656",
+    "moreJvmRunsAfterRelease": false
+  },
+  "remaining": [
+    "Older utilities without the new getter refuse before logic manual begin",
+    "Custom hook implementations must honor identity/consumption and cannot throw or return null after successful begin",
+    "No arbitrary custom-manager, routing/JTA/reactive/savepoint/thread-migration support",
+    "Close retains legacy log-and-stop behavior; no thrown close-result API added",
+    "No shared Servlet/business, crash recovery, abandoned-owner or full-reactor acceptance"
+  ],
+  "networkOperations": false,
+  "serviceOperations": false,
+  "sharedDatabaseOperations": false,
+  "dockerOperations": false,
+  "commits": false,
+  "push": false,
+  "rawEvidencePrivate": true,
+  "acceptance": "Controlled source/H2 verification only; not deployed Servlet or business acceptance",
+  "a03Parent": "BLOCKED"
+}

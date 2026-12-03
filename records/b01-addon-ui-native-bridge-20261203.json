@@ -1,0 +1,303 @@
+{
+  "contract": "product-addon-ui-native-bridge-v1",
+  "status": "CONTROLLED_NATIVE_BRIDGE_VERIFIED",
+  "evidenceTimestamp": "2026-12-03T06:06:04.898Z",
+  "parentGateClosed": false,
+  "ownedFiles": [
+    "scripts/run-product-addon-ui-native-bridge.mjs",
+    "scripts/tests/product-addon-ui-native-bridge.test.mjs",
+    "scripts/docs/B01-ADDON-UI-NATIVE-BRIDGE-20261203.md",
+    "scripts/records/b01-addon-ui-native-bridge-20261203.json"
+  ],
+  "sourceFiles": [
+    {
+      "path": "scripts/run-product-addon-ui-native-bridge.mjs",
+      "sha256": "57c17872ad631472ef14186b97dc6dfdbc4b0e8ee628e589b92971d9594a6a03"
+    },
+    {
+      "path": "scripts/tests/product-addon-ui-native-bridge.test.mjs",
+      "sha256": "b181addf8d1a5a861f452c61f072d4b719fdf260b0e64a31e9ac917b920c2b56"
+    }
+  ],
+  "frozenBasis": {
+    "uiAuthorityCommit": "plm@f3ec96ac3",
+    "publishedUiCommit": "plm-web@045631c9",
+    "sourceReadyToolsCommit": "scripts@1cc5868",
+    "sourceReadyRecordSha256": "c58cdb2fdfedec6446ba56945ca66929e0eacfcc966488f59d9f70cc598bcd61",
+    "compatibilityRecordSha256": "b014d3c436d53b37801b33c963168684753cbfebbd67671f4d6fa8ac5c4923ff",
+    "committedInputsModified": false
+  },
+  "fixtureOrigins": {
+    "uiFixture": {
+      "path": "scripts/tests/product-addon-settings-ui.test.mjs",
+      "sha256": "c4ff6dcf4037855d53ec362f9b038892ab7c3a5420899ed58cfde6f70e4d56ba"
+    },
+    "selectedUiDeclarations": [
+      {
+        "name": "loadTs",
+        "sha256": "2a57a8a165ab29ec9aab10b672fe2eb1c6169799a532f597809db37610afc6b9"
+      },
+      {
+        "name": "fragment",
+        "sha256": "7003a46e18c1149a84d431f7ac927752a886bc8cbe24cd135b4a0a00db0f077a"
+      },
+      {
+        "name": "actionHarness",
+        "sha256": "7525853c3a24c345e4dc2d3e8721dbbb44afd851f8d281162fc745f9c30ac46a"
+      },
+      {
+        "name": "authorityHarness",
+        "sha256": "6ac9bccb4a856cc426b6019d8e13e90fdabbe93489ce062873fd51b00bc6eb34"
+      },
+      {
+        "name": "publishedAction",
+        "sha256": "9894fe7a91578b0234a0dd5a09163b4f7ad98765c72ac96b68504d6dbf4f83b5"
+      }
+    ],
+    "nativeFixture": {
+      "path": "scripts/tests/resource-addon-settings-initialization.test.mjs",
+      "sha256": "e4c7c663410903bee5f04b83cec7e7f3e28d38b71800aee32aa3e3bf872b5a44",
+      "binding": "nativeProbe",
+      "probeSha256": "a068fcaf007d2423b23995f74a6adde99c5c1f86b4f3c526d07e706f1aefcbbf",
+      "probeBytes": 27900,
+      "completeBodyRetained": true,
+      "internalRewrites": 0
+    },
+    "postludeSha256": "296f849f81bbd0afd298982b0fabe555772a731fbad1a828442a560c118473f4",
+    "programSha256": "f8a6bc772d938ba759f5f4d940483467553b7b5d2260884088dc1d41d9bf147f"
+  },
+  "staticValidation": {
+    "command": "node --max-old-space-size=192 --test scripts/tests/product-addon-ui-native-bridge.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+    "passed": 23,
+    "failed": 0,
+    "explicitNativeSkip": 1,
+    "syntaxChecksPassed": true,
+    "recordedInputCount": 29,
+    "inputFingerprint": "c23e7d562ece552928603dbbe732ea653a4a063e49845b0bbb6df9a837cfb378",
+    "nativeExecutionAuthorizedByPreview": false,
+    "combinedFinalReplay": {
+      "command": "AIBIZ_ADDON_UI_NATIVE_SLOT_RELEASED=0 node --max-old-space-size=192 --test scripts/tests/product-addon-ui-native-bridge.test.mjs scripts/tests/product-addon-settings-ui.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+      "passed": 37,
+      "failed": 0,
+      "explicitNativeSkip": 1
+    }
+  },
+  "executedNativeCommand": "AIBIZ_ADDON_UI_NATIVE_SLOT_RELEASED=1 node --max-old-space-size=192 scripts/run-product-addon-ui-native-bridge.mjs --run",
+  "nativeValidation": {
+    "status": "PASSED_CONTROLLED_TRANSPORT",
+    "jvmStarted": true,
+    "browserStarted": false,
+    "acceptedBridgeCases": 10,
+    "retainedOriginalProbeCases": 27,
+    "originalProbeCaseCountAddedToUiBridgeCount": false,
+    "originalProbeEvidenceSha256": "225f1cf21c41e93feb9bd778d64c1d0b359d901826e8fd69f5137021a73fcf40",
+    "originalFullCreateAccepted": false,
+    "transport": "fresh private FIFO and controlled Node/JVM adapters",
+    "sharedHttpOrBrowserAcceptance": false,
+    "actualOrdinaryProviderToNativeChain": true,
+    "actualStandardMappingAndControllerCore": true,
+    "actualServiceApiResourceKeyAndAclDispatch": true,
+    "actualActionRequiredTransactionAndGenericGraph": true,
+    "actualH2IndependentPhysicalAndDatasetReadback": true,
+    "exactPayload": "{id: context.product}",
+    "emptyExtraParameters": true,
+    "noBrowserControllerRowsFabricated": true,
+    "successfulVoidWriteResponseDoesNotSupplyReadbackRows": true,
+    "bridgeResultsSha256": "4978915ffd5ea976cebd7f4fede597e86aac5b35fe1484a00bf8b0a2e21a4411",
+    "privateExchangeEvidenceSha256": "960566b1fc4c802444b985f3211dcb0d9d8e24a8ae6a3d6f14db241373458946",
+    "actualUiRuntimeInputCount": 15,
+    "actualUiRuntimeInputFingerprint": "d63a62776c63a7532b4a112fba1a8b0dbb3f4e8d975616f5688d03cb90097cce",
+    "cases": [
+      {
+        "id": "provider-native-commit-and-normal-refresh",
+        "backendCalls": 1,
+        "refreshes": 1,
+        "independentPhysicalReadback": true,
+        "datasetReadback": true,
+        "persistedRows": 3,
+        "enabledAndDisabledDefaultsVerified": true
+      },
+      {
+        "id": "provider-repeat-preserves-owner-disabled-choice",
+        "rowsUnchanged": true,
+        "refreshes": 1
+      },
+      {
+        "id": "malformed-visible-member-native-denied",
+        "nativeErrorCode": 2,
+        "persistentDelta": 0,
+        "createAttemptDelta": 0,
+        "refreshes": 0
+      },
+      {
+        "id": "malformed-visible-reader-native-denied",
+        "nativeErrorCode": 2,
+        "persistentDelta": 0,
+        "createAttemptDelta": 0,
+        "refreshes": 0
+      },
+      {
+        "id": "malformed-visible-nonmember-native-denied",
+        "nativeErrorCode": 2,
+        "persistentDelta": 0,
+        "createAttemptDelta": 0,
+        "refreshes": 0
+      },
+      {
+        "id": "malformed-visible-foreign-native-denied",
+        "nativeErrorCode": 2,
+        "persistentDelta": 0,
+        "createAttemptDelta": 0,
+        "refreshes": 0
+      },
+      {
+        "id": "normal-cancel-zero-native-calls",
+        "backendCalls": 0,
+        "refreshes": 0
+      },
+      {
+        "id": "invalid-context-zero-native-calls",
+        "backendCalls": 0,
+        "refreshes": 0
+      },
+      {
+        "id": "provider-duplicate-template-no-success-refresh",
+        "nativeErrorCode": 5,
+        "persistentRows": 0,
+        "refreshes": 0
+      },
+      {
+        "id": "provider-mid-create-no-success-refresh",
+        "exactCause": "java.lang.IllegalStateException: owned-mid-initialization-failure",
+        "physicalRollbackVerified": true,
+        "persistentRows": 0,
+        "refreshes": 0
+      }
+    ],
+    "malformedVisibleCacheValue": "UPDATE:-1",
+    "frontendPrivilegeCachePromotedToNativeGrant": false,
+    "unexpectedNativeErrorsMasked": false,
+    "finalPrivateReceiptSha256": "b20536b64acb1f1954212c736a5d15f46d0e832d10e8d945083281d5a1a8cab3",
+    "failedAttemptsRetained": [
+      {
+        "privateReceiptSha256": "5dcf702981cab625f3b3c93c81bb3806b6a4732110f7f092746db9fafa908b0c",
+        "runnerSha256": "a7acb518c27eedf52ed9620ce5c6dfe5d8cd53534c8febdbbca64ecd22e82fc5",
+        "programSha256": "7139eea92427d3d67c554b163226c59fe1af39c98525ab64a69bf16e0dba995c",
+        "reason": "Groovy postlude variable failure collided with complete frozen probe outer variable",
+        "probeOrBusinessCasesExecuted": 0,
+        "exitCode": 1,
+        "signal": null,
+        "deadlineExpired": false,
+        "closeEventObserved": true,
+        "descriptorClosed": true,
+        "fifoUnlinked": true,
+        "observedDescendants": 0,
+        "allOwnedProcessesExited": true,
+        "nodePeakRssKiB": 211232,
+        "jvmFinalPeakAvailable": false,
+        "accepted": false
+      }
+    ],
+    "approvedRetryChanges": [
+      "postlude-local failure renamed bridgeFailure",
+      "parent-side current-image child VmHWM sampling added to failure lifecycle receipts"
+    ],
+    "completeFrozenProbeChangedForRetry": false,
+    "finalLifecycle": {
+      "spawnEventObserved": true,
+      "exitCode": 0,
+      "signal": null,
+      "closeEventObserved": true,
+      "deadlineExpired": false,
+      "terminationRequests": 0,
+      "childErrors": 0,
+      "cleanupErrors": 0,
+      "descriptorClosed": true,
+      "exactFifoUnlinked": true,
+      "fifoAbsenceVerified": true,
+      "descendantSamples": 51,
+      "observedDescendants": 0,
+      "survivingObservedDescendants": 0,
+      "descendantInspectionFailed": false,
+      "allOwnedProcessesExited": true,
+      "h2MemoryDatabaseEndedWithJvm": true,
+      "nativeSlotExplicitlyReleased": true
+    },
+    "finalResourceMeasurements": {
+      "source": "current process-image /proc/self/status VmHWM",
+      "jvmPeakRssKiB": 331408,
+      "parentSampledJvmPeakRssKiB": 331408,
+      "jvmMemorySamples": 51,
+      "nodePeakRssKiB": 287208,
+      "conservativeAggregatePeakKiB": 618616,
+      "limitsPassed": true
+    }
+  },
+  "runtimePins": {
+    "providerReceiptSha256": "57b4be760a3f0ec4e90d14fa851bee318ad337206b65fe5df74fa2fbabe65b24",
+    "sealedDependencyCount": 488,
+    "dependenciesFingerprint": "be1f8fe08147325995b9cd4b4aae0e6b6066a7acfcf1b964b80b2d7585bcd6ef",
+    "javaExecutableSha256": "0cd543f9949605b5eccb1d2b98c2b8637bb0953f0b5087208393b4b7ded73c1a",
+    "all29InputsAnd488DependenciesVerifiedBeforeAndAfter": true,
+    "actualUiRuntimeInputsVerifiedAfter": true
+  },
+  "resourceLimits": {
+    "nodeOldSpaceMiB": 192,
+    "jvmHeapMiB": 160,
+    "jvmMetaspaceMiB": 128,
+    "jvmCodeCacheMiB": 64,
+    "jvmRssLimitMiB": 384,
+    "aggregateRssLimitMiB": 768,
+    "measurement": "current process-image /proc/self/status VmHWM",
+    "sequentialOwnedJvmOnly": true,
+    "deadlineSeconds": 90
+  },
+  "setupAndCleanupValidation": {
+    "nativeProcessesStartedByLightTests": 0,
+    "mockedProcessEventsOnly": true,
+    "privateFifoSetupActuallyExercised": true,
+    "setupLaunchAndTransportShareReceiptBoundary": true,
+    "setupOrLaunchFailureReceiptRetained": true,
+    "fallbackReceiptDirectoryWhenInitialCreationFails": true,
+    "fifoCleanupBoundToDeviceAndInode": true,
+    "replacementPathPreserved": true,
+    "closeEventRequiredForChildExitClaim": true,
+    "missingCloseMeansAllOwnedProcessesExitedFalse": true,
+    "deadlineAndSignalNeverCountAsSuccess": true,
+    "finalMemoryPeakCheckedBeforeSuccess": true,
+    "directJavaSpawn": {
+      "shell": false,
+      "detached": false,
+      "descendantsExpected": 0
+    },
+    "descendantVerification": {
+      "sampling": "launch, every 250ms, before protocol commands and termination",
+      "observedDescendantsFailRun": true,
+      "terminationBoundToPidAndStartTime": true,
+      "allObservedDescendantExitChecked": true,
+      "continuousNoDescendantClaim": false
+    },
+    "mockedFailureCases": [
+      "partial FIFO creation failure",
+      "FIFO open failure",
+      "synchronous spawn failure",
+      "asynchronous launch error",
+      "abnormal child exit",
+      "deadline termination and signal",
+      "missing close confirmation",
+      "replacement FIFO path preservation",
+      "unexpected observed descendant",
+      "initial private directory failure",
+      "final process-image peak refusal"
+    ]
+  },
+  "remaining": [
+    "physical HTTP/servlet authentication/deployed ACL/tenant scope",
+    "browser rendering and normal language/deep-link/mobile/full editing acceptance",
+    "shared loaded-model and source-built platform parity",
+    "unchanged shared malformed privilege parser limitation",
+    "full original Create acceptance and broader B01 gates"
+  ],
+  "sharedOperationsOrWrites": false,
+  "stageCommitOrPushPerformed": false
+}
