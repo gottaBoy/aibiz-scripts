@@ -1,0 +1,120 @@
+{
+  "checkpointDate": "2026-12-02",
+  "timezone": "America/New_York",
+  "status": "BLOCKED_BEFORE_SOURCE_SERVER",
+  "sourceCommit": "c602a27f60268bfd805346b8279ab117a2c37bb6",
+  "scriptsBaseCommit": "f065902d4a876cf711376a36e995fe75d726e978",
+  "toolIsPreflightOnly": true,
+  "committedExport": {
+    "files": 26907,
+    "gitBlobOidsVerified": true,
+    "sha256Fingerprint": "7097a5b68f1514030f46a88207a5c7f47daf7c0cac3a2e53703b60b08378d897",
+    "readOnlyDirectories": 6368,
+    "dirtySourceOverlays": false
+  },
+  "runtimeInputs": {
+    "systemModulesFound": 48,
+    "oversizeExportSetsUnproven": 11,
+    "largeGeneratedImportSurfacesUnproven": 3,
+    "missingModuleClaimed": false,
+    "viteBudgetInfeasibilityClaimed": false,
+    "privateManifestSha256": "affb649c0984ff62701b910fa0c0e30791080c839e295d284003328e27777327"
+  },
+  "normalBootstrap": {
+    "retainedOrdinaryActor": true,
+    "loginStatus": 200,
+    "organizationSelectionStatus": 200,
+    "appdataStatus": 200,
+    "nativeIdentityMatchesPrivateAccount": true,
+    "uiLogin": false,
+    "suppliedUserOrPersonHeaders": false,
+    "tokenPersisted": false,
+    "completeSequences": 3,
+    "totalHttpRequests": 9,
+    "businessRequests": 0,
+    "loginAuditOrSessionSideEffectsExcluded": false
+  },
+  "tests": {
+    "contractTests": 4,
+    "passed": 4,
+    "failed": 0,
+    "browserBusinessFixturesUsed": false
+  },
+  "resourceEvidence": {
+    "firstAttempt": {
+      "nodeHeapMiB": 256,
+      "exitCode": 134,
+      "outOfMemory": true,
+      "maxRssKiB": 551536,
+      "exceeded512MiBProcessLimit": true,
+      "sourceServerLaunched": false,
+      "aggregateProcessTreePeakMeasured": false
+    },
+    "finalGuardedAttempt": {
+      "nodeHeapMiB": 192,
+      "astInputLimitBytes": 262144,
+      "exitCode": 2,
+      "maxRssKiB": 492600,
+      "within512MiBProcessLimit": true,
+      "sourceServerLaunched": false
+    }
+  },
+  "sourceSha256": {
+    "plm-web/tools/native-locale-browser-20261202.mjs": "f2ac766def3797e6f88120a539005389e2b0d135c5b551e5e1bc00724706c420",
+    "plm-web/tools/tests/native-locale-browser-20261202.test.mjs": "377c1ce760048592929eea70aedc6bcb8630ec753add8ded8a3629ec694431ab",
+    "committed/src/locale/model-locale.ts": "b11d78731a45b62f7b0705e5d9557f0b2b0d261c7daa0cce91b84a534cb0ac7b",
+    "committed/src/locale/en.json": "3a95d900172aab88dcc06a65ff309d09ccdf4c1c53e32d93192ad48dbfb4b0ae",
+    "committed/src/main.ts": "cc2f45143f20ccb21c53cad035a7341d3df4a9a772450fb7d5fc74d0249d739a"
+  },
+  "privateEvidenceDirectory": ".artifacts/l01-native-browser-20261202-r1/",
+  "privateEvidenceSha256": {
+    "preflight/source-inputs.private.json": "54d4429e9016fdbdbbc460b62cf4e9bbc4587a36475694987e7775820675e9e0",
+    "final-preflight/preflight.private.json": "cbb3970e387d95cefe6813429e1667b58b0bb62052cae1032b165adc05522080",
+    "final-preflight/runtime-inputs.private.json": "affb649c0984ff62701b910fa0c0e30791080c839e295d284003328e27777327",
+    "final-preflight/required-runtime-exports.private.json": "c429b7726512f6efd1d0e81808257839ff5e23a589ee91e13e2903e71e8eef0f",
+    "preflight-command.private.log": "a77289937489964694dd0b07c9aa2f674731fcebaf12def32c07cf75140c4c18",
+    "preflight-memory.private.txt": "5f29fc30d9c0fec301039c367b699a8fd0fae652489a1c932041a619c43b6722",
+    "final-preflight-memory.private.txt": "0ddcfb6fc29c55bada4e6c2260ae4e9a01458a547a11ca2837258e3624c24129",
+    "contract.private.tap": "84b6ae7538379dc56ad20da6063f3373ddc440dc4bb161f1970ba1645e084c94"
+  },
+  "browserDiagnostics": {
+    "orcaBrowserGuideRead": true,
+    "orcaTabsBefore": 0,
+    "orcaTabsAfter": 0,
+    "sourceUiOpened": false,
+    "console": "NOT_OBSERVED",
+    "unhandledPromises": "NOT_OBSERVED",
+    "failedNetwork": "NOT_OBSERVED",
+    "businessResponses": "NOT_OBSERVED",
+    "servedByteBinding": "NOT_OBSERVED"
+  },
+  "cleanup": {
+    "sourceServersStarted": 0,
+    "sourceServersRemaining": 0,
+    "taskBrowserTabsCreated": 0,
+    "taskNodeProcessesExited": true,
+    "unrelatedProcessesStopped": false
+  },
+  "acceptance": {
+    "headcountOrDaySuffixesVerifiedInUi": false,
+    "businessStringsVerifiedInUi": false,
+    "refreshDeepLinkDesktopMobileVerified": false,
+    "fullApplicationBuildRun": false,
+    "sharedOldDistUsedForAcceptance": false,
+    "dependencyDownloadOrInstallRun": false,
+    "dockerDatabaseSharedRestartOrGrantChanges": false,
+    "businessMutationPerformed": false,
+    "commitOrPushPerformed": false,
+    "parentClosed": false
+  },
+  "coordinatorReview": {
+    "implementationCommit": "3435e943",
+    "implementationFilesStaged": 2,
+    "currentSourceHashesMatched": 2,
+    "privateEvidenceHashesMatched": 8,
+    "testsRerunByCoordinator": false,
+    "stagedWhitespaceCheckPassed": true,
+    "sourceServerOrBrowserAcceptancePromoted": false,
+    "resourceBreachRetained": true
+  }
+}
