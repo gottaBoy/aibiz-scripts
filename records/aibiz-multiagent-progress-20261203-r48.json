@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-12-03",
+  "timezone": "America/New_York",
+  "status": "multiagent-round-r48-abandoned-request-negative-and-mobile-filter",
+  "parentCount": 25,
+  "parentStatus": {"PARTIAL": 16, "ACTIVE": 3, "OPEN": 4, "BLOCKED": 2},
+  "closedParents": [],
+  "all25Accepted": false,
+  "deliveries": [
+    {
+      "items": ["A03"],
+      "reviewedSourceCommit": "f4a43f2f52d2cdf1ec534279d3578d2f76aedd3d",
+      "status": "DEFECT_REPRODUCED_NOT_ACCEPTED",
+      "acceptance": false,
+      "expectedNegativeExit": 1,
+      "actualHttpRequests": 36,
+      "reproducedNextRequestLeaks": 6,
+      "abandonmentScenarios": 6,
+      "incompleteManualStatuses": 8,
+      "physicalCallbacksBeforeFixtureCleanup": 0,
+      "legitimateEntryOwnerControls": 6,
+      "abandonedChildAboveEntryOwnerControls": 2,
+      "unexpectedErrors": 0,
+      "fixtureRecoveryIsProductionFix": false,
+      "coordinatorSourceHelperBindings": 11,
+      "coordinatorSealedInputBindings": 1934,
+      "coordinatorRecordSourceHashes": 10,
+      "coordinatorLoadedInventoryHashMatches": 8,
+      "coordinatorLightManualPassed": 14,
+      "aggregatePeakKiB": 427068,
+      "ownedCleanupConfirmed": true,
+      "productionFixAccepted": false,
+      "parentClosure": false
+    },
+    {
+      "items": ["L01", "L02"],
+      "repository": "ibiz-app-hub",
+      "sourceCommit": "fc676e034f83bf680aae79f5d7eed8bbcb6ee41f",
+      "sourceEvidenceCommit": "df27adb",
+      "status": "MOBILE_FILTER_SOURCE_FIXED_RUNTIME_PENDING",
+      "coordinatorFilterAndPaginationTestsPassed": 32,
+      "manualReferenceTestsPassed": 10,
+      "coordinatorSourceCommitHashes": 3,
+      "coordinatorPrivateEvidenceHashes": 7,
+      "oldSourceExpectedFailures": 2,
+      "desktopCallbacksConditionsPreserved": true,
+      "sharedDistChanged": false,
+      "servedBytesOrBrowserAccepted": false,
+      "parentClosure": false
+    }
+  ],
+  "pendingFindings": [
+    {
+      "items": ["A03"],
+      "status": "TWO_FILE_REQUEST_OWNERSHIP_FIX_AUTHORIZED_STATIC_WORK",
+      "scopedExternalManualParticipationRefusalExplicit": true,
+      "outsideScopeParticipationPreserved": true,
+      "automaticPropagationUnchanged": true,
+      "candidateNativeAccepted": false
+    },
+    {
+      "items": ["L02", "D02"],
+      "status": "ORIGINAL_ENTRY_LOCAL_BUILD_CLOSURE_UNRESOLVED",
+      "sourceBuildExecuted": false
+    }
+  ],
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": 0,
+    "directSqlWrites": 0,
+    "businessMutationRequests": 0,
+    "ownedH2FixtureWrites": true,
+    "ownedNamespaceLoopbackHttp": true,
+    "sharedCacheFlushes": 0,
+    "sharedBrokerPublishes": 0,
+    "cloudOperations": 0,
+    "networkDownloads": 0,
+    "dependencyInstalls": 0,
+    "existingCommitHookGitPullRequests": 1,
+    "commitHookReportedAlreadyUpToDate": true,
+    "commitContainsOnlyReviewedFiles": true,
+    "currentAggregateLimitMiB": 768,
+    "ownedBusinessRowsCleaned": false,
+    "retainedKanbanFixture": true,
+    "historicalReceiptsOverwritten": false
+  }
+}

@@ -57,7 +57,7 @@ export const EXPECTED_COUNTS = Object.freeze({
   BLOCKED: 2,
 });
 
-export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261203-r47.json';
+export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261203-r48.json';
 export const TASK_SOURCE = 'scripts/docs/ALL-TASKS-20261111.md';
 export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r21.json',
@@ -87,6 +87,7 @@ export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261203-r45.json',
   'scripts/records/aibiz-multiagent-progress-20261203-r46.json',
   'scripts/records/aibiz-multiagent-progress-20261203-r47.json',
+  'scripts/records/aibiz-multiagent-progress-20261203-r48.json',
 ]);
 
 const EVIDENCE_PATHS = Object.freeze({
@@ -102,7 +103,8 @@ const EVIDENCE_PATHS = Object.freeze({
   A03: ['scripts/docs/ALL25-PROGRESS-20261130-R27.md', 'scripts/docs/A03-BACKGROUND-LIFECYCLE-20261202.md',
     'scripts/docs/A03-MANUAL-TRANSACTION-20261202.md', 'scripts/docs/A03-TEST-EXECUTE-OWNERSHIP-20261203.md',
     'scripts/docs/A03-DELOGIC-SESSION-OWNERSHIP-20261203.md',
-    'scripts/docs/A03-CURRENT-SERVLET-TRANSACTIONS-20261203.md'],
+    'scripts/docs/A03-CURRENT-SERVLET-TRANSACTIONS-20261203.md',
+    'scripts/docs/A03-ABANDONED-REQUEST-TRANSACTIONS-20261203.md'],
   A04: ['scripts/docs/ALL25-PROGRESS-20261130-R26.md'],
   B01: ['scripts/docs/ALL25-PROGRESS-20261201-R33.md', 'scripts/docs/ALL25-PROGRESS-20261202-R35.md',
     'scripts/docs/B01-ADDON-READ-COUNTERS-20261202.md',
@@ -115,11 +117,13 @@ const EVIDENCE_PATHS = Object.freeze({
   L01: ['scripts/docs/ALL25-PROGRESS-20261130-R29.md', 'scripts/docs/L01-BUSINESS-LOCALE-20261202.md',
     'scripts/docs/L01-NUMERIC-UNIT-20261202.md', 'scripts/docs/L01-NATIVE-SOURCE-UI-20261202.md',
     'scripts/docs/L01-NATIVE-LOADING-LIFECYCLE-20261203.md',
-    'scripts/docs/L01-CUSTOMER-GRID-NATIVE-20261203.md'],
+    'scripts/docs/L01-CUSTOMER-GRID-NATIVE-20261203.md',
+    'scripts/docs/L01-MOBILE-FILTER-20261203.md'],
   L02: ['scripts/docs/ALL25-PROGRESS-20261130-R22.md', 'scripts/docs/L01-BUSINESS-LOCALE-20261202.md',
     'scripts/docs/L01-NUMERIC-UNIT-20261202.md', 'scripts/docs/L01-NATIVE-SOURCE-UI-20261202.md',
     'scripts/docs/L01-NATIVE-LOADING-LIFECYCLE-20261203.md',
-    'scripts/docs/L01-CUSTOMER-GRID-NATIVE-20261203.md'],
+    'scripts/docs/L01-CUSTOMER-GRID-NATIVE-20261203.md',
+    'scripts/docs/L01-MOBILE-FILTER-20261203.md'],
   L03: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],
   D01: ['scripts/docs/DELIVERY-CLOSEOUT-20261123.md', 'scripts/docs/K01-RECURSIVE-CLOSURE-20261202.md',
     'scripts/docs/K01-MAVEN-CLOSURE-20261202.md', 'scripts/docs/K01-EXACT-PLATFORM-INPUTS-20261202.md'],
@@ -142,13 +146,13 @@ const BLOCKERS = Object.freeze({
   M04: 'viewer 非空数据、完整布局导航、负向写入和 48 行角色矩阵未执行。',
   A01: '完整当前维护源码绑定和 36 条 typed/null/empty/numeric 根 HTTP 仍未验收。',
   A02: '权威 WXMP 刷新、能力撤权、同 token 多节点事务可见性与延迟未部署验证。',
-  A03: '当前提交的独占 Servlet/JDBC 分派已验证；真实身份业务、共享部署、遗留未完成事务和其他管理器/未知恢复未闭合。',
+  A03: '真实 HTTP 已复现六个请求遗留手工事务泄漏；归属清理候选未验收，真实身份业务、共享部署及其他管理器/未知恢复仍未闭合。',
   A04: 'Cloud 下游、最小服务 scope、密钥轮换及 LB 多节点仍缺当前运行证据。',
   B01: '初始化 UI/API 源码和控制集成已验证；共享加载、真实设置 HTTP/浏览器、完整 Create/知识分享及全角色业务仍未闭合。',
   B02: '73 插件角色/生命周期、当前模板转义、物理副作用和完整清理矩阵仍未闭合。',
   B03: '受限组织管理员、完整角色矩阵及独立 Modeling/Data Model 能力仍未闭合。',
   B04: 'Data Model/Modeling IDE 原生 CRUD、宿主集成和独立 IDE 实时日志未验收。',
-  L01: '加载及客户工具栏几何已验证；筛选弹层溢出、DPR3交互保真、旧分页运行字节、非空后缀及完整角色流程未闭合。',
+  L01: '加载及客户工具栏几何已验证；筛选源码已修但运行字节未更新，DPR3保真、旧分页、非空后缀及完整角色流程未闭合。',
   L02: '其余插件、错误/导出/动态码表和嵌入 IDE 尚未绑定当前发布字节。',
   L03: '真实 DTO mapper/序列化、认证 API、嵌套目标和角色读回仍失败或缺失。',
   D01: '12 组件递归来源、依赖、工具链和完整构建未闭合。',
@@ -170,13 +174,13 @@ const NEXT_GATES = Object.freeze({
   M04: '建立自有非空 viewer/no-access 数据，执行完整 48 格矩阵及跨根清理。',
   A01: '以当前源码快照重跑 12 absent 与 36 typed 根 HTTP，并绑定物理快照。',
   A02: '部署候选并验证同 token、撤权传播、多节点事务可见性和延迟。',
-  A03: '复现并修复请求遗留手工事务边界，再补真实角色共享业务验收、未知完成恢复和其他管理器。',
+  A03: '实现并验证仅清理本次分派创建事务的归属修复，保留继承外部事务，再补真实角色共享业务及恢复边界。',
   A04: '配置自有 Cloud client，验证 scope、下游、轮换、撤销和多节点读回。',
   B01: '验证共享模型/API及设置命令的真实 HTTP/浏览器拒写、初始化和编辑读回，再补完整 Create、分享和多角色生命周期。',
   B02: '发布当前模板/插件字节，完成 73 插件角色、转义、拒写和清理矩阵。',
   B03: '补受限组织管理员和完整角色矩阵，独立验收 Modeling/Data Model。',
   B04: '用正常账号完成原生模型 CRUD、IDE 集成、实时日志和断线恢复。',
-  L01: '修复移动筛选弹层并绑定新分页运行字节，补可靠视口交互、计数器运行字节、非空后缀和完整双语角色业务。',
+  L01: '闭合当前本地共享组件构建输入并绑定筛选/分页新运行字节，再验收视口交互、计数器、非空后缀和完整双语角色业务。',
   L02: '完成其余插件/导出/错误/动态码表和嵌入 IDE 的当前发布验收。',
   L03: '补权威 DTO 字段和 nested 目标，完成 mapper/API/角色 HTTP 读回。',
   D01: '闭合 12 组件递归来源、工具链、依赖、构建产物和完整重建。',
