@@ -1,7 +1,7 @@
 {
   "schema": "l02-materialized-export-static-auditor-v1",
   "date": "2026-12-03",
-  "status": "ORDERED_AND_CANDIDATE_LIGHT_TESTED_REVIEW_REQUIRED_NO_REAL_RUN",
+  "status": "ORDERED_AND_R4_WORK_BOUND_BEFORE_FIRST_SIDE_PROOF",
   "exclusiveFiles": [
     "scripts/audit-vue3-materialized-exports.mjs",
     "scripts/tests/audit-vue3-materialized-exports.test.mjs",
@@ -2764,6 +2764,104 @@
     "sourceReviewThenSeparateGrantRequired":true,
     "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false,
     "full1401Static194XlsxCssProviderSystemjsBrowserRuntimeAdoptionAccepted":false
+  },
+  "orderedAndDiagnosticR4": {
+    "status":"CANONICAL_WORK_BOUND_BEFORE_FIRST_SIDE_CHECKPOINT",
+    "privateLabel":"l02-materialized-export-audit-20261203-job84-comparison-r4",
+    "sourceCommit":"39e2e9d04b2cc1c224744a2f74e28ab3b0e8a2c4",
+    "reviewSha256":"c88610f6150030ea951fe1d00b875a78f0db8a6fea8d04182d1ab8ec8bcd9317",
+    "preRunFourSha256":[
+      "6789fb115114784112797f5a01eb0f9404ffbd77043ff654abc210c98f1c8ed5",
+      "067d3912aad08eea27d2fe56713376c56f66adffc6bf7813da930017b1a51a4a",
+      "ef9500389856230eb8ea80f747abfd01c012b984fdd90db42394946246e551a6",
+      "3b3b0cb29326bdeb5a4568bbb7dd26a9c20ed92049c49939cf5e12e7cebd4713"
+    ],
+    "preRunCopiesReviewAndRuntimeFourBytesUnchangedThroughStability":true,
+    "executeCount":1,"executeExit":1,"finalizeCount":1,"finalizeExit":0,
+    "systemdRuntimeSeconds":10.544,"systemdCpuSeconds":3.039,
+    "controllerStartedAt":"2026-12-03T22:59:20.058Z",
+    "controllerFinishedAt":"2026-12-03T22:59:29.311Z",
+    "linkedCleanupFinishedAt":"2026-12-03T22:59:30.480Z",
+    "finalizerCleanupStartedAt":"2026-12-03T23:00:15.427Z",
+    "finalizerCleanupFinishedAt":"2026-12-03T23:00:16.642Z",
+    "phases":[
+      {"phase":"verify","sequence":0,"exit":0,"start":"2026-12-03T22:59:20.235Z","finish":"2026-12-03T22:59:24.448Z","hwmKiB":355380,"resultBytes":140336},
+      {"phase":"reuse","sequence":1,"exit":0,"start":"2026-12-03T22:59:24.827Z","finish":"2026-12-03T22:59:26.438Z","hwmKiB":331700,"resultBytes":462673},
+      {"phase":"large-00084-pre","sequence":2,"exit":1,"start":"2026-12-03T22:59:26.818Z","finish":"2026-12-03T22:59:28.042Z","hwmKiB":419188,"resultBytes":null}
+    ],
+    "failure":{
+      "code":"CANONICAL_WORK_BOUND","phase":"large-00084-pre","categoryFromFrozenStack":"fieldVisits",
+      "rejectedCharge":1,"limit":750000,"inferredPriorCounter":750000,
+      "counterValueInferredFromUnitChargeNotSerializedMetrics":true,
+      "categoryTotalsPartialStreamCountsAndCursorNotCaptured":true,
+      "addedComparisonCounterNotTotalParserHashIoWork":true,
+      "semanticMismatchOrMemoryFailureOrSuccessfulV3Comparison":false
+    },
+    "rawAndFreshV2GuardsPassedBeforeDigestByFrozenPath":true,
+    "bodyParseCountByReachedSingleParsePath":1,
+    "parseExecutionCounterNotRetainedAsProof":true,
+    "prePostMapPairOrJob84ModuleFactPublished":false,
+    "actualNewV3Digests":null,"actualNewChainCounts":null,
+    "actualNewUnsupportedCounts":null,"actualNewDecision":null,
+    "postOrLaterStageJob85OrResolutionRan":false,
+    "originalRefusedRawV1V2ViewEvidenceImmutable":true,
+    "retainedRawPre":"aafddb74812b4cb2b2d10249a0d7f45126ee8417fba12e56e3c51530ae0423ad",
+    "retainedRawPost":"612f93d88c8245611c74284c6256c35e81a9f5ea8b83a60fc1aca5673b99ede4",
+    "retainedV2Pre":"1a15b9f7f365597a6c0d4aca67a3bb59fe6b60a07ed4232a75a5189ab7744aeb",
+    "retainedV2Post":"3b2dc479aa4f80216e8085bc071af7a4155aa54abf8c1d6eae27d6a1fd56f926",
+    "retainedRawControlAccepted":false,"retainedV2Mode":"REFUSED",
+    "retainedOriginalWrappers":[5,10],"retainedOriginalSideFindingsEmpty":true,
+    "retainedMapSourceProviderFacadeJobToolProducerStartAncestorPinsAuthenticated":true,
+    "oldPrefixExactPayloads":84,"oldPrefixMode":"LEGACY_RAW_EQUAL_ONLY","oldPrefixNewDigests":false,
+    "legacyPayloadIdentitySha256":"c2372020a304c3eeeb57940f0dbeec3f73b3cf6909834244da0272451937a1a8",
+    "knownPreDigestMetadata":{
+      "basisBytes":140336,"retainedPins":32,"retainedPinBytes":11220762,
+      "referencePinDigestBlocks":175340,"referenceMetadataDigestBlocks":2193,
+      "largestManifestBytes":7817055,"realRepeatedValidationsNotDiscountable":true,
+      "notCompleteCounterSnapshot":true
+    },
+    "resources":{
+      "samples":400,"mainRssHwmKiB":419188,"aggregatePeakKiB":527440,
+      "auditCgroupPeakBytes":422666240,"controllerCgroupPeakBytes":62418944,
+      "auditLimitBytes":603979776,"controllerLimitBytes":167772160,"aggregateLimitBytes":805306368,
+      "swapBytes":0,"maxOomOomKillEvents":0,
+      "rawControllerHwmKiB":98396,"linkedControllerHwmKiB":136520,"launcherHwmKiB":73880,
+      "regularFiles":1262,"regularBytes":39725768,"outputReservationsBytes":32985530,
+      "ledgerBytes":6283147,"progressBytes":4602,"memoryLogBytes":180628,
+      "maxReusedModuleWrapperBytes":53144,"reuseCheckpointBytes":462673,"failedReportBytes":8454,
+      "resourceViolation":null,"originalCleanupFailure":null,
+      "originalStatus":"FAILED","linkedStatus":"COMPILE_FAILED_CLEANUP_VERIFIED"
+    },
+    "terminal":{
+      "integrity":true,"complete":true,"successfulTerminal":false,"reason":"FAILED_TERMINAL",
+      "count":3,"sequence":2,"phase":"large-00084-pre","next":null,
+      "chainSha256":"4b6a1305327a8e56fa52aeba047eff0e15f6362444c5d0f9086310da7de3f9e1"
+    },
+    "independentCleanupAndInputs":{
+      "exactUnitsNotFoundInactiveMainPidZero":2,"exactCgroupsAbsent":2,
+      "exactPidStarttimeIdentitiesExited":5,"waiterPid":645873,
+      "waiterAbsentCloseObserved":true,"waiterExit":1,
+      "ledgerStable":true,"records":25226,"verifiedSetComplete":true,
+      "ledgerSha256":"95631302ff1c087a28e6677f8f92e1be0144db7007ed3980e819695fb2a1e19b",
+      "slotReleaseMessage":"msg_32c077b31987","slotReleaseBeforeDocs":true
+    },
+    "receipts":{
+      "build-inputs.private.json":"8815f40e48311e2c014ecc3337c534acd04b993c069a72793e8787cd40baeda1",
+      "checkpoints/ordered-and-basis.json":"d68d98f6aa017e77a25c27c416d7ac41eafd59428837d8ff31053e2bc0d5e81a",
+      "checkpoints/reuse-prefix.json":"c25ba2431de4e0ec20980d125e4e0fc66584adb8d320d4ddc5266cecb8c0d340",
+      "receipts/phase-000002-large-00084-pre.json":"51e3d6103104bf8fc02ac5cd4678c092c8bd6956877bf053f319dd26fc428e55",
+      "phase-terminal.private.json":"34147c069e7f5332ffcf6b18ab44c8794ce546434b59ee61ca4953fcc279df27",
+      "final.private.json":"afe1640ae03dbba6c0456122117d6372152f7a1bee072aee32d513ab3c4b9aa5",
+      "audit-final.private.json":"63c94635c750bba9f451962f3acf880ec08719b4f21693b07d6e4c3126294d0b"
+    },
+    "verificationPrivateLabel":"l02-comparison-r4-verification-20261204-62293c01",
+    "cleanupInputSha256":"bb7b39e309edf12484533330e1aebfde0d814c4711fe9d6cc1ffd6a29d6a0414",
+    "observationsSha256":"c9da64cbe8712301035f38610458ad95b6c942087f6650f437e2eebbf375b5a3",
+    "sourceTestFrozenNoFixRetryOrCapChange":true,
+    "documentationOnlyAfterRelease":true,"syntaxJsonScopedDiffChecksPass":true,
+    "documentationOnlyTestsNotRepeated":true,
+    "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false,
+    "newV3WholeDigestsFullResidualSetAndFullGraphAcceptanceMeasured":false
   },
   "futureLaunch": {
     "implemented": true,

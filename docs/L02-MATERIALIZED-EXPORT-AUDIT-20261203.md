@@ -1,10 +1,12 @@
 # L02 Materialized Export Auditor
 
-Result: **ORDERED_AND_CANDIDATE_LIGHT_TESTED_REVIEW_REQUIRED**.
-The new opt-in numeric-literal/`this.identifier` strict-equality AND
-comparison candidate passes85 light checks, including all78 prior checks.
-It is unstaged and requires independent source review and a separate real
-run grant. No new actual job84 digest or acceptance is claimed.
+Result: **ORDERED_AND_R4_WORK_BOUND_BEFORE_FIRST_SIDE_PROOF**.
+The reviewed ordered-AND candidate was committed/pushed as `39e2e9d` and
+executed once. Verify and exact84-prefix reuse passed; original84 pre hit
+`CANONICAL_WORK_BOUND` during `orderedAndDigest` fieldVisits before any
+side checkpoint or v3 proof/digest. Execute/finalize exited1/0. Cleanup
+and25,226 stable inputs are independently verified; slot release
+`msg_32c077b31987` preceded documentation. No retry or cap/rule change ran.
 
 The retained actual outcome is **V2_VIEW_FIRST_RESIDUAL_LOCATED_ACCEPTANCE_UNCHANGED**.
 The reviewed diagnostic-only candidate was committed/pushed as
@@ -2652,3 +2654,122 @@ All controller160/audit576/launcher32 MiB, heap256/RSS448 MiB, swap0,
 Independent source review and a separate single-run grant precede any
 actual new digest; full1401/static194/compile/XLSX/CSS/provider/SystemJS/
 browser/runtime/adoption/parent acceptance remains false.
+
+## Measured Ordered AND R4
+
+The separate source review
+`l02-ordered-and-review-20261203-018417d7/report.private.md`,
+SHA-256 `c88610f6150030ea951fe1d00b875a78f0db8a6fea8d04182d1ab8ec8bcd9317`,
+preceded this single-run grant. Its added-work-counter, unsupported-family,
+independent-leaf-oracle and actual-fit limits remain applicable. All four
+reviewed bytes/bindings matched, no overlapping audit/suite was found by
+the narrow process check, and only the four reviewed paths were staged/
+committed/pushed as `39e2e9d04b2cc1c224744a2f74e28ab3b0e8a2c4`.
+
+The exact comparison-r4 execute/finalize commands in the preceding section
+ran once each, finalization after execute exit. Execute exited1,
+systemd runtime10.544s/CPU3.039s. Controller observations span
+2026-12-03T22:59:20.058Z..29.311Z; linked cleanup finished22:59:30.480Z.
+After-exit finalizer cleanup spans23:00:15.427Z..16.642Z and exited0.
+No source/test/report/record changed through runtime and independent input
+stability checks. Private preparation retains these four pre-run hashes:
+
+```text
+6789fb115114784112797f5a01eb0f9404ffbd77043ff654abc210c98f1c8ed5
+067d3912aad08eea27d2fe56713376c56f66adffc6bf7813da930017b1a51a4a
+ef9500389856230eb8ea80f747abfd01c012b984fdd90db42394946246e551a6
+3b3b0cb29326bdeb5a4568bbb7dd26a9c20ed92049c49939cf5e12e7cebd4713
+```
+
+| Phase | UTC Start..Finish | Exit | Observed HWM KiB | Actual Result Bytes |
+| --- | --- | ---: | ---: | ---: |
+| Verify | 22:59:20.235..24.448 | 0 | 355,380 | 140,336 basis |
+| Reuse | 22:59:24.827..26.438 | 0 | 331,700 | 462,673 |
+| Original84 pre | 22:59:26.818..28.042 | 1 | 419,188 | no checkpoint |
+
+The complete three-report history is integral `FAILED_TERMINAL`, next=null,
+chain `4b6a1305327a8e56fa52aeba047eff0e15f6362444c5d0f9086310da7de3f9e1`.
+The failing stack identifies `orderedAndDigest`'s unit `fieldVisits` charge.
+The frozen counter rejects that unit before increment when it would exceed
+750,000; hence a750,000 prior counter value follows from the unit-charge
+failure, not a retained metrics snapshot. No partial stream/cursor, v3
+digest/proof, chain/unsupported count or per-category total was serialized.
+Do not substitute estimates or tiny counts for those unavailable results.
+This is an added-comparison-work failure, not a semantic digest mismatch,
+memory failure or successful v3 comparison.
+
+The old raw fact/fresh v2 eligibility guards precede entry into this digest
+in the frozen source. Reaching the digest establishes that path was passed;
+no new side fact or execution-counter receipt was published. One body parse
+is established by that single-parse path/stack, not a saved parse metric.
+No post, pre-map, post-map, pair,85 or resolution image ran. No accepted84
+fact exists.
+
+The authenticated basis retains the exact old raw control, raw hashes
+`aafddb74812b4cb2b2d10249a0d7f45126ee8417fba12e56e3c51530ae0423ad` /
+`612f93d88c8245611c74284c6256c35e81a9f5ea8b83a60fc1aca5673b99ede4`,
+`NON_SPECIFIER_AST_DIFFERENCE`, refused v2 digests
+`1a15b9f7f365597a6c0d4aca67a3bb59fe6b60a07ed4232a75a5189ab7744aeb` /
+`3b2dc479aa4f80216e8085bc071af7a4155aa54abf8c1d6eae27d6a1fd56f926`,
+applicable original proofs,5/10 old wrappers, empty original side findings
+and exact source/map/provider/facade/job/tool/producer/start/ancestor pins.
+These are authenticated retained r3 facts, not new completed r4 proofs.
+The original1401 graph/264 style roots/38 providers remain the verified
+input scope. All84 original accepted0..83 payloads were independently
+compared byte-equivalent with `LEGACY_RAW_EQUAL_ONLY`, no v2/v3 digest
+invented; payload identity
+`c2372020a304c3eeeb57940f0dbeec3f73b3cf6909834244da0272451937a1a8`.
+
+The140,336-byte basis carries32 retained inputs totaling11,220,762 bytes.
+Its real per-side pin rehash charge is175,34064-byte blocks, plus2,193
+basis metadata blocks before digest work. The largest pin is the original
+7,817,055-byte manifest. These are actual repeated validations, not
+imaginary charges to remove. The complete added-work categories were not
+captured at failure. Original parser/scoping/raw hash and generic guard/
+store/read I/O remain separately bounded by actual RSS/time/input limits;
+the added counter is not total host CPU/I/O.
+
+The400 monitor samples show main peak419,188 KiB and aggregate527,440 KiB.
+Audit/controller cgroup peaks422,666,240/62,418,944 bytes; swap limits0,
+max/OOM/OOM-kill events0. Original/linked controller HWM98,396/136,520 KiB
+and launcher HWM73,880 KiB are separate observations. Resource violation
+and original cleanup failure are null; original FAILED and linked
+COMPILE_FAILED_CLEANUP_VERIFIED remain retained. No compiler, auditor
+child/worker, cap increase or source fix ran.
+
+Owned output:1,262 regular files/39,725,768 bytes, reservations32,985,530;
+ledger6,283,147, progress4,602 and memory log180,628 bytes. Max reused
+module wrapper53,144 bytes, basis140,336, reuse checkpoint462,673 and
+failed phase receipt8,454 bytes remain within their original limits.
+No new84 fact/stage wrapper was published or admitted.
+
+Independently checked both exact `c0ca1cb73a814a269417e5385847478f` units
+not-found/inactive/MainPID0, both exact cgroups absent, five PID/starttime
+identities645875/102013808,645876/102013809,645877/102013810,
+645866/102013795,645859/102013783 exited, and waiter645873 absent with
+close observed/exit1. Full rehash passed25,226 ledger records,
+`95631302ff1c087a28e6677f8f92e1be0144db7007ed3980e819695fb2a1e19b`.
+Slot release `msg_32c077b31987` preceded documentation.
+
+| Receipt | SHA-256 |
+| --- | --- |
+| Ordered basis | `d68d98f6aa017e77a25c27c416d7ac41eafd59428837d8ff31053e2bc0d5e81a` |
+| Reuse checkpoint | `c25ba2431de4e0ec20980d125e4e0fc66584adb8d320d4ddc5266cecb8c0d340` |
+| Failed pre report | `51e3d6103104bf8fc02ac5cd4678c092c8bd6956877bf053f319dd26fc428e55` |
+| Terminal | `34147c069e7f5332ffcf6b18ab44c8794ce546434b59ee61ca4953fcc279df27` |
+| Cleanup | `afe1640ae03dbba6c0456122117d6372152f7a1bee072aee32d513ab3c4b9aa5` |
+| Audit final | `63c94635c750bba9f451962f3acf880ec08719b4f21693b07d6e4c3126294d0b` |
+
+Private verification root
+`l02-comparison-r4-verification-20261204-62293c01` retains pre-run four/
+review copies, cleanup-input proof
+`bb7b39e309edf12484533330e1aebfde0d814c4711fe9d6cc1ffd6a29d6a0414`
+and observations
+`c9da64cbe8712301035f38610458ad95b6c942087f6650f437e2eebbf375b5a3`.
+Source/test remain the exact reviewed hashes. Only post-release sanitized
+report/record changed; syntax/JSON/scoped diff checks pass, no full tests
+were repeated for documentation. Any fix/new run requires a separate
+protocol review/grant. All v1/v2/view results and this consumed failed r4
+executor/root remain immutable. New v3 whole digests/complete residual set
+and full1401/static194/compile/native-target/XLSX/provider/browser/CSS/
+adoption/parent acceptance remain unmeasured or false.
