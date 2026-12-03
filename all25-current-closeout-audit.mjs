@@ -57,7 +57,7 @@ export const EXPECTED_COUNTS = Object.freeze({
   BLOCKED: 2,
 });
 
-export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261202-r36.json';
+export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261202-r37.json';
 export const TASK_SOURCE = 'scripts/docs/ALL-TASKS-20261111.md';
 export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r21.json',
@@ -76,6 +76,7 @@ export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261202-r34.json',
   'scripts/records/aibiz-multiagent-progress-20261202-r35.json',
   'scripts/records/aibiz-multiagent-progress-20261202-r36.json',
+  'scripts/records/aibiz-multiagent-progress-20261202-r37.json',
 ]);
 
 const EVIDENCE_PATHS = Object.freeze({
@@ -310,7 +311,7 @@ export function buildAudit({ root = workspaceDefault } = {}) {
   const report = {
     contract: 'all25-current-closeout-audit-v1',
     auditedOn: '2026-12-02',
-    timezone: 'America/Los_Angeles',
+    timezone: 'America/New_York',
     status: 'REVIEWED-NOT-CLOSED',
     parentCount: 25,
     statusCounts,

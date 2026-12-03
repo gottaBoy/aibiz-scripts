@@ -27,7 +27,7 @@ import net.ibizsys.model.dataentity.IPSDataEntity;
 import net.ibizsys.model.dataentity.action.IPSDEAction;
 import net.ibizsys.model.dataentity.wf.IPSDEWF;
 import net.ibizsys.model.res.IPSSysUtil;
-import net.ibizsys.modeling.candidate.ModelingNativeProvisioningInitializer;
+import net.ibizsys.modeling.core.sysutil.ModelingNativeProvisioningSysUtilRuntime;
 import net.ibizsys.modeling.core.security.ISystemAccessManager;
 import net.ibizsys.modeling.core.security.SystemAccessManagerBase;
 import net.ibizsys.runtime.res.ISysSFPluginRuntime;
@@ -121,7 +121,7 @@ public class ModelingNativeProvisioningProbe {
         final ISystemRuntimeSetting configuration;
         final ISystemRuntimeContext context;
         final SysSFPluginRuntime plugin = new SysSFPluginRuntime();
-        ModelingNativeProvisioningInitializer initializer;
+        ModelingNativeProvisioningSysUtilRuntime initializer;
         int transactions;
         int rollbacks;
         int factoryReads;
@@ -151,7 +151,7 @@ public class ModelingNativeProvisioningProbe {
             plugin.init(context, system.getAllPSSysSFPlugins().get(0));
             IPSSysUtil declaration = system.getAllPSSysUtils().get(0);
             ISysUtilRuntime utility = registerPSSysUtil(declaration);
-            initializer = (ModelingNativeProvisioningInitializer) utility;
+            initializer = (ModelingNativeProvisioningSysUtilRuntime) utility;
             EntityDTO employee = new EntityDTO();
             employee.set("userid", "controlled-person");
             employee.set("loginname", "controlled-login");
@@ -319,7 +319,7 @@ public class ModelingNativeProvisioningProbe {
     private static void denied(Harness harness, String message, String code) throws Exception {
         int writes = harness.actions.size();
         try {
-            harness.invoke(ModelingNativeProvisioningInitializer.PROVISION);
+            harness.invoke(ModelingNativeProvisioningSysUtilRuntime.PROVISION);
             throw new AssertionError("Expected denial: " + message);
         } catch (Exception failure) {
             if (!contains(failure, code)) throw new AssertionError(message, failure);
@@ -376,7 +376,7 @@ public class ModelingNativeProvisioningProbe {
                     "MISSING_TRUSTED_DEPLOYMENT_MANIFEST");
             check("production native factory resolves the candidate plugin before installData",
                     missing.factoryReads == 1 && missing.initializer.getClass().getName().equals(
-                            "net.ibizsys.modeling.candidate.ModelingNativeProvisioningInitializer"));
+                            "net.ibizsys.modeling.core.sysutil.ModelingNativeProvisioningSysUtilRuntime"));
             missing.manifest(plan());
             denied(missing, "pinned input without a genuine native context is denied", "MISSING_NATIVE_SESSION");
 
@@ -442,13 +442,13 @@ public class ModelingNativeProvisioningProbe {
             success.manifest(plan());
             byte[] employeeBefore = JSON.writeValueAsBytes(success.table("SYS_EMP"));
             byte[] rolesBefore = JSON.writeValueAsBytes(success.table("SYS_USER_ROLE"));
-            success.invoke(ModelingNativeProvisioningInitializer.PROVISION);
+            success.invoke(ModelingNativeProvisioningSysUtilRuntime.PROVISION);
             check("native installData issues only center Create and developer CreateEx",
                     success.actions.equals(List.of("PSDEVCENTER.Create", "PSDEVUSER.CreateEx")));
             check("controlled nonempty center developer and inherited object read back",
                     "PROVISIONED".equals(success.status()) && !success.absent()
                     && Boolean.TRUE.equals(success.initializer.getLastResult().get("independentReadback")));
-            success.invoke(ModelingNativeProvisioningInitializer.PROVISION);
+            success.invoke(ModelingNativeProvisioningSysUtilRuntime.PROVISION);
             check("exact repeated initialization reads back without new actions",
                     "IDEMPOTENT_EXACT_READBACK".equals(success.status()) && success.actions.size() == 2);
             success.table("PSDEVUSER").get("controlled-person").set("adminmode", 0);
@@ -460,7 +460,7 @@ public class ModelingNativeProvisioningProbe {
             success.table("PSDEVSLN").put("controlled-dependent-solution", dependency);
             int beforeCleanup = success.actions.size();
             try {
-                success.invoke(ModelingNativeProvisioningInitializer.CLEANUP);
+                success.invoke(ModelingNativeProvisioningSysUtilRuntime.CLEANUP);
                 throw new AssertionError("Expected cleanup dependency denial");
             } catch (Exception failure) {
                 check("cleanup refuses native inbound dependencies without delete actions",
@@ -470,7 +470,7 @@ public class ModelingNativeProvisioningProbe {
             success.table("PSDEVSLN").clear();
             success.failAction = "PSDEVCENTER.Remove";
             try {
-                success.invoke(ModelingNativeProvisioningInitializer.CLEANUP);
+                success.invoke(ModelingNativeProvisioningSysUtilRuntime.CLEANUP);
                 throw new AssertionError("Expected native cleanup failure");
             } catch (Exception failure) {
                 check("native cleanup failure preserves the original error and rolls back both owned records",
@@ -482,13 +482,13 @@ public class ModelingNativeProvisioningProbe {
             }
             success.failAction = null;
             int deleteStart = success.actions.size();
-            success.invoke(ModelingNativeProvisioningInitializer.CLEANUP);
+            success.invoke(ModelingNativeProvisioningSysUtilRuntime.CLEANUP);
             check("cleanup uses native reverse actions and independently reads back absence",
                     success.absent() && success.actions.subList(deleteStart, deleteStart + 2).equals(
                             List.of("PSDEVUSER.Remove", "PSDEVCENTER.Remove"))
                     && "CLEANED".equals(success.status()));
             int afterDelete = success.actions.size();
-            success.invoke(ModelingNativeProvisioningInitializer.CLEANUP);
+            success.invoke(ModelingNativeProvisioningSysUtilRuntime.CLEANUP);
             check("cleanup is exactly idempotent and preserves the existing EMP",
                     success.actions.size() == afterDelete && "IDEMPOTENT_CLEANUP_ABSENCE".equals(success.status())
                     && Arrays.equals(employeeBefore, JSON.writeValueAsBytes(success.table("SYS_EMP")))
@@ -498,7 +498,7 @@ public class ModelingNativeProvisioningProbe {
             failed.manifest(plan());
             failed.failAction = "PSDEVUSER.CreateEx";
             try {
-                failed.invoke(ModelingNativeProvisioningInitializer.PROVISION);
+                failed.invoke(ModelingNativeProvisioningSysUtilRuntime.PROVISION);
                 throw new AssertionError("Expected native failure");
             } catch (Exception failure) {
                 check("failure is preserved and native REQUIRES_NEW rollback is independently checked",
@@ -512,7 +512,7 @@ public class ModelingNativeProvisioningProbe {
             broken.manifest(plan());
             broken.corruptObject = true;
             try {
-                broken.invoke(ModelingNativeProvisioningInitializer.PROVISION);
+                broken.invoke(ModelingNativeProvisioningSysUtilRuntime.PROVISION);
                 throw new AssertionError("Expected inheritance failure");
             } catch (Exception failure) {
                 check("missing native inherited developer object rolls the controlled transaction back",
@@ -546,7 +546,7 @@ public class ModelingNativeProvisioningProbe {
             Map<String, String> origins = new LinkedHashMap<>();
             for (Class<?> type : List.of(SystemRuntime.class, SysSFPluginRuntime.class,
                     DataEntityRuntime.class, ActionSessionManager.class,
-                    ModelingNativeProvisioningInitializer.class)) {
+                    ModelingNativeProvisioningSysUtilRuntime.class)) {
                 origins.put(type.getName(), type.getProtectionDomain().getCodeSource().getLocation().toString());
             }
             report.put("classOrigins", origins);

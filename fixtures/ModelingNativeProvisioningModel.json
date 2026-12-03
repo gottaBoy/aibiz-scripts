@@ -22,7 +22,7 @@
       "pluginCode": "ModelingNativeProvisioningInitializer",
       "pluginType": "USER",
       "runtimeObject": true,
-      "rTObjectName": "net.ibizsys.modeling.candidate.ModelingNativeProvisioningInitializer",
+      "rTObjectName": "net.ibizsys.modeling.core.sysutil.ModelingNativeProvisioningSysUtilRuntime",
       "rTObjectSource": 0
     }
   ]

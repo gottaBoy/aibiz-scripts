@@ -9,9 +9,21 @@ import { parseArgs } from 'node:util';
 
 export const workspace = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const modelRoot = 'vendor-upstream/ibizmodeling-standard/modelapi-core/src/main/resources/model/net/ibizsys/modeling';
+export const initializerSource = 'ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/sysutil/ModelingNativeProvisioningSysUtilRuntime.java';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = relative => fs.readFileSync(path.join(workspace, relative));
 const serialize = value => `${JSON.stringify(value, null, 2)}\n`;
+export function normalizeRuntimeMounts(mounts) {
+  assert.ok(Array.isArray(mounts));
+  const destinations = mounts.map(mount => {
+    assert.equal(typeof mount.Destination, 'string');
+    assert.ok(path.posix.isAbsolute(mount.Destination));
+    return mount.Destination;
+  });
+  assert.equal(new Set(destinations).size, destinations.length, 'Duplicate runtime mount destination');
+  return structuredClone(mounts).sort((a, b) =>
+    a.Destination < b.Destination ? -1 : a.Destination > b.Destination ? 1 : 0);
+}
 function inventory(directory, base = '') {
   const rows = [];
   for (const entry of fs.readdirSync(path.join(directory, base), { withFileTypes: true })
@@ -29,9 +41,9 @@ function inventory(directory, base = '') {
 }
 const sourceFiles = [
   'scripts/modeling-native-provisioning-candidate.mjs',
-  'scripts/fixtures/ModelingNativeProvisioningInitializer.java',
   'scripts/fixtures/ModelingNativeProvisioningProbe.java',
   'scripts/fixtures/ModelingNativeProvisioningModel.json',
+  initializerSource,
   'ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/SystemUtilRuntimeBase.java',
   'ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/SystemRuntimeBase.java',
   'ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/central/SystemRuntime.java',
@@ -151,7 +163,8 @@ export async function runProvisioningCandidate({ output, observeCurrent = true }
     assert.ok(provider && provider.Source.startsWith(`${workspace}/`));
     return { containerId: row.Id, imageId: row.Image, startedAt: row.State.StartedAt,
       restartCount: row.RestartCount, configSha256: hash(serialize(row.Config)),
-      mountsSha256: hash(serialize(row.Mounts)), provider: {
+      mountsSha256: hash(serialize(normalizeRuntimeMounts(row.Mounts))),
+      mountsNormalization: 'destination-order-v1', provider: {
         path: path.relative(workspace, provider.Source), sha256: hash(fs.readFileSync(provider.Source)) },
       nacos: { dataId, group, sha256: hash(bytes),
         candidateManifestSettingPresent: /modelingnativeprovisioning|MODELING_NATIVE_PROVISION/.test(bytes.toString()) },
@@ -198,8 +211,8 @@ export async function runProvisioningCandidate({ output, observeCurrent = true }
     const toolchain = Object.fromEntries(basis.toolchain.map(binding =>
       [path.basename(binding.path), path.join(workspace, binding.path)]));
     const classpath = libraries.map(binding => path.join(workspace, binding.path)).join(path.delimiter);
-    const javaSources = ['ModelingNativeProvisioningInitializer.java', 'ModelingNativeProvisioningProbe.java']
-      .map(filename => path.join(workspace, 'scripts/fixtures', filename));
+    const javaSources = [path.join(workspace, initializerSource),
+      path.join(workspace, 'scripts/fixtures/ModelingNativeProvisioningProbe.java')];
     const compilation = run('compile', toolchain.javac, ['-J-Xmx256m', '-J-XX:ActiveProcessorCount=2',
       '--release', '11', '-encoding', 'UTF-8', '-proc:none', '-cp', classpath,
       '-d', classes, ...javaSources]);

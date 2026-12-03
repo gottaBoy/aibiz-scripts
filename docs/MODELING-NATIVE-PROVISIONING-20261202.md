@@ -1,8 +1,8 @@
 # Native Modeling Provisioning Candidate
 
-Checkpoint: 2026-12-02, America/Los_Angeles. The worker produced an unpublished
-candidate without shared provisioning or deployment. Coordinator review and
-delivery are recorded in [R36](ALL25-PROGRESS-20261202-R36.md). Native Modeling
+Checkpoint: 2026-12-02. The initial candidate review is recorded in
+[R36](ALL25-PROGRESS-20261202-R36.md); maintained-source integration is recorded
+in [R37](ALL25-PROGRESS-20261202-R37.md). Native Modeling
 CRUD/viewer/no-access acceptance remains **false**.
 
 ## 手册要求
@@ -67,9 +67,12 @@ including its effective configuration/context/override behavior.
 
 ### Executable Candidate
 
-[Initializer](../fixtures/ModelingNativeProvisioningInitializer.java) is a
-separate Java utility candidate. The private fixture model declares it through
-the real factory. No declaration was added to a shared model.
+The initializer now lives in maintained
+`ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/sysutil/ModelingNativeProvisioningSysUtilRuntime.java`,
+committed as `ibiz-service-hub@52d00d62`. The candidate runner compiles that
+same source, and the private fixture model loads it through the real factory.
+The former fixture implementation is removed. No declaration was added to a
+shared model.
 
 Default `installData` is inert. Explicit `MODELING_NATIVE_PROVISION` requires
 three trusted deployment settings under the utility's config folder:
@@ -178,10 +181,21 @@ the 496-JAR classpath inventory SHA-256 is
 Current runtime/provider/configuration observations and all hashed source
 inputs remain stable across the run.
 
-Coordinator review matches all 26 receipt source bindings to the current files
-and independently passes the 16 focused/manual reference tests. The 32 native
+The R36 review matched all 26 r9 source bindings to its then-current files
+and independently passed the 16 focused/manual reference tests. The 32 native
 cases are the reviewed r9 execution, not a second execution or real HTTP/DB
-acceptance. No additional JVM or verification stack was started for this review.
+acceptance. No additional JVM or verification stack was started for that review.
+
+The maintained-source revision has a fresh native execution:
+`.artifacts/modeling-native-provisioning-20261202-maintained-r2/report.private.json`,
+SHA-256 `a2c970e328e08197ce395f6bf91ea278e297813b036f6c1aa677bbdec70cfc66`.
+It passes the same 32 native cases with the maintained class loaded directly.
+Eight focused contracts plus ten manual reference tests pass 18/18. Utility
+installation and result access are synchronized within this runtime instance;
+this does not establish cross-process or distributed transaction isolation.
+Docker mount inventory is compared in destination order while retaining all
+mount properties. The failed r1 receipt remains unchanged; both of its hashes
+were reproduced exactly from opposite orders of the same two mounts.
 
 ## 待决策/阻塞
 
@@ -193,10 +207,10 @@ the prior five normal accounts were not modified or retested as provisioned.
 
 Future integration requires review of these exact maintained inputs:
 
-1. Compile the new initializer into the actual Modeling library/provider
-   through its maintained source/build, or review an equivalent supported
-   dynamic plugin. Its current candidate class name is
-   `net.ibizsys.modeling.candidate.ModelingNativeProvisioningInitializer`.
+1. The initializer is now maintained source and compiles against the sealed
+   current native dependencies. Full provider reconstruction and deployment
+   are still required. Its runtime class name is
+   `net.ibizsys.modeling.core.sysutil.ModelingNativeProvisioningSysUtilRuntime`.
 2. Under the maintained Modeling model root, add
    `PSMODULES/Core/PSSYSUTILDES/ModelingNativeProvisioning.json`,
    `PSSYSSFPLUGINS/ModelingNativeProvisioningInitializer.json`, and the
