@@ -7,9 +7,14 @@ import test from 'node:test';
 import {
   RUNNER_VERSION,
   buildCommandPlan,
+  cleanSecuritySources,
+  deriveCleanCenterSource,
   focusedTestSources,
   managerTestSources,
+  originalCenterTail,
+  patchedCenterTail,
   parseArguments,
+  parseProcessMemory,
   parseSummary,
   productionSources,
   runA03BackgroundLifecycle,
@@ -19,10 +24,44 @@ import {
 const workspace = path.resolve(import.meta.dirname, '../..');
 
 test('A03 runner is opt-in and ordinary import performs no private JVM verification', () => {
-  assert.equal(RUNNER_VERSION, 'a03-background-lifecycle-native-v1');
+  assert.equal(RUNNER_VERSION, 'a03-background-lifecycle-native-v2');
   assert.throws(() => parseArguments([]), /Usage/);
   assert.throws(() => parseArguments(['--run', 'anything']), /explicit opt-in/);
-  assert.equal(parseArguments(['--output', 'private']), 'private');
+  assert.deepEqual(parseArguments(['--output', 'private']), { output: 'private' });
+  assert.deepEqual(parseArguments(['--output', 'private', '--manager-source', 'saved', '--manager-sha256', 'a'.repeat(64)]),
+    { output: 'private', managerSource: 'saved', managerSha256: 'a'.repeat(64) });
+});
+
+test('clean security derivation changes only the exact default-center tail and leaves cache code untouched', () => {
+  const cleanCachePrefix = 'package fixture;\nclass Base {\n  Object getCache() { return originalCache; }\n';
+  const head = cleanCachePrefix + originalCenterTail;
+  const derived = deriveCleanCenterSource(head);
+  assert.equal(derived.source, cleanCachePrefix + patchedCenterTail);
+  assert.equal(derived.alreadyCommitted, false);
+  assert.deepEqual(derived.patch, { before: originalCenterTail, after: patchedCenterTail });
+  assert.equal(derived.source.slice(0, -patchedCenterTail.length), head.slice(0, -originalCenterTail.length));
+  assert.equal(derived.source.includes('rewrittenDirtyCache'), false);
+  assert.deepEqual(cleanSecuritySources.map(file => path.basename(file)), [
+    'SystemAccessManagerBase.java', 'SystemAccessManager.java',
+  ]);
+  assert.ok(productionSources.every(file => !file.endsWith('/SystemAccessManagerBase.java')
+    && !file.endsWith('/SystemAccessManager.java')));
+});
+
+test('already committed accessor accepts only the exact known clean tail', () => {
+  const clean = 'class Base {\n' + patchedCenterTail;
+  const derived = deriveCleanCenterSource(clean);
+  assert.equal(derived.source, clean);
+  assert.equal(derived.alreadyCommitted, true);
+  for (const invalid of [
+    clean.replace('defaultDCIdThreadLocal.remove();', 'defaultDCIdThreadLocal.set(null);'),
+    clean.replace('return defaultDCIdThreadLocal.get();', 'return "fallback";'),
+    clean.replace('public static String getDefaultDCIdOverride()', 'public String getDefaultDCIdOverride()'),
+    'class Base {\n  public static String getDefaultDCIdOverride() { return null; }\n' + patchedCenterTail,
+    'class Base {\n' + originalCenterTail + '// trailing unknown changes\n',
+  ]) {
+    assert.throws(() => deriveCleanCenterSource(invalid));
+  }
 });
 
 test('A03 plan binds maintained manager dependency tests and bounded JVM commands', () => {
@@ -82,4 +121,16 @@ test('JUnit summary rejects missing success evidence and retains failures', () =
   assert.deepEqual(parseSummary('22 tests found 21 tests successful 1 tests failed 0 tests skipped 0 tests aborted'), {
     testsFound: 22, testsSuccessful: 21, testsFailed: 1, testsSkipped: 0, testsAborted: 0,
   });
+});
+
+test('current process peak comes from complete Linux memory observations and rejects inconsistent evidence', () => {
+  assert.deepEqual(parseProcessMemory('Name:\tnode\nVmHWM:\t 210000 kB\nVmRSS:\t 180000 kB\n'),
+    { peakRssKiB: 210000, currentRssKiB: 180000 });
+  for (const status of [
+    '', 'VmHWM:\t210000 kB\n', 'VmRSS:\t180000 kB\n',
+    'VmHWM:\t100 kB\nVmRSS:\t101 kB\n',
+    'VmHWM:\t0 kB\nVmRSS:\t0 kB\n',
+    'VmHWM:\t210000 kB\nVmRSS:\t180000 kB\nVmHWM:\t220000 kB\n',
+    'VmHWM:\tunknown kB\nVmRSS:\t180000 kB\n',
+  ]) assert.throws(() => parseProcessMemory(status));
 });

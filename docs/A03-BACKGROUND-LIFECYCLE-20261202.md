@@ -1,6 +1,6 @@
 # A03 Background and Callback Lifecycle
 
-The filename retains the requested 2026-12-02 checkpoint. The final controlled
+The filename retains the requested 2026-12-02 checkpoint. The first retained controlled
 run finished at `2026-12-03T01:58:19.870Z`
 (`2026-12-02 20:58:19`, America/New_York, EST).
 A03 remains **BLOCKED** at its parent acceptance gate. This bounded change
@@ -48,7 +48,7 @@ This task adds:
   `AbstractPlatformTransactionManager`, suspension/resumption and synchronization
   with an in-memory transaction state object. It opens no JDBC/database connection.
 
-No changes were made to `ActionSession`, `ActionSessionManager`,
+In the original implementation phase, no changes were made to `ActionSession`, `ActionSessionManager`,
 `SystemAccessManagerBase`, POMs, shared audits, other callers or the existing
 `SysBackendTaskSessionScopeTest`.
 
@@ -58,9 +58,10 @@ The caller changes depend on **pre-existing uncommitted**
 `closeNestedSession` or `clearThreadState`; these exist in the working tree
 that the focused runner compiles. The caller patch therefore cannot compile
 against that HEAD manager by itself. The coordinator is reviewing the manager
-delta for a separate dependency commit; this task neither changes nor approves
-those APIs. The source hash below binds the actual worktree dependency and
-must accompany any candidate or release decision.
+delta and the minimal default-center tail together with the call sites.
+The latest replay below fixes the reviewed ancestor-deferral gap; it does not
+claim HEAD already provides these APIs. The historical and current source
+hashes bind their respective worktree dependencies.
 
 ## 当前版本验收证据
 
@@ -168,7 +169,7 @@ directory before running JUnit. All five resolved to
 `.artifacts/a03-background-lifecycle-20261202-r1/after-final/classes`.
 These are controlled test-JVM loaded bytes, not deployed provider bytes.
 
-| Production class | Current source SHA-256 | Loaded class SHA-256 |
+| Production class (first retained run) | Historical source SHA-256 | Historical loaded class SHA-256 |
 | --- | --- | --- |
 | `runtime.util.ActionSession` | `4b5de151de0d6960b8dfe62cd1183e7ca8336cfe0499dbfd6303504d1a5c10b2` | `61f263ae5526520f0a67a4b3413fd43147d8b842e7425c7aea7a7d6a1ef3fa49` |
 | `runtime.util.ActionSessionManager` | `75a655bf51836c4179ea2712fab515aca8b48daf0ee8cede2bdde2e9a7a4934f` | `b70306f9f967b86ec032f4c070b3ecb1eefc0c941a3299d368bdd2e3cadc3f0e` |
@@ -195,7 +196,7 @@ The documentation contract test passed **10/10**, both repositories'
 `git diff --check` passed, and all nine production/test source hashes were
 rechecked unchanged after the final run.
 
-### Maintained Runner Follow-up
+### Historical Maintained Runner Follow-up
 
 Production and existing Java test sources were kept frozen. The follow-up adds
 only `scripts/run-a03-background-lifecycle.mjs`, its scoped Node contract
@@ -223,13 +224,13 @@ actual JUnit JVM for the five production classes, eight test classes, fixture
 and runners. It also records loaded `UserContext`, `SystemAccessManager`,
 Spring transaction manager and JUnit launcher origins/hashes. Thus the report
 distinguishes the current compiled manager from old JAR/supporting bytes.
-The maintained runner expects exactly 22 focused cases and 54 manager cases;
+At that checkpoint the maintained runner expected exactly 22 focused cases and 54 manager cases;
 empty, skipped, aborted, partial or failing results do not pass.
 
-Final maintained run:
+Historical maintained run:
 
 ```sh
-node scripts/run-a03-background-lifecycle.mjs \
+node --max-old-space-size=256 scripts/run-a03-background-lifecycle.mjs \
   --output .artifacts/a03-background-lifecycle-20261203-maintained-r3
 ```
 
@@ -259,6 +260,172 @@ directory with the same production class hashes shown above. Loaded
 Spring transaction manager and JUnit launcher came from their sealed JARs.
 Those sources and all origins/hashes are explicit in the private receipt.
 No HEAD-only compilation or shared-manager dependency commit is claimed.
+
+### Ancestor Deferral and Clean Security Replay
+
+The next review confirmed that the immediate-parent check in
+`closeNestedSession` was insufficient: explicit child sessions intentionally
+do not inherit `isInTransaction`, so a grandchild could commit its future
+actions while the root transaction was still pending.
+The current manager searches every open ancestor for that runtime transaction
+flag. On successful close, it transfers pending futures to the **immediate
+parent**, preserving that parent's ability to roll them back or forward them
+when it closes. It does not skip that ownership boundary or copy transaction
+flags. Without any transactional ancestor, closing a successful child still
+commits its own pending futures. Already completed REQUIRES_NEW futures remain
+separate from pending lists.
+
+Five new native cases in `ActionSessionManagerNestedTest` cover:
+
+- Four session levels and root rollback.
+- Three levels and root commit exactly once.
+- Middle rollback followed by outer commit.
+- Independent grandchild REQUIRES_NEW completion with other futures pending
+  until root rollback.
+- No transactional ancestor: grandchild commit still happens at its own close.
+
+These scope unit cases use the maintained manager and runtime transaction
+flag; the REQUIRES_NEW case uses a controlled `ITransactionalUtil`. They do not
+claim database durability. The unchanged 22 focused cases separately exercise
+real Spring synchronization with in-memory transaction state.
+
+The dirty worktree's `SystemAccessManagerBase` already had the exact minimal
+accessor/null-removal tail. That file was left byte-identical, including all
+unrelated dirty cache changes (SHA-256
+`4d51873683f5fb70333eddf2477a148064370a3b588b35fc7e68f04ec6e0dcc1`).
+The v2 runner now freezes both security sources from a resolved clean git
+HEAD into private `git-source/`, applies **only** the exact known tail to the
+base class into `clean-security-source/`, and compiles both derived sources.
+It never compiles the dirty worktree security sources. If the accessor is
+already committed, only the exact known patched tail is accepted unchanged;
+unknown, duplicate or altered accessor tails fail closed.
+The report records the revision, original and derived hashes, unchanged-prefix
+hash and exact before/after tail. Node contracts verify byte-preserving
+derivation outside the tail and rejection of altered committed variants.
+
+The current native run completed at `2026-12-03T02:28:01.340Z`
+(`2026-12-02 21:28:01`, America/New_York, EST):
+**22/22 focused and 59/59 manager cases passed**, zero failures/skips/aborts.
+The count was updated only after the pre-fix run actually discovered 59 cases;
+`ActionSessionManagerNestedTest` now has 22 cases, and the other four manager
+classes remain at 5, 4, 12 and 16. The 22+54 evidence above remains historical.
+Node contracts passed **7/7**, manual reference contracts **10/10**.
+
+The saved old manager was tested **before** the fix:
+22 focused cases passed; manager discovery found 59, with **55 passed and four
+expected failures**. The failures were
+`fourLevelsKeepFuturesPendingUntilTheTransactionalRootRollsBack`,
+`threeLevelsCommitOnceOnlyWhenTheTransactionalRootCommits`,
+`middleRollbackOwnsItsDescendantsEvenWhenTheRootLaterCommits` and
+`grandchildRequiresNewCompletesIndependentlyWhilePendingFuturesFollowTheRoot`.
+The no-transaction case passed. A second negative replay with the final runner
+and explicit 59-case expectation produced the same four native failures.
+Both negative reports remain failed; neither is counted as a passing run.
+
+Reproduce current behavior and the intentionally failing old-manager control
+from the workspace root, using fresh output names:
+
+```sh
+node --test scripts/tests/run-a03-background-lifecycle.test.mjs
+node --max-old-space-size=256 scripts/run-a03-background-lifecycle.mjs \
+  --output .artifacts/a03-background-lifecycle-20261203-ancestor-replay-01
+node --max-old-space-size=256 scripts/run-a03-background-lifecycle.mjs \
+  --output .artifacts/a03-background-lifecycle-20261203-old-manager-replay-01 \
+  --manager-source .artifacts/a03-background-lifecycle-20261203-ancestor-basis/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/util/ActionSessionManager.java \
+  --manager-sha256 75a655bf51836c4179ea2712fab515aca8b48daf0ee8cede2bdde2e9a7a4934f
+```
+
+The control option accepts only private, nonsymlink saved sources with an
+explicit SHA-256, copies them into its exclusive output, and records both the
+saved and actual compiled manager. It never swaps a worktree file.
+
+| Current binding | SHA-256 |
+| --- | --- |
+| Current manager source | `8dad9f357c6863a09fdc45093edc12db4a9ca30301703eacbc54fba6d0f5f323` |
+| Current manager loaded class | `43467d61e4419623301b0aba59207144aade6f2fca2c1f20a8f400ec450db996` |
+| Nested test source | `5ce8abe6a92d28d1daad5d5a96c5165b3b0b94ce0cde5b2bcb35558071e6de67` |
+| Clean HEAD base source | `b4630b3b61f58a9791be7f4e8a44d9651bc6afd85711774360e3b9c2f413e11b` |
+| Clean base plus minimal tail source | `ebca6dad33c1f0bb4e4298e8f09037ca995c19c0604202e1f824bd3bc5bb6682` |
+| Derived base loaded class | `379e22ddd29cb7f571873962aea64f0818f7eada43d05853061600f69925e07d` |
+| Clean concrete manager source | `46a2dada2b5886a2eb1431a1a18f06e4128dfedf55e379522c5ae6d05f170f0a` |
+| Clean concrete manager loaded class | `64e3c5d87a09637c5a0284a7c8900570c8e2555acc50626e224b1ca8f680d762` |
+| v2 runner | `9567bae83ea577b05fb14e587c03e2882c70a0c3340a0f220e180163ab1d2313` |
+| v2 Node contract | `f9f17ee4f5516aa5413ad354d2daab8df579287c28b1fe18dd672a8f6e64a90a` |
+
+Clean security sources are tied to revision
+`52d00d6254354c9545efb22b6d4d6136c01369ae`.
+Both actual JUnit JVMs checked that all seven production classes, including
+`SystemAccessManagerBase` and `SystemAccessManager`, came from their new
+private `classes/` directory and matched the compiled bytes.
+They no longer resolve the concrete manager from older supporting classes.
+`UserContext`, Spring and JUnit remain sealed dependency inputs.
+
+| Replay receipt | SHA-256 |
+| --- | --- |
+| `.artifacts/a03-background-lifecycle-20261203-ancestor-current-r1/report.private.json` | `19092d07e0e220d5cb496813274e33912c2ec1228c6683a39b1f15dd77907d67` |
+| `.artifacts/a03-background-lifecycle-20261203-ancestor-negative-r1/report.private.json` (before fix) | `2bd91be1b8dff572446ac28522c059152a5f4576fc3e1d6ee1409e5d322a8b00` |
+| `.artifacts/a03-background-lifecycle-20261203-ancestor-negative-r2/report.private.json` (final runner) | `17759fade5198b41aeee202522cee7bebec2d1b081edb4dfa20e5b6b835ddad7` |
+
+Current-run peak RSS was `304932 KiB` for compilation, `160088 KiB` for the
+focused JVM and `151132 KiB` for the manager JVM. Node peak was `205176 KiB`;
+the conservative aggregate was `510108 KiB`, below 768 MiB. The same sequential
+caps and seccomp guard applied to both negative controls. No services, database
+or network were started; no commits, staging or push were performed.
+All other Java production/test sources stayed frozen, and no unrelated cache
+changes were altered or compiled.
+
+### Committed Delivery and Coordinator Replay
+
+The owned-session manager, both background/callback entry points, seven focused
+test files and only the minimal default-center accessor/null-removal tail were
+committed and pushed as `ibiz-service-hub@9d891051`. The coordinator compared
+sixteen maintained/derived input bindings against the staged index before the
+commit; all matched the executed native inputs. Unrelated dirty security-cache
+changes were not staged or reverted.
+
+The runner now records each maintained source/test's clean commit bytes and
+whether they match current inputs. A negative saved-manager run is identified
+separately from committed source. The clean security source is still derived
+only from the exact known tail and rejects unknown or duplicate variants.
+
+Two coordinator replay reports remain failed under
+`.artifacts/a03-background-lifecycle-20261202-committed-r1/` and `-r2/`.
+Both passed 22 focused and 59 manager cases but failed the aggregate memory
+check. Both reported exactly `549544 KiB` through
+`process.resourceUsage().maxRSS`, including the second run with a 256 MiB V8
+old-space cap. An independent newly started Node process reported that same
+resource peak while `/proc/self/status` reported only `41652 KiB` VmHWM/RSS.
+The reports were preserved; their memory verdicts were not edited.
+
+The runner now binds the current process image's `VmHWM` and `VmRSS` from
+`/proc/self/status`, rejecting missing, duplicate or inconsistent observations.
+It retains the original resource-usage peak as a separate diagnostic. JVM
+peaks still come from the separately timed actual child commands; the aggregate
+uses the sum of current Node VmHWM and the maximum sequential child peak.
+
+The final committed-source replay is:
+
+```sh
+node --max-old-space-size=256 scripts/run-a03-background-lifecycle.mjs \
+  --output .artifacts/a03-background-lifecycle-20261202-committed-r3
+```
+
+It passes **22/22 focused and 59/59 manager cases**, with source and dependency
+inputs stable. All fourteen maintained source/test inputs match commit
+`9d891051028dd4768cf51e086b6421c16bf90183`; the default-center tail is already
+committed, and all seven production class origins are the new compiled output.
+Current Node VmHWM is `176804 KiB`, maximum JVM RSS `302816 KiB`, and the
+conservative aggregate is `479620 KiB`, below the `786432 KiB` budget.
+The original `549544 KiB` resource-usage statistic remains in the receipt.
+
+Receipt:
+`.artifacts/a03-background-lifecycle-20261202-committed-r3/report.private.json`,
+SHA-256 `59a246fc7903033d116e427520628047cb5ffa085a22bc225ab5dc31473072ea`.
+The final runner SHA-256 is
+`47bfc96561fe888c6035f292d019549b38aac9d72ba5c2cd78d4f1526fb45ee3`.
+Eight Node runner contracts plus ten manual reference tests pass 18/18.
+Full reactor build, deployed Servlet/business and external/manual transaction
+acceptance remain outside this delivery.
 
 ## 待决策/阻塞
 

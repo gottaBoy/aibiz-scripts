@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-export const RUNNER_VERSION = 'a03-background-lifecycle-native-v1';
+export const RUNNER_VERSION = 'a03-background-lifecycle-native-v2';
 
 export const productionSources = Object.freeze([
   'ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/util/ActionSession.java',
@@ -49,7 +49,44 @@ const productionClassNames = Object.freeze([
   'net.ibizsys.runtime.backend.SysBackendTaskRuntimeBase',
   'net.ibizsys.central.cloud.core.spring.rt.util.TransactionalUtil',
   'net.ibizsys.modeling.core.sysutil.ModelServerSysUtilRuntimeBase',
+  'net.ibizsys.modeling.core.security.SystemAccessManagerBase',
+  'net.ibizsys.modeling.core.security.SystemAccessManager',
 ]);
+export const cleanSecuritySources = Object.freeze([
+  'libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/security/SystemAccessManagerBase.java',
+  'libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/security/SystemAccessManager.java',
+]);
+export const originalCenterTail = `    public static void setDefaultDCId(String strDCId) {
+        defaultDCIdThreadLocal.set(strDCId);
+    }
+}
+`;
+export const patchedCenterTail = `    public static void setDefaultDCId(String strDCId) {
+        if (strDCId == null) defaultDCIdThreadLocal.remove();
+        else defaultDCIdThreadLocal.set(strDCId);
+    }
+
+    public static String getDefaultDCIdOverride() {
+        return defaultDCIdThreadLocal.get();
+    }
+}
+`;
+
+export function deriveCleanCenterSource(headSource) {
+  assert.equal(typeof headSource, 'string', 'Clean git source must be text');
+  const alreadyCommitted = headSource.endsWith(patchedCenterTail);
+  assert.ok(alreadyCommitted || headSource.endsWith(originalCenterTail), 'Unknown default-center tail refused');
+  const oldTail = alreadyCommitted ? patchedCenterTail : originalCenterTail;
+  const prefix = headSource.slice(0, -oldTail.length);
+  assert.ok(!prefix.includes('getDefaultDCIdOverride') && !prefix.includes('public static void setDefaultDCId('),
+    'Duplicate or unrelated center accessor refused');
+  return {
+    source: prefix + patchedCenterTail,
+    alreadyCommitted,
+    prefixSha256: sha256(prefix),
+    patch: { before: oldTail, after: patchedCenterTail },
+  };
+}
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const fileBinding = (workspace, file) => {
@@ -72,9 +109,14 @@ const fileBinding = (workspace, file) => {
 };
 
 export function parseArguments(argv) {
-  assert.equal(argv.length, 2, 'Usage: node scripts/run-a03-background-lifecycle.mjs --output <private-output>');
+  assert.ok(argv.length === 2 || argv.length === 6,
+    'Usage: node scripts/run-a03-background-lifecycle.mjs --output <private-output> [--manager-source <saved-file> --manager-sha256 <hash>]');
   assert.equal(argv[0], '--output', 'The runner is explicit opt-in and requires --output');
-  return argv[1];
+  if (argv.length === 2) return { output: argv[1] };
+  assert.equal(argv[2], '--manager-source');
+  assert.equal(argv[4], '--manager-sha256');
+  assert.match(argv[5], /^[a-f0-9]{64}$/, 'A saved manager SHA-256 is required');
+  return { output: argv[1], managerSource: argv[3], managerSha256: argv[5] };
 }
 
 export function validatePrivateOutput(workspace, requested) {
@@ -147,7 +189,6 @@ public class A03ClassOriginProbe {
     }
     String[] dependencies = {
       "net.ibizsys.runtime.security.UserContext",
-      "net.ibizsys.modeling.core.security.SystemAccessManager",
       "org.springframework.transaction.support.AbstractPlatformTransactionManager",
       "org.junit.platform.launcher.core.LauncherFactory"
     };
@@ -182,6 +223,20 @@ export function parseSummary(stdout) {
   };
 }
 
+export function parseProcessMemory(status) {
+  const value = name => {
+    const matches = [...status.matchAll(new RegExp(`^${name}:\\s+(\\d+) kB$`, 'gm'))];
+    assert.equal(matches.length, 1, `Exactly one ${name} memory observation is required`);
+    const result = Number(matches[0][1]);
+    assert.ok(Number.isSafeInteger(result) && result > 0, `Invalid ${name} memory observation`);
+    return result;
+  };
+  const peakRssKiB = value('VmHWM');
+  const currentRssKiB = value('VmRSS');
+  assert.ok(peakRssKiB >= currentRssKiB, 'RSS peak must include current resident memory');
+  return { peakRssKiB, currentRssKiB };
+}
+
 function bindClassTree(workspace, directory) {
   const rows = [];
   const walk = current => {
@@ -197,7 +252,9 @@ function bindClassTree(workspace, directory) {
   return rows;
 }
 
-export function runA03BackgroundLifecycle({ workspace = workspaceDefault, output: requestedOutput }) {
+export function runA03BackgroundLifecycle({
+  workspace = workspaceDefault, output: requestedOutput, managerSource, managerSha256,
+}) {
   const output = validatePrivateOutput(workspace, requestedOutput);
   assert.equal(fs.realpathSync(path.dirname(output)), path.dirname(output), 'Private output parent must not be a symlink');
   fs.mkdirSync(output, { mode: 0o700 });
@@ -227,7 +284,8 @@ export function runA03BackgroundLifecycle({ workspace = workspaceDefault, output
     classOrigins: [],
     databaseOperations: false,
     perJvmRssLimitKiB: 384 * 1024,
-    managerApiDependency: 'current-worktree-not-HEAD; separate dependency review required',
+    managerApiDependency: 'unverified-maintained-source-revision',
+    gitReads: [],
   };
   const record = (phase, executable, args, result, logName) => {
     report.commands.push({ phase, executable, args, status: result.status, signal: result.signal, log: logName });
@@ -284,6 +342,75 @@ export function runA03BackgroundLifecycle({ workspace = workspaceDefault, output
     report.supportingClassesAreCurrentSourceBuild = false;
     report.sources = sourceFiles.map(file => fileBinding(workspace, file));
     report.runner = fileBinding(workspace, fileURLToPath(import.meta.url));
+    const repository = path.join(workspace, 'ibiz-service-hub');
+    const gitRead = (phase, args) => {
+      const result = spawnSync('git', ['-C', repository, ...args], {
+        encoding: 'utf8', timeout: 10000, maxBuffer: 2 * 1024 * 1024,
+      });
+      const log = `${phase}.git.private.log`;
+      writePrivate(path.join(output, log), `${result.stdout ?? ''}${result.stderr ?? ''}`);
+      report.gitReads.push({ args, status: result.status, log });
+      assert.equal(result.status, 0, `${phase} git source read failed`);
+      return result.stdout;
+    };
+    const revision = gitRead('revision', ['rev-parse', 'HEAD']).trim();
+    assert.match(revision, /^[a-f0-9]{40}$/);
+    report.maintainedSourceRevision = {
+      revision,
+      bindings: report.sources.filter(source => source.path.startsWith('ibiz-service-hub/'))
+        .map((source, index) => {
+          const gitPath = source.path.slice('ibiz-service-hub/'.length);
+          const committed = gitRead(`maintained-source-${index}`, ['show', `${revision}:${gitPath}`]);
+          return { path: source.path, committedSha256: sha256(committed),
+            matchesMaintainedSource: source.sha256 === sha256(committed) };
+        }),
+    };
+    report.maintainedSourceRevision.allMatch = report.maintainedSourceRevision.bindings
+      .every(source => source.matchesMaintainedSource);
+    report.managerApiDependency = managerSource !== undefined
+      ? 'saved-manager-control; actual compiled source bound separately'
+      : report.maintainedSourceRevision.allMatch
+        ? 'committed-maintained-sources'
+        : 'current-worktree-differs-from-commit; separate dependency review required';
+    const gitDirectory = path.join(output, 'git-source');
+    const candidateDirectory = path.join(output, 'clean-security-source');
+    fs.mkdirSync(gitDirectory, { mode: 0o700 });
+    fs.mkdirSync(candidateDirectory, { mode: 0o700 });
+    report.cleanSecurity = { revision, files: [], dirtyWorktreeSourcesCompiled: false };
+    const securityCompile = cleanSecuritySources.map((source, index) => {
+      const original = gitRead(`source-${index}`, ['show', `${revision}:${source}`]);
+      const filename = path.basename(source);
+      const originalPath = path.join(gitDirectory, filename);
+      writePrivate(originalPath, original);
+      const derived = index === 0 ? deriveCleanCenterSource(original) : { source: original };
+      const candidatePath = path.join(candidateDirectory, filename);
+      writePrivate(candidatePath, derived.source);
+      report.cleanSecurity.files.push({
+        gitPath: source, revision,
+        original: fileBinding(workspace, originalPath),
+        compiled: fileBinding(workspace, candidatePath),
+        alreadyCommitted: derived.alreadyCommitted,
+        prefixSha256: derived.prefixSha256,
+        patch: derived.patch,
+      });
+      return candidatePath;
+    });
+    const compileSources = [...sourceFiles];
+    if (managerSource !== undefined) {
+      const saved = path.resolve(workspace, managerSource);
+      assert.ok(saved.startsWith(`${path.join(workspace, '.artifacts')}${path.sep}`),
+        'Negative manager source must be private saved bytes');
+      assert.equal(fs.realpathSync(saved), saved, 'Saved manager path must not contain symlinks');
+      const savedBinding = fileBinding(workspace, saved);
+      assert.equal(savedBinding.sha256, managerSha256, 'Saved manager source changed');
+      const savedDirectory = path.join(output, 'saved-manager-source');
+      fs.mkdirSync(savedDirectory, { mode: 0o700 });
+      const copied = path.join(savedDirectory, 'ActionSessionManager.java');
+      writePrivate(copied, fs.readFileSync(saved));
+      compileSources[1] = copied;
+      report.managerControl = { saved: savedBinding, compiled: fileBinding(workspace, copied) };
+    }
+    report.compiledSources = [...compileSources, ...securityCompile].map(file => fileBinding(workspace, file));
     const classpath = [classes, ...plan.support, ...jars].join(path.delimiter);
     report.classpath = [classes, ...plan.support, ...jars];
     const probeFile = path.join(output, 'A03ClassOriginProbe.java');
@@ -293,7 +420,7 @@ export function runA03BackgroundLifecycle({ workspace = workspaceDefault, output
     report.generatedRunner = fileBinding(workspace, probeFile);
     const compileArgs = [
       ...plan.compileCaps, '--release', '11', '-encoding', 'UTF-8', '-proc:none', '-implicit:none',
-      '-cp', classpath, '-d', classes, ...sourceFiles, probeFile,
+      '-cp', classpath, '-d', classes, ...compileSources, ...securityCompile, probeFile,
     ];
     const compile = run('compile', plan.javac, compileArgs);
     report.stages.push({ stage: 'compile', status: compile.status });
@@ -309,7 +436,7 @@ export function runA03BackgroundLifecycle({ workspace = workspaceDefault, output
       const origins = (test.stdout ?? '').split('\n').filter(line =>
         line.startsWith('A03_CLASS ') || line.startsWith('A03_DEPENDENCY '));
       report.classOrigins.push({ stage: `test-${stage}`, bindings: origins });
-      if (test.status !== 0 || summary.testsFound !== (stage === 'focused' ? 22 : 54)
+      if (test.status !== 0 || summary.testsFound !== (stage === 'focused' ? 22 : 59)
           || summary.testsSuccessful !== summary.testsFound
           || summary.testsFailed !== 0 || summary.testsSkipped !== 0 || summary.testsAborted !== 0) {
         report.status = 'FAILED_TESTS';
@@ -329,6 +456,8 @@ export function runA03BackgroundLifecycle({ workspace = workspaceDefault, output
       }
     });
     const bindings = [...report.dependencies, ...report.supportingClasses, ...report.toolchain,
+      ...(report.compiledSources ?? []), ...(report.cleanSecurity?.files.map(file => file.original) ?? []),
+      report.managerControl?.saved,
       report.guard, report.jdkModules, report.runner, report.generatedRunner].filter(Boolean);
     report.inputsStable = bindings.every(binding => {
       try {
@@ -338,7 +467,15 @@ export function runA03BackgroundLifecycle({ workspace = workspaceDefault, output
       }
     });
     report.withinMemoryLimit = report.commands.length > 0 && report.commands.every(command => command.withinMemoryLimit);
-    report.nodeMaxRssKiB = process.resourceUsage().maxRSS;
+    report.nodeResourceMaxRssKiB = process.resourceUsage().maxRSS;
+    try {
+      report.nodeMemory = parseProcessMemory(fs.readFileSync('/proc/self/status', 'utf8'));
+      report.nodeMemorySource = '/proc/self/status:VmHWM';
+      report.nodeMaxRssKiB = report.nodeMemory.peakRssKiB;
+    } catch (error) {
+      report.nodeMemoryFailure = { name: error.name, message: String(error.message).split('\n')[0] };
+      report.status = 'FAILED_NODE_MEMORY_EVIDENCE';
+    }
     report.aggregateRssUpperBoundKiB = report.nodeMaxRssKiB
       + Math.max(0, ...report.commands.map(command => command.maxRssKiB || 0));
     report.aggregateWithinMemoryLimit = report.aggregateRssUpperBoundKiB <= 768 * 1024;
@@ -354,8 +491,8 @@ export function runA03BackgroundLifecycle({ workspace = workspaceDefault, output
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const requestedOutput = parseArguments(process.argv.slice(2));
-    const report = runA03BackgroundLifecycle({ output: requestedOutput });
+    const options = parseArguments(process.argv.slice(2));
+    const report = runA03BackgroundLifecycle(options);
     console.log(JSON.stringify({
       status: report.status,
       output: report.output,
