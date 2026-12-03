@@ -51,10 +51,10 @@ test('historical, source-only and empty HTTP observations are explicitly refused
   }
 });
 
-test('R21-R54 records bind actual business writes, retained fixture and empty closure lists', () => {
+test('R21-R55 records bind actual business writes, retained fixture and empty closure lists', () => {
   const report = buildAudit({ root });
   assert.deepEqual(report.roundChecks.map(round => round.path), ROUND_RECORDS);
-  assert.equal(report.roundChecks.length, 34);
+  assert.equal(report.roundChecks.length, 35);
   assert.ok(report.roundChecks.every(round => round.parentStatus.PARTIAL === 16));
   assert.ok(report.roundChecks.every(round => round.parentStatus.ACTIVE === 3));
   assert.ok(report.roundChecks.every(round => round.parentStatus.OPEN === 4));

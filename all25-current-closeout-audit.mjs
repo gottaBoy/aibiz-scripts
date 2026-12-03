@@ -57,7 +57,7 @@ export const EXPECTED_COUNTS = Object.freeze({
   BLOCKED: 2,
 });
 
-export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261203-r54.json';
+export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261203-r55.json';
 export const TASK_SOURCE = 'scripts/docs/ALL-TASKS-20261111.md';
 export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r21.json',
@@ -94,6 +94,7 @@ export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261203-r52.json',
   'scripts/records/aibiz-multiagent-progress-20261203-r53.json',
   'scripts/records/aibiz-multiagent-progress-20261203-r54.json',
+  'scripts/records/aibiz-multiagent-progress-20261203-r55.json',
 ]);
 
 const EVIDENCE_PATHS = Object.freeze({
@@ -129,7 +130,7 @@ const EVIDENCE_PATHS = Object.freeze({
     'scripts/docs/L01-MOBILE-FILTER-20261203.md', 'scripts/docs/ALL25-PROGRESS-20261203-R49.md',
     'scripts/docs/ALL25-PROGRESS-20261203-R50.md', 'scripts/docs/ALL25-PROGRESS-20261203-R51.md',
     'scripts/docs/ALL25-PROGRESS-20261203-R52.md', 'scripts/docs/ALL25-PROGRESS-20261203-R53.md',
-    'scripts/docs/ALL25-PROGRESS-20261203-R54.md'],
+    'scripts/docs/ALL25-PROGRESS-20261203-R54.md', 'scripts/docs/ALL25-PROGRESS-20261203-R55.md'],
   L02: ['scripts/docs/ALL25-PROGRESS-20261130-R22.md', 'scripts/docs/L01-BUSINESS-LOCALE-20261202.md',
     'scripts/docs/L01-NUMERIC-UNIT-20261202.md', 'scripts/docs/L01-NATIVE-SOURCE-UI-20261202.md',
     'scripts/docs/L01-NATIVE-LOADING-LIFECYCLE-20261203.md',
@@ -141,14 +142,15 @@ const EVIDENCE_PATHS = Object.freeze({
     'scripts/docs/L02-LINKED-CANDIDATE-20261203.md', 'scripts/docs/ALL25-PROGRESS-20261203-R51.md',
     'scripts/docs/L02-MODULE-PRESERVATION-20261203.md', 'scripts/docs/ALL25-PROGRESS-20261203-R52.md',
     'scripts/docs/L02-STAR-RESOLUTION-20261203.md', 'scripts/docs/L02-FORWARDING-MAPS-20261203.md',
-    'scripts/docs/ALL25-PROGRESS-20261203-R53.md', 'scripts/docs/ALL25-PROGRESS-20261203-R54.md'],
+    'scripts/docs/ALL25-PROGRESS-20261203-R53.md', 'scripts/docs/ALL25-PROGRESS-20261203-R54.md',
+    'scripts/docs/ALL25-PROGRESS-20261203-R55.md'],
   L03: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],
   D01: ['scripts/docs/DELIVERY-CLOSEOUT-20261123.md', 'scripts/docs/K01-RECURSIVE-CLOSURE-20261202.md',
     'scripts/docs/K01-MAVEN-CLOSURE-20261202.md', 'scripts/docs/K01-EXACT-PLATFORM-INPUTS-20261202.md'],
   D02: ['scripts/docs/ALL25-PROGRESS-20261130-R22.md', 'scripts/docs/ALL25-PROGRESS-20261203-R49.md',
     'scripts/docs/ALL25-PROGRESS-20261203-R50.md', 'scripts/docs/ALL25-PROGRESS-20261203-R51.md',
     'scripts/docs/ALL25-PROGRESS-20261203-R52.md', 'scripts/docs/ALL25-PROGRESS-20261203-R53.md',
-    'scripts/docs/ALL25-PROGRESS-20261203-R54.md'],
+    'scripts/docs/ALL25-PROGRESS-20261203-R54.md', 'scripts/docs/ALL25-PROGRESS-20261203-R55.md'],
   D03: ['scripts/docs/D03-VERSION-RUNTIME-AUDIT-20261130.md'],
   K01: ['scripts/docs/ALL25-PROGRESS-20261130-R24.md', 'scripts/docs/K01-RECURSIVE-CLOSURE-20261202.md',
     'scripts/docs/K01-MAVEN-CLOSURE-20261202.md', 'scripts/docs/K01-EXACT-PLATFORM-INPUTS-20261202.md'],
@@ -173,8 +175,8 @@ const BLOCKERS = Object.freeze({
   B02: '73 插件角色/生命周期、当前模板转义、物理副作用和完整清理矩阵仍未闭合。',
   B03: '受限组织管理员、完整角色矩阵及独立 Modeling/Data Model 能力仍未闭合。',
   B04: 'Data Model/Modeling IDE 原生 CRUD、宿主集成和独立 IDE 实时日志未验收。',
-  L01: '真实静态审计已验证输入并落盘 84 份局部回执，随后处理 jsPDF 时触及内存上限；分页/筛选运行字节及双语业务未闭合。',
-  L02: '1401 模块审计仅完成前 84 份局部证明，完整 194 绑定尚未解析；大型模块、目标转换、JS/CSS 及插件/IDE 发布未闭合。',
+  L01: 'jsPDF 拆分执行已在原内存限额内完成，但规范化 AST 对照拒绝；完整构建、分页/筛选运行字节及双语业务未闭合。',
+  L02: '84 份局部证明可复用，jsPDF 新事实因 AST 差异拒绝；完整 194 绑定、目标转换、JS/CSS 及插件/IDE 发布未闭合。',
   L03: '真实 DTO mapper/序列化、认证 API、嵌套目标和角色读回仍失败或缺失。',
   D01: '12 组件递归来源、依赖、工具链和完整构建未闭合。',
   D02: '当前源码到 build、image、mount 和非空 served HTTP 的全链路未闭合。',
@@ -201,8 +203,8 @@ const NEXT_GATES = Object.freeze({
   B02: '发布当前模板/插件字节，完成 73 插件角色、转义、拒写和清理矩阵。',
   B03: '补受限组织管理员和完整角色矩阵，独立验收 Modeling/Data Model。',
   B04: '用正常账号完成原生模型 CRUD、IDE 集成、实时日志和断线恢复。',
-  L01: '拆分大型模块的前后解析与映射校验并验证既有回执复用，再按原预算继续审计和分页/筛选浏览器流程。',
-  L02: '先验证 jsPDF 分阶段解析与不可变回执续跑，再完成所有模块及 194 绑定证明、目标转换、JS/CSS 和插件/IDE 验收。',
+  L01: '定位 jsPDF 规范化 AST 的真实字段差异，保留拒绝证据，再验证必要修复与完整构建及双语浏览器流程。',
+  L02: '先证明 jsPDF 差异原因和最小修正，再续跑全部模块及 194 绑定、目标转换、JS/CSS 和插件/IDE 验收。',
   L03: '补权威 DTO 字段和 nested 目标，完成 mapper/API/角色 HTTP 读回。',
   D01: '闭合 12 组件递归来源、工具链、依赖、构建产物和完整重建。',
   D02: '逐组件绑定 current source、build bytes、image、mount 与非空 HTTP bytes。',
