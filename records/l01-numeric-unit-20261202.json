@@ -1,0 +1,92 @@
+{
+  "checkpointDate": "2026-12-02",
+  "timezone": "America/New_York",
+  "status": "PARTIAL",
+  "sourceRef": "plm-web@c0be3903494d1b60bf76f6f7c40cbc88556411cd",
+  "scriptsBaseRef": "f4845a92e17876da7613d50a497f2b28953ea15c",
+  "implementationFiles": [
+    "plm-web/src/locale/model-locale.ts",
+    "plm-web/tools/tests/numeric-unit-locale-20261202.test.mjs"
+  ],
+  "nativeInventory": {
+    "scannedModelFiles": 3162,
+    "views": 14,
+    "unitDeclarations": 17,
+    "headcount": 5,
+    "days": 12,
+    "modelBytesUnchanged": true,
+    "modelFingerprint": "92e7442e78c5ffa7e9c0e35b9b9b3364952de5260b962be215a8a04eed602b7f"
+  },
+  "authoritativeSourceObservation": {
+    "jsonFiles": 33,
+    "unitDeclarations": 39,
+    "headcount": 12,
+    "days": 27,
+    "mobileDeclarations": 2,
+    "sourceInspectionOnly": true
+  },
+  "behavior": {
+    "headcountSuffix": "\u00a0people",
+    "daysSuffix": "\u00a0days",
+    "requiresEnableUnitNameTrue": true,
+    "requiresFieldBindingAndSchemaCollection": true,
+    "unitNameAddedAsGlobalDisplayKey": false,
+    "unknownUnitsPreserved": true,
+    "dictionaryAndDeliveredTestUnchanged": true
+  },
+  "tests": {
+    "newTestsPassedWithinFocusedRuns": 8,
+    "workspace": { "tests": 70, "passed": 70, "failed": 0 },
+    "committedExport": { "tests": 60, "passed": 60, "failed": 0 },
+    "oldAdapterNegativeControl": { "tests": 1, "expectedFailures": 1, "exitCode": 1 },
+    "countDifference": "Ten additional pre-existing uncommitted model-locale tests in the workspace",
+    "correctedTestFailure": "An incorrect assumption about controls on both customer panels produced 69/70 and 59/60; the assertion now respects the actual root/panel locations and final runs pass",
+    "whitespaceDiagnostics": 0,
+    "testedSourceHashesMatchExport": true
+  },
+  "sourceSha256": {
+    "oldAdapter": "2a48cc26f03c3b49c24af4efa7222cea3227604aa7b638ea3b3cd601ae4e7f7f",
+    "plm-web/src/locale/model-locale.ts": "b11d78731a45b62f7b0705e5d9557f0b2b0d261c7daa0cce91b84a534cb0ac7b",
+    "plm-web/tools/tests/numeric-unit-locale-20261202.test.mjs": "9ed3fe9b7def8f5befdba570c6a0a4a81b4a693752fb06080051984d033ed8b0",
+    "plm-web/src/locale/en.json": "3a95d900172aab88dcc06a65ff309d09ccdf4c1c53e32d93192ad48dbfb4b0ae",
+    "plm-web/tools/tests/business-label-locale-20261202.test.mjs": "c175922e261149e619ec01b6be809fb5448b25c870fd01726e467ae5331beab5"
+  },
+  "runtime": {
+    "node": "v24.21.0",
+    "nodeMaxOldSpaceMiB": 256,
+    "maximumFinalTestRssKiB": 348908,
+    "dependencyInstallPerformed": false,
+    "jvmInvoked": false
+  },
+  "privateEvidenceDirectory": ".artifacts/l01-numeric-unit-20261202-r1/",
+  "privateEvidenceSha256": {
+    "implementation.private.patch": "de3b69eb921dccd43b28291a9868a45b1f3b3818edccd56d9e855aa91eae15fa",
+    "tested-source-hashes.private.json": "819e901d99dcc05a759afa5d5bf46f978ac295840440f7efccb1512c4646b174",
+    "inspected-consumer-hashes.private.json": "112e742eefafdf3d09269de7c784cb2116b5ebeaa1e435f11287ba2f60a2dfc1",
+    "authoritative-source-hashes.private.json": "207637d155ab302b6a80f496fe687d86dc25b438a319a7dd6927ea9ab8535997",
+    "workspace-tests.private.tap": "0898300c3100ef83d021b359a1bb9ec16102854f766543efce5fc86cbbeef160",
+    "exported-tests.private.tap": "424fd12fa8d9df8cad0a83b20e3dddcf4069f8229205a772985a719df0d27ce8",
+    "old-adapter-negative.private.tap": "a75937d2051ca55636ce4271f7952aa2e65ccd2b363941cde28f35ee60f3486b"
+  },
+  "acceptance": {
+    "browserVerified": false,
+    "actualExportFilesVerified": false,
+    "mobileApplicationVerified": false,
+    "sharedAssetsPublished": false,
+    "fullFrontendBuildRun": false,
+    "servicesDatabaseDockerGrantsOrNetworkChanged": false,
+    "commitOrPushPerformed": false,
+    "parentClosed": false
+  },
+  "coordinatorReview": {
+    "implementationCommit": "c602a27f",
+    "pushedTo": "origin/main",
+    "implementationFilesStaged": 2,
+    "currentSourceHashesMatched": 4,
+    "privateEvidenceHashesMatched": 7,
+    "sourceDriftFound": false,
+    "testsRerunByCoordinator": false,
+    "stagedWhitespaceCheckPassed": true,
+    "sharedAssetsPublished": false
+  }
+}

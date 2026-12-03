@@ -57,7 +57,7 @@ export const EXPECTED_COUNTS = Object.freeze({
   BLOCKED: 2,
 });
 
-export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261202-r39.json';
+export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261202-r40.json';
 export const TASK_SOURCE = 'scripts/docs/ALL-TASKS-20261111.md';
 export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r21.json',
@@ -79,6 +79,7 @@ export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261202-r37.json',
   'scripts/records/aibiz-multiagent-progress-20261202-r38.json',
   'scripts/records/aibiz-multiagent-progress-20261202-r39.json',
+  'scripts/records/aibiz-multiagent-progress-20261202-r40.json',
 ]);
 
 const EVIDENCE_PATHS = Object.freeze({
@@ -98,8 +99,10 @@ const EVIDENCE_PATHS = Object.freeze({
   B03: ['scripts/docs/ALL25-PROGRESS-20261201-R33.md'],
   B04: ['scripts/docs/M04-NATIVE-BOOTSTRAP-PREFLIGHT-20261202.md',
     'scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md'],
-  L01: ['scripts/docs/ALL25-PROGRESS-20261130-R29.md', 'scripts/docs/L01-BUSINESS-LOCALE-20261202.md'],
-  L02: ['scripts/docs/ALL25-PROGRESS-20261130-R22.md', 'scripts/docs/L01-BUSINESS-LOCALE-20261202.md'],
+  L01: ['scripts/docs/ALL25-PROGRESS-20261130-R29.md', 'scripts/docs/L01-BUSINESS-LOCALE-20261202.md',
+    'scripts/docs/L01-NUMERIC-UNIT-20261202.md'],
+  L02: ['scripts/docs/ALL25-PROGRESS-20261130-R22.md', 'scripts/docs/L01-BUSINESS-LOCALE-20261202.md',
+    'scripts/docs/L01-NUMERIC-UNIT-20261202.md'],
   L03: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],
   D01: ['scripts/docs/DELIVERY-CLOSEOUT-20261123.md', 'scripts/docs/K01-RECURSIVE-CLOSURE-20261202.md'],
   D02: ['scripts/docs/ALL25-PROGRESS-20261130-R22.md'],
@@ -313,7 +316,7 @@ export function buildAudit({ root = workspaceDefault } = {}) {
   const report = {
     contract: 'all25-current-closeout-audit-v1',
     auditedOn: '2026-12-02',
-    timezone: 'America/Los_Angeles',
+    timezone: 'America/New_York',
     status: 'REVIEWED-NOT-CLOSED',
     parentCount: 25,
     statusCounts,
