@@ -3,12 +3,17 @@ import fs from 'node:fs';
 import Module from 'node:module';
 import { randomUUID, createHash } from 'node:crypto';
 import { dirname, join, relative, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { after, test } from 'node:test';
 import { BASIS, FROZEN, LIMITS, assertPin, pin, helpers, freshRoot, toolset, extractFacts, resolveFacts,
   compareResolutions, pairFacts, verifyMap, writeIndex, readIndex, readBatch, checkpoint, readCheckpoint,
   extractBatch, finishFacts, rehashLedger, controllerArguments, violationEvidence,
   completeFinalization, verifyStyleContract, VERIFIED_SCHEMA, planPinPartitions, writePinPartitions,
-  readVerifiedPins, auditReadInspector, finalizeAuditInputs } from '../audit-vue3-materialized-exports.mjs';
+  readVerifiedPins, auditReadInspector, finalizeAuditInputs, advanceBatch, runLargeStage, LARGE_ROUTE,
+  extractionRoute, semanticRevision, proveSemanticContract, inspectReuseSource, reuseVerifiedPrefix, REUSE_R2, recordToolSet,
+  reserveRegularOutput, phaseReceiptPlan, recordPhaseAttempt, validatePhaseChain, inspectPhaseHistory,
+  beginPhaseAttempt, executeAuditAttempt, serializeReceipt, storeModuleFact, readModuleFact, setOutputBudget
+} from '../audit-vue3-materialized-exports.mjs';
 
 assert.ok(process.execArgv.includes('--test-isolation=none'), 'ONE_PROCESS_REQUIRED');
 assert.ok(process.execArgv.includes('--max-old-space-size=192'), 'LIGHT_HEAP192_REQUIRED');
@@ -35,6 +40,56 @@ function partitionFixture(name, count = 7, groupSize = 3) {
   const pinPartitions = writePinPartitions(base, values, ledger, groupSize);
   return { base, values, ledger, pinPartitions,
     verified: { schema: VERIFIED_SCHEMA, pinPartitions, ledger } };
+}
+function phaseFixture(name, data, builderSha256 = 'fixture', extraManifest = {}) {
+  const base = join(root, name); fs.mkdirSync(base, { recursive: true });
+  const manifest = { builderSha256, ...extraManifest }; json(join(base, 'build-inputs.private.json'), manifest);
+  const jobIndex = writeIndex(base, 'jobs', data.jobs);
+  const mappingIndex = writeIndex(base, 'mappings', [...data.mapping].map(([id, target]) => ({ id, target })));
+  const known = new Map(data.known);
+  for (const job of data.jobs) for (const row of [job.original, job.code, job.map, job.after.output, job.after.map].filter(Boolean))
+    known.set(row.file, pin(row.file));
+  const ledgerFile = write(join(base, 'verified-inputs.private.jsonl'), [...known.values()].map(row => JSON.stringify(row) + '\n').join(''));
+  const ledger = { pin: pin(ledgerFile), records: known.size }, pinPartitions = writePinPartitions(base, [...known.values()], ledger, 3);
+  const verified = { schema: VERIFIED_SCHEMA, jobIndex, mappingIndex, pinPartitions, ledger, providers: prior.external,
+    entry: data.entry, expectedNames: data.expected };
+  checkpoint(base, manifest, 'verified', verified, [ledger.pin, ...pinPartitions.groups.map(row => row.header)]);
+  return { base, manifest, verified, known, data };
+}
+let legacy;
+async function legacyProgram() {
+  const file = join(REUSE_R2.root, 'executor.private.mjs');
+  assertPin({ file, sha256: REUSE_R2.pins['executor.private.mjs'] });
+  if (!legacy) legacy = await import(pathToFileURL(file));
+  return { file, module: legacy };
+}
+async function reuseFixture(name, prefix, data = sample) {
+  const old = await legacyProgram();
+  const f = phaseFixture(name, data, pin(old.file).sha256, { files: t.auditLoaded() });
+  write(join(f.base, 'executor.private.mjs'), fs.readFileSync(old.file));
+  const jobs = readBatch(f.base, f.verified.jobIndex, 0), rows = [], progress = [], inputs = [];
+  for (const envelope of jobs.slice(0, prefix)) {
+    const facts = old.module.pairFacts(t, envelope.data, data.mapping, data.outputs, providerMaps(prior.external), f.known);
+    const file = json(join(f.base, 'module-facts', String(envelope.index).padStart(5, '0') + '.json'),
+      { binding: { builder: f.manifest.builderSha256, manifest: pin(join(f.base, 'build-inputs.private.json')).sha256 },
+        jobIndex: envelope.index, jobSha256: envelope.sha256, facts });
+    rows.push(facts); inputs.push(pin(file));
+    progress.push({ index: envelope.index, batch: 0, id: envelope.data.id, accepted: facts.accepted, receipt: pin(file) });
+  }
+  write(join(f.base, 'fact-progress.private.jsonl'), progress.map(row => JSON.stringify(row) + '\n').join(''));
+  const batchReceipts = [];
+  if (prefix === jobs.length) {
+    const index = writeIndex(f.base, 'facts-00000', rows);
+    checkpoint(f.base, f.manifest, 'facts-00000', { index, batch: 0 }, [f.verified.jobIndex.shards[0], ...index.shards, ...inputs]);
+    const phase = json(join(f.base, 'receipts/extract-00000.json'), { phase: 'extract-00000', ok: true,
+      binding: { builder: f.manifest.builderSha256, manifest: pin(join(f.base, 'build-inputs.private.json')).sha256 },
+      loadedToolFiles: t.auditLoaded() });
+    batchReceipts.push(pin(phase).sha256);
+  }
+  const files = ['executor.private.mjs', 'build-inputs.private.json', 'checkpoints/verified.json', 'fact-progress.private.jsonl'];
+  const spec = { root: f.base, count: prefix, batchReceipts,
+    pins: Object.fromEntries(files.map(file => [file, pin(join(f.base, file)).sha256])) };
+  return { ...f, spec };
 }
 function styleFixture(name) {
   const base = join(root, 'style-contract', name);
@@ -493,6 +548,394 @@ test('unsealed parser entry and substituted source contents fail with scoped res
   const source = sample.jobs[0].original, mapFile = json(join(root, 'wrong-content-map.json'),
     { version: 3, names: [], mappings: 'AAAA', sources: [source.file], sourcesContent: ['wrong contents'] });
   assert.throws(() => verifyMap(t, source, pin(mapFile), sample.known), /MAP_CONTENT_SUBSTITUTION/);
+});
+test('large routing is deterministic from pinned code/map sizes and small semantic facts match the frozen r2 program', async () => {
+  const old = await legacyProgram(), contract = proveSemanticContract(t, old.file);
+  assert.equal(contract.unchangedFunctions.length, 9); assert.equal(contract.revision, semanticRevision());
+  assert.deepEqual(LARGE_ROUTE, { code: 65536, map: 262144 });
+  const job = structuredClone(sample.jobs[0]);
+  assert.equal(extractionRoute(job).large, false);
+  job.code.bytes = LARGE_ROUTE.code; assert.equal(extractionRoute(job).large, true);
+  job.code.bytes = 1; job.after.map.bytes = LARGE_ROUTE.map; assert.equal(extractionRoute(job).large, true);
+  assert.throws(() => extractionRoute(job, { code: 0, map: 1 }), /ROUTE_THRESHOLD/);
+  for (const original of sample.jobs)
+    assert.deepEqual(pairFacts(t, original, sample.mapping, sample.outputs, providerMaps(prior.external), sample.known),
+      old.module.pairFacts(t, original, sample.mapping, sample.outputs, providerMaps(prior.external), sample.known));
+  sampleReceipts.push(pin(json(join(root, 'semantic-equivalence.private.json'), contract)));
+});
+test('phase tool sets preserve all actual sealed pins once and refuse substituted shared contents', () => {
+  const base = join(root, 'tool-set-contract');
+  const first = recordToolSet(base, t), second = recordToolSet(base, t);
+  assert.deepEqual(first, second);
+  assert.deepEqual(JSON.parse(fs.readFileSync(first.manifest.file)), t.auditLoaded());
+  assert.equal(fs.readdirSync(join(base, 'tool-sets')).length, 1);
+  const rows = JSON.parse(fs.readFileSync(first.manifest.file)); rows[0].sha256 = '0'.repeat(64);
+  fs.writeFileSync(first.manifest.file, JSON.stringify(rows));
+  assert.throws(() => recordToolSet(base, t), /TOOL_SET_SUBSTITUTION/);
+  sampleReceipts.push(pin(json(join(base, 'proof.private.json'), {
+    originalManifest: first, substitutedManifest: pin(first.manifest.file), refused: true })));
+});
+test('first regular-output reservation failure remains primary under the unchanged48MiB cap', () => {
+  const budget = { bytes: LIMITS.output - 1 }, failures = [];
+  assert.equal(LIMITS.output, 48 * 1024 ** 2);
+  assert.throws(() => reserveRegularOutput(budget, '/first', 2, row => failures.push({ ...row })), /TOTAL_OUTPUT_BYTE_BOUND/);
+  assert.throws(() => reserveRegularOutput(budget, '/second', 3, row => failures.push({ ...row })), /TOTAL_OUTPUT_BYTE_BOUND/);
+  assert.equal(failures.length, 1); assert.equal(budget.firstFailure.file, '/first');
+  assert.equal(budget.firstFailure.requested, 2); assert.equal(budget.bytes, LIMITS.output - 1);
+  reserveRegularOutput(budget, '/small-final-receipt', 1);
+  assert.equal(budget.bytes, LIMITS.output); assert.equal(budget.firstFailure.file, '/first');
+  sampleReceipts.push(pin(json(join(root, 'output-bound-proof.private.json'), { budget, failures, largeDiskWritePerformed: false })));
+});
+test('new batch shards authenticate references without repeating or dropping immutable fact payloads', () => {
+  const f = phaseFixture('fact-reference-contract', sample);
+  extractBatch(f.base, f.manifest, f.verified, 0, t);
+  const file = join(f.base, 'checkpoints/facts-00000.json'), saved = JSON.parse(fs.readFileSync(file));
+  assert.equal(saved.data.schema, 'module-fact-references-v1');
+  const shard = saved.data.index.shards[0], rows = JSON.parse(fs.readFileSync(shard.file));
+  assert.ok(rows.every(row => row.data.receipt && row.data.factsSha256 && !row.data.pre && !row.data.post));
+  for (const row of rows) assertPin(row.data.receipt);
+  rows[0].data.receipt.sha256 = '0'.repeat(64); rows[0].sha256 = hash(JSON.stringify(rows[0].data));
+  fs.writeFileSync(shard.file, JSON.stringify(rows));
+  saved.data.index.shards[0] = { ...shard, ...pin(shard.file) };
+  saved.inputs = saved.inputs.map(row => row.file === shard.file ? pin(shard.file) : row);
+  fs.writeFileSync(file, JSON.stringify(saved));
+  assert.throws(() => finishFacts(f.base, f.manifest, f.verified), /FACT_RECEIPT_DIFFERENCE/);
+  assert.equal(fs.existsSync(join(f.base, 'static-export-result.private.json')), false);
+  sampleReceipts.push(pin(json(join(f.base, 'proof.private.json'), {
+    retainedModuleReceipts: rows.map(row => row.data.receipt.file), referenceSubstitutionRefused: true })));
+});
+test('real staged parser/maps match unchanged pairs and every ordered job is required before batch completion', async () => {
+  const f = phaseFixture('large-stages', sample), observations = [], calls = [], phasePins = [];
+  let sequence = 0, previous = null;
+  function journal(phase, next) {
+    previous = recordPhaseAttempt(f.base, f.manifest, phase, { sequence, previous }, { ok: true }, next);
+    phasePins.push(previous); sequence++; return previous;
+  }
+  journal('verify', 'extract-00000');
+  let active;
+  const monitored = { ...t, babel: new Proxy(t.babel, { get(target, key) {
+    if (key === 'parseSync') return (...args) => { calls.push({ side: active, file: args[1].filename }); return target.parseSync(...args); };
+    return Reflect.get(target, key);
+  } }) };
+  for (let index = 0; index < sample.jobs.length; index++) {
+    const pending = advanceBatch(f.base, f.manifest, f.verified, 0, monitored, { code: 1, map: 1 });
+    assert.equal(pending.next, `large-${String(index).padStart(5, '0')}-pre`);
+    journal('extract-00000', pending.next);
+    assert.equal(fs.existsSync(join(f.base, 'checkpoints/facts-00000.json')), false);
+    for (const side of ['pre', 'post', 'pre-map', 'post-map', 'pair']) {
+      active = side;
+      const before = calls.length;
+      const result = runLargeStage(f.base, f.manifest, f.verified, index, side, monitored, event => {
+        const image = h.support.parseStatus(fs.readFileSync('/proc/self/status', 'utf8'), fs.readFileSync('/proc/self/stat', 'utf8'),
+          fs.readlinkSync('/proc/self/exe'), fs.readFileSync('/proc/self/cmdline', 'utf8'), process.pid);
+        assert.ok(image.hwmKiB <= LIMITS.mainKiB); observations.push({ ...event, image });
+      });
+      journal(`large-${String(index).padStart(5, '0')}-${side}`, result.next);
+      assert.equal(calls.length - before, side === 'pre' || side === 'post' ? 1 : 0);
+      if (side === 'pair') {
+        assert.equal(result.next, 'extract-00000');
+        assert.deepEqual(result.facts, pairFacts(t, sample.jobs[index], sample.mapping, sample.outputs,
+          providerMaps(prior.external), f.known));
+      }
+    }
+  }
+  assert.equal(advanceBatch(f.base, f.manifest, f.verified, 0, t).next, null);
+  journal('extract-00000', 'resolve');
+  assert.equal(phasePins.length, 14);
+  assert.equal(new Set(phasePins.map(row => row.file)).size, 14);
+  assert.equal(phasePins.filter(row => row.file.endsWith('-extract-00000.json')).length, 3);
+  for (let i = 0; i < phasePins.length; i++) {
+    const row = JSON.parse(fs.readFileSync(phasePins[i].file));
+    assert.equal(row.sequence, i); assert.deepEqual(row.previous, i ? phasePins[i - 1] : null);
+    assertPin(phasePins[i]);
+  }
+  assert.throws(() => phaseReceiptPlan(f.base, f.manifest, 'resolve', sequence + 1, previous), /PHASE_PREDECESSOR_BINDING/);
+  assert.throws(() => phaseReceiptPlan(f.base, f.manifest, 'resolve', sequence, { ...previous, sha256: '0'.repeat(64) }),
+    /INPUT_PIN_DRIFT/);
+  assert.throws(() => recordPhaseAttempt(f.base, f.manifest, 'extract-00000',
+    { sequence: sequence - 1, previous: phasePins.at(-2) }, { ok: true }, 'resolve'), /EEXIST/);
+  const result = finishFacts(f.base, f.manifest, f.verified);
+  assert.equal(result.staticProofComplete, true); assert.equal(result.compileAccepted, false);
+  sampleReceipts.push(pin(json(join(f.base, 'stages-proof.private.json'), { observations, calls, phasePins, result: pin(join(f.base,
+    'static-export-result.private.json')), freshImageMemoryBenefitMeasured: false })));
+});
+test('non-immediate missing corrupt foreign or stale ancestors refuse before any later phase output', async () => {
+  const failures = [];
+  for (const mode of ['missing', 'corrupt', 'foreign', 'stale']) {
+    const f = phaseFixture('ancestor-' + mode, sample), chain = [];
+    for (const [phase, next] of [['verify', 'extract-00000'], ['extract-00000', 'large-00000-pre'],
+      ['large-00000-pre', 'large-00000-post']])
+      chain.push(recordPhaseAttempt(f.base, f.manifest, phase, { sequence: chain.length, previous: chain.at(-1) ?? null },
+        { ok: true }, next));
+    let basisReads = 0;
+    const counted = { get builderSha256() { basisReads++; return f.manifest.builderSha256; } };
+    assert.equal(validatePhaseChain(f.base, counted, chain[2]).count, 3);
+    assert.equal(basisReads, 1);
+    const before = fs.readFileSync(chain[1].file); write(join(f.base, 'negative-originals/ancestor.json'), before);
+    if (mode === 'missing') fs.unlinkSync(chain[1].file);
+    else if (mode === 'corrupt') fs.writeFileSync(chain[1].file, '{');
+    else {
+      const row = JSON.parse(before);
+      if (mode === 'foreign') row.binding.manifest = '0'.repeat(64); else row.sequence = 0;
+      fs.writeFileSync(chain[1].file, JSON.stringify(row));
+    }
+    assertPin(chain[2]);
+    let dispatched = false;
+    await assert.rejects(() => executeAuditAttempt(f.base, f.manifest, 'large-00000-post',
+      { sequence: 3, previous: chain[2] }, f.verified, t, { stage() { dispatched = true; throw Error('unreachable'); } }),
+    /ENOENT|INPUT_PIN_DRIFT/);
+    assert.equal(dispatched, false);
+    assert.equal(fs.existsSync(join(f.base, 'phase-starts/start-000003-large-00000-post.json')), false);
+    assert.equal(fs.existsSync(join(f.base, 'compile-result.private.json')), false);
+    const history = inspectPhaseHistory(f.base, f.manifest);
+    assert.equal(history.integrity, false); assert.equal(history.complete, false);
+    json(join(f.base, 'final.private.json'), { fixtureCleanup: true });
+    const final = completeFinalization(f.base, { allOwnedUnitsProcessesExited: true, compileAccepted: false,
+      compileStatus: 'FAILED' }, { stable: true });
+    assert.equal(final.phaseHistory.integrity, false); assert.equal(final.staticProofComplete, false);
+    assertPin(chain[2]); failures.push({ mode, immediateReceipt: chain[2], history, final: pin(join(f.base, 'audit-final.private.json')) });
+  }
+  sampleReceipts.push(pin(json(join(root, 'ancestor-refusals.private.json'), failures)));
+});
+test('interrupted and failed terminal histories stay explicit and a failed phase cannot continue', async () => {
+  for (const mode of ['interrupted', 'failed']) {
+    const f = phaseFixture('history-' + mode, sample);
+    const previous = recordPhaseAttempt(f.base, f.manifest, 'verify', { sequence: 0, previous: null },
+      { ok: true }, 'extract-00000');
+    let terminal;
+    if (mode === 'interrupted') beginPhaseAttempt(f.base, f.manifest, 'extract-00000', { sequence: 1, previous });
+    else terminal = recordPhaseAttempt(f.base, f.manifest, 'extract-00000', { sequence: 1, previous },
+      { ok: false, failure: { code: 'FIXTURE_STAGE_FAILED', message: 'retained original failure' } });
+    const history = inspectPhaseHistory(f.base, f.manifest);
+    assert.equal(history.integrity, true); assert.equal(history.successfulTerminal, false);
+    assert.equal(history.complete, mode === 'failed');
+    assert.equal(history.reason, mode === 'failed' ? 'FAILED_TERMINAL' : 'INTERRUPTED_UNREPORTED_PHASE');
+    if (terminal) {
+      assert.throws(() => phaseReceiptPlan(f.base, f.manifest, 'resolve', 2, terminal), /PHASE_PREDECESSOR_BINDING/);
+      assertPin(terminal);
+      assert.equal(JSON.parse(fs.readFileSync(terminal.file)).failure.code, 'FIXTURE_STAGE_FAILED');
+    }
+    json(join(f.base, 'final.private.json'), { fixtureCleanup: true });
+    const result = completeFinalization(f.base, { allOwnedUnitsProcessesExited: true, compileAccepted: false,
+      compileStatus: 'FAILED' }, { stable: true });
+    assert.equal(result.staticProofComplete, false);
+    sampleReceipts.push(pin(json(join(f.base, 'history-proof.private.json'), { history, result })));
+  }
+});
+test('exact serialized near-limit real binding facts are readable and oversized facts publish neither file nor progress', async () => {
+  const results = [];
+  for (const count of [2300, 2600]) {
+    const code = 'export const ' + Array.from({ length: count }, (_, i) => `v${i}=${i}`).join(',') + ';';
+    const data = await fixture('serialized-input-' + count, { 'entry.js': code });
+    const f = phaseFixture('serialized-output-' + count, data), envelope = readBatch(f.base, f.verified.jobIndex, 0)[0];
+    const facts = data.pairs[0], file = join(f.base, 'module-facts/00000.json');
+    if (count === 2300) {
+      storeModuleFact(f.base, f.manifest, f.verified, envelope, facts);
+      const saved = readModuleFact(f.base, f.manifest, f.verified, envelope), raw = fs.readFileSync(file);
+      assert.equal(raw.length, saved.pin.bytes); assert.ok(raw.length > LIMITS.facts * 0.85 && raw.length <= LIMITS.facts);
+      assert.deepEqual(saved.facts, facts);
+      assert.equal(saved.facts.pre.explicit.length, count);
+      const row = JSON.parse(raw);
+      assert.ok(Buffer.byteLength(JSON.stringify(row, null, 2) + '\n') > LIMITS.facts);
+      assert.equal(serializeReceipt(row, LIMITS.facts), raw.toString());
+      const stage = checkpoint(f.base, f.manifest, 'boundary-stage', { payload: facts }, [], LIMITS.facts);
+      assert.deepEqual(readCheckpoint(f.base, f.manifest, 'boundary-stage', LIMITS.facts).data.payload, facts);
+      results.push({ count, acceptedBytes: raw.length, receipt: saved.pin, stage });
+    } else {
+      assert.throws(() => storeModuleFact(f.base, f.manifest, f.verified, envelope, facts), /COMPACT_FACT_BYTE_BOUND/);
+      assert.equal(extractionRoute(data.jobs[0]).large, false);
+      assert.throws(() => advanceBatch(f.base, f.manifest, f.verified, 0, t), /COMPACT_FACT_BYTE_BOUND/);
+      assert.throws(() => checkpoint(f.base, f.manifest, 'boundary-stage', { payload: facts }, [], LIMITS.facts),
+        /CHECKPOINT_BYTE_BOUND/);
+      assert.equal(fs.existsSync(file), false);
+      assert.equal(fs.existsSync(join(f.base, 'checkpoints/boundary-stage.json')), false);
+      assert.equal(fs.existsSync(join(f.base, 'fact-progress.private.jsonl')), false);
+      results.push({ count, refusedBeforeFactOrProgress: true });
+    }
+  }
+  sampleReceipts.push(pin(json(join(root, 'serialized-boundary-proof.private.json'), results)));
+});
+test('maintained dispatcher writes diagnostic84 success and refusal with no continuation and never full static acceptance', async () => {
+  for (const mode of ['accepted', 'unsupported']) {
+    const data = mode === 'accepted' ? sample :
+      await fixture('dispatcher-unsupported-input', { 'entry.js': `export * from 'vue';` });
+    const f = phaseFixture('dispatcher-' + mode, data, 'fixture', { diagnosticIndex: 84 });
+    for (const side of ['pre', 'post', 'pre-map', 'post-map']) runLargeStage(f.base, f.manifest, f.verified, 0, side, t);
+    const previous = recordPhaseAttempt(f.base, f.manifest, 'verify', { sequence: 0, previous: null },
+      { ok: true }, 'large-00084-pair');
+    let requested;
+    const result = await executeAuditAttempt(f.base, f.manifest, 'large-00084-pair', { sequence: 1, previous },
+      f.verified, t, { stage(output, manifest, verified, index, side, tools, observe) {
+        requested = index;
+        return runLargeStage(output, manifest, verified, 0, side, tools, observe);
+      } });
+    assert.equal(requested, 84); assert.equal(result.next, null);
+    assert.equal(result.exitCode, mode === 'accepted' ? 0 : 1);
+    const receipt = JSON.parse(fs.readFileSync(join(f.base, 'compile-result.private.json')));
+    assert.equal(receipt.diagnostic, true); assert.equal(receipt.index, 84);
+    assert.equal(receipt.staticProofComplete, false); assert.equal(receipt.compileAccepted, false);
+    const history = inspectPhaseHistory(f.base, f.manifest);
+    assert.equal(history.integrity, true); assert.equal(history.complete, true);
+    assert.equal(history.successfulTerminal, mode === 'accepted'); assert.equal(history.diagnostic, true);
+    json(join(f.base, 'static-export-result.private.json'), { staticProofComplete: true, fixtureStalePositiveControl: true });
+    json(join(f.base, 'final.private.json'), { fixtureCleanup: true });
+    const final = completeFinalization(f.base, { allOwnedUnitsProcessesExited: true, compileAccepted: false,
+      compileStatus: 'STATIC_EXPORT_AUDIT_ONLY' }, { stable: true });
+    assert.equal(final.staticProofComplete, false);
+    sampleReceipts.push(pin(json(join(f.base, 'dispatcher-proof.private.json'),
+      { tinyStageIndex: 0, requestedDiagnosticIndex: 84, result, history, final })));
+  }
+});
+test('maintained dispatcher records failed stages and exhausted output without continuation or primary-error replacement', async () => {
+  for (const mode of ['stage-failure', 'output-bound']) {
+    const f = phaseFixture('dispatcher-failure-' + mode, sample, 'fixture', { diagnosticIndex: 84 });
+    if (mode === 'output-bound')
+      for (const side of ['pre', 'post', 'pre-map', 'post-map']) runLargeStage(f.base, f.manifest, f.verified, 0, side, t);
+    const previous = recordPhaseAttempt(f.base, f.manifest, 'verify', { sequence: 0, previous: null },
+      { ok: true }, 'large-00084-pair');
+    if (mode === 'output-bound') write(join(f.base, 'output-usage.private.jsonl'),
+      JSON.stringify({ file: 'fixture-virtual-existing-writes', bytes: LIMITS.output }) + '\n');
+    let restore = () => {};
+    let result;
+    try {
+      result = await executeAuditAttempt(f.base, f.manifest, 'large-00084-pair', { sequence: 1, previous },
+        f.verified, t, { observe(event) {
+          if (mode === 'output-bound' && event.event === 'start' && !event.stage) restore = setOutputBudget(f.base);
+        }, stage(output, manifest, verified, index, side, tools, observe) {
+          assert.equal(index, 84); return runLargeStage(output, manifest, verified, 0, side, tools, observe);
+        } });
+    } finally { restore(); }
+    assert.equal(result.next, null); assert.equal(result.exitCode, 1); assert.equal(result.report.ok, false);
+    assert.equal(result.report.failure.code, mode === 'output-bound' ? 'TOTAL_OUTPUT_BYTE_BOUND' : 'ENOENT');
+    if (mode === 'output-bound') {
+      const progress = fs.readFileSync(join(f.base, 'phase-progress.private.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+      assert.equal(progress.length, 1); assert.equal(progress[0].event, 'first-output-bound');
+      assert.ok(progress[0].failure.file.endsWith('large-00000-pair.json'));
+      assert.equal(result.receipt, null);
+      assert.equal(inspectPhaseHistory(f.base, f.manifest).complete, false);
+    } else {
+      assertPin(result.receipt);
+      assert.throws(() => phaseReceiptPlan(f.base, f.manifest, 'resolve', 2, result.receipt), /PHASE_PREDECESSOR_BINDING/);
+      assert.equal(JSON.parse(fs.readFileSync(result.receipt.file)).failure.code, 'ENOENT');
+    }
+    sampleReceipts.push(pin(json(join(f.base, 'failure-proof.private.json'), result)));
+  }
+});
+test('maintained extraction and resolution dispatchers finish a tiny authenticated full chain before static finalization', async () => {
+  const f = phaseFixture('dispatcher-full-chain', sample);
+  const origin = recordPhaseAttempt(f.base, f.manifest, 'verify', { sequence: 0, previous: null },
+    { ok: true }, 'extract-00000');
+  const extracted = await executeAuditAttempt(f.base, f.manifest, 'extract-00000', { sequence: 1, previous: origin },
+    f.verified, t);
+  assert.equal(extracted.next, 'resolve'); assert.equal(extracted.exitCode, 0);
+  const resolved = await executeAuditAttempt(f.base, f.manifest, 'resolve', { sequence: 2, previous: extracted.receipt },
+    f.verified, null);
+  assert.equal(resolved.next, null); assert.equal(resolved.exitCode, 0);
+  assert.equal(validatePhaseChain(f.base, f.manifest, resolved.receipt).count, 3);
+  json(join(f.base, 'final.private.json'), { fixtureCleanup: true });
+  const final = completeFinalization(f.base, { allOwnedUnitsProcessesExited: true, compileAccepted: false,
+    compileStatus: 'STATIC_EXPORT_AUDIT_ONLY' }, { stable: true });
+  assert.equal(final.phaseHistory.complete, true); assert.equal(final.staticProofComplete, true);
+  assert.equal(final.compileAccepted, false);
+  sampleReceipts.push(pin(json(join(f.base, 'full-chain-proof.private.json'), final)));
+});
+test('large-stage ordering duplicate basis payload and code substitutions fail without publishing a pair', async () => {
+  const definitions = { 'entry.js': 'export const value=1;' }, failures = [];
+  for (const mode of ['missing', 'duplicate', 'basis', 'payload', 'source', 'map']) {
+    const data = await fixture('stage-input-' + mode, definitions), f = phaseFixture('stage-failure-' + mode, data);
+    if (mode === 'missing') {
+      assert.throws(() => runLargeStage(f.base, f.manifest, f.verified, 0, 'post', t), /ENOENT/);
+    } else {
+      runLargeStage(f.base, f.manifest, f.verified, 0, 'pre', t);
+      if (mode === 'duplicate') assert.throws(() => runLargeStage(f.base, f.manifest, f.verified, 0, 'pre', t), /DUPLICATE_LARGE_STAGE/);
+      if (mode === 'basis' || mode === 'payload') {
+        const file = join(f.base, 'checkpoints/large-00000-pre.json'), row = JSON.parse(fs.readFileSync(file));
+        if (mode === 'basis') row.data.context.jobSha256 = '0'.repeat(64); else row.data.payload.id = 'foreign';
+        fs.writeFileSync(file, JSON.stringify(row));
+        assert.throws(() => runLargeStage(f.base, f.manifest, f.verified, 0, 'post', t), /LARGE_STAGE_BINDING/);
+      }
+      if (mode === 'source') {
+        fs.appendFileSync(data.jobs[0].code.file, '\n/* changed */');
+        assert.throws(() => runLargeStage(f.base, f.manifest, f.verified, 0, 'post', t), /INPUT_PIN_DRIFT/);
+      }
+      if (mode === 'map') {
+        fs.appendFileSync(data.jobs[0].after.map.file, '\n');
+        assert.throws(() => runLargeStage(f.base, f.manifest, f.verified, 0, 'post', t), /INPUT_PIN_DRIFT/);
+      }
+    }
+    assert.equal(fs.existsSync(join(f.base, 'module-facts/00000.json')), false); failures.push({ mode, pairPublished: false });
+  }
+  sampleReceipts.push(pin(json(join(root, 'large-stage-refusals.private.json'), failures)));
+});
+test('authenticated complete and partial legacy prefixes retain byte-exact facts and cannot promote unfinished batches', async () => {
+  for (const prefix of [1, 2]) {
+    const source = await reuseFixture('reuse-source-' + prefix, prefix), target = phaseFixture('reuse-target-' + prefix, sample);
+    const original = inspectReuseSource(source.spec);
+    const result = reuseVerifiedPrefix(target.base, target.manifest, target.verified, t, source.spec);
+    assert.equal(result.count, prefix); assert.equal(result.completedSourceBatches, prefix === 2 ? 1 : 0);
+    assert.equal(fs.existsSync(join(target.base, 'checkpoints/facts-00000.json')), false);
+    for (let i = 0; i < prefix; i++) {
+      const copy = JSON.parse(fs.readFileSync(join(target.base, 'module-facts', String(i).padStart(5, '0') + '.json')));
+      assert.deepEqual(copy.facts, original.facts[i].facts);
+      assert.equal(copy.provenance.originallyCompleteBatch, prefix === 2);
+    }
+    assert.equal(advanceBatch(target.base, target.manifest, target.verified, 0, t).next, null);
+    assert.equal(finishFacts(target.base, target.manifest, target.verified).staticProofComplete, true);
+    for (const [file, sha256] of Object.entries(source.spec.pins)) assert.equal(pin(join(source.base, file)).sha256, sha256);
+    assert.throws(() => reuseVerifiedPrefix(target.base, target.manifest, target.verified, t, source.spec), /EEXIST/);
+    sampleReceipts.push(pin(json(join(target.base, 'reuse-proof.private.json'), result)));
+  }
+});
+test('reused unsupported facts and missing completed phase receipts retain refusal instead of becoming accepted', async () => {
+  const data = await fixture('unsupported-reuse-data', { 'entry.js': `export * from 'vue';` });
+  const source = await reuseFixture('unsupported-reuse-source', 1, data), target = phaseFixture('unsupported-reuse-target', data);
+  const missing = structuredClone(source.spec); missing.batchReceipts = [];
+  assert.throws(() => reuseVerifiedPrefix(target.base, target.manifest, target.verified, t, missing), /REUSE_PHASE_RECEIPT_MISSING/);
+  assert.equal(fs.existsSync(join(target.base, 'module-facts')), false);
+  reuseVerifiedPrefix(target.base, target.manifest, target.verified, t, source.spec);
+  const row = JSON.parse(fs.readFileSync(join(target.base, 'module-facts/00000.json')));
+  assert.equal(row.facts.accepted, false);
+  assert.ok(row.facts.pre.findings.some(item => item.code === 'PROVIDER_STAR_NAMES_UNVERIFIED'));
+  advanceBatch(target.base, target.manifest, target.verified, 0, t);
+  const result = finishFacts(target.base, target.manifest, target.verified);
+  assert.equal(result.staticProofComplete, false); assert.equal(result.compileAccepted, false);
+  sampleReceipts.push(pin(json(join(target.base, 'unsupported-proof.private.json'), {
+    originalFailurePreserved: row.facts, result: pin(join(target.base, 'static-export-result.private.json')) })));
+});
+test('reuse refuses missing or duplicate progress stale facts job substitutions and semantic drift before copying', async () => {
+  for (const mode of ['missing', 'duplicate', 'stale', 'job']) {
+    const source = await reuseFixture('bad-reuse-source-' + mode, 1), target = phaseFixture('bad-reuse-target-' + mode, sample);
+    if (mode === 'missing') source.spec.pins['fact-progress.private.jsonl'] = '0'.repeat(64);
+    if (mode === 'duplicate') {
+      const file = join(source.base, 'fact-progress.private.jsonl'), row = JSON.parse(fs.readFileSync(file, 'utf8').trim());
+      fs.appendFileSync(file, JSON.stringify(row) + '\n'); source.spec.pins['fact-progress.private.jsonl'] = pin(file).sha256;
+    }
+    if (mode === 'stale') {
+      const file = join(source.base, 'module-facts/00000.json'), row = JSON.parse(fs.readFileSync(file));
+      row.jobSha256 = '0'.repeat(64); fs.writeFileSync(file, JSON.stringify(row));
+      const progressFile = join(source.base, 'fact-progress.private.jsonl');
+      const progress = JSON.parse(fs.readFileSync(progressFile, 'utf8').trim()); progress.receipt = pin(file);
+      fs.writeFileSync(progressFile, JSON.stringify(progress) + '\n');
+      source.spec.pins['fact-progress.private.jsonl'] = pin(progressFile).sha256;
+    }
+    if (mode === 'job') {
+      const shard = target.verified.jobIndex.shards[0], rows = JSON.parse(fs.readFileSync(shard.file));
+      rows[0].data.edges = []; rows[0].sha256 = hash(JSON.stringify(rows[0].data));
+      fs.writeFileSync(shard.file, JSON.stringify(rows));
+      target.verified.jobIndex.shards[0] = { ...shard, ...pin(shard.file) };
+    }
+    assert.throws(() => reuseVerifiedPrefix(target.base, target.manifest, target.verified, t, source.spec),
+      /INPUT_PIN_DRIFT|REUSE_PREFIX_COUNT|REUSE_FACT_BINDING|REUSE_JOB_SUBSTITUTION/);
+    assert.equal(fs.existsSync(join(target.base, 'module-facts')), false);
+  }
+  const old = await legacyProgram(), ast = t.babel.parseSync(fs.readFileSync(old.file, 'utf8'), { sourceType: 'module' });
+  const definition = ast.program.body.find(node => node.declaration?.id?.name === 'extractFacts').declaration;
+  definition.body.body.unshift(t.babel.types.expressionStatement(t.babel.types.stringLiteral('semantic drift')));
+  const changed = write(join(root, 'semantic-drift.mjs'), t.babel.transformFromAstSync(ast, undefined,
+    { configFile: false, babelrc: false }).code);
+  assert.throws(() => proveSemanticContract(t, changed), /EXTRACTOR_SEMANTIC_DRIFT/);
+  sampleReceipts.push(pin(json(join(root, 'reuse-refusals.private.json'), {
+    modes: ['missing', 'duplicate', 'stale', 'job', 'semantic'], beforeModuleOutput: true })));
 });
 test('maintained compact batch/final result path binds complete facts and remains static-only with false compile acceptance', () => {
   const base = join(root, 'phases'); fs.mkdirSync(base);

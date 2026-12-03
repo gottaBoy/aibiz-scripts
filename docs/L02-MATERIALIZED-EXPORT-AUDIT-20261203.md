@@ -1,6 +1,17 @@
 # L02 Materialized Export Auditor
 
-Result: **R1_FAILED_RETAINED_PIN_PARTITIONS_LIGHT_TESTED_READY_FOR_REVIEW**.
+Result: **R2_RETAINED_REVIEW_FIXES_LIGHT_TESTED_RECHECK_PENDING**.
+Independent review of the44-pass unexecuted revision found incomplete
+non-immediate phase-chain validation and inconsistent compact/pretty fact
+byte bounds. Its exact four hashes remain in the record before correction;
+all original evidence remains immutable. The new scope permits only these
+fixes and meaningful small dispatcher tests, with no real job84 diagnostic.
+The authorized second execution passed verification, retained84 partial
+module fact pairs and stopped under the unchanged main RSS/VmHWM monitor
+while job84 was unfinished. No complete static proof was produced. Its
+original monitor, missing-receipt and raw cleanup failures remain immutable;
+independent cleanup and full verified-input stability passed. The slot was
+released before this documentation update.
 Coordinator review found a further deterministic index bound: the retained
 24,305-input partial ledger exceeds the unchanged16,000-record single-index
 cap before verification can publish its origin pins. The style-fix revision
@@ -15,10 +26,10 @@ the ledger, seal or resource limits; it does not authorize r2 execution.
 The concrete verifier, fact extractor/resolver and explicit launch/finalizer
 path are implemented. The authorized r1 execution failed during verification;
 its original failure and successful independent cleanup remain immutable.
-All35 revised small checks pass. No full module extraction, origin resolution
+All50 revised small checks pass. No full module extraction, origin resolution
 or native compiler ran. Authoritative graph counts below describe the retained
 input contract, not a completed measured audit result. The revised source
-has not run a second full verification.
+stage-lifetime revision has not run a real large-input or kernel phase.
 
 ## 手册要求
 
@@ -168,6 +179,83 @@ establish a successful proof.
 
 ## 当前版本验收证据
 
+### Retained R2 Execution
+
+The exact r2 execute/finalize commands each ran once, in that order, with
+exits1/0:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2
+```
+
+Preparation ran2026-12-03T14:57:47.272Z-
+14:57:47.334Z; the controller ran14:57:47.477Z-14:58:01.415Z;
+the linked cleanup wrapper finished14:58:02.589Z; independent finalization
+ran14:58:10.763Z-14:58:11.979Z (all UTC). Controller waiter runtime was
+15.240 seconds; its512 KiB peak is waiter metadata, not aggregate memory.
+
+Verification completed with all56 retained checkpoint bindings,1,401 module
+jobs /176 planned batches,19 metadata,194 expected source names,38 exact
+symbolic providers,264 ordered style roots (263 required source roots plus
+the real dependency root) and the pinned theme. It published24,305 unique
+input pins in16,000+8,305 groups. Ledger bytes6,078,741 and SHA-256
+`7ca498b787adbac779a9ee63ea8dd8ad30d3c6fd4bfcbf091ce1ca91f293ebf0`;
+independent finalization rehashed the complete set stably. The frozen
+15,970 tool/dependency and4,990 source/cache/new-code inputs were stable too.
+
+Ten eight-module batches completed. Batch10 durably wrote jobs80-83 before
+the stop, leaving84 fact pairs total (indexes0-83), all locally accepted
+with zero recorded extraction findings. This is compact AST/map comparison,
+not graph ResolveExport or complete per-module/public194 origin proof:
+resolution never ran. Job84 is the first unfinished job,
+`jspdf@2.5.2/dist/jspdf.es.min.js`: pre352,077 bytes /
+`a49b3c75357a3711b56fc7075310db75555ff31753e1b086fbb54ce01603fd90`,
+post499,500 bytes /
+`e41e29bda94ce3fd7ea58436174e2502e6cd1f13b3400b77ede9bd73556921fe`.
+Its post map is1,255,962 bytes; there is no pre map. The exact substep
+(pre parser, post parser or map/comparison) was not instrumented. XLSX was
+not this measured failure and its fit remains unmeasured.
+
+The monitor stopped main PID3541070/startticks99124552 at
+`extract-00010`. Raw controller status stays `CLEANUP_FAILED`; the derivative
+failure is `NATIVE_EXIT_WITHOUT_RECEIPT` with waiter255 and no final compile
+receipt. The linked wrapper retains the resource failure as primary and
+reports `COMPILE_FAILED_CLEANUP_VERIFIED`; the audit finalizer reports
+`STATIC_AUDIT_CLEANUP_VERIFIED`, `compileAccepted:false`.
+No exact violating sample was serialized. The last retained controller
+process image was450,332 KiB, below458,752 KiB, and must not be presented
+as the violating value. The monitor assertion establishes the bound stop.
+Sampled aggregate peak561,880 KiB across630 controller samples; audit
+cgroup peak484,401,152 bytes; controller cgroup peak64,012,288 bytes.
+No max/OOM/OOM-kill event or timeout occurred. The memory JSONL retained63
+samples with main maximum407,520 KiB. Wrapper HWM136,756 KiB.
+
+After both commands exited, an independent exact read at14:59:08.331Z
+confirmed both da91bca0bc9e4969ae37e15e0ec83be5 task units
+not-found/inactive/MainPID0/empty ControlGroup, both exact cgroups absent,
+all five unique recorded PID/starttime identities absent, and execution
+waiter PID3541066 absent. The original immediate cleanup flags remain false
+in the raw controller; independent cleanup does not rewrite them. Slot
+release message `msg_1e08f2ab3a12` preceded all report/record edits.
+
+The immutable r2 root contains1,253 files /40,692,534 bytes, inventory
+`96bf04da6f8482d8c64b089976fa25c579466153d2636526e2b6ed87b38da911`
+under the existing sorted-relative-row contract. Its output budget ledger
+records1,238 writes /34,110,993 bytes; ledger/progress/controller receipts
+are separately retained. Full48 MiB fit is not established: each completed
+phase tool receipt already occupies96,212 bytes, so repeated tool lists
+also need review before full continuation. The84 module-fact files total
+788,804 bytes, pin-manifest fingerprint
+`d0e9a82d9c1514ce8e4b9bf2bb31bd3faed2d75162c60b1b2c886dc13b5d5341`.
+All receipt and pre-run four-file hashes are retained in the record.
+
+The coordinator subsequently authorized only a scoped stage-lifetime and
+authenticated-reuse implementation with tiny tests. Separate fresh main
+images for large pre facts, post facts and map/comparison are the review
+target; no new parser, cap increase, forced-GC acceptance or third run is
+authorized. Old r2 bytes remain untouched.
+
 ### Retained R1 Failure And Cleanup
 
 The execute command below ran exactly once and exited1:
@@ -286,22 +374,36 @@ and hard limits; no original bytes were changed to agree.
 
 ### Reviewable Launch
 
-After the scoped schema correction, the second-run command will require
-exact source/launch-plan review and a separate slot grant. No second execution
-or preflight is authorized:
+The next review target is only the first unfinished job84. Neither this
+diagnostic nor full continuation is granted. Both require exact byte review,
+isolation and a separate slot grant; proposed diagnostic:
 
 ```sh
 node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute \
   --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 \
-  --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2
+  --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 \
+  --diagnostic-index 84 \
+  --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-r1
 ```
 
 Only after execution exits:
 
 ```sh
 node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs \
-  --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2
+  --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-r1
 ```
+
+Full continuation, only after a separate review/decision:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r3
+```
+
+Only after its execute process exits, the matching command is
+`node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r3`.
+Neither proposed output root has been prepared. Job84 diagnostic writes an
+explicit diagnostic receipt with full static proof/compile acceptance false;
+it cannot complete batch10 or the public194 proof.
 
 The launcher execve-replaces its preparation image with the exact owned
 systemd-run controller waiter. The unchanged frozen controller creates the
@@ -404,9 +506,9 @@ Revised runner/test SHA-256:
 Syntax, JSON, owned whitespace and `git diff --check` pass. All16 recorded
 r1 artifact pins were rechecked unchanged after the correction. Report/record
 changes occurred after r1 finalization and slot release, so they are
-intentional new deliverables, not execution input drift. R2 remains a
-review-only command above; no slot was reacquired and its output root was
-not prepared. Static/full194, provider, generated SystemJS, native target,
+intentional new deliverables, not execution input drift. At that historical
+style-fix revision r2 was review-only; its subsequent execution is recorded
+above. Static/full194, provider, generated SystemJS, native target,
 XLSX/throughput, full CSS, browser and parent gates remain open.
 
 ### Partition Correction And Current Light Evidence
@@ -459,9 +561,226 @@ Current runner/test SHA-256:
 Syntax, JSON, whitespace and diff checks pass. The retained r1 executor,
 failure/cleanup/ledger, prior style-fix light evidence and all older helpers
 remain frozen. The263 source/264 style,194 public-name,38 provider and all
-resource/output/deadline/seal contracts are unchanged. R2 commands above
-remain review-only: no output root, preflight, full scan/copy, namespace,
-native slot or second execution was started. Full retained static proof,
+resource/output/deadline/seal contracts are unchanged. At that historical
+partition revision r2 was still review-only; it subsequently ran once as
+recorded above. Full retained static proof,
 compilation, runtime and parent acceptance remain false; largest parser
 fit, full partition/output/phase throughput and downstream gates are
 unmeasured.
+
+### Large-Input Stages And Authenticated Continuation
+
+The narrow follow-up changes only extraction lifetimes and authenticated
+continuation. Exact Babel parser/scoping/export semantics remain unchanged.
+At pinned pre/post code size >=65,536 bytes or either map size >=262,144
+bytes, real module/bridge jobs take the large route. The sizes are metadata
+already authenticated to the actual bytes; names do not choose the route.
+Styles and explicit JSON refusal retain their existing no-parser behavior.
+Tiny fixtures alone can supply lower helper thresholds.
+
+The maintained phase dispatcher now uses five sequential fresh MAIN images:
+`pre`, `post`, `pre-map`, `post-map`, `pair`. Each stage binds the exact
+manifest/builder, verified checkpoint, original job index/hash, code/map/
+edge/identity pins, semantic revision, side and all predecessor pins.
+Immutable bounded checkpoints are written before `execve`. Fact extraction
+stages parse only their own side. Map stages parse no JavaScript; comparison
+loads compact facts/maps only. Stage start/finish progress includes index,
+side, input sizes/receipt and exact process RSS/HWM. Duplicate, missing,
+foreign, stale or changed inputs/stages fail. No forced GC or new parser
+was introduced, and no memory-fit claim follows from the new boundary.
+
+Small jobs keep eight-job batches. Batch resumption validates every existing
+durable module receipt against the current job/basis/semantic/hash binding.
+It resumes the first unfinished original job and publishes a batch checkpoint
+only when all original ordered jobs exist exactly once. Complete resolution
+and public194 comparison still require all1,401 modules. Unsupported/failed
+facts remain failed.
+
+Every phase attempt now has a monotonic sequence and an immutable
+`receipts/phase-NNNNNN-PHASE.json` report. Its predecessor pin must belong
+to this exact output/manifest. The v2 protocol authenticates every previous
+report and its start receipt back to exact verify/sequence0, checks every
+sequence, successful ancestor and next-phase authorization, and computes
+the exact manifest basis once per validation. `execve` carries the last pin
+and sequence forward.
+Repeated visits to one extract batch have distinct paths; completed batch
+checkpoints remain once-only. The light dispatcher test runs two staged jobs
+in the same batch, creates14 distinct chained reports and revisits the
+extract label three times. Stale/substituted predecessor and duplicate
+attempts refuse. No host dispatcher was executed.
+
+The future `--reuse-audit` root is restricted to the exact retained r2.
+Its executed program, manifest, verified checkpoint and durable progress
+are fixed SHA-256 inputs. Reuse authenticates every pin partition/header/
+shard and relevant job, all84 original fact receipts, the ten completed
+batch checkpoints/indexes and independently pinned execution receipts,
+plus their sealed tool pins. New current source/code/map/original/facade
+pins must agree and rehash. Four historical live auditor/doc pins are
+historical launch inputs, not substituted current files: immutable r2
+program/manifest bytes and the semantic contract authenticate that history.
+Only explicitly referenced immutable r2 metadata/facts enter the new ledger;
+no dependency inventory is widened.
+
+Nine original AST definitions (extractor, structural hash, map verifier,
+path normalization, label/hash/error helpers and bounds) must match the
+executed r2 program. Real tiny pinned-parser fixtures independently compare
+the refactored side/pair functions to frozen r2. The semantic revision is
+`7e316e2bd6f74b95a2671213e35ad71f8e80c4b1c1302bb77bc9ad9706d361bc`.
+New receipts copy the old compact fact payload byte-equivalently, bind the
+new basis and preserve acceptance/refusals. Prefix0-83 is distinct from
+completed batches0-9; jobs80-83 do not manufacture completed batch10.
+Remaining original jobs84 onward must complete before full proof.
+No actual84-fact reuse/copy was performed during implementation.
+
+Phase tool manifests are now content addressed and shared within the
+exclusive new output. Each phase still audits all actually loaded tool
+files and pins its exact complete set, without repeating the same415-row
+list. Future batch shards use the explicit `module-fact-references-v1`
+schema: each original module's immutable full fact payload is retained once,
+and its batch record authenticates the receipt and canonical fact hash.
+Resolution checks every reference and payload against the original job.
+Raw r2 fact shards and all old evidence remain unchanged. Substitution
+tests cover the shared tool set and independently resealed fact references.
+
+R2's observed fixed regular bytes were31,228,143 (r11 JSON4,135,705,
+manifest8,942,522, jobs4,888,950, mapping939,415, origin pins12,321,551).
+This leaves19,103,505 bytes beneath48 MiB before new reuse metadata, facts,
+large-stage payloads, unique phase reports and tool manifests. The old84
+fact receipts plus duplicate fact shards already total1,353,038 bytes.
+Reference shards and shared tool sets reduce new duplication; large stage
+payload/checkpoint receipts remain retained and charge actual bytes.
+The first actual regular-output reservation failure retains its original
+file/used/requested/limit in the existing4 MiB progress stream if space
+remains, and in its original error; subsequent writes cannot replace it.
+No cap or evidence was removed to infer fit. Full regular-output fit remains
+explicitly unmeasured and the first bound failure must stop execution.
+
+All48 MiB
+regular output/16 MiB ledger/4 MiB progress and570/580/590-second bounds,
+256 MiB main heap/448 MiB RSS/768 MiB aggregate budgets remain unchanged.
+Extra images, map memory, largest XLSX, full output and time fit are
+unmeasured; none has been waived.
+
+At the independently reviewed44-pass revision, the exact one-process command
+passed44/44 (34 focused plus ten manual),
+zero failures/skips,818.189538 ms, exit0, heap192 MiB and RSS/HWM241,584 KiB.
+PID3643629/startticks99354503 was independently confirmed exited; child
+lists empty, resolver/global state restored. The earlier40/41-pass small
+runs,42-pass tool-set revision and44-pass reference revision remain retained;
+their exact process images are also absent.
+All415 loaded tool pins still match the same seal/fingerprint. The tests
+call stage functions sequentially in one process; they do not execute
+`execve`, isolation/units or real jsPDF/XLSX parsers.
+
+Reviewed44-pass evidence root:
+`.artifacts/l02-materialized-export-audit-light-d24f27a4-4876-493a-b272-c4ea2707516e`
+contains661 files /3,173,674 bytes, inventory
+`1102fe3776813fd8a49720fd74f1759e0e1a1ceca1899acbb121abe8095d28af`
+under the same sorted-relative-row contract. Final receipt
+`8386ab0e573f42ed40d1b7b2179c404e864e09919be24700a7d5bd093f3bc625`;
+semantic contract `60e95d98020028d43abecc346d5474847fed25113c4bf803fe1d79b0a037dcf6`;
+stage/dispatcher proof `50b2fb634c125a8a77bc21969764d4b480021f3af75913a69c023585482d8420`.
+Complete/partial/unsupported reuse, missing phase receipt, duplicate/stale/
+foreign job, source/map substitution and semantic drift receipts remain
+private and pinned in the record.
+
+Reviewed44-pass runner/test SHA-256:
+`db9b0bcd200a061ef418d119a0f3d2501b9305fcc4228b7fd52a84d5557c841e` /
+`e96a0be0a036077c60fab3c73765b89849352876ed126ef472af1bd2322af328`.
+Syntax/JSON/diff checks pass. Only the four owned maintained files changed
+after r2 slot release. R1/r2 programs/inputs/receipts and all earlier light
+roots remain immutable. Full static proof, compilation, provider/browser/
+SystemJS/native target/CSS/adoption/parent acceptance remain false.
+
+### Independent Review Corrections
+
+The private review
+`l02-staged-audit-review-20261203-018417d7/report.private.md`, SHA-256
+`c94487b61de2d6ef97ddf2b1dd5a78f19082289cf2412e3b5350b2988610ae80`,
+identified two P2 defects in the recorded44-pass unexecuted revision.
+The following changes are implemented and light-tested; independent
+recheck remains pending.
+
+The phase-chain validator now reads every actual ancestor report and its
+hash-bound immutable `phase-starts/start-NNNNNN-PHASE.json` entry.
+Reports use `audit-phase-attempt-v2`. It enforces exact paths, hashes, basis,
+sequence, successful predecessor, previous link and next-phase label to the
+verify/sequence0 origin, within the existing16,000-attempt bound. The basis
+is hashed once for each whole validation, not once per ancestor. Missing,
+corrupt, foreign and stale non-immediate ancestors refuse before the later
+phase publishes a start, report or compiler result; the immediate receipt
+stays unchanged in those controls.
+
+A terminal marker pins the actual last report/start. Finalization scans only
+the exact phase metadata directories and revalidates the full chain,
+including missing/unlinked historical files. It independently records
+`integrity`, `complete`, `successfulTerminal` and the precise interruption/
+failure reason. An unreported start or absent terminal marker stays
+incomplete. A failed terminal report stays immutable and cannot authorize
+continuation. Invalid history makes the finalizer exit unsuccessfully while
+retaining cleanup evidence. Static proof additionally requires a successful
+non-diagnostic `resolve` terminal and the actual complete static result;
+cleanup success alone proves neither. A diagnostic always remains false
+even in the stale-positive-result control.
+
+Receipts now serialize once as compact UTF-8 JSON plus LF and check those
+exact bytes before writing. Module facts and complete large-stage checkpoint
+wrappers use the unchanged524,288-byte bound on both write and read; reads
+pin/bound the file before parsing. Other receipt and pin-group writes use
+their corresponding existing reader bounds. The redundant compact-facts
+admission check was removed: oversized actual serialization stops before
+fact/progress publication rather than becoming a truncated failure stub.
+No fact fields or prior evidence were removed.
+
+Real pinned-parser fixtures with2,300 exported bindings produce a494,859-byte
+module receipt and a494,511-byte stage checkpoint, both independently
+readable. A2,600-binding row is559,661 actual serialized bytes and is refused
+before any module fact, stage checkpoint or fact-progress publication,
+including through the maintained small-batch path. This is a serialization
+contract test; it does not identify the substep of r2's jsPDF RSS stop.
+
+The production entry point still enforces the unchanged namespace, guards,
+tools, deadlines and resource settings. Its finite dispatcher and attempt
+runner are now directly exercised with real tiny parser/stage data:
+diagnostic84 success/refusal, failed-stage recording/no continuation,
+exhausted regular output retaining the original first bound failure, and
+tiny extraction-to-resolution finalization. The diagnostic selector tests
+use a narrow injected stage boundary to map requested84 to actual tiny
+fixture job0; the production default remains the real original-index stage
+runner, with no CLI bypass. They do not instantiate an85-job graph, parse
+real jsPDF/XLSX or run host isolation/execve/units/children.
+
+The exact one-process command shown above passes50/50 (40 focused and ten
+manual-reference checks), zero failures/skips,1,589.927058 ms, exit0.
+Node24.21.0 heap192 MiB; final RSS347,856 KiB, peak HWM348,052 KiB
+(limit458,752 KiB). PID3775504/startticks99623628 is independently absent
+after exit; children empty and resolver/global state restored. All415
+loaded tools retain the same sealed fingerprint. Earlier runs and the
+initial49-pass/one-failure run remain private: its2,000-binding fixture
+was430,057 bytes (below the test's intended85%-of-limit range), while the
+old pretty representation was815,270 bytes. Only the fixture counts were
+adjusted to exercise the boundary; no limit increased.
+
+Current private root:
+`.artifacts/l02-materialized-export-audit-light-2d7add43-5105-400a-8ec7-e50311a05bfb`.
+It contains975 files /14,123,537 bytes, sorted relative-row inventory
+`f29c3fc94d64b405512225418aeecff37985793aef364f56010c155b27cec9e5`;
+the data covers real small binding/boundary and phase-history fixtures.
+Final receipt
+`f43faec68f115b3d2d342ca6ef262ec318d9b7888d73cd0dabccca8ef462d620`;
+ancestor refusals
+`6f663cbb5ab0c34b860e100797f07c53c7d5ac97dc03478923bc8efa46f2fda6`;
+serialization proof
+`b7a183af6d2258772116b1d3b5a8da9bb930f26324ca105bf9bae2a7e304a7de`.
+The complete receipt pins, preserved44-pass hashes and all intermediate
+outcomes are in the record.
+
+Current runner/test SHA-256:
+`082681614eca25a4cb9750af951582d75dffdd79c4cbcb2b88338889f24f984e` /
+`de62a3b9cd69e4ff32b90783544f6c60e7010ec34937172bb23819b59393f169`.
+Syntax/JSON/diff checks pass. Next is independent recheck of these two
+fixes; a real isolated job84 diagnostic still needs a separate grant.
+No slot was acquired and neither future output root was created. R1/r2,
+all84 retained payload controls and every prior attempt remain unchanged.
+Full194 proof, compilation, runtime/providers/browser/CSS/SystemJS/native
+target, complete memory/time/output fit and parent acceptance remain open.

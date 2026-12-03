@@ -24,26 +24,54 @@ const inside = (root, file) => {
 const label = node => node.name ?? node.value;
 function fail(code, detail) { const error = new Error(`${code}: ${detail}`); error.code = code; throw error; }
 function need(value, code, detail = '') { if (!value) fail(code, detail); }
+export function reserveRegularOutput(budget, file, bytes, recordFailure = () => {}) {
+  if (budget.bytes + bytes > LIMITS.output) {
+    if (!budget.firstFailure) {
+      budget.firstFailure = { code: 'TOTAL_OUTPUT_BYTE_BOUND', file, used: budget.bytes,
+        requested: bytes, limit: LIMITS.output };
+      recordFailure(budget.firstFailure);
+    }
+    fail('TOTAL_OUTPUT_BYTE_BOUND', JSON.stringify(budget.firstFailure));
+  }
+  budget.bytes += bytes;
+}
 function write(file, data) {
   if (outputBudget) {
     need(inside(outputBudget.root, file), 'WRITE_OUTSIDE_EXCLUSIVE_OUTPUT', file);
     const bytes = Buffer.byteLength(data);
-    need(outputBudget.bytes + bytes <= LIMITS.output, 'TOTAL_OUTPUT_BYTE_BOUND', file);
-    outputBudget.bytes += bytes;
+    reserveRegularOutput(outputBudget, file, bytes, failure => {
+      const progressFile = join(outputBudget.root, 'phase-progress.private.jsonl');
+      const line = JSON.stringify({ at: new Date().toISOString(), phase: 'output-bound',
+        event: 'first-output-bound', failure }) + '\n';
+      try {
+        if ((!fs.existsSync(progressFile) ? 0 : fs.statSync(progressFile).size) + Buffer.byteLength(line) <= 4 * 1024 ** 2)
+          fs.appendFileSync(progressFile, line, { mode: 0o600 });
+        else failure.progressLogFull = true;
+      } catch (error) { failure.progressLogFailure = error.message; }
+    });
     fs.appendFileSync(join(outputBudget.root, 'output-usage.private.jsonl'),
       JSON.stringify({ file: relative(outputBudget.root, file), bytes }) + '\n', { mode: 0o600 });
   }
   fs.mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
   fs.writeFileSync(file, data, { flag: 'wx', mode: 0o600 });
 }
-function receipt(file, data) { write(file, JSON.stringify(data, null, 2) + '\n'); }
-function setOutputBudget(root) {
+export function serializeReceipt(data, bound = LIMITS.manifest, code = 'RECEIPT_BYTE_BOUND') {
+  const text = JSON.stringify(data) + '\n';
+  need(Buffer.byteLength(text) <= bound, code);
+  return text;
+}
+function receipt(file, data, bound = LIMITS.manifest, code = 'RECEIPT_BYTE_BOUND') {
+  write(file, serializeReceipt(data, bound, code));
+}
+export function setOutputBudget(root) {
+  const previous = outputBudget;
   const file = join(root, 'output-usage.private.jsonl'); let bytes = 0;
   if (fs.existsSync(file)) {
     need(fs.statSync(file).size < 1024 ** 2, 'OUTPUT_USAGE_BOUND');
     for (const line of read(file).trim().split('\n').filter(Boolean)) bytes += JSON.parse(line).bytes;
   }
   outputBudget = { root, bytes };
+  return () => { outputBudget = previous; };
 }
 export const LIMITS = Object.freeze({ modules: 4000, records: 16000, edges: 24000, perCode: 2 * 1024 ** 2,
   perMap: 8 * 1024 ** 2, manifest: 16 * 1024 ** 2, shard: 2 * 1024 ** 2, batch: 8,
@@ -66,6 +94,27 @@ export const FROZEN = Object.freeze({
   'scripts/docs/L02-FORWARDING-MAPS-20261203.md': '455f68171af61b45af6bffd360bb5999970941cec60a62362e105ef0857dc926',
   'scripts/records/l02-forwarding-maps-20261203.json': 'bb5eb847e27ec4006dd74f75d67e386e7e3b357f64cb4be6c0f5e4e3fe67dfaf',
   'scripts/build-vue3-components-linked-candidate.mjs': 'ad9448352f11ca158054596eda22ded5bc6262a07d13aaa10ec4748b80b0e706',
+});
+export const REUSE_R2 = Object.freeze({
+  root: join(workspace, '.artifacts/l02-materialized-export-audit-20261203-r2'), count: 84,
+  pins: {
+    'executor.private.mjs': '467685707b997d31afb1270d44b5033bdb8ceedbd3d91a0e6d120c638e3ff64b',
+    'build-inputs.private.json': 'c5c5a020d692c5cc3147d00a7b2f0497d6dc0f4092d23c98bd4800f5c9ff2513',
+    'checkpoints/verified.json': '072a5e4878005b4bc76ffe30e406608e3bce706209cf4638345b1acea8a57b28',
+    'fact-progress.private.jsonl': 'c1e216d4deaafd65757d8c91ffcdff618eacf0c7d9e4f6a8c0ae4f1b8e6eabf0',
+  },
+  batchReceipts: [
+    '8e57116075fffe080cc04e42e4897d6f8de44167641b75e9db3b7b29f8d49768',
+    '27d3ab655bc3cf55e8bd17a750c859ad58bff00d99678cafe8abf5918ebbf522',
+    'd0681b3afaed74a018c80bcd988d834c7db8536b3ee1193e898645f057d0d6db',
+    '466663cfdbf17f960fe53df565adef54109a9bc8dbca75246f762396f8c62adb',
+    'a91024519bf0d3ca0fdc83c644855da8be552ee24564c04afd77b3dee64491f2',
+    'de123886f0dafa658880e1ba871470b5ce30ded013c89947155d68f4a7d685a5',
+    'c38521d6b62d2b43750c312ca52d51fbbe8ad4369bc839aab7ae67ca4aa7d151',
+    'c095c8ea4d66734e3d6277cf832f1f0bc2f63165dd0721da21cb87299894023c',
+    '050e4276ebb50c9938133bfa346c0f4659140f3f477301db3089a548070ead13',
+    'ac88b86cf438bf0a188c23a7699f1d402e9c36a8bcd4c09fb2c044be385fee61',
+  ],
 });
 export function pin(file, bound = LIMITS.manifest) {
   const real = fs.realpathSync(file);
@@ -204,7 +253,7 @@ export function writePinPartitions(output, values, ledger, recordsPerGroup = LIM
     const rows = values.slice(group.start, group.start + group.count);
     const index = writeIndex(output, group.label, rows, 32, row => row.file);
     const file = join(output, 'pin-groups', String(group.sequence).padStart(5, '0') + '.json');
-    receipt(file, { schema: 'verified-origin-pin-group-v1', ...group, recordsSha256: pinDigest(rows), index });
+    receipt(file, { schema: 'verified-origin-pin-group-v1', ...group, recordsSha256: pinDigest(rows), index }, LIMITS.shard);
     return { ...group, header: pin(file, LIMITS.shard) };
   });
   return { schema: 'verified-origin-pin-partitions-v1', maxRecordsPerIndex: LIMITS.records,
@@ -251,17 +300,17 @@ function partitionEvidence(verified, known) {
 function binding(output, manifest) {
   return { builder: manifest.builderSha256, manifest: pin(join(output, 'build-inputs.private.json')).sha256 };
 }
-export function checkpoint(output, manifest, name, data, inputs = []) {
+export function checkpoint(output, manifest, name, data, inputs = [], bound = LIMITS.manifest) {
   need(/^[a-z][a-z0-9-]+$/.test(name), 'CHECKPOINT_NAME', name);
   const file = join(output, 'checkpoints', name + '.json');
-  receipt(file, { binding: binding(output, manifest), inputs, data });
-  return pin(file);
+  receipt(file, { binding: binding(output, manifest), inputs, data }, bound, 'CHECKPOINT_BYTE_BOUND');
+  return pin(file, bound);
 }
-export function readCheckpoint(output, manifest, name) {
-  const file = join(output, 'checkpoints', name + '.json'), value = json(file);
+export function readCheckpoint(output, manifest, name, bound = LIMITS.manifest) {
+  const file = join(output, 'checkpoints', name + '.json'), actual = pin(file, bound), value = json(file);
   need(equal(value.binding, binding(output, manifest)), 'CHECKPOINT_BASIS_DRIFT', name);
   for (const row of value.inputs) assertPin(row);
-  return { data: value.data, pin: pin(file) };
+  return { data: value.data, pin: actual };
 }
 export function toolset(manifest) {
   const seals = new Map(manifest.files.map(row => [row.file, row])), used = new Map();
@@ -556,10 +605,49 @@ export function verifyMap(t, codePin, mapPin, known, locations = []) {
   return { present: true, pin: mapPin, code: codePin, sources: origins, locations: proved,
     unmappedLocations: unmapped, segmentsValidated: segments, emptySourcesAreGeneratedOnly: origins.length === 0 };
 }
-export function pairFacts(t, job, mapping, outputs, providers, known) {
-  need(['module', 'bridge', 'style', 'json'].includes(job.kind), 'UNSUPPORTED_MATERIALIZATION_KIND', job.kind);
+function assertJobPins(job) {
   for (const row of [job.original, job.code, job.map, job.after.output, job.after.map].filter(Boolean))
     assertPin(row, row === job.map || row === job.after.map ? LIMITS.perMap : LIMITS.perCode);
+}
+export function extractSide(t, job, side, mapping, outputs, providers) {
+  need(side === 'pre' || side === 'post', 'FACT_SIDE');
+  let cursor = 0;
+  const fact = side === 'pre' ? extractFacts(t.babel, read(job.code.file), job.id, job.code.file, (source, kind, start) => {
+    const edge = job.edges[cursor++];
+    need(edge && edge.source === source && edge.kind === kind && edge.start === start,
+      'PRE_EDGE_SUBSTITUTION', `${job.id} ${source}`);
+    if (edge.external) { need(providers.forward.has(source), 'UNKNOWN_PROVIDER', source); return { id: source, external: true }; }
+    const destination = mapping.get(edge.to), id = outputs.get(destination);
+    need(id, 'MISSING_EXACT_FACADE_OR_MODULE', edge.to); return { id, external: false };
+  }) : extractFacts(t.babel, read(job.after.output.file), job.id, job.after.output.file, (source, kind) => {
+    const edge = job.edges[cursor++];
+    need(edge && edge.kind === kind, 'POST_EDGE_SEQUENCE', job.id);
+    if (edge.external) {
+      need(providers.reverse.get(source) === edge.source, 'POST_PROVIDER_SUBSTITUTION', source);
+      return { id: edge.source, external: true };
+    }
+    const destination = resolve(dirname(job.after.output.file), source), expected = mapping.get(edge.to);
+    need((source.startsWith('.') || isAbsolute(source)) && destination === expected && outputs.has(destination),
+      'POST_TARGET_SUBSTITUTION', source);
+    return { id: outputs.get(destination), external: false };
+  });
+  if (cursor !== job.edges.length) fact.findings.push({
+    code: side === 'pre' ? 'UNCONSUMED_PRE_EDGES' : 'UNCONSUMED_POST_EDGES', detail: job.id });
+  return fact;
+}
+function comparePair(job, pre, post, preMap, postMap) {
+  const provenanceMapEqual = preMap.sources.every(row => postMap.sources.some(other =>
+    row.file === other.file && row.sha256 === other.sha256));
+  const digestSame = pre.astHash && pre.astHash === post.astHash;
+  if (!digestSame) post.findings.push({ code: 'NON_SPECIFIER_AST_DIFFERENCE', detail: job.id });
+  if (!provenanceMapEqual) post.findings.push({ code: 'PRE_POST_MAP_ORIGIN_DIFFERENCE', detail: job.id });
+  return { id: job.id, originalIdentity: job.original.file, actualPreCode: job.code.file,
+    actualPostCode: job.after.output.file, kind: job.kind, pre, post, maps: { pre: preMap, post: postMap },
+    accepted: Boolean(digestSame && provenanceMapEqual && pre.findings.length === 0 && post.findings.length === 0) };
+}
+export function pairFacts(t, job, mapping, outputs, providers, known) {
+  need(['module', 'bridge', 'style', 'json'].includes(job.kind), 'UNSUPPORTED_MATERIALIZATION_KIND', job.kind);
+  assertJobPins(job);
   if (job.kind === 'style') {
     need(read(job.after.output.file) === '', 'EXTRACTED_STYLE_MODULE_NOT_EMPTY', job.id);
     const fact = { id: job.id, actualFile: job.code.file, imports: [], locals: [], explicit: [], stars: [],
@@ -573,40 +661,11 @@ export function pairFacts(t, job, mapping, outputs, providers, known) {
       findings: [{ code: 'JSON_PLUGIN_SEMANTICS_UNMEASURED', detail: job.code.file }] };
     return { id: job.id, pre: fact, post: { ...fact, actualFile: job.after.output.file }, accepted: false };
   }
-  let cursor = 0;
-  const pre = extractFacts(t.babel, read(job.code.file), job.id, job.code.file, (source, kind, start) => {
-    const edge = job.edges[cursor++];
-    need(edge && edge.source === source && edge.kind === kind && edge.start === start,
-      'PRE_EDGE_SUBSTITUTION', `${job.id} ${source}`);
-    if (edge.external) { need(providers.forward.has(source), 'UNKNOWN_PROVIDER', source); return { id: source, external: true }; }
-    const destination = mapping.get(edge.to), id = outputs.get(destination);
-    need(id, 'MISSING_EXACT_FACADE_OR_MODULE', edge.to); return { id, external: false };
-  });
-  if (cursor !== job.edges.length) pre.findings.push({ code: 'UNCONSUMED_PRE_EDGES', detail: job.id });
-  cursor = 0;
-  const post = extractFacts(t.babel, read(job.after.output.file), job.id, job.after.output.file, (source, kind) => {
-    const edge = job.edges[cursor++];
-    need(edge && edge.kind === kind, 'POST_EDGE_SEQUENCE', job.id);
-    if (edge.external) {
-      need(providers.reverse.get(source) === edge.source, 'POST_PROVIDER_SUBSTITUTION', source);
-      return { id: edge.source, external: true };
-    }
-    const destination = resolve(dirname(job.after.output.file), source), expected = mapping.get(edge.to);
-    need((source.startsWith('.') || isAbsolute(source)) && destination === expected && outputs.has(destination),
-      'POST_TARGET_SUBSTITUTION', source);
-    return { id: outputs.get(destination), external: false };
-  });
-  if (cursor !== job.edges.length) post.findings.push({ code: 'UNCONSUMED_POST_EDGES', detail: job.id });
+  const pre = extractSide(t, job, 'pre', mapping, outputs, providers);
+  const post = extractSide(t, job, 'post', mapping, outputs, providers);
   const preMap = verifyMap(t, job.code, job.map, known, pre.locations);
   const postMap = verifyMap(t, job.after.output, job.after.map, known, post.locations);
-  const provenanceMapEqual = preMap.sources.every(row => postMap.sources.some(other =>
-    row.file === other.file && row.sha256 === other.sha256));
-  const digestSame = pre.astHash && pre.astHash === post.astHash;
-  if (!digestSame) post.findings.push({ code: 'NON_SPECIFIER_AST_DIFFERENCE', detail: job.id });
-  if (!provenanceMapEqual) post.findings.push({ code: 'PRE_POST_MAP_ORIGIN_DIFFERENCE', detail: job.id });
-  return { id: job.id, originalIdentity: job.original.file, actualPreCode: job.code.file,
-    actualPostCode: job.after.output.file, kind: job.kind, pre, post, maps: { pre: preMap, post: postMap },
-    accepted: Boolean(digestSame && provenanceMapEqual && pre.findings.length === 0 && post.findings.length === 0) };
+  return comparePair(job, pre, post, preMap, postMap);
 }
 
 function image(support, pid = process.pid) {
@@ -620,6 +679,7 @@ function progress(output, support, phase, detail = {}) {
   need(!fs.existsSync(file) || fs.statSync(file).size <= 4 * 1024 ** 2, 'PROGRESS_BOUND');
   fs.appendFileSync(file, JSON.stringify({ at: new Date().toISOString(), phase, image: current, ...detail }) + '\n',
     { mode: 0o600 });
+  return current;
 }
 function ledger(output) {
   const seen = new Map(), file = join(output, 'verified-inputs.private.jsonl');
@@ -772,6 +832,10 @@ export async function verifyRetained(output, manifest, h) {
     need(!jobIds.has(source) && jobIds.has(target) && bridgeInputs.has(target),
       'CJS_FACADE_IDENTITY_NOT_UNIQUE', source);
   verifyStyleContract(previous.expectedStyles, audit.data, integration.data, track);
+  if (manifest.reuseAudit) {
+    need(manifest.reuseAudit === REUSE_R2.root, 'UNAPPROVED_REUSE_ROOT');
+    inspectReuseSource(REUSE_R2, row => add(row));
+  }
   const jobIndex = writeIndex(output, 'module-jobs', jobs);
   const mappingIndex = writeIndex(output, 'target-mapping', [...mapping].map(([id, target]) => ({ id, target })));
   const ledgerPin = l.finish();
@@ -790,38 +854,238 @@ function providers(values) {
   const forward = new Map(values.map(value => [value, 'aibiz-parity-provider:' + hash(value)]));
   return { forward, reverse: new Map([...forward].map(([a, b]) => [b, a])) };
 }
-export function extractBatch(output, manifest, verified, batch, t) {
+export const LARGE_ROUTE = Object.freeze({ code: 64 * 1024, map: 256 * 1024 });
+const largeSides = ['pre', 'post', 'pre-map', 'post-map', 'pair'];
+export function extractionRoute(job, limits = LARGE_ROUTE) {
+  need(Number.isSafeInteger(limits.code) && limits.code > 0 && Number.isSafeInteger(limits.map) && limits.map > 0,
+    'ROUTE_THRESHOLD');
+  const sizes = { pre: job.code.bytes, post: job.after.output.bytes,
+    preMap: job.map?.bytes ?? 0, postMap: job.after.map?.bytes ?? 0 };
+  need(Object.values(sizes).every(value => Number.isSafeInteger(value) && value >= 0), 'ROUTE_PIN_SIZE');
+  return { large: ['module', 'bridge'].includes(job.kind) &&
+    (sizes.pre >= limits.code || sizes.post >= limits.code || sizes.preMap >= limits.map || sizes.postMap >= limits.map),
+  sizes, limits };
+}
+export function semanticRevision() {
+  return hash(JSON.stringify({ perCode: LIMITS.perCode, extract: extractFacts.toString(),
+    structure: structuralHash.toString(), label: label.toString(), map: verifyMap.toString(),
+    side: extractSide.toString(), comparison: comparePair.toString() }));
+}
+export function proveSemanticContract(t, oldProgram) {
+  const names = ['extractFacts', 'structuralHash', 'verifyMap', 'label', 'LIMITS',
+    'need', 'fail', 'hash', 'normalizeMapSources'], signatures = [];
+  function signaturesFor(code) {
+    const ast = t.babel.parseSync(code, { configFile: false, babelrc: false, sourceType: 'module' });
+    return names.map(name => {
+      let definition;
+      for (let node of ast.program.body) {
+        if (node.type === 'ExportNamedDeclaration') node = node.declaration ?? node;
+        if (node.type === 'FunctionDeclaration' && node.id.name === name) definition = node;
+        if (node.type === 'VariableDeclaration') {
+          const item = node.declarations.find(row => row.id.type === 'Identifier' && row.id.name === name);
+          if (item) definition = item;
+        }
+      }
+      need(definition, 'SEMANTIC_DEFINITION_MISSING', name);
+      return { name, sha256: structuralHash(t.babel, { program: definition }) };
+    });
+  }
+  const old = signaturesFor(read(oldProgram)), current = signaturesFor(read(self));
+  need(equal(old, current), 'EXTRACTOR_SEMANTIC_DRIFT');
+  signatures.push(...old);
+  return { revision: semanticRevision(), unchangedFunctions: signatures,
+    oldProgram: pin(oldProgram), parser: '@babel/core from the authenticated existing tool seal',
+    equivalence: 'Unchanged Babel facts/scoping/hash/map functions; side resolver and pair equivalence covered by pinned real fixtures' };
+}
+function extractionContext(output, manifest, verified, envelope) {
+  need(hash(JSON.stringify(envelope.data)) === envelope.sha256, 'JOB_ENVELOPE_DRIFT');
+  return { binding: binding(output, manifest), jobIndex: envelope.index, jobSha256: envelope.sha256,
+    semantic: semanticRevision(), verified: pin(join(output, 'checkpoints/verified.json')).sha256 };
+}
+function moduleFactPath(output, index) { return join(output, 'module-facts', String(index).padStart(5, '0') + '.json'); }
+export function readModuleFact(output, manifest, verified, envelope) {
+  const file = moduleFactPath(output, envelope.index), actual = pin(file, LIMITS.facts), row = json(file);
+  need(equal(row.context, extractionContext(output, manifest, verified, envelope)) &&
+    row.factsSha256 === hash(JSON.stringify(row.facts)) && row.facts.id === envelope.data.id &&
+    row.facts.pre.id === envelope.data.id && row.facts.post.id === envelope.data.id &&
+    row.facts.pre.actualFile === envelope.data.code.file &&
+    row.facts.post.actualFile === envelope.data.after.output.file, 'MODULE_FACT_BINDING', file);
+  for (const input of row.inputs) assertPin(input);
+  return { facts: row.facts, pin: actual, provenance: row.provenance };
+}
+export function storeModuleFact(output, manifest, verified, envelope, facts, inputs = [], provenance = null) {
+  const row = { context: extractionContext(output, manifest, verified, envelope),
+    factsSha256: hash(JSON.stringify(facts)), facts, inputs, provenance };
+  const file = moduleFactPath(output, envelope.index);
+  receipt(file, row, LIMITS.facts, 'COMPACT_FACT_BYTE_BOUND');
+  const progressFile = join(output, 'fact-progress.private.jsonl');
+  need(!fs.existsSync(progressFile) || fs.statSync(progressFile).size < 4 * 1024 ** 2, 'FACT_PROGRESS_BOUND');
+  fs.appendFileSync(progressFile, JSON.stringify({ at: new Date().toISOString(),
+    batch: Math.floor(envelope.index / verified.jobIndex.batchSize), index: envelope.index, id: envelope.data.id,
+    before: envelope.data.code, after: envelope.data.after.output, accepted: facts.accepted, receipt: pin(file) }) +
+    '\n', { mode: 0o600 });
+}
+function extractionInputs(output, verified) {
   const mapping = new Map([...readIndex(output, verified.mappingIndex)].map(row => [row.data.id, row.data.target]));
   const known = readVerifiedPins(output, verified);
-  const jobs = readBatch(output, verified.jobIndex, batch);
   const outputs = new Map([...readIndex(output, verified.jobIndex)].map(row => [row.data.after.output.file, row.data.id]));
+  return { mapping, known, outputs };
+}
+export function advanceBatch(output, manifest, verified, batch, t, thresholds = LARGE_ROUTE) {
+  const { mapping, known, outputs } = extractionInputs(output, verified), jobs = readBatch(output, verified.jobIndex, batch);
   const rows = [], moduleReceipts = [];
   for (const envelope of jobs) {
+    if (fs.existsSync(moduleFactPath(output, envelope.index))) {
+      const saved = readModuleFact(output, manifest, verified, envelope);
+      rows.push(saved.facts); moduleReceipts.push(saved.pin); continue;
+    }
+    if (extractionRoute(envelope.data, thresholds).large)
+      return { rows, next: `large-${String(envelope.index).padStart(5, '0')}-pre` };
     const job = envelope.data; let facts;
     try {
       facts = pairFacts(t, job, mapping, outputs, providers(verified.providers), known);
-      need(Buffer.byteLength(JSON.stringify(facts)) <= LIMITS.facts, 'COMPACT_FACT_BYTE_BOUND', job.id);
     }
     catch (error) {
       const failed = { id: job.id, actualFile: job.code.file, imports: [], locals: [], explicit: [], stars: [],
         references: [], findings: [{ code: error.code ?? 'FACT_EXTRACTION_FAILURE', detail: error.message }], astHash: null };
       facts = { id: job.id, pre: failed, post: { ...failed, actualFile: job.after.output.file }, accepted: false };
     }
-    const moduleFile = join(output, 'module-facts', String(envelope.index).padStart(5, '0') + '.json');
-    receipt(moduleFile, { binding: binding(output, manifest), jobSha256: envelope.sha256,
-      jobIndex: envelope.index, facts });
-    moduleReceipts.push(pin(moduleFile));
-    const progressFile = join(output, 'fact-progress.private.jsonl');
-    need(!fs.existsSync(progressFile) || fs.statSync(progressFile).size < 4 * 1024 ** 2, 'FACT_PROGRESS_BOUND');
-    fs.appendFileSync(progressFile, JSON.stringify({ at: new Date().toISOString(), batch, index: envelope.index,
-      id: job.id, before: job.code, after: job.after.output, accepted: facts.accepted, receipt: moduleReceipts.at(-1) }) +
-      '\n', { mode: 0o600 });
-    rows.push(facts);
+    storeModuleFact(output, manifest, verified, envelope, facts);
+    const saved = readModuleFact(output, manifest, verified, envelope);
+    moduleReceipts.push(saved.pin); rows.push(saved.facts);
   }
-  const index = writeIndex(output, 'facts-' + String(batch).padStart(5, '0'), rows);
-  checkpoint(output, manifest, 'facts-' + String(batch).padStart(5, '0'), { index, batch },
+  const index = writeIndex(output, 'facts-' + String(batch).padStart(5, '0'),
+    rows.map((facts, i) => ({ id: facts.id, receipt: moduleReceipts[i], factsSha256: hash(JSON.stringify(facts)) })));
+  checkpoint(output, manifest, 'facts-' + String(batch).padStart(5, '0'),
+    { schema: 'module-fact-references-v1', index, batch },
     [verified.jobIndex.shards[batch], ...index.shards, ...moduleReceipts]);
-  return rows;
+  return { rows, next: null };
+}
+export function extractBatch(output, manifest, verified, batch, t) {
+  const result = advanceBatch(output, manifest, verified, batch, t);
+  need(!result.next, 'LARGE_STAGES_REQUIRED', result.next); return result.rows;
+}
+export function runLargeStage(output, manifest, verified, index, side, t, observe = () => {}) {
+  need(largeSides.includes(side), 'LARGE_STAGE_SIDE');
+  need(!fs.existsSync(join(output, 'checkpoints', `large-${String(index).padStart(5, '0')}-${side}.json`)),
+    'DUPLICATE_LARGE_STAGE');
+  const batch = Math.floor(index / verified.jobIndex.batchSize);
+  const envelope = readBatch(output, verified.jobIndex, batch).find(row => row.index === index);
+  need(envelope && !fs.existsSync(moduleFactPath(output, index)), 'LARGE_STAGE_JOB_OR_DUPLICATE');
+  const job = envelope.data, context = extractionContext(output, manifest, verified, envelope);
+  need(['module', 'bridge'].includes(job.kind), 'LARGE_STAGE_KIND');
+  const { mapping, known, outputs } = extractionInputs(output, verified);
+  assertJobPins(job);
+  const completed = [], data = {};
+  for (const previous of largeSides.slice(0, largeSides.indexOf(side))) {
+    const saved = readCheckpoint(output, manifest, `large-${String(index).padStart(5, '0')}-${previous}`, LIMITS.facts);
+    need(equal(saved.data.context, context) && saved.data.side === previous &&
+      equal(saved.data.previous, completed.map(row => row.pin)) &&
+      saved.data.payloadSha256 === hash(JSON.stringify(saved.data.payload)), 'LARGE_STAGE_BINDING', previous);
+    completed.push(saved); data[previous] = saved.data.payload;
+  }
+  observe({ event: 'start', index, side, sizes: extractionRoute(job).sizes, jobSha256: envelope.sha256 });
+  let payload;
+  if (side === 'pre' || side === 'post') payload = extractSide(t, job, side, mapping, outputs, providers(verified.providers));
+  else if (side === 'pre-map') payload = verifyMap(t, job.code, job.map, known, data.pre.locations);
+  else if (side === 'post-map') payload = verifyMap(t, job.after.output, job.after.map, known, data.post.locations);
+  else payload = comparePair(job, data.pre, data.post, data['pre-map'], data['post-map']);
+  const name = `large-${String(index).padStart(5, '0')}-${side}`;
+  checkpoint(output, manifest, name, { context, side, previous: completed.map(row => row.pin),
+    payloadSha256: hash(JSON.stringify(payload)), payload },
+  [verified.jobIndex.shards[batch], ...completed.map(row => row.pin)], LIMITS.facts);
+  const saved = pin(join(output, 'checkpoints', name + '.json'));
+  if (side === 'pair') storeModuleFact(output, manifest, verified, envelope, payload,
+    [...completed.map(row => row.pin), saved], { staged: true });
+  observe({ event: 'finish', index, side, receipt: saved });
+  return { next: side === 'pair' ? `extract-${String(batch).padStart(5, '0')}` :
+    `large-${String(index).padStart(5, '0')}-${largeSides[largeSides.indexOf(side) + 1]}`, receipt: saved,
+  facts: side === 'pair' ? payload : null };
+}
+export function inspectReuseSource(spec, collect = () => {}) {
+  const root = spec.root, tracked = new Map();
+  function owned(row) {
+    need(inside(root, row.file), 'REUSE_INPUT_OUTSIDE_ROOT', row.file);
+    const actual = assertPin(row); tracked.set(actual.file, actual); collect(actual); return actual;
+  }
+  for (const [file, sha256] of Object.entries(spec.pins)) owned({ file: join(root, file), sha256 });
+  const manifest = json(join(root, 'build-inputs.private.json'));
+  need(manifest.builderSha256 === spec.pins['executor.private.mjs'], 'REUSE_BUILDER_BINDING');
+  const tools = new Map(manifest.files.map(row => [row.file, row.sha256]));
+  const checkpointFile = json(join(root, 'checkpoints/verified.json'));
+  need(equal(checkpointFile.binding, binding(root, manifest)), 'REUSE_CHECKPOINT_BASIS');
+  for (const row of checkpointFile.inputs) if (inside(root, row.file)) owned(row); else assertPin(row);
+  const verified = checkpointFile.data;
+  for (const group of verified.pinPartitions.groups) {
+    owned(group.header); const header = json(group.header.file);
+    header.index.shards.forEach(owned);
+  }
+  const known = readVerifiedPins(root, verified);
+  const progressRows = read(join(root, 'fact-progress.private.jsonl')).trim().split('\n').filter(Boolean).map(JSON.parse);
+  need(progressRows.length === spec.count && spec.count > 0 && spec.count <= verified.jobIndex.count,
+    'REUSE_PREFIX_COUNT');
+  const facts = [], completed = new Map();
+  for (let batch = 0; batch < Math.ceil(spec.count / verified.jobIndex.batchSize); batch++) {
+    owned(verified.jobIndex.shards[batch]);
+    const jobs = readBatch(root, verified.jobIndex, batch);
+    if (jobs.every(row => row.index < spec.count)) {
+      const name = 'facts-' + String(batch).padStart(5, '0');
+      owned(pin(join(root, 'checkpoints', name + '.json')));
+      const saved = readCheckpoint(root, manifest, name), raw = json(join(root, 'checkpoints', name + '.json'));
+      raw.inputs.forEach(owned); saved.data.index.shards.forEach(owned);
+      const values = [...readIndex(root, saved.data.index)];
+      need(saved.data.batch === batch && values.length === jobs.length &&
+        values.every((row, i) => row.data.id === jobs[i].data.id), 'REUSE_BATCH_COMPLETENESS');
+      need(spec.batchReceipts?.[batch], 'REUSE_PHASE_RECEIPT_MISSING');
+      const phaseReceipt = owned({ file: join(root, 'receipts/extract-' + String(batch).padStart(5, '0') + '.json'),
+        sha256: spec.batchReceipts[batch] }), phase = json(phaseReceipt.file);
+      need(phase.ok === true && phase.phase === 'extract-' + String(batch).padStart(5, '0') &&
+        equal(phase.binding, binding(root, manifest)) && Array.isArray(phase.loadedToolFiles) &&
+        phase.loadedToolFiles.every(row => tools.get(row.file) === row.sha256),
+      'REUSE_PHASE_BINDING');
+      completed.set(batch, { saved, values, phaseReceipt });
+    }
+    for (const job of jobs.filter(row => row.index < spec.count)) {
+      const row = progressRows[job.index];
+      need(row.index === job.index && row.batch === batch && row.id === job.data.id &&
+        row.receipt.file === moduleFactPath(root, job.index), 'REUSE_PREFIX_SEQUENCE');
+      owned(row.receipt); const old = json(row.receipt.file);
+      need(equal(old.binding, binding(root, manifest)) && old.jobIndex === job.index &&
+        old.jobSha256 === job.sha256 && old.facts.id === job.data.id &&
+        old.facts.pre.actualFile === job.data.code.file && old.facts.post.actualFile === job.data.after.output.file &&
+        old.facts.accepted === row.accepted, 'REUSE_FACT_BINDING');
+      const complete = completed.get(batch);
+      if (complete) need(equal(complete.values.find(value => value.data.id === job.data.id)?.data, old.facts),
+        'REUSE_BATCH_FACT_DIFFERENCE');
+      facts.push({ envelope: job, facts: old.facts, receipt: row.receipt,
+        completedBatch: complete?.saved.pin ?? null, completedPhase: complete?.phaseReceipt ?? null });
+    }
+  }
+  return { manifest, verified, known, facts, inputs: [...tracked.values()], completedBatches: completed.size };
+}
+export function reuseVerifiedPrefix(output, manifest, verified, t, spec = REUSE_R2) {
+  const source = inspectReuseSource(spec), contract = proveSemanticContract(t, join(spec.root, 'executor.private.mjs'));
+  need(equal(source.verified.providers, verified.providers) && equal(source.verified.expectedNames, verified.expectedNames) &&
+    source.verified.entry === verified.entry && source.verified.jobIndex.count === verified.jobIndex.count,
+  'REUSE_GRAPH_POLICY');
+  const known = readVerifiedPins(output, verified);
+  for (const old of source.facts) {
+    const batch = Math.floor(old.envelope.index / verified.jobIndex.batchSize);
+    const job = readBatch(output, verified.jobIndex, batch).find(row => row.index === old.envelope.index);
+    need(job?.sha256 === old.envelope.sha256 && equal(job.data, old.envelope.data), 'REUSE_JOB_SUBSTITUTION');
+    for (const row of [job.data.original, job.data.code, job.data.map, job.data.after.output, job.data.after.map].filter(Boolean)) {
+      need(known.get(row.file)?.sha256 === row.sha256 && source.known.get(row.file)?.sha256 === row.sha256,
+        'REUSE_SOURCE_PIN');
+    }
+    assertJobPins(job.data);
+    storeModuleFact(output, manifest, verified, job, old.facts,
+      [old.receipt, ...[old.completedBatch, old.completedPhase].filter(Boolean)],
+      { reused: true, sourceBuilder: spec.pins['executor.private.mjs'], contract,
+        originallyCompleteBatch: Boolean(old.completedBatch) });
+  }
+  const result = { source: spec.root, count: source.facts.length, completedSourceBatches: source.completedBatches,
+    partialSourceBatchIsNotPromoted: true, contract, inputs: source.inputs };
+  checkpoint(output, manifest, 'reuse-prefix', result, source.inputs); return result;
 }
 export function finishFacts(output, manifest, verified) {
   const originPins = partitionEvidence(verified, readVerifiedPins(output, verified));
@@ -831,12 +1095,16 @@ export function finishFacts(output, manifest, verified) {
     factInputs.push(saved.pin);
     const expected = readBatch(output, verified.jobIndex, batch);
     const actual = [...readIndex(output, saved.data.index)];
-    need(actual.length === expected.length && saved.data.batch === batch, 'FACT_BATCH_COMPLETENESS');
+    need(saved.data.schema === 'module-fact-references-v1' &&
+      actual.length === expected.length && saved.data.batch === batch, 'FACT_BATCH_COMPLETENESS');
     actual.forEach((row, index) => {
       need(row.data.id === expected[index].data.id, 'FACT_IDENTITY_SUBSTITUTION', row.data.id);
-      pre.push(row.data.pre); post.push(row.data.post);
-      if (!row.data.accepted) pairDifferences.push({ id: row.data.id,
-        pre: row.data.pre.findings, post: row.data.post.findings });
+      const saved = readModuleFact(output, manifest, verified, expected[index]);
+      need(equal(row.data.receipt, saved.pin) && row.data.factsSha256 === hash(JSON.stringify(saved.facts)),
+        'FACT_RECEIPT_DIFFERENCE');
+      pre.push(saved.facts.pre); post.push(saved.facts.post);
+      if (!saved.facts.accepted) pairDifferences.push({ id: row.data.id,
+        pre: saved.facts.pre.findings, post: saved.facts.post.findings });
     });
   }
   need(pre.length === verified.jobIndex.count && new Set(pre.map(row => row.id)).size === pre.length,
@@ -927,52 +1195,245 @@ function isolated(manifest, support) {
     Object.fromEntries(['net', 'mnt', 'pid'].map(name => [name, fs.readlinkSync(`/proc/self/ns/${name}`)])),
     manifest, read('/proc/net/route'), support.networkInterfacesFromProc(read('/proc/net/dev')));
 }
-function execPhase(output, manifest, phase) {
-  process.execve(manifest.node.file, [manifest.node.file, '--max-old-space-size=256',
-    join(output, 'executor.private.mjs'), '--phase', phase, '--phase-output', output], process.env);
+const phaseLabel = /^(?:verify|reuse|resolve|extract-\d{5}|large-\d{5}-(?:pre|post|pre-map|post-map|pair))$/;
+const phaseReportPath = (output, sequence, phase) =>
+  join(output, 'receipts', `phase-${String(sequence).padStart(6, '0')}-${phase}.json`);
+const phaseStartPath = (output, sequence, phase) =>
+  join(output, 'phase-starts', `start-${String(sequence).padStart(6, '0')}-${phase}.json`);
+function checkPhaseStart(output, basis, expected, descriptor) {
+  need(descriptor?.file === phaseStartPath(output, expected.sequence, expected.phase), 'PHASE_START_BINDING');
+  const actual = assertPin(descriptor, LIMITS.shard), row = json(actual.file);
+  need(row.schema === 'audit-phase-start-v1' && equal(row.binding, basis) &&
+    row.sequence === expected.sequence && row.phase === expected.phase &&
+    equal(row.previous, expected.previous), 'PHASE_START_BINDING');
+  return { pin: actual, row };
 }
-export async function phaseMain(output, phase) {
+function phaseChainWithBasis(output, basis, tip, allowFailedTerminal) {
+  const entries = []; let cursor = tip, child = null, expectedSequence = null;
+  while (cursor) {
+    need(entries.length < LIMITS.records && dirname(cursor.file) === join(output, 'receipts'), 'PHASE_CHAIN_BOUND');
+    const actual = assertPin(cursor), row = json(actual.file);
+    need(row.schema === 'audit-phase-attempt-v2' && phaseLabel.test(row.phase) &&
+      Number.isSafeInteger(row.sequence) && row.sequence >= 0 && row.sequence < LIMITS.records &&
+      (expectedSequence === null || row.sequence === expectedSequence) && equal(row.binding, basis) &&
+      actual.file === phaseReportPath(output, row.sequence, row.phase) &&
+      typeof row.ok === 'boolean' && [0, 1].includes(row.exitCode) &&
+      (row.nextPhase === null || phaseLabel.test(row.nextPhase)), 'PHASE_CHAIN_BINDING');
+    if (!row.ok || row.exitCode !== 0) need(row.nextPhase === null, 'FAILED_PHASE_NEXT');
+    if (child) need(row.ok && row.exitCode === 0 && row.nextPhase === child.phase &&
+      equal(child.previous, actual), 'PHASE_CHAIN_AUTHORIZATION');
+    const start = checkPhaseStart(output, basis, row, row.start);
+    entries.push({ pin: actual, start: start.pin, sequence: row.sequence, phase: row.phase,
+      ok: row.ok, exitCode: row.exitCode, nextPhase: row.nextPhase, failure: row.failure ?? null });
+    if (row.sequence === 0) {
+      need(row.phase === 'verify' && row.previous === null, 'PHASE_CHAIN_ORIGIN'); break;
+    }
+    need(row.previous, 'PHASE_CHAIN_MISSING_ANCESTOR');
+    child = row; cursor = row.previous; expectedSequence = row.sequence - 1;
+  }
+  need(entries.length && entries.at(-1).sequence === 0, 'PHASE_CHAIN_ORIGIN');
+  const terminal = entries[0];
+  if (!allowFailedTerminal) need(terminal.ok && terminal.exitCode === 0, 'PHASE_PREDECESSOR_BINDING');
+  entries.reverse();
+  return { entries, summary: { count: entries.length, root: entries[0].pin, tip: terminal.pin,
+    terminalSequence: terminal.sequence, terminalPhase: terminal.phase, terminalOk: terminal.ok,
+    terminalExitCode: terminal.exitCode, nextPhase: terminal.nextPhase, terminalFailure: terminal.failure,
+    chainSha256: hash(JSON.stringify(entries)) } };
+}
+export function validatePhaseChain(output, manifest, tip, allowFailedTerminal = false) {
+  return phaseChainWithBasis(output, binding(output, manifest), tip, allowFailedTerminal).summary;
+}
+export function phaseReceiptPlan(output, manifest, phase, sequence = 0, previous = null) {
+  need(phaseLabel.test(phase) &&
+    Number.isSafeInteger(sequence) && sequence >= 0 && sequence < LIMITS.records, 'PHASE_ATTEMPT_BOUND');
+  const basis = binding(output, manifest);
+  if (sequence === 0) need(phase === 'verify' && previous === null, 'FIRST_AUDIT_PHASE_REQUIRED');
+  else {
+    need(previous && dirname(previous.file) === join(output, 'receipts'), 'PHASE_PREDECESSOR_REQUIRED');
+    const chain = phaseChainWithBasis(output, basis, previous, false).summary;
+    need(chain.terminalSequence === sequence - 1 && chain.nextPhase === phase, 'PHASE_PREDECESSOR_BINDING');
+  }
+  return { file: phaseReportPath(output, sequence, phase), basis,
+    sequence, previous: previous ? pin(previous.file) : null };
+}
+function writePhaseStart(output, phase, plan, details) {
+  const file = phaseStartPath(output, plan.sequence, phase);
+  receipt(file, { ...details, schema: 'audit-phase-start-v1', binding: plan.basis,
+    phase, sequence: plan.sequence, previous: plan.previous, startedAt: new Date().toISOString() }, LIMITS.shard);
+  return pin(file, LIMITS.shard);
+}
+export function beginPhaseAttempt(output, manifest, phase, attempt, details = {}) {
+  return writePhaseStart(output, phase,
+    phaseReceiptPlan(output, manifest, phase, attempt.sequence, attempt.previous), details);
+}
+export function recordPhaseAttempt(output, manifest, phase, attempt, report, next = null) {
+  const plan = phaseReceiptPlan(output, manifest, phase, attempt.sequence, attempt.previous);
+  const exitCode = report.exitCode ?? (report.ok ? 0 : 1);
+  need((report.ok === true && exitCode === 0) || !next, 'FAILED_PHASE_NEXT');
+  const start = attempt.start ?? writePhaseStart(output, phase, plan, {});
+  checkPhaseStart(output, plan.basis, { phase, sequence: plan.sequence, previous: plan.previous }, start);
+  receipt(plan.file, { ...report, exitCode, schema: 'audit-phase-attempt-v2', phase, sequence: plan.sequence,
+    previous: plan.previous, start, nextPhase: next, binding: plan.basis });
+  const actual = pin(plan.file);
+  if (next === null) receipt(join(output, 'phase-terminal.private.json'), { schema: 'audit-phase-terminal-v1',
+    binding: plan.basis, tip: actual, start, sequence: plan.sequence, phase });
+  return actual;
+}
+export function inspectPhaseHistory(output, manifest) {
+  try {
+    const basis = binding(output, manifest);
+    function files(directory, prefix) {
+      const path = join(output, directory), found = new Map();
+      if (!fs.existsSync(path)) return found;
+      const rows = fs.readdirSync(path, { withFileTypes: true });
+      need(rows.length <= LIMITS.records, 'PHASE_HISTORY_BOUND');
+      for (const row of rows) {
+        const match = row.name.match(new RegExp(`^${prefix}-(\\d{6})-(.+)\\.json$`));
+        need(row.isFile() && match && phaseLabel.test(match[2]), 'PHASE_HISTORY_PATH', row.name);
+        const sequence = Number(match[1]);
+        need(sequence < LIMITS.records && !found.has(sequence), 'PHASE_HISTORY_DUPLICATE');
+        found.set(sequence, { file: join(path, row.name), phase: match[2] });
+      }
+      need([...found.keys()].sort((a, b) => a - b).every((value, i) => value === i), 'PHASE_HISTORY_GAP');
+      return found;
+    }
+    const starts = files('phase-starts', 'start'), reports = files('receipts', 'phase');
+    const tailFile = join(output, 'phase-terminal.private.json');
+    if (!starts.size && !reports.size && !fs.existsSync(tailFile))
+      return { integrity: true, complete: false, successfulTerminal: false, reason: 'NO_AUTHENTICATED_PHASE_HISTORY' };
+    need(starts.size === reports.size || starts.size === reports.size + 1, 'PHASE_HISTORY_COMPLETENESS');
+    const tailPin = fs.existsSync(tailFile) ? pin(tailFile) : null;
+    const tail = tailPin ? json(tailFile) : null;
+    const chain = reports.size ? phaseChainWithBasis(output, basis,
+      tail?.tip ?? pin(reports.get(reports.size - 1).file), true) : null;
+    need(!chain || (chain.entries.length === reports.size && chain.entries.every(row =>
+      reports.get(row.sequence)?.file === row.pin.file && starts.get(row.sequence)?.file === row.start.file)),
+    'PHASE_HISTORY_UNLINKED_REPORT');
+    if (starts.size > reports.size) {
+      const row = starts.get(reports.size);
+      need(!tail && (chain ? chain.summary.nextPhase === row.phase : row.phase === 'verify'), 'PHASE_HISTORY_NEXT');
+      const start = checkPhaseStart(output, basis, { sequence: reports.size, phase: row.phase,
+        previous: chain?.summary.tip ?? null }, pin(row.file));
+      return { integrity: true, complete: false, successfulTerminal: false, reason: 'INTERRUPTED_UNREPORTED_PHASE',
+        chain: chain?.summary ?? null, unfinishedStart: start.pin };
+    }
+    if (!tail) return { integrity: true, complete: false, successfulTerminal: false,
+      reason: 'TERMINAL_MARKER_MISSING', chain: chain?.summary ?? null };
+    const terminal = chain?.entries.at(-1);
+    need(tail.schema === 'audit-phase-terminal-v1' && equal(tail.binding, basis) && terminal &&
+      terminal.nextPhase === null && equal(tail.tip, terminal.pin) && equal(tail.start, terminal.start) &&
+      tail.sequence === terminal.sequence && tail.phase === terminal.phase, 'PHASE_TERMINAL_BINDING');
+    return { integrity: true, complete: true, successfulTerminal: terminal.ok && terminal.exitCode === 0,
+      reason: terminal.ok && terminal.exitCode === 0 ? 'AUTHENTICATED_TERMINAL' : 'FAILED_TERMINAL',
+      diagnostic: manifest.diagnosticIndex !== undefined, chain: chain.summary, terminal: tailPin };
+  } catch (error) {
+    return { integrity: false, complete: false, successfulTerminal: false, reason: 'PHASE_HISTORY_INVALID',
+      failure: { code: error.code ?? 'PHASE_HISTORY_FAILURE', message: error.message } };
+  }
+}
+function execPhase(output, manifest, phase, attempt = { sequence: 0, previous: null }) {
+  process.execve(manifest.node.file, [manifest.node.file, '--max-old-space-size=256',
+    join(output, 'executor.private.mjs'), '--phase', phase, '--phase-output', output,
+    '--phase-sequence', String(attempt.sequence), ...(attempt.previous ?
+      ['--previous-phase', attempt.previous.file, '--previous-sha', attempt.previous.sha256] : [])], process.env);
+}
+export function recordToolSet(output, t) {
+  const rows = t.auditLoaded(), digest = hash(JSON.stringify(rows));
+  const file = join(output, 'tool-sets', digest + '.json');
+  if (!fs.existsSync(file)) receipt(file, rows);
+  const actual = pin(file);
+  need(hash(JSON.stringify(json(file))) === digest, 'TOOL_SET_SUBSTITUTION');
+  return { count: rows.length, manifest: actual };
+}
+export async function dispatchAuditPhase(output, manifest, phase, verified, t, observe = () => {}, stage = runLargeStage) {
+  if (phase === 'verify') {
+    await verifyRetained(output, manifest, await helpers());
+    return { next: manifest.reuseAudit ? 'reuse' : 'extract-00000', exitCode: 0, fields: {} };
+  }
+  if (/^extract-\d{5}$/.test(phase)) {
+    const batch = Number(phase.slice(8)), result = advanceBatch(output, manifest, verified, batch, t);
+    return { next: result.next ?? (batch + 1 < verified.jobIndex.shards.length ?
+      'extract-' + String(batch + 1).padStart(5, '0') : 'resolve'), exitCode: 0,
+    fields: { findings: result.rows.flatMap(row => [...row.pre.findings, ...row.post.findings]),
+      loadedToolFiles: recordToolSet(output, t) } };
+  }
+  if (/^large-\d{5}-(?:pre|post|pre-map|post-map|pair)$/.test(phase)) {
+    const index = Number(phase.slice(6, 11)), side = phase.slice(12);
+    const result = stage(output, manifest, verified, index, side, t, observe);
+    const fields = { index, side, loadedToolFiles: recordToolSet(output, t) };
+    if (side === 'pair' && manifest.diagnosticIndex === index) {
+      const failure = result.facts.accepted ? null :
+        { code: 'DIAGNOSTIC_FACTS_REFUSED', message: 'The diagnostic paired facts retain unsupported or differing evidence' };
+      receipt(join(output, 'compile-result.private.json'), { status: 'STATIC_EXPORT_AUDIT_ONLY',
+        diagnostic: true, index, staticProofComplete: false, compileAccepted: false, successfulCompilation: false,
+        providerAcceptance: false, browserAcceptance: false, adopted: false, result: result.receipt,
+        ...(failure ? { failure } : {}) });
+      return { next: null, exitCode: failure ? 1 : 0, failure, fields: { ...fields, diagnostic: true } };
+    }
+    return { next: result.next, exitCode: 0, fields };
+  }
+  if (phase === 'reuse') return { next: manifest.diagnosticIndex === undefined ? 'extract-00000' :
+    `large-${String(manifest.diagnosticIndex).padStart(5, '0')}-pre`, exitCode: 0,
+  fields: { reuse: reuseVerifiedPrefix(output, manifest, verified, t), loadedToolFiles: recordToolSet(output, t) } };
+  if (phase === 'resolve') {
+    const result = finishFacts(output, manifest, verified);
+    return { next: null, exitCode: result.staticProofComplete ? 0 : 1, failure: result.failure, fields: {} };
+  }
+  fail('UNKNOWN_AUDIT_PHASE', phase);
+}
+export async function executeAuditAttempt(output, manifest, phase, attempt, verified, t,
+  { observe = () => {}, stage = runLargeStage, deadline = Date.now() + LIMITS.phaseMs } = {}) {
+  const start = beginPhaseAttempt(output, manifest, phase, attempt);
+  const report = { phase, startedAt: new Date().toISOString(), ok: false, exitCode: 1 };
+  let next = null, actual = null;
+  const capture = error => {
+    const failure = { code: error.code ?? 'AUDIT_PHASE_FAILURE', message: error.message, stack: error.stack };
+    if (!report.failure) report.failure = failure;
+    else (report.recordingFailures ??= []).push(failure);
+    report.ok = false; report.exitCode = 1; next = null;
+  };
+  try {
+    observe({ event: 'start', sequence: attempt.sequence });
+    need(Date.now() < deadline, 'AUDIT_DEADLINE');
+    const result = await dispatchAuditPhase(output, manifest, phase, verified, t,
+      detail => observe({ stage: true, sequence: attempt.sequence, ...detail }), stage);
+    Object.assign(report, result.fields);
+    next = result.next; report.exitCode = result.exitCode; report.ok = result.exitCode === 0;
+    if (result.failure) report.failure = result.failure;
+    need(Date.now() < deadline, 'AUDIT_DEADLINE');
+  } catch (error) { capture(error); }
+  if (report.failure && !fs.existsSync(join(output, 'compile-result.private.json'))) {
+    try { receipt(join(output, 'compile-result.private.json'), { status: 'STATIC_EXPORT_AUDIT_FAILED',
+      staticOnly: true, compileAccepted: false, phase, failure: report.failure }); }
+    catch (error) { capture(error); }
+  }
+  report.finishedAt = new Date().toISOString();
+  try { report.image = observe({ event: 'finish', sequence: attempt.sequence, ok: report.ok }); }
+  catch (error) { capture(error); }
+  try { actual = recordPhaseAttempt(output, manifest, phase, { ...attempt, start }, report, report.ok ? next : null); }
+  catch (error) { capture(error); }
+  return { report, receipt: actual, next: actual && report.ok ? next : null, exitCode: report.exitCode };
+}
+export async function phaseMain(output, phase, attempt = { sequence: 0, previous: null }) {
   const h = await helpers(), manifest = loadManifest(output), current = image(h.support);
   setOutputBudget(output);
   need(process.execArgv.includes('--max-old-space-size=256'), 'MAIN_HEAP_CONTRACT');
   const deadline = json(join(output, 'deadline.private.json')).deadlineAt;
   need(Date.now() < deadline, 'AUDIT_DEADLINE'); isolated(manifest, h.support); denyAuditChildren();
-  const report = { phase, binding: binding(output, manifest), startedAt: new Date().toISOString(), ok: false };
-  let next;
-  try {
-    progress(output, h.support, phase, { event: 'start' });
-    if (phase === 'verify') {
-      // Only authenticated structured references are followed by this bootstrap verifier.
-      await verifyRetained(output, manifest, h); next = 'extract-00000';
-    } else {
-      const saved = readCheckpoint(output, manifest, 'verified'), verified = saved.data;
-      const extra = [...readVerifiedPins(output, verified).values()];
-      installAuditGuards(manifest, extra);
-      if (/^extract-\d{5}$/.test(phase)) {
-        const batch = Number(phase.slice(8)), t = toolset(manifest);
-        const rows = extractBatch(output, manifest, verified, batch, t);
-        report.findings = rows.flatMap(row => [...row.pre.findings, ...row.post.findings]);
-        report.loadedToolFiles = t.auditLoaded();
-        next = batch + 1 < verified.jobIndex.shards.length ? 'extract-' + String(batch + 1).padStart(5, '0') : 'resolve';
-      } else if (phase === 'resolve') {
-        const result = finishFacts(output, manifest, verified);
-        if (!result.staticProofComplete) process.exitCode = 1;
-      } else fail('UNKNOWN_AUDIT_PHASE', phase);
-    }
-    need(Date.now() < deadline, 'AUDIT_DEADLINE');
-    report.ok = true;
-  } catch (error) {
-    report.failure = { code: error.code ?? 'AUDIT_PHASE_FAILURE', message: error.message, stack: error.stack };
-    if (!fs.existsSync(join(output, 'compile-result.private.json'))) receipt(join(output, 'compile-result.private.json'),
-      { status: 'STATIC_EXPORT_AUDIT_FAILED', staticOnly: true, compileAccepted: false, phase, failure: report.failure });
-    process.exitCode = 1;
-  } finally {
-    report.image = image(h.support); report.finishedAt = new Date().toISOString();
-    progress(output, h.support, phase, { event: 'finish', ok: report.ok });
-    receipt(join(output, 'receipts', phase + '.json'), report);
+  phaseReceiptPlan(output, manifest, phase, attempt.sequence, attempt.previous);
+  let verified = null, t = null;
+  if (phase !== 'verify') {
+    verified = readCheckpoint(output, manifest, 'verified').data;
+    installAuditGuards(manifest, [...readVerifiedPins(output, verified).values()]);
+    if (phase !== 'resolve') t = toolset(manifest);
   }
-  need(current.startTicks === report.image.startTicks, 'MAIN_IDENTITY_DRIFT');
-  if (report.ok && next) execPhase(output, manifest, next);
+  const result = await executeAuditAttempt(output, manifest, phase, attempt, verified, t,
+    { deadline, observe: detail => progress(output, h.support, phase, detail) });
+  if (result.report.image) need(current.startTicks === result.report.image.startTicks, 'MAIN_IDENTITY_DRIFT');
+  process.exitCode = result.exitCode;
+  if (!result.receipt && result.report.failure) console.error(result.report.failure.message);
+  if (result.next) execPhase(output, manifest, result.next,
+    { sequence: attempt.sequence + 1, previous: result.receipt });
 }
 async function inner(output) {
   const h = await helpers(), manifest = loadManifest(output), isolation = isolated(manifest, h.support);
@@ -1034,10 +1495,17 @@ export function completeFinalization(output, cleanup, stability, originPins = nu
   need(cleanup.allOwnedUnitsProcessesExited === true && cleanup.compileAccepted === false,
     'OWNED_CLEANUP_NOT_PROVEN');
   need(stability.stable === true, 'AUDIT_INPUT_STABILITY_NOT_PROVEN');
+  const manifestFile = join(output, 'build-inputs.private.json');
+  const phaseHistory = fs.existsSync(manifestFile) ? inspectPhaseHistory(output, json(manifestFile)) :
+    { integrity: true, complete: false, successfulTerminal: false, reason: 'NO_MANIFEST_FOR_PHASE_HISTORY' };
+  const staticFile = join(output, 'static-export-result.private.json');
+  const completeStaticResult = fs.existsSync(staticFile) ? pin(staticFile) : null;
+  const staticProofComplete = Boolean(completeStaticResult && phaseHistory.integrity && phaseHistory.complete &&
+    phaseHistory.successfulTerminal && !phaseHistory.diagnostic && phaseHistory.chain.terminalPhase === 'resolve' &&
+    json(staticFile).staticProofComplete === true && json(staticFile).diagnostic !== true);
   const report = { status: 'STATIC_AUDIT_CLEANUP_VERIFIED', compileAccepted: false, staticOnly: true,
     cleanup: pin(join(output, 'final.private.json')), inputStability: stability, originPins,
-    completeStaticResult: fs.existsSync(join(output, 'static-export-result.private.json')) ?
-      pin(join(output, 'static-export-result.private.json')) : null,
+    phaseHistory, staticProofComplete, completeStaticResult,
     originalCompileStatus: cleanup.compileStatus, allOwnedUnitsProcessesExited: true };
   receipt(join(output, 'audit-final.private.json'), report); return report;
 }
@@ -1051,17 +1519,23 @@ export async function finalize(output) {
     const verified = fs.existsSync(join(output, 'checkpoints/verified.json')) ?
       readCheckpoint(output, manifest, 'verified').data : null;
     const { stability, originPins } = finalizeAuditInputs(output, verified);
-    return completeFinalization(output, result, stability, originPins);
+    const report = completeFinalization(output, result, stability, originPins);
+    if (!report.phaseHistory.integrity) process.exitCode = 1;
+    return report;
   } catch (error) {
     receipt(join(output, 'audit-final-failure.private.json'), { compileAccepted: false,
       failure: { code: error.code, message: error.message }, cleanup: pin(join(output, 'final.private.json')) }); throw error;
   }
 }
-export async function prepare(output, input) {
+export async function prepare(output, input, options = {}) {
   const h = await helpers(), directory = freshRoot(output), startedAt = new Date().toISOString();
   setOutputBudget(directory);
   try {
     const previous = r5Manifest(input), id = randomUUID().replaceAll('-', '');
+    need(!options.reuseAudit || options.reuseAudit === REUSE_R2.root, 'UNAPPROVED_REUSE_ROOT');
+    need(options.diagnosticIndex === undefined || (options.reuseAudit &&
+      Number.isSafeInteger(options.diagnosticIndex) && options.diagnosticIndex === REUSE_R2.count),
+    'EXACT_FIRST_UNFINISHED_DIAGNOSTIC_REQUIRED');
     for (const part of ['empty', 'tmp', 'receipts', 'source/components/ibiz-next-vue3'])
       fs.mkdirSync(join(directory, part), { recursive: true, mode: 0o700 });
     write(join(directory, 'executor.private.mjs'), nativeRead(self));
@@ -1074,7 +1548,9 @@ export async function prepare(output, input) {
       fixed.push(pin(join(workspace, 'scripts', file)));
     fixed.push(pin(join(input, 'build-inputs.private.json')));
     const manifest = { ...previous, output: directory, workspace, mode: 'compile', auditMode: 'STATIC_EXPORT_AUDIT_ONLY',
-      auditInput: input, sources: [...previous.sources, ...fixed], builderSha256: pin(join(directory, 'executor.private.mjs')).sha256,
+      auditInput: input, ...(options.reuseAudit ? { reuseAudit: options.reuseAudit } : {}),
+      ...(options.diagnosticIndex === undefined ? {} : { diagnosticIndex: options.diagnosticIndex }),
+      sources: [...previous.sources, ...fixed], builderSha256: pin(join(directory, 'executor.private.mjs')).sha256,
       compileUnit: `aibiz-l02-export-audit-${id}.service`, controllerUnit: `aibiz-l02-export-audit-controller-${id}.service`,
       launcherImage: image(h.support), outerNamespaces: Object.fromEntries(['net', 'mnt', 'pid']
         .map(name => [name, fs.readlinkSync(`/proc/self/ns/${name}`)])) };
@@ -1089,8 +1565,8 @@ export async function prepare(output, input) {
       failure: { code: error.code, message: error.message } }); throw error;
   }
 }
-async function launch(output, input) {
-  const manifest = await prepare(output, input), args = controllerArguments(output, manifest);
+async function launch(output, input, options) {
+  const manifest = await prepare(output, input, options), args = controllerArguments(output, manifest);
   receipt(join(output, 'controller-command.private.json'), { executable: '/usr/bin/systemd-run', args });
   process.execve('/usr/bin/systemd-run', ['/usr/bin/systemd-run', ...args], {
     PATH: process.env.PATH, LANG: 'C.UTF-8', XDG_RUNTIME_DIR: process.env.XDG_RUNTIME_DIR ?? `/run/user/${process.getuid()}`,
@@ -1101,14 +1577,22 @@ if (process.argv[1] && resolve(process.argv[1]) === self) {
   try {
     const { values } = parseArgs({ options: { execute: { type: 'boolean' }, output: { type: 'string' },
       input: { type: 'string' }, finalize: { type: 'string' }, controller: { type: 'string' },
-      inner: { type: 'string' }, phase: { type: 'string' }, 'phase-output': { type: 'string' } } });
+      inner: { type: 'string' }, phase: { type: 'string' }, 'phase-output': { type: 'string' },
+      'reuse-audit': { type: 'string' }, 'diagnostic-index': { type: 'string' },
+      'phase-sequence': { type: 'string' }, 'previous-phase': { type: 'string' }, 'previous-sha': { type: 'string' } } });
     if (values.controller) await auditControl(resolve(values.controller));
     else if (values.inner) await inner(resolve(values.inner));
-    else if (values.phase) await phaseMain(resolve(values['phase-output']), values.phase);
+    else if (values.phase) await phaseMain(resolve(values['phase-output']), values.phase, {
+      sequence: Number(values['phase-sequence'] ?? 0),
+      previous: values['previous-phase'] ? { file: resolve(values['previous-phase']), sha256: values['previous-sha'] } : null,
+    });
     else if (values.finalize) console.log(JSON.stringify(await finalize(resolve(values.finalize))));
     else {
       need(values.execute && values.input && values.output, 'EXPLICIT_EXECUTION_REQUIRED', '--execute --input --output');
-      await launch(resolve(values.output), resolve(values.input));
+      await launch(resolve(values.output), resolve(values.input), {
+        ...(values['reuse-audit'] ? { reuseAudit: resolve(values['reuse-audit']) } : {}),
+        ...(values['diagnostic-index'] === undefined ? {} : { diagnosticIndex: Number(values['diagnostic-index']) }),
+      });
     }
   } catch (error) { console.error(error.stack); process.exitCode = 1; }
 }
