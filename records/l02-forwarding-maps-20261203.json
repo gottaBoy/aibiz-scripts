@@ -1,0 +1,291 @@
+{
+  "schema": "l02-tiny-supplemental-forwarding-maps-v1",
+  "date": "2026-12-03",
+  "status": "TINY_SUPPLEMENTAL_FORWARDING_MAPS_VERIFIED",
+  "exclusiveFiles": [
+    "scripts/probe-vue3-forwarding-maps.mjs",
+    "scripts/tests/probe-vue3-forwarding-maps.test.mjs",
+    "scripts/docs/L02-FORWARDING-MAPS-20261203.md",
+    "scripts/records/l02-forwarding-maps-20261203.json"
+  ],
+  "source": {
+    "runnerSha256": "a921b77921d4de47344f5ff0645dee18d68e966597be8f9380eb837657ed8788",
+    "testSha256": "55e713d7bafc05034095d107baa9ea71475cbf37dfc4cb6fe6c3281da7165c59",
+    "frozenStarControl": {
+      "runner": "246ecad6b3a638bf6eec5877ea90edd238cff7a2921b890193f3613db98ee5a9",
+      "test": "0db7e4a02d0def73b00c67ca36192a4edad690cfca4fad2424ae80e7ec5fb274",
+      "report": "b218673febb8ab2bfa28f23f8ff600d643198faed45a715dc2a1b0a365427511",
+      "record": "a10be3a0f5be343dfd4a1579aec23e08098bace392f0930fd4d4efa827d9eef7"
+    }
+  },
+  "implementation": {
+    "importsAndTestDiscoveryInert": true,
+    "originalGraphResolveExportAndImmutableRewritePlanReverified": true,
+    "transformedAstStatementSequenceAndLexicalSideEffectTargetsIndependentlyChecked": true,
+    "actualSystemSetterExportMemberAstAndLexicalParameterBindingsInspected": true,
+    "actualDependencyOutputIdentityMatchesSelectedOriginalStarTarget": true,
+    "originalExportAllRealpathUtf16LocationAndIncomingBabelChainRequired": true,
+    "spanKinds": ["export-name token without string quotes", "noncomputed dependency-member identifier"],
+    "firstTokenStringSearchOrRegexCodeRewriting": false,
+    "provenanceLabel": "supplemental-compiler-provenance-from-original-export-star",
+    "supplementalAndNativeMappingsDistinguished": true,
+    "onlyOtherwiseUnmappedProvenTokenPositionsSupplemented": true,
+    "correctExistingMappingPreferredConflictingValidMappingRefused": true,
+    "sourcePathsContentsNamesAndAllValidCompilerPositionsPreserved": true,
+    "knownOriginalSourceAddedForEmptyPureForwardingMaps": true,
+    "exactEndBoundaryRestoresOldState": true,
+    "duplicateGeneratedPositionsGroupedAndDeterministic": true,
+    "conflictingDuplicatePositionsRefused": true,
+    "existingPinnedVlqEncoderUsedWithUniqueSortedGeneratedPositions": true,
+    "everyCompilerSegmentAndGeneratedCodePositionCompared": true,
+    "allPreparationPinsSpansAndMapsRevalidatedBeforeAnyPublish": true,
+    "newOwnedCodeMapCopiesSameRelativeModuleTopologyAndSourceMapBasename": true,
+    "finalJavaScriptBytesAndActualReferencesUnchanged": true,
+    "frozenBaselineConverterInspectorLoaderUnchanged": true,
+    "everySelectedModuleProofComparedToOriginalPreRewriteGraph": true
+  },
+  "tools": {
+    "nodeVersion": "24.21.0",
+    "nodeSha256": "0f8949d1028f6d61506b2d5bc57e7e6fe893d7b1997509b7847294fc9c616584",
+    "rollupEntrySha256": "5d4258c5ef47d602da060643ab9757d24283e764cf4f3ba53ea534e2a6926a3c",
+    "babelEntrySha256": "39ba1f196eedb40a7faf4abab9d3bbb75f868ec979808b90b69e75b163be4dc5",
+    "nodeResolveEntrySha256": "ad72d8208522c6cac4d5ffdb64b380cbe1ad06059a3f0b20529581444851e506",
+    "commonjsEntrySha256": "d73b67c0351e97b7f54c32773c65fdd3d0ca8deb34d774ceb1526aadc1a947af",
+    "jsonEntrySha256": "0e7010ef464c210d27eed6b29af67a8751c817f5b85a6411e0afc314b84cd73a",
+    "sourceMapJsEntrySha256": "dc098456c2d9ab90a4c0a17cca9be16665b9813df20906553a98b0088a157be7",
+    "actualLoadedToolFiles": 418,
+    "loadedToolManifestSha256": "04651b293c35917473b8bb5770f14c5214242b9228b36df4d52752ddc1ffa647",
+    "existingSealOnly": true,
+    "newToolsOrInventoryScope": false,
+    "nativeEsbuildInvoked": false
+  },
+  "validation": {
+    "command": "node --max-old-space-size=192 --test --test-isolation=none --test-concurrency=1 scripts/tests/probe-vue3-forwarding-maps.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+    "exitCode": 0,
+    "focusedChecks": 8,
+    "manualReferenceChecks": 10,
+    "tests": 18,
+    "pass": 18,
+    "fail": 0,
+    "skipped": 0,
+    "durationMs": 1661.335595,
+    "comparisonsStartedAt": "2026-12-03T13:32:11.467Z",
+    "comparisonsFinishedAt": "2026-12-03T13:32:12.905Z",
+    "graphs": 11,
+    "priorGraphs": 10,
+    "priorModuleProofs": 37,
+    "allModuleProofs": 40,
+    "originalTwoRawAmbiguityFailuresRetained": true,
+    "allSupplementedGraphsMatchUnchangedBaselineAndCorrectedExecution": true,
+    "codeHashesIdentical": 40,
+    "mapsChanged": 12,
+    "mapsByteIdentical": 28,
+    "emptyCompilerMapsGainVerifiedOriginalSource": 6,
+    "astTokenSpans": 60,
+    "supplementedUtf16Positions": 292,
+    "unchangedOutsidePositions": 11656,
+    "allCodePositionsCompared": 11948,
+    "oldValidCompilerSegmentsPreserved": 384,
+    "oldExplicitUnmappedCompilerSegmentsOutsideSpans": 0,
+    "independentSavedMapSweepSegments": 384,
+    "independentNeighborPositions": 180,
+    "preferValidAndDuplicateConflictMappingControls": 4,
+    "substitutionTargetUnsupportedFormBeforeOutputControls": 10,
+    "allRefusedDestinationsAbsent": true,
+    "sameLineMultipleNamesTargetsStarsAndUnicodeUtf16ColumnProof": true,
+    "unaffectedLocalUnicodeNativeAstTokenAnchorsUnchanged": true,
+    "noExpectedProofFlagsCopiedAsActualResults": true,
+    "syntaxJsonOwnedWhitespaceAndGitDiffCheckPassed": true
+  },
+  "process": {
+    "finalVerificationOneNodeProcess": true,
+    "heapMiB": 192,
+    "rssHwmLimitKiB": 458752,
+    "comparisonRssHwmKiB": 242440,
+    "finalRssKiB": 301176,
+    "finalHwmKiB": 303272,
+    "finalHeapUsedBytes": 79189432,
+    "pid": 3283790,
+    "startTicks": "98610943",
+    "exe": "/home/my/.nvm/versions/node/v24.21.0/bin/node",
+    "execArgv": ["--max-old-space-size=192", "--test", "--test-isolation=none", "--test-concurrency=1"],
+    "initialChildren": "",
+    "finalChildren": "",
+    "exactImageExitIndependentlyConfirmedAfterCommand": true,
+    "scopedResolverAndHostGlobalsRestored": true,
+    "nativeSlotOrUnitCgroupNamespaceAcquired": false,
+    "hardCgroupMeasurementClaimed": false,
+    "earlierDevelopmentCommandsUsedDefaultTestFileIsolationChildren": true,
+    "earlierCommandsClaimedAsOneProcessEvidence": false
+  },
+  "evidence": {
+    "privateLabel": "l02-forwarding-maps-20261203-light-c6032a7a-5f42-4897-9a57-0332e50c8094",
+    "exactRunnerSnapshotAndTestHashRetained": true,
+    "inventory": {
+      "files": 469, "bytes": 2821366,
+      "sha256": "87b4aac5bb33e6adb1ee703f773096d57e78e84b3ad63ad3884a2412c221fe52",
+      "contract": "SHA256(JSON.stringify(sorted {file:relativeToRoot,bytes,sha256} rows))"
+    },
+    "receipts": {
+      "inputs": "7d370035785d8f25ade7957bafa61919175742eb754e557997099af81d831da8",
+      "finalResult": "c2ac7f13f61f14bcf261b3f205cd1458370c99b08535727c93a25e19d58568fb",
+      "mappingControls": "19e176eca55b3bd38db26343e7fc164b6568d44bac6c20904711280863f65d6c",
+      "beforeOutputRefusals": "a160514fce698d90a40554759b9d32b7c2178f1d3aa25275315bb295ab8f2c1f",
+      "independentSweepAndRawGap": "01e6ba6f5c6068989d209a614cb1756b35792b58ffb884c9c99819e1272ff6cb",
+      "localUnicodeNativeAnchors": "2215047d3a9a4de895eb937c6a31d9450822e9b1ca15db3045ef43336d27d338",
+      "finalProcessAndRestoration": "f2700a85784b9fc386b163d080ee0f8613693fd554d13e4f1d0d5a1ea3b2ac52"
+    },
+    "manifestHashContract": "SHA256(JSON.stringify(supplement.rawCompiler or supplement.supplemented or supplement.after.proofs))",
+    "cases": [
+      {
+        "name": "diamond-same-binding", "proofs": 4, "spans": 8,
+        "receipt": "572b124eeb9c3e3843ca924e90ab260d0196535d7101db1d307c0a44d633cfba",
+        "originalComparison": "3aae0db449baa2520ee32c741d1bc9108941c989fbd8c1f3c0ec9faf198f2d43",
+        "raw": "5313d834073457924e6a4dcae69349dc64cdd4e6a5113d2145eebf8ee5890773",
+        "supplemented": "06530f1fba267aca90b9e341b8d71b062858a98aec58ab4eba34aa42fb9df518",
+        "origins": "87112a2d7801af9373c3475997863970f642e493f9084fbf03426d0cb64b18c0"
+      },
+      {
+        "name": "ambiguous-stars", "proofs": 3, "spans": 4,
+        "receipt": "5f7fa2114406117c5d9ee797b7c64c5bd8b1e35316c052d2d15416449c0c05f8",
+        "originalComparison": "b70e49c0cb532476a112ee633b9c66c81a1091b39c3262f1be3575cf05c3706c",
+        "raw": "66c05b17c6d01c445aa0c8ba54e3165f6f42ccaed4ae74b9f94e6ea857473fd6",
+        "supplemented": "7e989a198189eaf51ffd770b6d5a820b129cd41b80e9463f41b2e213a286448c",
+        "origins": "ea33449dff49286771949e875ee542a441b190af303e745d6af02a11eca516f9"
+      },
+      {
+        "name": "ambiguous-copied-bindings", "proofs": 4, "spans": 0,
+        "receipt": "acd2491744f73e85bd7eb6d738fee4ef32a2e622a48915c541a181dda781172a",
+        "originalComparison": "26330df26d87756954732a61ebe194e83437bdd3a90d3710f34c77e9c30a66bb",
+        "raw": "bb79ef07894dd6a7ee108ca2e9c4c19a63eef261a772c2446405b866665a74e7",
+        "supplemented": "cf36927e996150d52a70e273c2474ebf04922367bc90eb0670bda1240a314dd7",
+        "origins": "d926e0d398c390f7efd2b17deccc7fc72018526aac75a9f44297c1bcae9146f4"
+      },
+      {
+        "name": "explicit-override-lexical-order", "proofs": 6, "spans": 4,
+        "receipt": "6ff026ed5bf133bb320bcff88c741608510123736d9901befb28135ab24cb325",
+        "originalComparison": "1cc6709e98b4e76f68719d4be8cce3001843746e6487e5f334b65bfccd6f8ca4",
+        "raw": "7c2ee8ae761fa3285c95a04348b3398dd135fbdcb80f275bababcefd7c3c7574",
+        "supplemented": "c4771bbad7efbb187d250955134f543e7f8d6811654bd8f567722a88c4161518",
+        "origins": "4d54c4584f767b8943aa6a6492f0b1f5ea9e5f75202e97e30d9be6e8d98326df"
+      },
+      {
+        "name": "all-ambiguous-side-effects", "proofs": 3, "spans": 0,
+        "receipt": "eca110769b0e6bdcdf4bff4fe7f3d150b01163601b2ed7d28a703787a6b0c7c5",
+        "originalComparison": "2b8d4d526f9915acb9541b0d4ea37fbf563042f851fc9474dff6137811a60906",
+        "raw": "9c254e99b4dc032bc86ca5cee14050f609eae81c2bb598ac6efc11403af31124",
+        "supplemented": "02ae2850a0a87f70a5f64c51e62e3366f6dff6285972ff74feb259cf2f692a2c",
+        "origins": "57918a19005ca0c03738d045e45219e1913ab0fb72fcc823816f1e56da959ef0"
+      },
+      {
+        "name": "star-cycle-live", "proofs": 3, "spans": 20,
+        "receipt": "e4e7c68d5d6378e402ec9d108232edf558347187da899f786797412e4bced581",
+        "originalComparison": "5992a5bdbfb095cc415ea9fa50b2f843957d5a17744eff697cfa448916ea93e4",
+        "raw": "4f89b30c7d249eb85a20fea311b12c6824625fc537280795b361d3d0bbaf6792",
+        "supplemented": "010b649154ef88426c4c3374d63b3da33cfc764700438789a971cd1dd8fccff0",
+        "origins": "7c6d7b04aae421f94ba6bcfa0a960d38e12b8163b1582292cf22dc224b5b8689"
+      },
+      {
+        "name": "star-cycle-no-origin", "proofs": 3, "spans": 0,
+        "receipt": "ff64fae0e854ca7072ac7ead8a99662ee45ea7377a6acf9771f34c588542d293",
+        "originalComparison": "ef693764ace594c40b7dbe1fae1383b688217f6f79d4caad31f812cc45869f02",
+        "raw": "b4257bf478989aea313b94c7f82c342ad41f3503eee0e0ca154b6f39a188b138",
+        "supplemented": "18aeb48752759252ed328cf68cc3a416673da44eff97048333aa3f33fdfb661e",
+        "origins": "d4d270b9c94162dd3c8baceca3bc86c0c54cfc8f14e054eb88b5a0bcb46e16cb"
+      },
+      {
+        "name": "default-exclusion-and-aliases", "proofs": 3, "spans": 8,
+        "receipt": "205c248b53d1ab6a582406de0f27e447a9ab7d169a6124433f6de6daf5577268",
+        "originalComparison": "346675075f1c20de2b54132dd85b897412a1b048dfe66369169ec209b45c91e9",
+        "raw": "d92bd6aa70f9eda731105c316f7b76b25d1163ec289d05fff8fd6c5857313d1f",
+        "supplemented": "47f9c17e6fd76af015dce33300c4fa1c76198797abcd13ef77120730c6fa76f4",
+        "origins": "1e2f08aade21169a437aa9825142d31aa82e60f29d352c91040e4a1e956a125d"
+      },
+      {
+        "name": "static-dynamic-extension-identity", "proofs": 4, "spans": 4,
+        "receipt": "0f2f69fe0e792e918e547743c762e7fea94f8d22d174b3791b8caf2a2d5cfbae",
+        "originalComparison": "7b749e925e56dad1446730af56f0d9ef1a3df77a2c222c30e3120023d1c5070b",
+        "raw": "afeb190e1a0e6ae355b3ef95a98061422d217dae502bc040665b600fec20f300",
+        "supplemented": "f9979a427e42e5be31e6d1457de309c03ebbed27ac7ac9ca5b94c67fb988f82f",
+        "origins": "f5425d2eba5159973f7a9dcb3c69d5c609fdee53a1a489089cc9da8db6c9d636"
+      },
+      {
+        "name": "unicode-forwarding-map", "proofs": 4, "spans": 4,
+        "receipt": "03ebd4641a6153f11be4150b37e2bc1d8749ac4c404df0f6e0eee3bfeee861f4",
+        "originalComparison": "deafe71cb097d99d8f0e647653f2d352dee41dec8742357c0d981518878f9f08",
+        "raw": "bc73edfa83e06f7c2a77f70d0315f6e4d40011a14aef2d0e336daf805ae1ad04",
+        "supplemented": "e01a12a7dab67fe12d35a18cbdb9c16ce62701910290816cad1facdb6240c1d6",
+        "origins": "cc9d0abd4b5ad9517b345805b3904a5cf5fc08fe55c867c1f27f436f8411d4ca"
+      },
+      {
+        "name": "same-line-unicode-multiple-forwardings", "proofs": 3, "spans": 8,
+        "receipt": "bedaf9688ad0764433a905c34dcc5c8c85cc0b43d96fb1f5f76b174ccf1b1514",
+        "originalComparison": "05a3918008df574ea5ad89eeef237ee374e2db989abd6385eabf11908e449639",
+        "raw": "3517ab6c745b2537511447b0a607b5a902b2f5f901931f8adaa6337347d752c9",
+        "supplemented": "812a550f599f4108a7dcbfafdf1573769b79df15d97f5e59cecf97e61afa2ac8",
+        "origins": "7806b3e32a0094b3c0c857d8fb9a9026c6a93b6c53c372fa1158601e6a6c2335"
+      }
+    ]
+  },
+  "closedTinyGap": {
+    "generatedLine": 5,
+    "generatedColumn": 12,
+    "nativeOrigin": { "source": null, "line": null, "column": null, "name": null },
+    "supplementedOrigin": { "source": "../../source/entry.ts", "line": 2, "column": 0, "name": null },
+    "originalFullContentsSha256": "1e42c0dbcb4435987798f5acfc0d4f8946402da38d52cec81749372b28df095e",
+    "rawAndCopiedCodeSha256": "131840973d1b590c3e6cf586bcc185888d241f54ef1c9382c43373a8c96e33f0",
+    "rawCompilerMapSha256": "fd2ac8557244ca6e3ece32f6877d8dfa13563fb2eab199041ad7b5c7fa18a849",
+    "supplementedMapSha256": "682da9d0051ca4f8d3e21108a06830ab2d1fcf3b19b8535a8af4e7ce304e2f54",
+    "label": "supplemental-compiler-provenance-from-original-export-star",
+    "nativeCompilerMappingClaimed": false,
+    "neighborQuotesCommasAndUnmappedRangesPreserved": true
+  },
+  "negativeControls": [
+    "code-substitution", "duplicate-output", "missing-output", "source-substitution",
+    "map-substitution", "wrong-target-plan", "plan-byte-substitution", "unsupported-member-form",
+    "prepared-map-substitution", "prepared-span-substitution"
+  ],
+  "developmentHistory": {
+    "allPriorDevelopmentRootsAndFailuresRetained": true,
+    "astKeyOrderComparisonFailure": {
+      "privateLabel": "l02-forwarding-maps-20261203-light-ee3b6770-46bc-4b6f-85dc-8adee88e57d9",
+      "code": "TRANSFORMED_AST_OUTSIDE_STAR",
+      "receiptSha256": "0529f557558c8eb702748a08d037d3ca1dd2b5eaf58fbc110afa2c59300b1168",
+      "fixedByStructuralObjectKeyCanonicalization": true
+    },
+    "independentNativeLiteralAnchorExpectationFailure": {
+      "privateLabel": "l02-forwarding-maps-20261203-light-eefc5303-c77a-4423-9a56-d3a65b4375a2",
+      "testPass": 17, "testFail": 1,
+      "actualNativeColumn": 18, "incorrectExpectedColumn": 19,
+      "compilerMapChangedToPass": false,
+      "correctedToExactOriginalStringLiteralTokenAnchor": true
+    },
+    "defaultNodeTestFileIsolationEarlierNotClaimedAsOneProcess": true,
+    "finalCommandExplicitlyEnforcesOneProcessAndEmptyChildLists": true
+  },
+  "limits": {
+    "onlyPinnedNamedSetterExportAndNoncomputedMemberForms": true,
+    "indexedOrNonemptySourceRootMapsUnsupported": true,
+    "escapedForwardingLiteralsOrAmbiguousSitesRefused": true,
+    "selfStarAndOtherFrozenUnsupportedBoundariesUnchanged": true,
+    "generalSourceMapRepairerClaimed": false,
+    "full194Proof": false,
+    "nativeTargetLoweringProven": false,
+    "xlsxSingleModuleFit": false,
+    "full1401ImageTimeOutputFit": false,
+    "fullCssOrBrowserProvidersAccepted": false,
+    "fullCopyScan879Transform45BatchReplay": false,
+    "futureControllerCompileLauncherAggregateMiB": [160, 576, 32, 768],
+    "futureMainHeapRssMiB": [256, 448],
+    "futureOneSequentialChildHeapRssMiB": [128, 256],
+    "futureEveryProcessMiB": 512,
+    "futurePhaseCompileControllerSeconds": [570, 580, 590],
+    "widerExecutionGranted": false
+  },
+  "oldControlsAndAttemptsChanged": false,
+  "nativeEsbuildNamespaceFullGraphExecuted": false,
+  "probeCodeSpawnsChildProcesses": false,
+  "sharedSourceServicesDistNodeModulesLocksChanged": false,
+  "stageCommitPush": false,
+  "full194RuntimeOrParentAccepted": false
+}
