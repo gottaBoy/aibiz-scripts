@@ -1,0 +1,113 @@
+{
+  "checkpointDate": "2026-12-02",
+  "timezone": "America/New_York",
+  "status": "PARTIAL_REAL_SOURCE_UI_OBSERVED",
+  "applicationCommit": "c602a27f60268bfd805346b8279ab117a2c37bb6",
+  "toolBaseCommit": "3435e943642e0ea67f0462d9bea44f9b7cdfca36",
+  "priorOomAndBlockedReceiptsChanged": false,
+  "sourcePath": {
+    "originalMainPagesRouter": true,
+    "privateReadOnlyCommitExport": true,
+    "configFile": false,
+    "broadDependencyDiscovery": false,
+    "sharedNodeModulesCopyHook": false,
+    "remoteProxy": false,
+    "syntheticUi": false,
+    "actualSystemNamespaceBindings": true,
+    "missingNamedExportsRejected": true,
+    "controllerStoreIdentityInjection": false
+  },
+  "observed": {
+    "realUiLogin": true,
+    "nativeAccountIdentityMatched": true,
+    "productRows": 1,
+    "customerRows": 0,
+    "customerDeepLinkUsesRegisteredView": true,
+    "englishChineseLanguageControls": true,
+    "productListRefreshAndLanguageReload": true,
+    "customerScopedAppdataAndDatasetResponses": true,
+    "customerGridHeadings": ["All Customers", "Completed Tickets", "Total Tickets"],
+    "headcountSuffix": false,
+    "daySuffix": false,
+    "completeFortyTermInteractionCoverage": false
+  },
+  "viewports": {
+    "desktopMeasured": [
+      { "width": 691, "height": 685, "dpr": 1, "coarse": false },
+      { "width": 691, "height": 726, "coarse": false }
+    ],
+    "requested1440ViewportNotClaimed": true,
+    "mobileMeasured": { "width": 393, "height": 852, "dpr": 3, "coarse": true },
+    "nativeMobileApplicationAccepted": false
+  },
+  "findings": {
+    "productReadCounterHasCreateRemoveCalls": true,
+    "counterDeniedBeforeSharedBackend": true,
+    "coordinatorNotified": true,
+    "counterValueInjected": false,
+    "loadingOverlayCoversCustomerMenu": true,
+    "loadingOverlayForcedOrRemoved": false,
+    "customerDatasetEmptyNotAcceptedAsComplete": true,
+    "stylingAndWideDesktopAcceptancePending": true
+  },
+  "diagnostics": {
+    "initialHmrMismatchObserved": true,
+    "hmrMismatchResolvedInIndependentCompilerConfig": true,
+    "historicalForbiddenReadAndUnhandledErrorsRetained": true,
+    "finalConsoleErrorEntries": 19,
+    "errorEntryCountIsNotUniqueRootCauseCount": true,
+    "oneSigtermSenderUnattributed": true,
+    "browserConnectionFailureNotClassifiedAsLocaleBug": true,
+    "nativeGeneratedDuplicateCaseWarningsRetained": true
+  },
+  "tests": { "contractTests": 7, "passed": 7, "failed": 0 },
+  "resources": {
+    "nodeHeapMiB": 192,
+    "pidStartTicksExeBinding": true,
+    "nodeCurrentImagePeakHwmKiB": 434244,
+    "sourceServerTreeSampledAggregatePeakRssKiB": 476820,
+    "resourceSamples": 3600,
+    "sourceServerProcessesWithin512MiB": true,
+    "sharedOrcaRendererResourcesExcluded": true,
+    "wholeHostContinuousTaskAggregateClaimed": false
+  },
+  "cleanup": {
+    "sequentialSourceServerRuns": 5,
+    "maximumConcurrentSourceServers": 1,
+    "ownedProcessImagesAbsent": true,
+    "ownedLoopbackPortClosed": true,
+    "taskBrowserTabClosed": true,
+    "userTabsChanged": false
+  },
+  "sourceSha256": {
+    "plm-web/tools/native-locale-browser-20261202.mjs": "1b71894f90256e699f313700f4b74dca69c98e338e2b55674dd7e6476fa801a8",
+    "plm-web/tools/tests/native-locale-browser-20261202.test.mjs": "b428a87596e31a32c1820d64874a292fd924614d62cefacedd0a3be6d695b3ef",
+    "committedAdapter": "b11d78731a45b62f7b0705e5d9557f0b2b0d261c7daa0cce91b84a534cb0ac7b",
+    "committedDictionary": "3a95d900172aab88dcc06a65ff309d09ccdf4c1c53e32d93192ad48dbfb4b0ae"
+  },
+  "servedSha256": {
+    "src/main.ts": "818e2195d4902065e1789fed23e9e75b6819d564da3bcd691d30ffce197d3163",
+    "src/locale/model-locale.ts": "45ed6f29b2125ad5d6d9a6e997cf9f464832dae72dcafd1211424992006b55e8",
+    "src/publish/model/views/customer-all-grid-view.ts": "79d86e4a5c926d1f812d6ccdb9e0fc9c9fc3e2ea30daf01d9a96a0be75b34ba1"
+  },
+  "privateEvidenceDirectory": ".artifacts/l01-native-source-ui-20261202-r1/",
+  "privateEvidenceSha256": {
+    "contract.private.tap": "b3703ba5d6723f07744d2753d91c034a04e2a653a00362a705d47d8918d204bc",
+    "implementation.private.patch": "7ae05b19863c8e48c12972a7234d431f1f4a30ac2fbd9fa5e470dd3c805f0ace",
+    "served-byte-binding.private.json": "1a4ecec860bbbb91fe88d47ec839afd948ea36f70afd4aa7f3086a631348fd33",
+    "final-console.private.json": "c71402b0cf5516f1c81cc39961771f58fe61809995108e07e6208b167d9b53e6",
+    "final-network.private.json": "a6f0359e9b405fd981a52fbedea99be7895cf3ca0b4f6e48a4ea3f4456716853",
+    "customer-context-snapshot.private.json": "ac620c5601160bb361c5af30cac0e003c74ea50a8d145459d0478d209e549bb1"
+  },
+  "acceptance": {
+    "complete": false,
+    "oldSharedDistUsedAsApplication": false,
+    "allBrowserErrorsAbsent": false,
+    "businessMutationsForwarded": false,
+    "sharedModelRuntimeReloaded": false,
+    "fullBuildOrInstall": false,
+    "dockerDatabaseAccountOrGrantChanges": false,
+    "commitOrPush": false,
+    "parentClosed": false
+  }
+}
