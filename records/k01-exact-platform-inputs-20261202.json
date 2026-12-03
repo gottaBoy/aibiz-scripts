@@ -1,0 +1,204 @@
+{
+  "contract": "k01-exact-platform-inputs-sanitized-summary-v1",
+  "checkpointDate": "2026-12-02",
+  "timezone": "America/New_York",
+  "startedAt": "2026-12-03T03:07:11.695Z",
+  "finishedAt": "2026-12-03T03:07:12.596Z",
+  "scriptsHead": "33a2e1e56fc094e68dda47d4076fc791377ae8f4",
+  "scope": "Exact six net.ibizsys.plugin GAV paths at 8.1.0.336 across 26 explicit aibiz repositories, the six corresponding user Maven paths, and two receipt-bound owned runtime JARs; bounded absence only",
+  "implementationFiles": [
+    { "path": "scripts/k01-locate-exact-platform-inputs.mjs", "bytes": 31738, "sha256": "65c5bea70b0e5ee8d2b18230b9724169bf6a4278fce5ea0181b8a7a15cdeeb30" },
+    { "path": "scripts/tests/k01-locate-exact-platform-inputs.test.mjs", "bytes": 18115, "sha256": "ed104e6cab63fc2819c55d04b29aa058506a91558f9bf7822b36656930a27d94" }
+  ],
+  "frozenImplementationInputs": [
+    { "path": "scripts/k01-maven-source-closure.mjs", "bytes": 35342, "sha256": "3f944a5a4fed12adbd3de184bae63b4d95e9550ed694fa5d4eb9571b1e2a71c2" },
+    { "path": "scripts/k01-recursive-source-closure.mjs", "bytes": 14140, "sha256": "a0fff285900b7056740aabdc55cf5f299f709507e5a20a17148c463f6915da27" },
+    { "path": "scripts/native-candidate-files.mjs", "bytes": 8816, "sha256": "87f8459409844bda2c0e049efaf565836fd695c65413c1aee85690a94225aada" }
+  ],
+  "searchEvidence": {
+    "explicitAibizRepositoryRoots": 26,
+    "repositoryRootsFingerprint": "c2549b098dea7cfa9ef72ba68f8c399d8b0149f82b2df3d7896f753e4d680a54",
+    "repositoryDirectoryProbes": 156,
+    "userMavenNamedDirectoryProbes": 6,
+    "totalProbes": 162,
+    "missingProbes": 162,
+    "blockedOrUnreadableProbes": 0,
+    "probesFingerprint": "3e0fd698c1c1e312d421edf1cbeb8f5ee2b2177d4960903f8915e60778e49b01",
+    "searchedInputsFingerprint": "306dbfa472679462167a613da7519cfb560e8bed1f1b10062cf77ca1a8ae8711",
+    "privateInMemoryReportSha256": "c1061f2c0f9a1983ea3790a2c5747c49603614fdb81fa725ac28f265c7105ad3",
+    "rawReportPersisted": false,
+    "allProbesRecheckedBeforeReturn": true,
+    "otherVersionsGroupsProjectsOrGlobalPathsTraversed": false
+  },
+  "targets": [
+    { "gav": "net.ibizsys.plugin:ibiz-plugin-cloud:8.1.0.336", "missingDirectoryProbes": 27, "status": "no-exact-original-proven" },
+    { "gav": "net.ibizsys.plugin:ibiz-plugin-redis:8.1.0.336", "missingDirectoryProbes": 27, "status": "no-exact-original-proven" },
+    { "gav": "net.ibizsys.plugin:ibiz-plugin-mybatisplus-spring-boot-starter:8.1.0.336", "missingDirectoryProbes": 27, "status": "no-exact-original-proven" },
+    { "gav": "net.ibizsys.plugin:ibiz-plugin-zookeeper:8.1.0.336", "missingDirectoryProbes": 27, "status": "no-exact-original-proven" },
+    { "gav": "net.ibizsys.plugin:ibiz-plugin-poi:8.1.0.336", "missingDirectoryProbes": 27, "status": "no-exact-original-proven" },
+    { "gav": "net.ibizsys.plugin:ibiz-plugin-liquibase:8.1.0.336", "missingDirectoryProbes": 27, "status": "no-exact-original-proven" }
+  ],
+  "receiptInput": {
+    "pathSha256": "2c1a8d2d5a7e0b5d625260bd6648e35f7d1296d1f4030be0de6b993559353d8c",
+    "bytes": 18221,
+    "sha256": "0a1a263e80c69f02be4ec14567f94ec2dd157ac9ed97b333dd2ef2a0ef9f876e",
+    "historicalOwnershipInputBindingOnly": true
+  },
+  "runtimeArchives": [
+    {
+      "bytes": 461923515,
+      "sha256": "5c63b8039db942358dfa940aaf602bb5fb28cb6198c75262460c1e66eef8634b",
+      "entryCount": 1265,
+      "manifestSha256": "d941408c1173c9ea055da42fc813b3c56a98e30973b584d2813391f0f6c6e2d1",
+      "receiptSha256": "0a1a263e80c69f02be4ec14567f94ec2dd157ac9ed97b333dd2ef2a0ef9f876e",
+      "matchingNameNestedJars": 6,
+      "exactTargetGavs": 0
+    },
+    {
+      "bytes": 280422157,
+      "sha256": "155892c08795d080234dd8aca7022b7baf0b8f5831e97b298e0ad4f6fa4aed59",
+      "entryCount": 593,
+      "manifestSha256": "d91ebdb2308965036b4994cabd629e7c88d396cb532cc5b049786b619b9bff8c",
+      "receiptSha256": "0a1a263e80c69f02be4ec14567f94ec2dd157ac9ed97b333dd2ef2a0ef9f876e",
+      "matchingNameNestedJars": 6,
+      "exactTargetGavs": 0
+    }
+  ],
+  "distinctNestedArchiveObservations": [
+    {
+      "entrySha256": "c9830a4f4f3689ae5fb7a8b0a9cf8702ba59df22f69cd293458fac36439cdcd8",
+      "bytes": 6229, "sha256": "385b78b70a5a8582a4b737101c6ac50fecc595689281f395b49ad93c5a86d4e0",
+      "entryCount": 15, "coordinateSha256": "94889dcfc5bd9ada7feeb6474d65cb9719cf76eb436c18cf4df7eb2377eb241f",
+      "manifestSha256": "c78ccfa4191104f0f1c7b205d823ada3352d171752555abcbd2728bf1d26146d",
+      "pomEntrySha256": "2d1ae4c6b1c4fc6827eab573ecfde4389402191ca0489d55a89853f8d3145a68",
+      "pomSha256": "389f59a2116bf3525b3dec94ae8245268a2f218193c9b618fb894808999c92e8",
+      "propertiesEntrySha256": "be56f001b36c56a0487a0579d7c422d5eb414097ca656853a55dcbaeb970a7ec",
+      "propertiesSha256": "0af416d9e726e807488c76af7bd8b656de107e66b740eb78e4ad82422c1652d4",
+      "verdict": "different-coordinate-never-substituted"
+    },
+    {
+      "entrySha256": "375f3de019dd10369fa87f72e488f1c07e644774d6a1655ef353aef7be74d4c8",
+      "bytes": 14853, "sha256": "b931aeeb37ece979486742f67869e87eeba003e993cedee4acfe5352213abf81",
+      "entryCount": 19, "coordinateSha256": "629f088db334030ea50f20a83fbed36a171c8897c60f3c578a00f2644947f379",
+      "manifestSha256": "8188704482c6ec0ea8f7442c077d91b3665616861da683a057ad39dd8d75cc1d",
+      "pomEntrySha256": "c19700594d5b6236a8622368357514c9c5433cddd83b067b758a550cca225013",
+      "pomSha256": "518e9fc6ce47ba08087e022a538ac039eba218f1685fff72cff2814f0c4f48f3",
+      "propertiesEntrySha256": "6810844dda5528f9bd66f4fb4cb44b9778b95727def8e47c61e64501e64fb3c5",
+      "propertiesSha256": "6f0de84fabfdddcc4da876c4f1c4ed77aa4eff426680e53bb60fde445ab19000",
+      "verdict": "different-coordinate-never-substituted"
+    },
+    {
+      "entrySha256": "1b3ba4996eb8df2a44ba75c6eb24f0d705d4d427b9d760747d8262a1252d6d1b",
+      "bytes": 50703, "sha256": "ba5a7c218bc348df60198ec648ee2ba81385a42c841c6035bf0be0fd56b2b8d0",
+      "entryCount": 30, "coordinateSha256": "24ff58096f0cdbd15e6be6f9f03c1c92485e2020fd6fdacb6022034004e45135",
+      "manifestSha256": "e3d20ea795997cd6e9028e1b193f0ba0f8e52647119287762cca91cca0b2fd98",
+      "pomEntrySha256": "2ef17df57f7b3a8bc98efa2dda2379515feaec5489eb465d83db974d38906408",
+      "pomSha256": "e764cf3e3d5be4a95dd197c59638235be712406b8441d0335c89fa2f7392dc28",
+      "propertiesEntrySha256": "4365998a603293eb665929a15cf08b7d6a9a953e423af4b8a6cb4c7bc1e3e5d7",
+      "propertiesSha256": "47c9df6296a537669cedb684e5b4bf67280249676b784ec07b6695492228e01d",
+      "verdict": "different-coordinate-never-substituted"
+    },
+    {
+      "entrySha256": "74d83a0ee2b7a658584d709956f0df2e75a3791e2267d25273d9116016249a64",
+      "bytes": 11265, "sha256": "ccb18662e088559a7c66833c9f5abf555cae162412570f0e53af9419c5cc9797",
+      "entryCount": 17, "coordinateSha256": "7f6bbe62f330efdd256cfe11fa5957971ed3e8cb03c4b07355eeac58bef30315",
+      "manifestSha256": "2fcdd3e500b01563bc3805df921a699f607ba19b09f6676b140b61fbdaa7f7ff",
+      "pomEntrySha256": "a9f40e303c65b1730f7a1f6bfc0a8ae572c9e44683ea9a4146c73dd3fcb5eae7",
+      "pomSha256": "b23a6679708577aa658dc63b258110f63b668e820a6842d26423ee6f1aec8a0e",
+      "propertiesEntrySha256": "3343ff6d6a0907314aab63d9a4ef30ac18f143aee5d08ddae679146525dab276",
+      "propertiesSha256": "565d2e77805ba675dd1c85e8b536269b5dda3a3f92a45d97488b144ba584cc6e",
+      "verdict": "different-coordinate-never-substituted"
+    },
+    {
+      "entrySha256": "3df5a3a5633bb39b0e1433faac31fee69749d2f1360f246f394844980ef95af1",
+      "bytes": 110026, "sha256": "531a8d5e08520626b35cbaf8a3826297260c45d0ca0f40472f131fa46f82c9db",
+      "entryCount": 102, "coordinateSha256": "6956f74da5dbc45433388a7094dcffd51ae4eb61030122652e1d8db28b03848a",
+      "manifestSha256": "92feca6a16fb9d988daebb786c471fd8e1080512eae00a3743c927e32ad6736d",
+      "pomEntrySha256": "e2772acf9536b6d1ae561daf45edfdde3103a75f2d48c5523d24f6f56a5cf335",
+      "pomSha256": "5673b05afa9fd8b600570a13a74067d71fd7ad7e060f5aea25e70e12e2afffeb",
+      "propertiesEntrySha256": "584ad4d8221250a35d949018161f8a3d7845cda392ef994c181a78ce2ad305cc",
+      "propertiesSha256": "6696128f60c8cc2080f559b46c3e7ae9923f4011d133d471380dc91717faaaf6",
+      "verdict": "different-coordinate-never-substituted"
+    },
+    {
+      "entrySha256": "3fd22cacb55563ba830a9b8a402639215a149875ccbc2c9738e5934d04aad6cd",
+      "bytes": 20962, "sha256": "0cba89a89473bd92e51965355c363f1af70908f0365922b0bc84f86e251d4d1d",
+      "entryCount": 22, "coordinateSha256": "155d528c5a817ec5ed8adad05968f0047e3109b121b0ab0f28c34cc2a71fbccd",
+      "manifestSha256": "0057cf0b7373e57e2d6f45be7e1870fde49b0369234d287f51ac3aeeb1487282",
+      "pomEntrySha256": "acd852bd7e634c9e591b2b9e375f78b9c07cbf9836eb676df7eaf16fefb923d1",
+      "pomSha256": "e561c045ec0eca56b19c4a4cc5dea08f380f1e26abf636f65aa74f4e2ae83c9a",
+      "propertiesEntrySha256": "ceb628ca222772ad2bc59cd5e15dda3cba0a00996aa3eb1ade4e26d4cb58cb0a",
+      "propertiesSha256": "bf62fb361d5fee04c84ec396c0461db839eb26cbabaadccd81558bab2460e98d",
+      "verdict": "different-coordinate-never-substituted"
+    }
+  ],
+  "selectedEntryScopeCountsIncludingRepeatedArchives": {
+    "archive-manifest": 14,
+    "maven-metadata": 28,
+    "source-file": 0,
+    "archive-license-candidate": 0,
+    "declared-revision-metadata": 0
+  },
+  "archiveParser": {
+    "program": "/usr/bin/python3",
+    "executableSha256": "1401f5c1ddd9e8f9d77622113a8d04b5f7ef57c0e3f40dd29db248a5aa91622e",
+    "parserSha256": "f1dea2682aa9edcb9aa6a76b87b84a1effc2e5d7ba27d0640b647c6fa6deb1e9",
+    "processAddressSpaceLimitMiB": 384,
+    "selectedEntryCrcAndSha256Verified": true,
+    "allPayloadCrcsVerified": false
+  },
+  "acquisition": {
+    "uniqueExactGavs": 0,
+    "missingExactGavs": 6,
+    "originalPomCandidatesFound": 0,
+    "inputMapSha256": "9c64e2c2d6de4753a157d7b31629f06b2614c6e0bc3ba68a2d5a75c0c0ce0522",
+    "inputMapEntries": 0,
+    "privateOutputCreatedAndReadBack": true,
+    "privateOutputDirectoryMode": "0700",
+    "privateOutputFileMode": "0600",
+    "currentResolverReplayWithNewInputsRun": false,
+    "reasonResolverReplayNotRun": "No new exact original GAV inputs acquired",
+    "observedNearbyCoordinateFamily": "cn.ibizlab.plugin:8.1.0.584.1",
+    "fixtureSeparateResolverReplayVerified": true
+  },
+  "blockers": { "missing-or-unproven-exact-original-pom-input": 6 },
+  "runtime": {
+    "node": "v24.21.0", "maxOldSpaceMiB": 256,
+    "nodePeakRssKiB": 214152, "archiveParserPeakRssKiB": 23460,
+    "conservativePeakSumKiB": 237612, "expectedLocatorExitCode": 2,
+    "receiptReplayExitCode": 0
+  },
+  "verification": {
+    "command": "node --max-old-space-size=256 --test --test-concurrency=1 scripts/tests/k01-locate-exact-platform-inputs.test.mjs scripts/tests/k01-maven-source-closure.test.mjs scripts/tests/k01-recursive-source-closure.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+    "passed": 44, "failed": 0, "skipped": 0,
+    "syntaxCheck": true, "gitDiffCheck": true,
+    "currentReadOnlyReplayProbesReproduced": 162,
+    "currentReadOnlyReplayArchiveBindingsReproduced": 2,
+    "currentReadOnlyReplayDistinctMetadataBindingsReproduced": 6,
+    "privateEmptyMapRevalidated": true,
+    "finalReplayCreatedNewPrivateOutput": false,
+    "fixtureTemporaryFilesCleaned": true,
+    "fullScriptsSuiteRun": false, "existingCatalogAuditReexecuted": false
+  },
+  "coordinatorReview": {
+    "implementationAndFrozenInputHashesMatched": 5,
+    "focusedTestsPassed": 44,
+    "independentOutputFreeLocalReplay": true,
+    "repositoryRootFingerprintMatched": true,
+    "probesMatched": 162,
+    "archiveBindingsMatched": 2,
+    "searchedInputFingerprintMatched": true,
+    "exactOriginalGavsAcquired": 0,
+    "sourceOrLicenseAcceptancePromoted": false
+  },
+  "sourceRevisionBound": false, "sourceTreeBound": false,
+  "sourceAuthenticityAccepted": false, "licenseCompletenessAccepted": false,
+  "sourceAndLicenseClosure": false, "fullK01Acceptance": false, "fullD01Acceptance": false,
+  "topLevelItemsClosed": [],
+  "boundaries": {
+    "networkFetchOrDownloads": false, "mavenPluginsOrInstalls": false,
+    "sharedWrites": false, "dockerServicesOrDatabaseActions": false,
+    "modernCoordinatesSubstituted": false, "inventedOrReconstructedOriginalPoms": false,
+    "existingAuditsReportsCatalogsOrLockfilesChanged": false, "commitsOrPush": false
+  }
+}
