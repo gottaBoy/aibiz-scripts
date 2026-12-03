@@ -1,13 +1,21 @@
 # L02 Materialized Export Auditor
 
-Result: **STRICT_IF_PROVENANCE_FIX_LIGHT_TESTED_RECHECK_PENDING**.
-The r3 work-paged outcome is retained below. The separately authorized
-comparison candidate and two provenance fixes pass68 small checks; no actual
-job84 grammar-aware pair or full audit has run. It keeps original raw
+Result: **COMPARISON_TRANSPORT_FIX_LIGHT_TESTED_REVIEW_PENDING**.
+The independently reviewed comparison diagnostic executed once and failed
+at reuse start validation, before any reused fact or job84 parse. Execute/
+finalize exited1/0. All25,197 verified inputs remain stable and exact cleanup
+is independently confirmed; slot release is `msg_27f1158e6dfb`.
+The immutable failed run is retained below. The authorized narrow CLI
+transport correction passes70 light checks; no second real diagnostic
+has run and a new source review/run grant is required.
+
+The r3 work-paged outcome is retained below. The comparison candidate and
+two provenance fixes passed68 small checks and independent recheck; no actual
+job84 grammar-aware pair or full audit has completed. It keeps original raw
 digests/refusals and supplements them only with a versioned, scope-checked
-strict consequent-block comparison digest. Semantic source review found two
-provenance gaps; their fixes now require independent recheck and a new
-isolated run grant before any real acceptance.
+strict consequent-block comparison digest. The current CLI transport
+correction requires source review and a new isolated run grant before any
+real acceptance.
 
 The separately granted work-paged diagnostic completed45 authenticated
 phases,19 pre and19 post fragments, both original whole canonical hashes
@@ -1569,3 +1577,161 @@ commands above remain review-only; independent provenance recheck and a
 separate grant are required. Real added-pass memory/work/time/output fit,
 full1401/194, compilation, provider/runtime/browser/CSS/XLSX/native-target/
 adoption and parent acceptance remain false.
+
+## Real Comparison R1 Transport Failure
+
+The exact reviewed command recorded above ran once into
+`l02-materialized-export-audit-20261203-job84-comparison-r1`; that destination
+is consumed and must never be replayed. Launch preparation was
+2026-12-03T19:43:11.893Z..11.950Z. The controller ran
+19:43:12.092Z..18.359Z, linked cleanup finished19.502Z, and systemd reported
+7.531 seconds runtime/2.901 CPU seconds, exit1. After-exit finalization
+started19:43:36.461Z, cleanup finished37.664Z and the audit final was written
+39.288Z, exit0. No second attempt/preflight or source/test fix occurred
+during execution/finalization.
+
+Verify completed25,197 pins in16,000+9,197 partitions for the unchanged
+1,401-job graph,264 ordered styles and38 providers. It authenticated all84
+retained r2 fact controls; their original accepted payloads have no new
+comparison digests. Reuse then failed in4ms, before dispatch:
+`PHASE_START_BINDING` at `createComparisonWitness -> checkPhaseStart`.
+No reuse checkpoint, fact-progress stream, module fact or job84 pre
+checkpoint exists. All five job84 stages, actual new digests, wrapper
+counts/eligibility/work, new map findings and raw-control reproduction are
+unmeasured. Previous raw84 refusal/hashes remain immutable.
+
+The actual CLI carries predecessor `{file,sha256}`. Its immutable reuse
+start stores the validated actual pin `{file,bytes:1134,sha256}`. File and
+SHA-256 match the genuine verify report
+`71a65ba9e7b607466f8f831fabf4394f5d992a287bf8b14c4224bd9a7e839ae5`;
+the new witness compares the original reduced object against the canonical
+start object and refuses their different shapes. Prior tests supplied full
+in-memory pins and missed this real transport boundary. The minimal next
+fix is to verify/re-hash a claimed predecessor and pass its one canonical
+actual pin throughout start/witness/reporting, with production argv
+roundtrip and wrong hash/bytes/path/sequence/basis/start controls.
+
+The original and linked statuses remain `FAILED` and
+`COMPILE_FAILED_CLEANUP_VERIFIED`; the final static-only receipt is cleanup
+proof, not a relabelled diagnostic success. Its two-report chain is complete
+and integral, `FAILED_TERMINAL` at reuse sequence1, next=null, chain
+`aef9270648ae85e52ab8e9971b44d3b1135cd91f27ae383416cdcf57cfb979b3`.
+No resource/output/work bound caused this failure: main progress HWM352,248
+KiB, sampled aggregate459,832 KiB, audit/controller cgroup peaks379,301,888/
+60,870,656 bytes, max/OOM/OOM-kill events0, output reservations31,107,783
+bytes. Raw/linked controller HWM98,480/132,844 KiB and launcher73,484 KiB
+are distinct observations. Full comparison memory/time/output fit remains
+unmeasured.
+
+Both exact units were independently not-found/inactive with MainPID0;
+both cgroups and all five PID/starttime identities plus waiter134956 were
+absent, with waiter close observed. Independent maintained ledger rehash
+passed all25,197 records/6,276,127 bytes,
+`c03f62ae3313c7033790759cf8c78dc79a97bbde02238c7bcdb7fe84ae9a22e3`.
+Original cleanup failures are null; the original primary failure remains
+retained. Supplemental observations
+`l02-materialized-export-audit-comparison-verification-20261204-7df05b61/observations.private.json`
+pin `1153091877979febbf93e7a42468e735adb38096284fb94f0f20afea875673c0`
+also retain every critical receipt, exact pre-run four copies, the two
+reviews and the bounded predecessor-shape evidence.
+
+Critical receipts: verified
+`8a4e06cf61d0bf913c230c0752668eae34526ecee408b6096a61484eb6103468`,
+reuse failure
+`4bfb9ac006d7d00d4ff84b933c1a07877098ea0525c0599c108dd864fc9d4b06`,
+cleanup `c2a031b71fcf05d1eccd7a732e0e37682e95528727607159abf111d3d245384d`,
+audit final
+`4518404ed405b2f587d653c21e0f164daeaa9d2f44228c6bf51aee1c771eb01e`.
+The four pre-run pins remain those in the provenance section and the
+launch manifest; intentional post-finalization report/record updates are
+separate from runtime input stability. Source/test remain frozen at
+`880c88455b854d00eca5bc85268185037c383948d28202184fe706deac366a71` /
+`c32af81c500e1ce5a7471f54fe0c8e60193a64c6084efd8411e1581a13530030`.
+No paired acceptance/full continuation is proposed from this failure;
+transport correction, light evidence and review precede a separately
+granted fresh comparison-r2. All full/static194/compile/runtime/provider/
+browser/adoption/parent acceptance remains false.
+
+## Canonical CLI Transport Correction
+
+Before this correction, the measured failed outcome above was written to
+both maintained report/record. That exact pre-fix four-file revision is
+retained under the supplemental root's `pre-transport-fix/scripts` directory:
+
+```text
+880c88455b854d00eca5bc85268185037c383948d28202184fe706deac366a71
+c32af81c500e1ce5a7471f54fe0c8e60193a64c6084efd8411e1581a13530030
+e909e49d8c52e6bc66883d338c49bbc872446d2ab4d1c66c71a9a47db87a173b
+ccd9b017e0f13b145813ed08dcf2b162446ec398102d2ac5b68e1461a9d8c534
+```
+
+`normalizePhaseAttempt` now validates the claimed absolute canonical
+predecessor path in this output's exact receipt directory, rehashes it
+through unchanged `assertPin` (including claimed bytes when supplied), and
+uses the resulting actual `{file,bytes,sha256}` in the maintained attempt.
+The same canonical predecessor then feeds start creation, the active
+witness and reporting. Existing full ancestry, start, phase, sequence and
+basis checks remain mandatory. Wrong claims are never fixed by copying
+unverified values or omitting fields. Missing/malformed transport refuses
+before creating a trusted start. Existing symlink denial remains active.
+
+The actual execve argument encoder and production `parseArgs` schema are
+now small shared testable functions. The wire format is still the reduced
+file/SHA pair; the receiving maintained attempt authenticates and
+canonicalizes it. Tests build that actual argument list without invoking
+execve, parse it with the production schema, then run real tiny authenticated
+reuse plus pre/post/pre-map/post-map/pair dispatch. All six handoffs have
+canonical matching start/report predecessors, actual-chain producer seals,
+a successful seven-report diagnostic terminal and no continuation.
+The reused tiny raw fact has no new digest; newly staged facts retain both
+proofs, raw control and decision. Static/compile/provider/browser flags stay
+false even for this tiny successful terminal.
+
+Wrong hash, supplied bytes, absent file/hash/predecessor, malformed/
+foreign/missing/symlink path, stale sequence, wrong phase, changed in-memory
+or on-disk manifest/basis and tampered start refuse before new trusted
+phase output. Missing one predecessor argument, invalid sequence and
+malformed SHA are rejected by the real decoder/Node parser. All prior68
+producer900/downgrade/legacy/raw/eligibility/map/limit controls remain.
+No eligibility/canonical grammar digest/parser/scoping/map/raw semantics,
+producer anchoring, exact legacy reuse, rule version/implementation or cap
+changed. The comparison destination guard now allows only the next fresh
+comparison-r2 root; the immutable consumed r1 target cannot be replayed.
+
+The exact one-process command already shown passes70/70 (60 focused plus
+ten manual),0 failures/skips,2,884.561142ms, exit0. Heap192 MiB,
+RSS404,240/HWM411,932 KiB versus458,752 KiB; PID162170/startticks100901878
+is independently absent. Children are empty and globals/resolver restored.
+All415 sealed tool pins and70 summary receipts independently match.
+Light root `l02-materialized-export-audit-light-0576c547-a43b-4c21-b1d7-7a07e597770b`;
+final `78c0b4dac68de1b5c4cdbd0851165aa93ff40fc52bc97a7f6ed668a449b74a8d`,
+production roundtrip proof
+`178f28e614a388052580607ce8e79fc5e14afd5c38b4a7975ed21da595ae56bf`,
+refusal proof
+`251c6af6f49c4506e102b566741c22b5c3f35b7aca52b0b722ecf471967b6308`.
+Three earlier69-pass/one-failure roots/logs remain retained: their negative
+assertions expected later custom errors instead of the actual early
+foreign-path, symlink and Node argument-parser refusals. The positive
+roundtrip and prior68 controls passed each time; none was a real retry.
+
+Current runner/test SHA-256:
+`1ba484b8fe81fe490f81cf723f9b8e48881d8e11a25d5482c4daecdf19c62eac` /
+`828070cf7da233077378a0743a010ebeae89f797a7be8a1e994b099537a2e896`.
+Syntax/JSON/diff checks pass. All source/test edits occurred after exact
+real cleanup, independent runtime input stability and slot release; old
+executor/launch snapshots/failure receipts remain immutable. No second
+native/audit slot, real large parse or full graph continuation occurred.
+The unchanged rule binding remains
+`8b7108d1b6dfabd19d2666fed994bb05bf064c9fc4f2c83e2ba8d6e5f974277f`.
+
+The next commands are review-only and require a separate run grant:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --comparison-rule strict-if-consequent-block-v1 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r2
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r2
+```
+
+Actual original84 candidate digests/wrapper counts/applicability and
+added-pass work/memory/time/output fit remain unmeasured. Full1401/194,
+compile/runtime/provider/SystemJS/browser/CSS/XLSX/native-target/adoption
+and parent acceptance remain false.

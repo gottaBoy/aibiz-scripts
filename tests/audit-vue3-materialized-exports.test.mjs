@@ -19,7 +19,8 @@ import { BASIS, FROZEN, LIMITS, assertPin, pin, helpers, freshRoot, toolset, ext
   CANONICAL_PAGES, canonicalWork, normalizedForensicAst, initialCanonicalCursor, emitCanonicalPage,
   canonicalRetainedBytes, assembleCanonicalPages, runPagedCanonicalStage,
   IF_BLOCK_RULE, ifBlockRuleBinding, ifBlockComparisonDigest, extractComparisonSide,
-  validateIfComparison, pairComparisonFacts
+  validateIfComparison, pairComparisonFacts, normalizePhaseAttempt, phaseArguments, parseAuditArguments,
+  phaseAttemptFromArguments
 } from '../audit-vue3-materialized-exports.mjs';
 
 assert.ok(process.execArgv.includes('--test-isolation=none'), 'ONE_PROCESS_REQUIRED');
@@ -695,6 +696,112 @@ test('comparison legacy reuse authenticates complete partial and unaccepted orig
   fs.writeFileSync(factFile, bytes);
   controls.push({ unacceptedOriginal: saved, source: source.spec });
   sampleReceipts.push(pin(json(join(root, 'if-legacy-controls-proof.private.json'), controls)));
+});
+test('production execve argv roundtrip canonicalizes reduced pins through real comparison reuse and all five fresh-stage boundaries', async () => {
+  const data = await fixture('cli-transport-input', {
+    'entry.js': 'export {value} from "./leaf.js";',
+    'leaf.js': strictIfSource + '\nexport const value=1;',
+  });
+  const source = await reuseFixture('cli-transport-old-input', 1, data);
+  const f = phaseFixture('cli-transport-roundtrip', data, 'fixture', { comparisonRule: ifBlockRuleBinding(),
+    reuseAudit: source.spec.root, diagnosticIndex: 1, node: { file: process.execPath } });
+  const firstArgv = phaseArguments(f.base, f.manifest, 'verify');
+  const first = phaseAttemptFromArguments(parseAuditArguments(firstArgv.slice(3)));
+  assert.deepEqual(first, { sequence: 0, previous: null });
+  let previous = recordPhaseAttempt(f.base, f.manifest, 'verify', first, { ok: true, exitCode: 0 }, 'reuse');
+  const transitions = [];
+  for (const [offset, phase] of ['reuse', ...['pre', 'post', 'pre-map', 'post-map', 'pair'].map(s => 'large-00001-' + s)].entries()) {
+    const argv = phaseArguments(f.base, f.manifest, phase, { sequence: offset + 1, previous });
+    assert.deepEqual(argv.slice(0, 3), [process.execPath, '--max-old-space-size=256', join(f.base, 'executor.private.mjs')]);
+    const values = parseAuditArguments(argv.slice(3)), reduced = phaseAttemptFromArguments(values);
+    assert.equal(values.phase, phase); assert.equal(values['phase-output'], f.base);
+    assert.deepEqual(Object.keys(reduced.previous), ['file', 'sha256']);
+    assert.deepEqual(normalizePhaseAttempt(f.base, f.manifest, phase, reduced),
+      { sequence: offset + 1, previous });
+    const result = await executeAuditAttempt(f.base, f.manifest, phase, reduced, f.verified, t,
+      { reuseStage: (...args) => reuseVerifiedPrefix(...args, source.spec) });
+    assert.equal(result.exitCode, 0, result.report.failure?.message);
+    const report = JSON.parse(fs.readFileSync(result.receipt.file)), start = JSON.parse(fs.readFileSync(report.start.file));
+    assert.deepEqual(start.previous, previous); assert.deepEqual(report.previous, previous);
+    assert.equal(start.previous.bytes, fs.statSync(previous.file).size);
+    assert.deepEqual(report.start, pin(report.start.file));
+    transitions.push({ argv, reduced, canonical: start.previous, result }); previous = result.receipt;
+  }
+  const history = inspectPhaseHistory(f.base, f.manifest);
+  assert.equal(history.integrity, true); assert.equal(history.complete, true);
+  assert.equal(history.successfulTerminal, true); assert.equal(history.chain.count, 7);
+  assert.equal(history.chain.terminalPhase, 'large-00001-pair'); assert.equal(history.chain.nextPhase, null);
+  const jobs = readBatch(f.base, f.verified.jobIndex, 0);
+  const old = readModuleFact(f.base, f.manifest, f.verified, jobs[0]);
+  const fresh = readModuleFact(f.base, f.manifest, f.verified, jobs[1]);
+  assert.equal(old.provenance.comparisonReuse.mode, 'LEGACY_RAW_EQUAL_ONLY');
+  assert.equal(old.provenance.comparisonReuse.newDigestComputed, false);
+  assert.equal(fresh.facts.accepted, true); assert(fresh.facts.pre.ifComparison && fresh.facts.post.ifComparison);
+  assert(fresh.facts.rawControl && fresh.facts.comparisonDecision); assert.equal(fresh.provenance.staged, true);
+  const compiled = JSON.parse(fs.readFileSync(join(f.base, 'compile-result.private.json')));
+  for (const field of ['staticProofComplete', 'compileAccepted', 'successfulCompilation', 'providerAcceptance', 'browserAcceptance'])
+    assert.equal(compiled[field], false);
+  sampleReceipts.push(pin(json(join(f.base, 'cli-transport-proof.private.json'),
+    { firstArgv, transitions, old, fresh, history, compiled, hostExecveInvoked: false })));
+});
+test('production predecessor transport rejects hash bytes missing partial foreign stale basis and start attacks before trusted output', async () => {
+  const data = await forensicFixture('cli-refusal-input', 'export const value=1;');
+  const f = phaseFixture('cli-refusals', data, 'fixture', { comparisonRule: ifBlockRuleBinding(),
+    node: { file: process.execPath } });
+  const previous = recordPhaseAttempt(f.base, f.manifest, 'verify',
+    { sequence: 0, previous: null }, { ok: true, exitCode: 0 }, 'reuse');
+  const argv = phaseArguments(f.base, f.manifest, 'reuse', { sequence: 1, previous });
+  const reduced = phaseAttemptFromArguments(parseAuditArguments(argv.slice(3))), controls = [];
+  const foreign = pin(write(join(root, 'foreign-transport-receipt.private.json'), fs.readFileSync(previous.file)));
+  const alias = join(f.base, 'receipts/alias.json'); fs.symlinkSync(previous.file, alias);
+  for (const [name, attempt, manifest, phase, pattern] of [
+    ['wrong-sha', { ...reduced, previous: { ...reduced.previous, sha256: '0'.repeat(64) } }, f.manifest, 'reuse', /INPUT_PIN_DRIFT/],
+    ['wrong-bytes', { ...reduced, previous: { ...previous, bytes: previous.bytes + 1 } }, f.manifest, 'reuse', /INPUT_PIN_DRIFT/],
+    ['absent-file', { ...reduced, previous: { sha256: previous.sha256 } }, f.manifest, 'reuse', /PHASE_PREDECESSOR_DESCRIPTOR/],
+    ['absent-sha', { ...reduced, previous: { file: previous.file } }, f.manifest, 'reuse', /PHASE_PREDECESSOR_DESCRIPTOR/],
+    ['absent-previous', { sequence: 1, previous: null }, f.manifest, 'reuse', /PHASE_PREDECESSOR_REQUIRED/],
+    ['malformed-path', { ...reduced, previous: { ...reduced.previous, file: 'relative.json' } }, f.manifest, 'reuse', /PHASE_PREDECESSOR_DESCRIPTOR/],
+    ['foreign-path', { ...reduced, previous: foreign }, f.manifest, 'reuse', /PHASE_PREDECESSOR_DESCRIPTOR/],
+    ['alias-path', { ...reduced, previous: { ...reduced.previous, file: alias } }, f.manifest, 'reuse', /SYMLINK_INPUT_IDENTITY/],
+    ['missing-path', { ...reduced, previous: { ...reduced.previous, file: join(f.base, 'receipts/missing.json') } }, f.manifest, 'reuse', /ENOENT/],
+    ['stale-sequence', { ...reduced, sequence: 2 }, f.manifest, 'reuse', /PHASE_PREDECESSOR_BINDING/],
+    ['wrong-phase', reduced, f.manifest, 'large-00000-pre', /PHASE_PREDECESSOR_BINDING/],
+    ['changed-basis', reduced, { ...f.manifest, builderSha256: 'foreign' }, 'reuse', /PHASE_CHAIN_BINDING/],
+  ]) {
+    await assert.rejects(executeAuditAttempt(f.base, manifest, phase, attempt, f.verified, t), pattern);
+    assert.equal(fs.existsSync(join(f.base, 'phase-starts/start-000001-reuse.json')), false);
+    controls.push({ name, refusedBeforeStart: true });
+  }
+  const options = argv.slice(3);
+  function without(name) { const i = options.indexOf(name); return options.filter((_, index) => index !== i && index !== i + 1); }
+  for (const name of ['--previous-phase', '--previous-sha', '--phase-output', '--phase-sequence']) {
+    assert.throws(() => phaseAttemptFromArguments(parseAuditArguments(without(name))),
+      /PHASE_PREDECESSOR_ARGUMENTS|PHASE_ARGUMENTS/);
+    controls.push({ name: 'partial-' + name, refusedByProductionDecoder: true });
+  }
+  for (const [name, value] of [['--previous-phase', ''], ['--previous-phase', '/a/../b'],
+    ['--previous-sha', 'invalid'], ['--phase-sequence', '-1'], ['--phase-sequence', '1.0']]) {
+    const changed = [...options]; changed[changed.indexOf(name) + 1] = value;
+    assert.throws(() => phaseAttemptFromArguments(parseAuditArguments(changed)),
+      error => error.code === 'ERR_PARSE_ARGS_INVALID_OPTION_VALUE' ||
+        /PHASE_PREDECESSOR_ARGUMENTS|PHASE_ARGUMENTS/.test(error.message));
+    controls.push({ name, value, refusedByProductionDecoder: true });
+  }
+  const manifestFile = join(f.base, 'build-inputs.private.json'), originalManifest = fs.readFileSync(manifestFile);
+  fs.writeFileSync(manifestFile, JSON.stringify({ ...f.manifest, changed: true }) + '\n');
+  await assert.rejects(executeAuditAttempt(f.base, f.manifest, 'reuse', reduced, f.verified, t), /PHASE_CHAIN_BINDING/);
+  fs.writeFileSync(manifestFile, originalManifest);
+  const originalReport = JSON.parse(fs.readFileSync(previous.file)), startFile = originalReport.start.file;
+  const originalStart = fs.readFileSync(startFile), changed = JSON.parse(originalStart); changed.previous = previous;
+  fs.writeFileSync(startFile, JSON.stringify(changed) + '\n');
+  await assert.rejects(executeAuditAttempt(f.base, f.manifest, 'reuse', reduced, f.verified, t), /INPUT_PIN_DRIFT/);
+  fs.writeFileSync(startFile, originalStart);
+  for (const name of ['phase-starts/start-000001-reuse.json', 'receipts/phase-000001-reuse.json',
+    'checkpoints/reuse-prefix.json', 'module-facts/00000.json', 'compile-result.private.json'])
+    assert.equal(fs.existsSync(join(f.base, name)), false);
+  assert.deepEqual(normalizePhaseAttempt(f.base, f.manifest, 'reuse', reduced), { sequence: 1, previous });
+  sampleReceipts.push(pin(json(join(f.base, 'cli-refusal-proof.private.json'),
+    { controls, manifestAndStartSubstitutionsRefused: true, originalPrevious: previous, trustedOutputPublished: false })));
 });
 function completeTraceBytes(trace) {
   const pieces = [];

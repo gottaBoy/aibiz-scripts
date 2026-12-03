@@ -2677,6 +2677,21 @@ export function phaseReceiptPlan(output, manifest, phase, sequence = 0, previous
   return { file: phaseReportPath(output, sequence, phase), basis,
     sequence, previous: previous ? pin(previous.file) : null };
 }
+export function normalizePhaseAttempt(output, manifest, phase, attempt) {
+  need(attempt && Number.isSafeInteger(attempt.sequence), 'PHASE_ATTEMPT_BOUND');
+  let previous = null;
+  if (attempt.previous !== null && attempt.previous !== undefined) {
+    need(typeof attempt.previous.file === 'string' && isAbsolute(attempt.previous.file) &&
+      dirname(attempt.previous.file) === join(output, 'receipts') &&
+      resolve(attempt.previous.file) === attempt.previous.file && !attempt.previous.file.includes('\0') &&
+      typeof attempt.previous.sha256 === 'string' && /^[a-f0-9]{64}$/.test(attempt.previous.sha256),
+    'PHASE_PREDECESSOR_DESCRIPTOR');
+    previous = assertPin(attempt.previous);
+    need(previous.file === attempt.previous.file, 'PHASE_PREDECESSOR_DESCRIPTOR');
+  }
+  const plan = phaseReceiptPlan(output, manifest, phase, attempt.sequence, previous);
+  return { sequence: plan.sequence, previous: plan.previous };
+}
 function writePhaseStart(output, phase, plan, details) {
   const file = phaseStartPath(output, plan.sequence, phase);
   receipt(file, { ...details, schema: 'audit-phase-start-v1', binding: plan.basis,
@@ -2752,11 +2767,34 @@ export function inspectPhaseHistory(output, manifest) {
       failure: { code: error.code ?? 'PHASE_HISTORY_FAILURE', message: error.message } };
   }
 }
-function execPhase(output, manifest, phase, attempt = { sequence: 0, previous: null }) {
-  process.execve(manifest.node.file, [manifest.node.file, '--max-old-space-size=256',
+export function phaseArguments(output, manifest, phase, attempt = { sequence: 0, previous: null }) {
+  const canonical = normalizePhaseAttempt(output, manifest, phase, attempt);
+  return [manifest.node.file, '--max-old-space-size=256',
     join(output, 'executor.private.mjs'), '--phase', phase, '--phase-output', output,
-    '--phase-sequence', String(attempt.sequence), ...(attempt.previous ?
-      ['--previous-phase', attempt.previous.file, '--previous-sha', attempt.previous.sha256] : [])], process.env);
+    '--phase-sequence', String(canonical.sequence), ...(canonical.previous ?
+      ['--previous-phase', canonical.previous.file, '--previous-sha', canonical.previous.sha256] : [])];
+}
+export function parseAuditArguments(args = process.argv.slice(2)) {
+  return parseArgs({ args, options: { execute: { type: 'boolean' }, output: { type: 'string' },
+    input: { type: 'string' }, finalize: { type: 'string' }, controller: { type: 'string' },
+    inner: { type: 'string' }, phase: { type: 'string' }, 'phase-output': { type: 'string' },
+    'reuse-audit': { type: 'string' }, 'diagnostic-index': { type: 'string' }, 'ast-forensic': { type: 'boolean' },
+    'ast-refinement': { type: 'boolean' }, 'ast-paged': { type: 'boolean' },
+    'comparison-rule': { type: 'string' }, 'phase-sequence': { type: 'string' },
+    'previous-phase': { type: 'string' }, 'previous-sha': { type: 'string' } } }).values;
+}
+export function phaseAttemptFromArguments(values) {
+  need(typeof values['phase-output'] === 'string' && values['phase-output'].length > 0 &&
+    typeof values['phase-sequence'] === 'string' && /^(?:0|[1-9]\d*)$/.test(values['phase-sequence']),
+  'PHASE_ARGUMENTS');
+  const file = values['previous-phase'], sha256 = values['previous-sha'];
+  need((file === undefined && sha256 === undefined) ||
+    (typeof file === 'string' && isAbsolute(file) && resolve(file) === file && !file.includes('\0') &&
+      typeof sha256 === 'string' && /^[a-f0-9]{64}$/.test(sha256)), 'PHASE_PREDECESSOR_ARGUMENTS');
+  return { sequence: Number(values['phase-sequence']), previous: file === undefined ? null : { file, sha256 } };
+}
+function execPhase(output, manifest, phase, attempt = { sequence: 0, previous: null }) {
+  process.execve(manifest.node.file, phaseArguments(output, manifest, phase, attempt), process.env);
 }
 export function recordToolSet(output, t) {
   const rows = t.auditLoaded(), digest = hash(JSON.stringify(rows));
@@ -2850,6 +2888,7 @@ export async function executeAuditAttempt(output, manifest, phase, attempt, veri
     pagedStage = runPagedCanonicalStage,
     reuseStage = reuseVerifiedPrefix,
     deadline = Date.now() + LIMITS.phaseMs } = {}) {
+  attempt = normalizePhaseAttempt(output, manifest, phase, attempt);
   const start = beginPhaseAttempt(output, manifest, phase, attempt);
   const report = { phase, startedAt: new Date().toISOString(), ok: false, exitCode: 1 };
   let next = null, actual = null;
@@ -3022,7 +3061,7 @@ export async function prepare(output, input, options = {}) {
     'EXACT_CANONICAL_OUTPUT_TARGET');
     need(!options.comparisonRule || (options.comparisonRule === IF_BLOCK_RULE.version &&
       options.diagnosticIndex === AST_FORENSIC.index && !options.astPaged && !options.astForensic &&
-      !options.astRefinement && output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r1')),
+      !options.astRefinement && output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r2')),
     'EXACT_IF_COMPARISON_CANDIDATE_TARGET');
     for (const part of ['empty', 'tmp', 'receipts', 'source/components/ibiz-next-vue3'])
       fs.mkdirSync(join(directory, part), { recursive: true, mode: 0o700 });
@@ -3067,20 +3106,13 @@ async function launch(output, input, options) {
 }
 if (process.argv[1] && resolve(process.argv[1]) === self) {
   try {
-    const { values } = parseArgs({ options: { execute: { type: 'boolean' }, output: { type: 'string' },
-      input: { type: 'string' }, finalize: { type: 'string' }, controller: { type: 'string' },
-      inner: { type: 'string' }, phase: { type: 'string' }, 'phase-output': { type: 'string' },
-      'reuse-audit': { type: 'string' }, 'diagnostic-index': { type: 'string' }, 'ast-forensic': { type: 'boolean' },
-      'ast-refinement': { type: 'boolean' },
-      'ast-paged': { type: 'boolean' },
-      'comparison-rule': { type: 'string' },
-      'phase-sequence': { type: 'string' }, 'previous-phase': { type: 'string' }, 'previous-sha': { type: 'string' } } });
+    const values = parseAuditArguments();
     if (values.controller) await auditControl(resolve(values.controller));
     else if (values.inner) await inner(resolve(values.inner));
-    else if (values.phase) await phaseMain(resolve(values['phase-output']), values.phase, {
-      sequence: Number(values['phase-sequence'] ?? 0),
-      previous: values['previous-phase'] ? { file: resolve(values['previous-phase']), sha256: values['previous-sha'] } : null,
-    });
+    else if (values.phase) {
+      const attempt = phaseAttemptFromArguments(values);
+      await phaseMain(resolve(values['phase-output']), values.phase, attempt);
+    }
     else if (values.finalize) console.log(JSON.stringify(await finalize(resolve(values.finalize))));
     else {
       need(values.execute && values.input && values.output, 'EXPLICIT_EXECUTION_REQUIRED', '--execute --input --output');
