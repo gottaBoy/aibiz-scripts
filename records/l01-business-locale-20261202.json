@@ -1,0 +1,97 @@
+{
+  "checkpointDate": "2026-12-02",
+  "timezone": "America/New_York",
+  "status": "PARTIAL",
+  "scope": "Forty exact business display mappings through the maintained locale adapter; source tests only",
+  "sourceRef": "plm-web@8e3eb8f9f06220e6275464a163e8bcd61c75440f",
+  "implementationFiles": [
+    "plm-web/src/locale/en.json",
+    "plm-web/tools/tests/business-label-locale-20261202.test.mjs"
+  ],
+  "dictionary": {
+    "originalEntries": 1768,
+    "currentEntries": 1808,
+    "addedEntries": 40,
+    "changedOriginalEntries": 0
+  },
+  "audit": {
+    "modelFiles": 3162,
+    "uniqueStaticCandidates": 4661,
+    "unmappedCandidatesBefore": 3119,
+    "unmappedCandidatesAfter": 3079,
+    "additionalMappedOccurrences": 74,
+    "modelFingerprintBefore": "92e7442e78c5ffa7e9c0e35b9b9b3364952de5260b962be215a8a04eed602b7f",
+    "modelFingerprintAfter": "92e7442e78c5ffa7e9c0e35b9b9b3364952de5260b962be215a8a04eed602b7f",
+    "candidateCountIsNotVisibleUiGapCount": true
+  },
+  "tests": {
+    "newFile": { "tests": 12, "passed": 12, "failed": 0 },
+    "workspaceFocused": { "tests": 54, "passed": 54, "failed": 0 },
+    "committedExportFocused": { "tests": 44, "passed": 44, "failed": 0 },
+    "oldDictionaryNegativeControl": {
+      "tests": 12,
+      "passed": 1,
+      "failedAsExpected": 11,
+      "exitCode": 1,
+      "unchangedApiMetadataTestPassed": true,
+      "workspaceDictionaryReplaced": false,
+      "privateExportRestored": true
+    },
+    "countDifference": "The workspace has ten additional pre-existing uncommitted model-locale tests",
+    "initialCollectorFailure": "An incorrect expectation of 54 exported tests caused exit 1; actual 44/44 logs were checked, the collector expectation was corrected, and collection passed",
+    "testedNativeModels": 25,
+    "testedInputHashesEqualBetweenWorkspaceAndExport": true,
+    "whitespaceDiagnostics": 0
+  },
+  "runtime": {
+    "node": "v24.21.0",
+    "typescript": "5.2.2",
+    "nodeMaxOldSpaceMiB": 256,
+    "maximumFinalValidationRssKiB": 350588,
+    "dependencyInstallPerformed": false,
+    "jvmInvoked": false
+  },
+  "sourceSha256": {
+    "previousDictionary": "fcfbbd13f20477dacb234945c23072bea5e6c76636424c40628aa4727aa675cf",
+    "plm-web/src/locale/en.json": "3a95d900172aab88dcc06a65ff309d09ccdf4c1c53e32d93192ad48dbfb4b0ae",
+    "plm-web/tools/tests/business-label-locale-20261202.test.mjs": "c175922e261149e619ec01b6be809fb5448b25c870fd01726e467ae5331beab5",
+    "plm-web/src/locale/model-locale.ts": "2a48cc26f03c3b49c24af4efa7222cea3227604aa7b638ea3b3cd601ae4e7f7f",
+    "plm-web/tools/audit-model-locale.mjs": "a3eec0c2eb163e1bf6de7a89d007e7e7ec737c6d7d1f7eba17cfb0e854c38035"
+  },
+  "privateEvidenceDirectory": ".artifacts/l01-business-locale-20261202-r1/",
+  "privateEvidenceSha256": {
+    "implementation.private.patch": "b235120cb03a00ecff92db23f2831c1bb8abeffc2cb7c3c3db9b1eaabb799a7e",
+    "tested-source-hashes.private.json": "584c091bebb4a72906317216fde261004cb5f6ef711bd0d9a6bf0a4e016d18f9",
+    "before.private.json": "140e97535b3034189195a32352c6ca270f7935640af52ecf5d7f83d01f346d9f",
+    "after.private.json": "d85a06ed40118c846866bf9b7508056e9b702ea991680fac59a5a5264c437882",
+    "new-tests.private.tap": "862e816f762df8695e7858e6aafc180764cb45e59c8c1be0a30ad8461d1f04b1",
+    "workspace-regression.private.tap": "668d588fed65477f91cc74514994a2cc419cecd29d46a553ee1ef0491fee7d3e",
+    "exported-source-tests.private.tap": "0cc040faf18229569b626d7e3ebbe884ad26d91903794d569e471e2af3cec26c",
+    "old-dictionary-tests.private.tap": "4fb82409580ab7ef7fe374f805fa33cff01ac5930c49d541d65f26a36c403a69"
+  },
+  "acceptance": {
+    "browserVerified": false,
+    "desktopMobileLanguageFlowsVerified": false,
+    "dynamicActorsPluginsNotificationsVerified": false,
+    "actualExportFilesVerified": false,
+    "sharedAssetsPublished": false,
+    "fullFrontendBuildRun": false,
+    "dockerOrSharedServicesChanged": false,
+    "accountsOrGrantsChanged": false,
+    "commitOrPushPerformed": false,
+    "parentClosed": false
+  },
+  "coordinatorReview": {
+    "implementationCommit": "c0be3903",
+    "pushedTo": "origin/main",
+    "reviewedImplementationFiles": 2,
+    "currentSourceHashesMatched": 4,
+    "privateEvidenceHashesMatched": 8,
+    "originalDictionaryEntriesPreserved": 1768,
+    "sourceDriftFound": false,
+    "testsRerunByCoordinator": false,
+    "stagedWhitespaceCheckPassed": true,
+    "sharedAssetsPublished": false
+  },
+  "remainingObservedGap": "Customer headcount unitName is still Chinese because that property is outside the maintained adapter display keys"
+}
