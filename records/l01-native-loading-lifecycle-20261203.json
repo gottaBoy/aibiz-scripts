@@ -1,0 +1,154 @@
+{
+  "status": "LOADING_LIFECYCLE_NATIVE_PASS_BUSINESS_ACCEPTANCE_PARTIAL",
+  "task": "task_4deaead664a6",
+  "report": "docs/L01-NATIVE-LOADING-LIFECYCLE-20261203.md",
+  "runDateUtc": "2026-12-03",
+  "runDateAmericaLosAngeles": "2026-12-02",
+  "applicationCommit": "c418e2a431b177c3ece40a9cc2bed1365d3cd601",
+  "lifecycleCommit": "82ae4033",
+  "toolCommit": "c418e2a431b177c3ece40a9cc2bed1365d3cd601",
+  "scopedDiffFrom0bf63ffd": {
+    "src/main.ts": {"added": 5, "removed": 1},
+    "src/runtime/bootstrap-loading-lifecycle.ts": {"added": 26, "removed": 0},
+    "tools/tests/bootstrap-loading-lifecycle-20261203.test.mjs": {"added": 163, "removed": 0},
+    "tools/native-locale-browser-20261202.mjs": {"added": 129, "removed": 26},
+    "tools/tests/native-locale-browser-20261202.test.mjs": {"added": 83, "removed": 1}
+  },
+  "immutableExport": {
+    "entries": 26908,
+    "manifestSha256": "836f95db1196b9eb677788d1adfb503a81d736d38ae75b05682478ac2ee75f6d",
+    "completeBlobModeValidation": true,
+    "originalEntryPagesRouter": true,
+    "worktreeOverlay": false
+  },
+  "frozenSourceSha256": {
+    "src/main.ts": "bdc46d4854d66f1f8ac835a9d9c2e172f241917fc0355d6a84fe9d20992100e9",
+    "src/runtime/bootstrap-loading-lifecycle.ts": "611da7d3103bf9b05e838834783b5df5842911b7e4e5367341a2f25834240bf3",
+    "tools/tests/bootstrap-loading-lifecycle-20261203.test.mjs": "afbb555bba94f7622bdec1b7e4ac13b35e059bd4b48c2485cd2d35c5f3fd9bd6",
+    "tools/native-locale-browser-20261202.mjs": "c5695ebc92325949703b72af26c40f55826bb26a0fb53d098a5adc33688bc1fa",
+    "tools/tests/native-locale-browser-20261202.test.mjs": "ab7b4f985b41a78218100c8d9648133970f3b62c6ea265471694a19d59380ae1"
+  },
+  "servedSha256": {
+    "src/main.ts": "a75d9a668ccf49f515340280d179a36930c57869488a9c0d26456441245c2338",
+    "src/runtime/bootstrap-loading-lifecycle.ts": "ab811daaae960c77eb8d0fa10bb16b908708e384d214b7ddcb28ee9a9a0c466c",
+    "src/locale/model-locale.ts": "45ed6f29b2125ad5d6d9a6e997cf9f464832dae72dcafd1211424992006b55e8",
+    "src/publish/model/views/customer-all-grid-view.ts": "79d86e4a5c926d1f812d6ccdb9e0fc9c9fc3e2ea30daf01d9a96a0be75b34ba1",
+    "src/router/index.ts": "0054ce8992da9b9d891f592e45676a0d75f80df46bc4115aed705712b1627d0c",
+    "src/publish/pages/index.ts": "2d6e67e6d9e7f9b24900547bf8d1e45e60ef36e065365f4e7d6f878dc97b3302"
+  },
+  "loadedRuntimeSha256": {
+    "runtimeSystemJs": "3e06caf4699e3945878c84c16f911cdb14b40d0871faa64fa91ea5c5ecfa8155",
+    "vue3ComponentsChunk": "1afd4049c762b82de996233908d955eb896290b77ac844273829093303dd7fc8"
+  },
+  "tests": {
+    "lifecyclePassed": 8,
+    "toolPassed": 11,
+    "focusedFailed": 0,
+    "manualReferencePassed": 10,
+    "manualReferenceFailed": 0,
+    "scopedWhitespaceDiagnostics": 0,
+    "originalBootstrapNegative": {
+      "baseCommit": "0bf63ffd98772b409d2309cb20fb5c2aa56e0d2b",
+      "tests": 1,
+      "failedAsExpected": 1,
+      "exitCode": 1,
+      "failure": "Original bootstrap never reaches router-ready"
+    },
+    "focusedNodeHeapMiB": 128,
+    "focusedCurrentImageHwmKiB": 136236,
+    "fullBuildRun": false
+  },
+  "native": {
+    "browser": "Orca embedded",
+    "normalOrdinaryUiLogin": true,
+    "privateActorAppdataContextMatches": true,
+    "identityHeadersInjected": false,
+    "controllerOrStoreInjection": false,
+    "forcedClicksOrDomRemoval": false,
+    "customerOriginalDeepLink": true,
+    "initialCover": "none",
+    "reloadedCover": "none",
+    "languages": ["en", "zh-CN"],
+    "nativeLanguageConfirmationAndReload": true,
+    "englishCustomerMenuObserved": ["Import Customers", "Export Customers"],
+    "chineseMobileCustomerMenuObserved": ["导入客户", "导出客户"],
+    "desktopMeasured": [[691, 726], [691, 685]],
+    "mobileMeasured": {
+      "languages": ["zh-CN", "en"],
+      "width": 393,
+      "height": 852,
+      "scrollWidth": 393,
+      "dpr": 3,
+      "pointer": "coarse"
+    },
+    "customerFetches": 6,
+    "customerAllStatus200": true,
+    "customerAllArraysEmpty": true,
+    "numericSuffixAccepted": false,
+    "fullBusinessWorkflowAccepted": false
+  },
+  "diagnostics": {
+    "serverRequests": 20494,
+    "forwardedBusinessResponses": 75,
+    "forwardedBusinessStatusCounts": {"200": 75},
+    "blockedWorkbenchCountMyTodo": 3,
+    "serverRequestFailures": 3,
+    "consoleErrorEntries": 3,
+    "unhandledHttpErrorEntries": 3,
+    "consoleTruncated": false,
+    "browserNetworkEntries": 2000,
+    "browserNetworkTruncated": true,
+    "browserNetworkFailureEntries": 2,
+    "generatedDuplicateCaseWarnings": 2,
+    "privateCollectorDecodeFailuresCorrected": ["gzip", "empty response"]
+  },
+  "resources": {
+    "sourceServerNodeHeapMiB": 192,
+    "samples": 2873,
+    "peakProcessRssKiB": 452660,
+    "peakCurrentImageHwmKiB": 452660,
+    "peakServerDescendantsAggregateRssKiB": 493852,
+    "maxUnavailablePerProcScan": 756,
+    "snapshotRaceFreeClaimed": false,
+    "sharedOrcaHostIncluded": false,
+    "ownedSourceServerCount": 1
+  },
+  "cleanup": {
+    "rootImageMatchedBeforeSignal": true,
+    "signal": "SIGTERM",
+    "allObservedOwnedImagesAbsent": true,
+    "loopbackListenerClosed": true,
+    "executionSessionExitCode": 0,
+    "ownedTabClosed": true,
+    "userTabsPreserved": true,
+    "heavySlotReleased": true
+  },
+  "remaining": [
+    "Nonempty legitimate customer/day data and numeric suffix acceptance",
+    "Full customer/work-item workflow and 40-term coverage",
+    "Product counters stay blocked pending coordinated loaded-runtime byte proof",
+    "Wide desktop acceptance and clipped mobile toolbar",
+    "Awkward English pagination wording and actual export workflow"
+  ],
+  "privateEvidenceDirectory": ".artifacts/l01-native-loading-lifecycle-20261203-r1/",
+  "privateEvidenceSha256": {
+    "final-summary.private.json": "8b3e99c71b2624aeab71f2ded64f711d1a6d8049d083369e1554017ee99f527c",
+    "focused.private.tap": "201c7d71eccbd27d5f8e81f680f886872ab6aaaa15ac11748af42b4bd036a317",
+    "old-bootstrap-negative.private.tap": "38ce356bbaf233f83be14bc8a7fa2d526f21340309aa8399ebb8457288c73599",
+    "loaded-runtime-evidence.private.json": "00ebf51f196005321af64eb026855433ff1252efdb47db372e338ccc3760e93d",
+    "native-summary.private.json": "44719d1bc7b465fb284064e5a8d9d6d12c5bf9dbfd32667dfc2c6e17eb97a25f",
+    "cleanup.private.json": "0f3240611d24b1ca3cacaf86b954d1e2ede730fa0b503b87c68e157b6bf29dea",
+    "console-final.private.json": "fa687efd62f5d8e3fee9b2da686e4e5580975f41b7224fd0f2fb741c312dedb0",
+    "network-final.private.json": "2ba7f606100683fa06441d8143b6be933f829c4cf10489422ecaeb1b9d0c9f3a",
+    "server/resources.private.jsonl": "c8799b548917ea95e3caa86fb08e551119d9d459305b6a3c0dd2c3f6d148ecc5",
+    "server/requests.private.jsonl": "3dd8d989f5208881175e0f5ee7a089f01e610b15facb93d50875e9927cb6b1fb",
+    "server/business-responses.private.jsonl": "360a8e7238e287c6c079d7d459713de5ae4f60c47be28309e0aed9a05fec8946",
+    "server/served-assets.private.jsonl": "ca81d5bbf372006bcf862cc331521ef827f6b7e23873784bf8a6fc52c40f87e4",
+    "server/served-source.private.jsonl": "c83987bd24a33d236cda1e077305adcae456b0d5cb1bfa1fc067ace5004d935d",
+    "lifecycle.private.patch": "8ae56c0cbc59377a351f0d0b8a253acb20de459e043d698cc599e2a10a5ab746",
+    "tool.private.patch": "5b6edbdcec10d2f7051256e0e55b9376209afd44dba89de6b09fbbc34e3a999a"
+  },
+  "previousReportsAndReceiptsUnchanged": true,
+  "capabilityItemsClosed": [],
+  "workerStagedCommittedOrPushed": false
+}
