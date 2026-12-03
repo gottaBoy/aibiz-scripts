@@ -1,35 +1,56 @@
 # L02 Materialized Export Auditor
 
-Result: **R2_RETAINED_REVIEW_FIXES_LIGHT_TESTED_RECHECK_PENDING**.
-Independent review of the44-pass unexecuted revision found incomplete
-non-immediate phase-chain validation and inconsistent compact/pretty fact
-byte bounds. Its exact four hashes remain in the record before correction;
-all original evidence remains immutable. The new scope permits only these
-fixes and meaningful small dispatcher tests, with no real job84 diagnostic.
-The authorized second execution passed verification, retained84 partial
-module fact pairs and stopped under the unchanged main RSS/VmHWM monitor
-while job84 was unfinished. No complete static proof was produced. Its
-original monitor, missing-receipt and raw cleanup failures remain immutable;
-independent cleanup and full verified-input stability passed. The slot was
-released before this documentation update.
-Coordinator review found a further deterministic index bound: the retained
-24,305-input partial ledger exceeds the unchanged16,000-record single-index
-cap before verification can publish its origin pins. The style-fix revision
-remains light-tested and full-run unexecuted, pinned as runner
-`99def53b64dd471144517a20604b0315f7d7bd77a9803256e8def0b7d9d62731`,
-test `597f37f4effb46330b8e89589bee6e99bab9cae7c3f06efa8a7b7d4a13b93db6`,
-report `edd5acec9eb411c651c382f46de06affe74fb3abaa56b7d967b05c12ec7eb9e9`
-and record `6c7960f014f1bab0d67bbe3556395f4313b5614fc4a8f3c02b93513559db4e6e`.
-The new scoped correction partitions compact verified pins without changing
-the ledger, seal or resource limits; it does not authorize r2 execution.
+Result: **STRICT_IF_PROVENANCE_FIX_LIGHT_TESTED_RECHECK_PENDING**.
+The r3 work-paged outcome is retained below. The separately authorized
+comparison candidate and two provenance fixes pass68 small checks; no actual
+job84 grammar-aware pair or full audit has run. It keeps original raw
+digests/refusals and supplements them only with a versioned, scope-checked
+strict consequent-block comparison digest. Semantic source review found two
+provenance gaps; their fixes now require independent recheck and a new
+isolated run grant before any real acceptance.
 
-The concrete verifier, fact extractor/resolver and explicit launch/finalizer
-path are implemented. The authorized r1 execution failed during verification;
-its original failure and successful independent cleanup remain immutable.
-All50 revised small checks pass. No full module extraction, origin resolution
-or native compiler ran. Authoritative graph counts below describe the retained
-input contract, not a completed measured audit result. The revised source
-stage-lifetime revision has not run a real large-input or kernel phase.
+The separately granted work-paged diagnostic completed45 authenticated
+phases,19 pre and19 post fragments, both original whole canonical hashes
+and an actual structured-field locator. It proves one located difference:
+an `IfStatement` consequent owner before materialization is a
+`BlockStatement` owner afterwards. It does not yet prove a complete
+difference set, grammar-aware equality or runtime equivalence. Execution/
+finalization exited0/0, exact cleanup and25,222 input rehashes passed, and
+the slot was released before any post-run edits. Original raw mismatch and
+all failed forensic attempts remain immutable.
+
+The separately granted compact attempt stopped at `refine-00-pre` under
+the unchanged750,000 diagnostic canonical-visit bound, before publishing a
+root descriptor. Post/comparison did not run. No exact field/path difference
+or semantic/representational cause classification exists yet. Its complete
+failed history, exact input stability and independent cleanup are retained;
+the slot was released before this update. No normalization or further run
+was performed.
+
+The subsequent single token-trace forensic attempt stopped at the unchanged
+6 MiB per-side trace cap during its pre stage. It retained24 pages and its
+original `AST_TRACE_BYTE_BOUND`; post/comparison did not run, so no exact
+normalized field difference or cause classification is claimed. Cleanup and
+all25,222 input rehashes passed and the slot was released. The original
+paired diagnostic refusal below remains unchanged.
+
+The independently rechecked revision ran one isolated original-job84/jsPDF
+diagnostic. Verification, authenticated84-fact reuse and all five fresh-main
+stages completed within the unchanged resource caps. Pairing refused the
+different normalized whole-AST hashes with `NON_SPECIFIER_AST_DIFFERENCE`;
+no source fix or retry was performed. The exact difference is not yet
+classified as a real change or a representational difference.
+
+Both map stages passed, and the compact import/local/export/target tables
+agree. These observations do not waive the whole-AST refusal. The one
+finalizer exited0 with the truthful seven-report `FAILED_TERMINAL` history;
+all25,197 ledger inputs independently rehashed stable and all exact owned
+units/cgroups/process identities exited. The slot was released before
+updating this report. Full1401 extraction, public194 resolution, XLSX fit,
+compilation, providers/browser/CSS/SystemJS/native-target/adoption and parent
+acceptance remain open. R1/r2, prior light evidence and the original job84
+executor, facts, errors and outputs remain immutable. Earlier sections retain
+their historical revision/run scope; the measured diagnostic is below.
 
 ## 手册要求
 
@@ -698,8 +719,8 @@ The private review
 `l02-staged-audit-review-20261203-018417d7/report.private.md`, SHA-256
 `c94487b61de2d6ef97ddf2b1dd5a78f19082289cf2412e3b5350b2988610ae80`,
 identified two P2 defects in the recorded44-pass unexecuted revision.
-The following changes are implemented and light-tested; independent
-recheck remains pending.
+The following changes were implemented and light-tested before independent
+recheck; that recheck subsequently passed before the diagnostic below.
 
 The phase-chain validator now reads every actual ancestor report and its
 hash-bound immutable `phase-starts/start-NNNNNN-PHASE.json` entry.
@@ -778,9 +799,773 @@ outcomes are in the record.
 Current runner/test SHA-256:
 `082681614eca25a4cb9750af951582d75dffdd79c4cbcb2b88338889f24f984e` /
 `de62a3b9cd69e4ff32b90783544f6c60e7010ec34937172bb23819b59393f169`.
-Syntax/JSON/diff checks pass. Next is independent recheck of these two
-fixes; a real isolated job84 diagnostic still needs a separate grant.
-No slot was acquired and neither future output root was created. R1/r2,
+Syntax/JSON/diff checks passed at this pre-run revision. At that point,
+independent recheck and a separate job84 grant were still required.
+No slot had been acquired and neither future output root was created. R1/r2,
 all84 retained payload controls and every prior attempt remain unchanged.
 Full194 proof, compilation, runtime/providers/browser/CSS/SystemJS/native
 target, complete memory/time/output fit and parent acceptance remain open.
+
+### Original Job84 Diagnostic And Cleanup
+
+The exact reviewed runner/test stayed frozen at
+`082681614eca25a4cb9750af951582d75dffdd79c4cbcb2b88338889f24f984e` /
+`de62a3b9cd69e4ff32b90783544f6c60e7010ec34937172bb23819b59393f169`.
+The independent recheck report SHA-256 is
+`e5e5089dffec64186e426d818ccfd6321e0714526412954832df6be3c51d6e36`.
+The pre-run report/record pins are
+`9dbbbe143acd4245433e31512aa812ecb8ba2b2bcba758b93085267e1de7671f` /
+`72cdda7d4c1a8f40236ebf9e8f1b0af6b26be930b586af2d67f3e1ccd85dccca`.
+All four exact pre-run files were copied exclusively into the private
+supplemental evidence root before these documentation changes.
+
+The following commands each ran exactly once; the second started only after
+the first execution process exited:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-r1
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-r1
+```
+
+The root was absent at2026-12-03T16:39:27.866Z. Preparation began at
+16:40:59.404Z; raw controller16:40:59.601Z--16:41:11.418Z and linked cleanup
+finished16:41:12.588Z. Execute exited1, waiter runtime13.109s/CPU3.112s.
+Its displayed256.0K memory is the launcher/waiter measurement, not the audit
+image peak. Finalizer cleanup16:41:31.565Z--16:41:32.830Z, audit-final written
+16:41:34.152Z, exit0. All times are UTC on December3,2026.
+
+Verification completed the1401-module/19-metadata contract,56 checkpoint
+bindings,15,970-file seal,263 source styles plus one pinned dependency CSS,
+theme and38 exact symbolic providers. It published25,197 input pins in
+16,000+9,197 groups. The additional892 authenticated reuse inputs retain the
+old r2 program/manifest/checkpoints, ordered jobs and all84 original facts;
+ten completed source batches stay complete and partial batch10 is not
+promoted. Semantic extractor revision
+`7e316e2bd6f74b95a2671213e35ad71f8e80c4b1c1302bb77bc9ad9706d361bc`
+binds unchanged Babel scoping/hash/map functions. New fact-progress has85
+rows:84 reused accepted controls and one new refused pair. Job85 and full
+graph resolution were never entered. The three actual loaded-tool sets
+contain355 unique sealed files; light tests'415-file set is a separate
+measurement.
+
+| Phase | Exit | Maximum Observed RSS/HWM KiB | Stage Checkpoint Bytes |
+| --- | --- | --- | --- |
+| verify | 0 | 347788 | 183966 |
+| reuse | 0 | 323012 | 396541 |
+| job84 pre | 0 | 426004 | 12265 |
+| job84 post | 0 | 418696 | 12757 |
+| job84 pre-map | 0 | 249492 | 1955 |
+| job84 post-map | 0 | 304652 | 3772 |
+| job84 pair | 1 | 251828 | 27716 |
+
+These maxima combine actual progress and monitor samples. The final
+post/post-map image reports alone record417416/304416 KiB; earlier samples
+are higher as shown. Main heap256 MiB and RSS448 MiB stayed unchanged.
+Monitor527 samples, maximum sampled aggregate534,076 KiB, compile cgroup
+peak444,137,472 bytes and controller cgroup peak60,309,504 bytes. Both
+cgroup max/OOM/OOM-kill counters are0, swap limit0, no monitor/resource
+failure and no violating-sample receipt. The jsPDF pre/post memory route is
+measured here; largest XLSX and complete graph time/output/memory remain
+unmeasured.
+
+Original jsPDF pre352,077 bytes SHA-256
+`a49b3c75357a3711b56fc7075310db75555ff31753e1b086fbb54ce01603fd90`,
+post499,500 bytes
+`e41e29bda94ce3fd7ea58436174e2502e6cd1f13b3400b77ede9bd73556921fe`,
+post-map1,255,962 bytes
+`f2c1a231f59578b75185fd09fcf97ef2270bcac2628b00d8b9fe1ef8c8ccab59`.
+There is no pre-map. Post-map verifies all154,998 segments and the exact
+original contents; both selected emitted locations map to original
+line331 columns35333/35350. Pre/post imports3, locals129, explicit exports17,
+stars0 and resolved references5 compare exactly. Each standalone extraction
+has no unsupported finding. Pairing retains the sole added post finding
+`NON_SPECIFIER_AST_DIFFERENCE`: normalized pre hash
+`aafddb74812b4cb2b2d10249a0d7f45126ee8417fba12e56e3c51530ae0423ad`
+versus post
+`612f93d88c8245611c74284c6256c35e81a9f5ea8b83a60fc1aca5673b99ede4`.
+The next required evidence is the exact differing normalized node fields;
+matching binding tables cannot substitute for it. No normalization change
+or complete-continuation run follows from this result.
+
+The raw controller remains `FAILED`, linked result
+`COMPILE_FAILED_CLEANUP_VERIFIED`, primary `DIAGNOSTIC_FACTS_REFUSED`.
+The finalizer records the complete actual7-report chain from verify0 to
+pair6, `FAILED_TERMINAL`, no next phase, SHA-256
+`b7bd3d47c48389365abd0f2734e6605e2f8bc87aefe2eb362388760b8fa2b742`.
+Static/compile/provider/browser/adoption/parent acceptance stays false.
+The exact two owned units are not-found/inactive/MainPID0/empty ControlGroup,
+both cgroups are absent, five recorded PID/starttime identities exited and
+execution waiter3829399 is absent with close observed. A separate
+streaming verifier rehashed all25,197 ledger entries before any doc edit:
+6,276,125 bytes, SHA-256
+`fbe725fe2c38ae093e606a510e670be16a91ead2dca969e1521abcd2b46d7740`.
+Slot release was sent as `msg_7adcfdd49e51`.
+
+Regular-output reservations total32,639,715 bytes; all retained attempt
+files total1,276 files/39,393,251 bytes including separate ledger/progress and
+controller receipts. Neither number establishes full48 MiB graph fit.
+The attempt was read-only inventoried after cleanup, sorted-row digest
+`51594d78c59ca0e7f502865930e7ef5b3c957692d9d172fe6f89d372447c2a7b`.
+No original attempt bytes were changed. Private supplemental root:
+`.artifacts/l02-materialized-export-audit-job84-verification-20261204-42d3a9f1`.
+Independent verification receipt SHA-256
+`b3747ed2253309ccd7bb89221566bdf7d7a45bf9624b60b070b461d054d6090a`;
+complete outcome receipt
+`de5f01903101acf83f0127b2f84ea46ffb7735bba3948594aff491f31680c387`.
+The record pins the immutable phase/stage/native/linked/final results.
+Post-finalization report/record edits are intentional and distinct from
+runtime input stability. No source/test edits, light rerun, retry, native
+compiler, shared operation, commit or push occurred in this diagnostic task.
+
+### Bounded AST Forensic Instrumentation
+
+After retaining the original diagnostic outcome, a new scoped assignment
+authorizes diagnostic instrumentation and at most one isolated forensic
+attempt. Pre-forensic runner/test/report/record SHA-256:
+`082681614eca25a4cb9750af951582d75dffdd79c4cbcb2b88338889f24f984e`,
+`de62a3b9cd69e4ff32b90783544f6c60e7010ec34937172bb23819b59393f169`,
+`9914621cf09e9b7ff93a74868817928d96bc0f87eb73a4c87fade17e12c4a6d7`,
+`c8e199c9f78f8d488164bfd09305ac9dd1c82d021cf83c36a87bea1656ee6459`.
+The private supplemental root retains exclusive copies of all four.
+
+The exact existing extractor, Babel scoping, specifier normalization,
+structural hash and map checker definitions remain unchanged. A diagnostic
+Babel facade captures the single AST already parsed by `extractSide`;
+it cannot perform a second parse. The trace streams the exact existing
+canonical hash tokens to exclusive256 KiB pages, with actual node kinds and
+locations. Each side must first reproduce its immutable original measured
+hash, and the streamed token digest must match it again. Ignored keys remain
+exactly those in the current structural hasher. No semantic normalization,
+field exclusion or acceptance rule changes.
+
+Trace bounds:6 MiB per side,64 KiB per record,750,000 records, depth256,
+4,096-byte paths and128 complete difference records. Existing48 MiB total
+output,512 KiB stage wrapper and all memory/deadline limits still apply.
+The first differing event is separately retained even if a later difference
+bound stops comparison. The comparison phase reads at most one bounded page
+from each stream and uses structured paths, with no code body or parser.
+No whole pre/post AST pair is held in one image.
+
+Verification authenticates the exact old diagnostic program/manifest,
+verified job shard, paired fact, failed phase chain and final cleanup result,
+then records a compact basis checkpoint containing every exact input pin.
+Later images stream-check those pins without reparsing the old multi-MiB
+manifest. The new route is verify -> ast84-pre -> ast84-post -> ast84-compare
+-> stop; no reused-prefix extraction, job85 or ResolveExport phase follows.
+It retains `STATIC_EXPORT_AST_FORENSIC_ONLY` and false static/compile/runtime
+acceptance even if trace comparison completes.
+
+The exact one-process light command remains the previously shown heap192 /
+test-isolation=none / concurrency1 command. The final pre-forensic suite
+passes53/53 (43 focused plus ten manual), zero failures/skips,1,734.802894ms,
+exit0. PID3896820/startticks99868146 independently exited, HWM344,284 KiB,
+children empty, resolver/global state restored. Final receipt
+`b76d18679aec7f9e1b73fc921cb3199335ee32091f7a508ae4b0dee7dcdd6111`
+under `l02-materialized-export-audit-light-cd805885-4ea3-4e65-b416-1cae537ad83a`.
+The earlier53-pass instrumentation revision remains retained separately.
+Real frozen-rewrite tiny corpus controls reproduce equal canonical hashes;
+changed literals/operators/directives/regex/bindings/evaluation order remain
+distinct. Tests also cover exact field paths, trace/evidence substitution,
+byte bounds, the authenticated three-stage route and maintained dispatcher
+result writing, without host execve/isolation/units/children. They do not
+explain the original jsPDF difference, so one real isolated trace is needed.
+
+Pre-forensic-run runner/test:
+`168fc59168e423b6ff380f63872681feb504af02b59d7013052e66a09d525959` /
+`5221ea6672605c14efdd9fb3598c2e1b2a9f3d7970dc3bcc93151bfecc3b2daa`.
+Syntax checks pass. The forensic output root was absent at
+2026-12-03T17:02:22.571Z. The one authorized command is:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --ast-forensic --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-ast-r1
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-ast-r1
+```
+
+The finalizer runs only after execute exits. The prior diagnostic is not
+rerun. Any trace/output/resource bound stops this attempt with its original
+failure retained; no retry, normalization implementation or broader audit is
+authorized by this forensic scope.
+
+### Retained Token-Trace Forensic Failure
+
+The command above ran once in `l02-materialized-export-audit-20261203-job84-ast-r1`,
+exit1, waiter runtime8.277s/CPU2.951s; its finalizer ran once after exit and
+exited0. Preparation2026-12-03T17:03:56.067Z; controller17:03:56.262Z--
+17:04:03.262Z, linked cleanup finished17:04:04.415Z; finalizer cleanup
+17:04:16.593Z--17:04:17.832Z, audit-final written17:04:19.090Z (UTC).
+Verification completed25,222 pins, including25 additional exact old
+diagnostic basis/phase/start/job references. The pre stage stopped with
+`AST_TRACE_BYTE_BOUND`, retaining24 pages/6,290,398 bytes. Its final partial
+in-memory page was never published; no complete pre trace/checkpoint,
+post trace or difference result exists. Reaching this writer follows the
+original measured-hash check in the frozen executor, but no complete
+stream-replayed pre/post digest receipt was produced.
+
+Verify maximum observed HWM356,440 KiB; pre413,796 KiB. Monitor285 samples,
+aggregate sampled peak521,696 KiB; compile cgroup426,323,968 bytes, controller
+60,739,584 bytes; max/OOM/OOM-kill events0 and no resource/monitor violation.
+Regular reservations37,334,484 bytes; the per-side trace bound, rather than
+the overall48 MiB or memory cap, was the primary failure. The two-report
+history is complete/integral `FAILED_TERMINAL` at ast84-pre with no next
+phase, chain `6f96da68ff9d23ac41c56eb64663d3f0f6647cf20bafeb51b7affeb334e6c0c8`.
+All failures and pages stay immutable.
+
+Independent verifier streamed all25,222 entries stable, ledger6,281,852 bytes
+SHA-256 `a6e15552a8847e652bbdb128edf9affe2e218fc8759e35563bd92d856d32b1c6`;
+both exact units/cgroups absent, all five recorded PID/starttime images and
+waiter3908202 exited. Receipt
+`3ac1efa671b2660fb4c5f17d949282f7a1c9af16685be0d4d1b418fed2291ef7`
+in `l02-materialized-export-audit-job84-ast-verification-20261204-a3294e6b`.
+Slot release `msg_5ee1a183ef56` preceded documentation changes. Pre-run
+report/record were `817e4cd272c23d92cdbc8a846973ec2216352dddc9f5272ff29f521a716a5951` /
+`9f995e9acbd8e9ce1f852bcf480a4d7e40a897eabcfdde7ca12cd97d859cf336`,
+copied privately before launch. Source/test stayed frozen at the two
+pre-forensic-run pins above. Static194, compile/runtime and parent remain
+false. A subsequent scoped assignment permits compact structural refinement
+under the same caps; it does not waive or overwrite this failed attempt.
+
+### Compact Refinement Before Execution
+
+The retained token-trace revision's four pins are
+`168fc59168e423b6ff380f63872681feb504af02b59d7013052e66a09d525959`,
+`5221ea6672605c14efdd9fb3598c2e1b2a9f3d7970dc3bcc93151bfecc3b2daa`,
+`e778b296a61a43a870d623e9157bf727bd678c8c2bff0f350e23737c33ae5d6c`,
+`42d41d4a467ad5c2ed0270d1c494de3e3e3af078b6af7d59e61adebe9b0cdb0a`.
+Exclusive copies precede the compact instrumentation edits.
+
+The new route retains the unchanged extractor/scoping/specifier/hash/map
+definitions. Each fresh side image parses once and verifies the original
+whole canonical digest. A single additional bounded canonical traversal
+computes the selected subtree digest and every immediate child digest
+together, holding at most a parent and child digest. Large arrays partition
+their entire selected range into at most32 contiguous groups; object coverage
+includes every sorted non-ignored key (at most64). The no-parser comparison
+selects the first differing child/group, or records an exact scalar/key/type/
+array-length difference. It does not claim the complete difference set.
+
+Every descriptor binds the exact job/basis/program/manifest/source/map/
+reference mapping, actual node kind/location, selector/range, whole digest,
+selected digest and parent pre/post/choice receipts. Later stages replay all
+earlier choices from the root and check every prior descriptor against its
+successful immutable phase report. Missing, substituted, foreign, duplicate
+or skipped rounds cannot authorize publication.
+
+Bounds remain64 rounds, depth256, paths4,096 bytes and512 KiB wrappers.
+The former750,000 trace-record bound now counts each canonical token visit
+in the diagnostic fingerprint traversal, including artificial range brackets.
+The unchanged extractor's existing canonical pass is separately measured
+from the root descriptor and independently bounded at750,000 visits. Both
+counts and their sum are recorded; this preserves the two passes already
+performed by the old token tracer, rather than treating the original pass
+as free. A visit updates at most two digest states. Parser/scoping work and
+all actual elapsed time/RSS remain subject to the same process/deadline caps.
+No full-tree fingerprint table or second AST is retained.
+
+All compact descriptors and their phase/start evidence are conservatively
+charged to BOTH6 MiB side budgets, with128 KiB reserved for the current
+phase/result envelope and the actual compact basis bytes included. The
+normal48 MiB budget still charges every actual write. Nothing from the
+failed trace is deleted or credited against these limits.
+
+Final light command remains the one-process heap192/test-isolation=none/
+concurrency1 command. It passes55/55 (45 focused plus ten manual), exit0,
+1,934.995533ms, peak HWM368,400 KiB; PID3957061/startticks99993630 exited,
+children empty, globals/resolver restored. Root
+`l02-materialized-export-audit-light-08891369-2232-4837-9e97-4a058f365776`,
+final receipt
+`eb82779e7831eae5a4bca4a72b669c1a2472d4577a762b30825134a9ad4021b6`.
+The preceding55-pass compact revision remains private as well.
+
+Real tiny frozen-rewrite fixtures compare compact proofs with complete old
+token traces for numeric/operator/directive/regex/order changes, aliases,
+copied values, defaults, optional fields, inserted array elements and grouped
+80-element arrays. Tests cover complete key/range coverage, parent/digest/
+path/basis/ancestor substitutions, missing/duplicate/skipped rounds, side
+byte/work/count bounds, actual dispatcher transitions and failed terminals.
+No host isolation/execve or actual large parser runs in these tests.
+
+Frozen pre-run runner/test:
+`1c09c3803b082f9d139a1c047ca12287bf6d3d2a5e1a2410c753e007bcff0c33` /
+`3167bc07534f08988ee23197229a610b944dcf2f20d80fdbe936f4c304f9f6b2`.
+Syntax checks pass and compact output root was absent at
+2026-12-03T17:23:26.976Z. The new separately granted single command is:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --ast-refinement --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-ast-r2
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-ast-r2
+```
+
+Finalization follows execute exit. The finite route is verify, then bounded
+pre/post/compare rounds on original84 only. It stops at the first proven
+selected difference or retains the first bound/failure. It never enters
+job85/ResolveExport, changes normalization or accepts static194/compilation/
+providers/runtime/browser/CSS/parent.
+
+### Retained Compact Forensic Work Bound
+
+The compact command above executed once, exit1, waiter runtime8.283s/CPU2.979s.
+Its one after-exit finalizer exited0. Preparation2026-12-03T17:25:01.438Z;
+controller17:25:01.632Z--17:25:08.616Z, linked cleanup17:25:09.810Z;
+finalizer17:25:36.207Z--17:25:37.460Z, audit-final17:25:38.734Z (UTC).
+Output `l02-materialized-export-audit-20261203-job84-ast-r2` remains immutable.
+Pre-run report/record:
+`0d58becbff0b3e6453fd400098fc9f2e999f3a1a3fafeec5bce4bc0ef510ce54` /
+`092b5838a36ea146285306da1816da83f08763979d4ead87718766366de3b6fa`,
+with all four private copies in
+`l02-materialized-export-audit-compact-preparation-20261204-7d1a9bf3`.
+
+Verification completed25,222 pins in16,000+9,222 groups, including exact
+r11/r3/r5 inputs and authenticated r2-prefix/original diagnostic metadata.
+The root diagnostic traversal exceeded750,000 canonical token visits inside
+`structuralSnapshot` while hashing a root child. The first compact pre
+descriptor was not published; zero refinements completed, and no post
+snapshot, comparison or exact difference exists. Reaching the snapshot
+writer followed the unchanged original whole-hash check, but no complete
+independent root fingerprint/whole-work receipt was produced. The final
+total canonical token count is unknown; the recorded bound failure cannot
+be presented as a measured complete count.
+
+Verify maximum observed HWM355,404 KiB; pre403,864 KiB. Monitor283 samples,
+sampled aggregate512,140 KiB, compile cgroup peak407,879,680 bytes, controller
+60,952,576 bytes; all max/OOM/OOM-kill counters0, swap0 and no monitor/resource
+violation. Actual reserved regular output31,066,175 bytes; neither6 MiB side
+storage nor48 MiB output caused this stop. Original trace-byte and compact
+work failures remain distinct. No bound, parser, ignored key or acceptance
+criterion was relaxed.
+
+Raw `FAILED`, linked `COMPILE_FAILED_CLEANUP_VERIFIED`, final
+`STATIC_AUDIT_CLEANUP_VERIFIED`. The actual two-report chain is complete/
+integral `FAILED_TERMINAL` at refine-00-pre, no next phase, chain digest
+`0e2c48b745b61bb2f0a7d7d2fe7abd23a376e8c7ed3b74e4787d0d8ef4548429`.
+Both exact task units/cgroups are absent, all five recorded PID/starttime
+images and waiter3963007 exited. Independent streaming rehash verified all
+25,222 ledger entries stable:6,281,852 bytes,
+`af553d414398ff2d53e751bead3e3e3caaf21154c8684f96499b34f59cf616b2`.
+Supplemental receipt
+`c0a327f9d7423de162a450465ebcaf5bbc0ee52a5f025cee3c9b51d1aa1b20a6`
+is in `l02-materialized-export-audit-compact-verification-20261204-08d2a1c4`.
+Slot release `msg_aebc76ff7b92` preceded report/record edits.
+
+The remaining blocker is concrete: immediate-child coverage at the root
+still tries to fingerprint a large child in a single bounded traversal.
+A follow-up needs reviewed work-paged child/range coverage, with complete
+authenticated coverage before selection, rather than a larger work limit.
+Tiny tests must prove split/merge coverage, stale/missing/overlapping pages,
+parent lineage, exact whole-hash reproduction and preservation of the
+existing literal/operator/binding/directive/regex/order controls. This is
+a proposed diagnostic representation change, not an implemented fix or a
+normalization recommendation. No further execution is authorized by the
+completed compact grant. Static194/compilation/runtime/providers/browser/
+CSS/native target/XLSX/full graph fit/adoption/parent acceptance remain false.
+
+### Work-Paged Canonical Evidence Before Execution
+
+The settled compact runner/test/report/record pins
+`1c09c3803b082f9d139a1c047ca12287bf6d3d2a5e1a2410c753e007bcff0c33`,
+`3167bc07534f08988ee23197229a610b944dcf2f20d80fdbe936f4c304f9f6b2`,
+`8f66cd57f7de0f149d40cfbce086be9c9635cfebfb9b98e82abc1153cba2a12a`,
+`2cbc0f371703debe94cbc7622aef9f4e95c7bf47bc7b9ab22dea784990438bff`
+were verified and copied before any new edits into
+`l02-materialized-export-audit-paged-preparation-20261204-f7bd04c1`.
+Every prior real attempt, partial fragment, failure and light root remains
+immutable.
+
+The new forensic-only normalizer uses the pinned Babel parser/scoper and
+the exact recorded pre/post edge/provider/facade mapping. It performs the
+same module-string mutations as the unchanged extractor, with independently
+counted normalization node visits. It does not call the old full-root
+structural hash or authoritative fact extractor in page images. Real tiny
+fixtures independently compare its normalized AST and complete bytes with
+the unchanged extractor/token tracer; the real stream must finally reproduce
+both immutable jsPDF hashes before any located field is reported.
+
+Each fresh main emits at most256 KiB of the exact old canonical TOKEN BYTES
+and carries a bounded structured DFS stack (actual path/kind/shape,
+open/key/child/close position, index and partial-token byte offset). Cursor
+validation restores only ancestors, then keeps at most one live depth stack;
+it does not traverse or re-emit an earlier canonical prefix. Primitive token
+serialization and emitted/digested bytes have explicit64-byte work units;
+tokens are not giant free operations. Normalization, cursor transitions,
+token visits, metadata/digest/compression/inflation blocks are recorded in
+the same750,000 per-image budget. Parser internals remain additionally
+bounded by pinned code size, actual RSS/heap and the unchanged deadlines.
+
+Fragments use lossless `deflate-raw-v1` storage through the already pinned
+Node binary's builtin zlib, with separate canonical-content and stored-file
+hashes. The uncompressed page is still at most256 KiB; inflation has that
+exact output limit and verifies its actual canonical digest/length. This
+changes storage representation only, installs no tool and widens no seal.
+Actual retained fragment/descriptor/phase/start/shared-tool bytes plus common
+proof metadata, basis and conservative current-envelope reservation stay
+under6 MiB per side; every write also charges the normal48 MiB output cap.
+
+There are at most64 pages TOTAL across both sides, depth256, paths4,096 bytes,
+64 KiB sparse cursors and512 KiB checkpoint wrappers. Root-start, contiguous
+cursor links, exact phase/report/basis/job/source pins, exactly one root-end,
+all fragment hashes and absence of later/duplicate pages are required.
+Parser-free pre/post assembly phases stream complete fragments and compute
+the original SHA-256 independently. A separate parser-free comparison
+locates the first differing byte. Fresh side locator images replay only its
+authenticated page/window, requiring exact page bytes, hash and end cursor;
+the final parser-free proof binds actual node field/key/value, node kind,
+source location and bounded source snippet to that differing byte.
+A byte locator alone is not called a semantic classification.
+
+The maintained finite dispatcher and complete phase history implement this
+route; successful diagnostics still have false static/compile/runtime
+acceptance. No original audit semantics, ignored key, target rule or
+normalization criterion changes. Work/count/byte/deadline failures retain
+their original fragment/terminal evidence with no continuation.
+
+Final small command:
+
+```sh
+node --max-old-space-size=192 --test --test-isolation=none --test-concurrency=1 scripts/tests/audit-vue3-materialized-exports.test.mjs scripts/tests/plm-manual-reference.test.mjs
+```
+
+It passed57/57 (47 focused and ten manual), no failures/skips,2,165.84342ms,
+exit0, HWM353,120 KiB. PID4052348/startticks100205727 independently exited;
+children empty and globals/resolver restored. Root
+`l02-materialized-export-audit-light-fa137e81-2284-420c-b077-02bc07940afe`,
+final `fe87e07e4c0cfe59bead9f2dcdf70bc8405d85f30717010173303fa770141e04`.
+Earlier57-pass raw and compressed prototypes remain separately retained.
+Tests force many tiny pages and low work budgets, exact token bytes and
+UTF-8 splits, direct-restore counters, altered/missing/duplicate/skipped/
+foreign cursor/page/source/digest refusals, incomplete root/final digest,
+byte/page/work/deadline stops and real maintained dispatcher/failed terminal
+paths, without host isolation/execve or real large parsing.
+
+Frozen pre-run runner/test:
+`1ab25fef186f5d565674e81d25f996ce7f3d97bd80db0eb510e066b6d25db1e3` /
+`c04324e5a590dd4172ac92747a7276ca72d57a65c2539bfacc3e516b9b60a89f`.
+Syntax checks pass. The sole new output root was absent at
+2026-12-03T17:59:11.924Z. The authorized single commands are:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --ast-paged --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-ast-r3
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-ast-r3
+```
+
+The finalizer follows execution exit. No job85/full graph/paired audit,
+normalization fix, compiler or parent acceptance is included in this grant.
+
+### Retained Work-Paged Diagnostic
+
+The exact command above ran once in
+`l02-materialized-export-audit-20261203-job84-ast-r3`, exit0, waiter runtime
+52.957s/CPU4.404s. Its one after-exit finalizer exited0. Preparation
+2026-12-03T18:01:31.366Z; controller18:01:31.556Z--18:02:23.242Z; linked
+cleanup18:02:24.395Z; finalizer18:02:56.392Z--18:02:57.650Z; audit-final
+18:02:58.891Z (UTC). Runner/test stayed frozen at the two pre-run pins above.
+Pre-run report/record
+`dac55f93b50ddc6142d04d7ae56a3a017a4c29752f33c170d1c6effb9d6fadea` /
+`13acef30465984591946d704dd5166a5d26270fb601a934c6f783aba09ae61ce`
+and all four exact files were copied before launch.
+
+| Side | Pages | Canonical Bytes | Tokens | Stored Fragment Bytes | Maximum Page Work |
+| --- | --- | --- | --- | --- | --- |
+| pre | 19 | 4838599 | 804977 | 402100 | 411791 |
+| post | 19 | 4838829 | 805027 | 402187 | 424062 |
+
+Independent streaming inflation/hash verification reproduced pre
+`aafddb74812b4cb2b2d10249a0d7f45126ee8417fba12e56e3c51530ae0423ad`
+and post
+`612f93d88c8245611c74284c6256c35e81a9f5ea8b83a60fc1aca5673b99ede4`.
+Pre/post wrapper metadata totals208,092/225,976 bytes, phase/start envelopes
+51,383/51,601 and shared tool-set metadata83,213 per side. These charged
+side totals plus common evidence/basis/current reservation remain below
+6 MiB; raw canonical bytes were never mistaken for stored bytes.
+Maximum sparse cursor9,656/9,663 bytes. Each side page normalized233,638/
+233,648 Babel node visits and parsed once. Total actual parses40:38 page
+images plus two locator images. Assemblies/comparison/final proof have no
+parser. Their work totals264,915/265,321/67,603/32,765; locator work
+412,702/412,817. No phase exceeded750,000 visits.
+
+First differing canonical byte25,003 is97 (`a`) versus98 (`b`) inside keys
+starting at25,002. The actual common owner path is:
+
+```text
+body[8].declarations[2].init.right.alternate.alternate.consequent.body.body[0].consequent
+```
+
+Pre owner `IfStatement`, keys `alternate,consequent,test,type`, line51,
+column1716,index4417 through line51,column1830,index4531. Post owner
+`BlockStatement`, keys `body,directives,type`, line103,column61,index4890
+through line110,column5,index5078. The differing key paths append
+`alternate` before and `body` after. The pinned pre snippet begins
+`if(s(e))o(e,r,n);else{...}`; post begins `{ if (s(e)) o(e,r,n);else {...} }`.
+The final proof is actual checkpoint
+`5f921300633c73178ab8297c655bf1937653df8025aa477f31ddbd1084868b7c`.
+Both locator replays independently matched their original fragment hash and
+end cursor. The independent verifier checked token bytes and bounded source
+snippets against the exact pinned source files without parsing large code.
+
+This proves one shape difference, with230 extra canonical bytes/50 tokens
+in the full post stream. Neither that delta nor a matching17-name export
+table proves five wrappers, a complete difference set or semantic equality.
+A narrow grammar-aware comparison requires its own rule/proof/review;
+the original `NON_SPECIFIER_AST_DIFFERENCE` pair remains refused.
+
+Maximum observed main HWM433,060 KiB; pre-page429,676, post-page433,060,
+locator421,396/405,844. Monitor2,510 samples, aggregate sampled peak545,988
+KiB, compile cgroup peak437,825,536 bytes and controller63,995,904 bytes.
+All max/OOM/OOM-kill events0, swap0, no resource failure. Actual regular
+reservations32,558,735 bytes; complete1401/XLSX time/output/memory fit stays
+unmeasured.
+
+Raw and linked status `STATIC_EXPORT_AST_FORENSIC_ONLY`; final
+`STATIC_AUDIT_CLEANUP_VERIFIED`. The exact45-report history is complete,
+integral, successful DIAGNOSTIC terminal at page-proof44, with no next phase;
+chain `4b7b080b944bd1bf328ce8c17801844f106aefd229fdb8ad495c1739fc3c7d86`.
+This successful forensic terminal still has staticProofComplete=false and
+compileAccepted=false. Both exact task units/cgroups are absent, all five
+recorded PID/starttime images and waiter4061075 exited. Independent
+streaming rehash verified25,222 entries,6,281,853-byte ledger
+`55393c70996ceb6bcd995aed6edee10493010ef63d7bd4caa16dad04f1218826`.
+Slot release `msg_1b2ae51e2f18` preceded post-run edits.
+
+Private independent proof:
+`l02-materialized-export-audit-paged-verification-20261204-3a97f1b0`,
+receipt `d5551e18d02e514bceeeec0db7e111fe4521b17ac0d0e87be864bf7cfcf57fdb`.
+The record pins actual assemblies/comparison/locators/proof/native/linked/
+final results. No original r3 bytes or earlier evidence were changed.
+All static194/full1401/compile/provider/browser/runtime/CSS/native target/
+adoption/parent acceptance remains false.
+
+### Strict Consequent-Block Comparison Candidate
+
+Before candidate edits, the complete r3 outcome and all four files were
+copied exclusively under the supplemental root's `retained-r3` directory.
+Pre-change runner/test/report/record pins:
+`1ab25fef186f5d565674e81d25f996ce7f3d97bd80db0eb510e066b6d25db1e3`,
+`c04324e5a590dd4172ac92747a7276ca72d57a65c2539bfacc3e516b9b60a89f`,
+`533efc8f2efb1889d4ca30255eba1d707be239dc60c92829bbed7174f7f573a2`,
+`14f6ed8a520adc7e3c912672c4e1037520079144f0b63f44510b69416ea1cfe4`.
+All old executors/facts/maps/pages/failures remain unchanged.
+
+The exact first actual block is now independently understood from bounded
+selected spans only: original114 UTF-16 code units and generated188. Both
+are parsed as tiny standalone statement fixtures; the actual generated block
+has no directives and exactly one `IfStatement`. Its entire inner statement
+has the same original structural subtree hash as the original statement:
+`a69c82548872c045fbae77ff4cf6ca958a80c29176566c6957a3b42d7fe71e66`.
+This demonstrates a generator-added brace wrapper at that first location,
+without parsing the actual full jsPDF again. The same grammar pattern
+reproduces with the frozen `rewriteResolved` helper. Proof
+`3673c16edf22c4f61469da9aea308c861e6a675d00f1808d0b92802a791a06a8`.
+It establishes this one wrapper, not the count or equality of every large
+module difference.
+
+The new opt-in rule is `strict-if-consequent-block-v1`, schema
+`strict-module-if-comparison-v1`, implementation binding
+`01189dc34e95f854afbe50cd628d3f7b9b530943d3d34308290629ec7a374ec8`.
+The ORIGINAL structuralHash, extractFacts, parser/scoping calls, extractSide,
+comparePair and verifyMap definitions remain unchanged. The old semantic
+contract receipt still hashes to
+`60e95d98020028d43abecc346d5474847fed25113c4bf803fe1d79b0a037dcf6`.
+
+Only the following representation is eligible: parsed strict ES module;
+actual direct `IfStatement.consequent` block; exactly one `IfStatement`
+body item; zero directives; only the canonical block fields type/body/
+directives; a Babel-owned block scope with no bindings. Labelled ancestors,
+inner lexical/function/class declarations, labelled break/continue regions,
+unknown block fields and missing source locations refuse collapse.
+Unshadowed eval references anywhere in the module and `with` context refuse
+the supplemental digest entirely. Sloppy/AnnexB scripts are inapplicable.
+Strict bindings named eval are rejected by the pinned parser. A disqualified
+block stays fully represented; it is never replaced by a guessed origin.
+Ordinary multi-statement blocks remain untouched; a bounded sample and total
+count of those rejected shapes avoid materializing an unbounded scope table.
+
+The semantic argument is narrowly scoped. This added, unlabelled block has
+no own bindings/directives/other statements and contains the same nested
+IfStatement. In a strict module with eval/with and declaration/label hazards
+excluded, it introduces no binding name/lifetime, labelled target or changed
+completion. The inner test, consequent and alternate execute in their
+original order and propagate their normal/abrupt completion unchanged.
+The rule represents precisely that wrapper as its inner statement while
+hashing all other complete fields. It does not erase arbitrary blocks,
+alternate blocks, labels, directives, operators, literals, regex, branch
+association, copied/default binding identity or side-effect order. This
+argument and the candidate still require independent review; tiny execution
+does not establish real application/runtime equivalence.
+
+A Babel facade observes scope eligibility during the unchanged extractor's
+first traversal. It captures the SAME single parsed AST, computes the
+original raw digest, then streams the additional whole-tree comparison
+digest without cloning the AST or retaining a whole-tree hash table.
+Only at most128 wrapper observations plus16 module-risk entries survive;
+the added pass charges at most750,000 explicit visits. Exact actual and
+comparison field paths, node/inner locations, strict/scope/binding/label/
+declaration checks, rejected reasons and wrapper counts are retained.
+The comparison stream is domain-separated by the rule version.
+
+Raw mismatch evidence always survives as `rawControl` containing both raw
+hashes, original acceptance and original `NON_SPECIFIER_AST_DIFFERENCE`.
+Original pre/post findings remain separate from the supplemental decision.
+Acceptance requires original raw equality or complete matching applicable
+grammar-aware digests, plus every unchanged map/fact finding requirement.
+Unknown forms, different whole-tree digests, unavailable proof or a wrong
+rule remain refused. Code/map/source bytes are never rewritten by this rule.
+
+New fact contexts bind exact rule version/implementation. Stage side/pair
+checkpoints additionally bind their actual producing phase/sequence; the
+next stage checks the immutable successful producer receipt BEFORE parsing.
+Reading a grammar-aware module fact requires its exact staged pair payload
+and producer receipt. Re-sealed digest changes cannot become a new accepted
+fact merely by recomputing an unkeyed JSON hash. Both ordinary and fully
+re-sealed tampering controls refuse before new output. The opt-in CLI is
+restricted to original84's diagnostic destination, and retains the existing
+five fresh-main side/map/pair images.
+
+Authenticated old raw-equal facts keep their byte-identical original facts.
+Their new envelope explicitly states `LEGACY_RAW_EQUAL_ONLY` and
+`newDigestComputed=false`; no grammar-aware digest is invented for the84
+controls. Unaccepted legacy facts stay unaccepted. The currently refused
+real84 pair is not reused as accepted. Small candidate production is
+restricted to the sealed staged route; it cannot silently run both bodies
+in the old eight-job image. All static-only and finalizer gates stay intact.
+
+The final one-process command shown above passes63/63 (53 focused plus ten
+manual), no failures/skips,2,359.697661ms, exit0. Node heap192 MiB,
+RSS354,676/HWM354,780 KiB (limit458,752). PID6312/startticks100546195
+independently exited; children empty and globals/resolver restored.
+Root `l02-materialized-export-audit-light-cbda72cd-0ff8-4203-9ceb-3689a7a83938`,
+final `98b5916b21435249041f99e567425c38929df01e339582d32cebefdb860301ee`.
+The first candidate run's57-pass/four path-root failures remain retained;
+the pinned Babel path root is Program, and only the new candidate path
+builder was corrected. Subsequent61/63-pass revisions remain private too.
+
+The actual frozen rewrite positive keeps old raw hashes unequal, collapses
+one tiny generated wrapper and obtains the same complete candidate digest.
+24 independent strict VM observations cover every outer/inner truth
+combination with all selected normal/throw sites; values, thrown messages
+and exact call traces agree. These execute actual original/generated tiny
+function bodies, not provider mocks. Changes to conditions, targets, branch
+association, literals/operators/regex/directives, return/throw, label names,
+default snapshot/live aliases, copied bindings and call order all refuse,
+including equal-export-count cases. Boundary tests cover multi/declaration/
+directive blocks, alternate/non-consequent/labelled blocks, scripts, eval,
+AnnexB, unknown node fields and parser rejection. Rule/eligibility/path/
+digest/context/stage/module substitutions refuse. The staged candidate
+finalizer still records staticProofComplete=false and compileAccepted=false.
+
+Current runner/test:
+`84e7394bee656cb2688e6bc29dde669ebe36c2b3e0a638df79c4edf415146c4c` /
+`f8c641099b26d582e5f981a8b5ad22d34daaef2fd122f9b152519ef193f0a3eb`.
+Syntax/JSON/diff checks pass. No native/audit slot was acquired in this
+candidate scope and neither real jsPDF nor XLSX was parsed. Future command
+for review only, NOT executed:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --comparison-rule strict-if-consequent-block-v1 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r1
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r1
+```
+
+Independent semantic source review and a separate grant precede that one
+paired diagnostic. It must measure actual whole comparison digests and every
+collapsed wrapper's count/path/eligibility while retaining the original raw
+mismatch; no count is inferred from230 bytes/50 tokens. Existing memory,
+stage-size/work/time/output limits may still refuse real84. Full1401/194,
+compilation, providers/SystemJS/native target/CSS/browser/XLSX/full fit/
+adoption/parent acceptance remain false.
+
+## Strict If Provenance Review Fixes
+
+The independent private review
+`l02-strict-if-review-20261203-018417d7/report.private.md`
+(`1c063d43fba5604e844cf80277eca39504778e5ebc5311fb73d89ba74be0afad`)
+found no concrete narrow-rule semantic counterexample, and identified two
+P2 provenance gaps. This revision fixes those gaps without changing
+eligibility, canonical comparison bytes, parser/scoping, map checks or
+the raw extraction functions. No real input parse or native/audit slot was
+used in this fix task.
+
+The exact reviewed63-pass, unexecuted candidate is retained in
+`l02-materialized-export-audit-provenance-fix-20261204-d43e0b12/prior`.
+Its runner/test/report/record SHA-256 values remain:
+
+```text
+84e7394bee656cb2688e6bc29dde669ebe36c2b3e0a638df79c4edf415146c4c
+f8c641099b26d582e5f981a8b5ad22d34daaef2fd122f9b152519ef193f0a3eb
+2c13e70f4dec88b31340349ad5a075048eb609414dc16883dd168f0ab691a947
+74854cd5b355f3794aa5b1d740b81c0b9d1204fcc932511d0ef0a2ea04e64ff1
+```
+
+Its prior light root/final pin and every original r1/r2/job84/token/compact/
+paged executor, input, partial, failure and cleanup remain retained.
+
+Each maintained comparison attempt now derives a private active witness
+from its actual immutable start and the complete authenticated incoming
+chain. Prior-stage producer lookup selects the expected phase from that
+trusted ancestor set, then requires its exact sequence, successful report
+pin, real start, basis and result checkpoint. It never chooses a report
+filename from the checkpoint's claimed sequence. The next stage validates
+every prerequisite before invoking its parser. Paired-fact readers apply
+the same checks to the pair and all four prior side/map stages. The active
+pair writer authenticates its current start and prerequisites; it does not
+demand a terminal report before that report can exist. Later reads require
+the successful producer in the actual chain. Failed diagnostic facts remain
+on disk as failed evidence and cannot authorize subsequent accepted reads.
+Outside an active attempt, reads require a complete integral terminal
+history, with each selected producer still independently successful.
+
+The no-proof schema fallback is removed. In comparison context, new facts
+must retain both supplemental proofs, raw control, comparison decision and
+authenticated staged production. Legacy facts are admitted only through
+the maintained authenticated reuse phase, restricted to original indexes
+0..83 and the exact retained-r2 executor/specification. The reuse checkpoint
+and actual reuse report bind old manifest/verified/progress/job/partition/
+source and fact receipt pins. Store/read require the same job, exact original
+fact payload/acceptance, original receipt, completed-batch evidence when
+present, and explicit `LEGACY_RAW_EQUAL_ONLY` or `LEGACY_UNACCEPTED` provenance
+with `newDigestComputed=false`. A partial source batch remains partial.
+Removing a rule from a supplied manifest is checked against its on-disk
+manifest, so it cannot disable these boundaries.
+
+Tiny authenticated old-input fixtures prove genuine complete/partial reuse
+and preservation of an unsupported original. The attack controls leave the
+genuine incoming chain/immediate report unchanged while redirecting a
+re-sealed stage to producer900: minimal/no-start, well-shaped unlinked,
+foreign-basis and stale failed reports all refuse with zero new parser
+calls and no post checkpoint/fact. Pair and prior-stage producer substitutions
+also refuse before batch publication. Downgraded new rows with stripped
+proofs/control/decision, copied raw hashes, accepted=true and empty inputs
+refuse at store/read, including synthetic original index84. Missing one
+proof, stripped rules, fabricated/empty legacy provenance, missing/wrong old
+receipts and altered payload/hash/findings/acceptance also refuse. A genuine
+refused diagnostic still writes its failed fact and truthful failed terminal;
+all static/compile/provider/browser flags remain false.
+
+The exact light command above passes68/68 (58 focused plus ten manual),
+no failures/skips,2,753.188307ms, exit0. Node heap192 MiB, RSS395,208/
+HWM406,836 KiB versus458,752 KiB; PID103099/startticks100764828 is independently
+absent. Children are empty and globals/resolver restored. All415 loaded tool
+pins and67 summary receipts independently match; no new broad inventory was
+made. Final light root:
+`l02-materialized-export-audit-light-65d42abe-f44c-4fcb-9312-0129ee5e33e7`,
+final `028b16940b461621d96400e6ea3785ccaf53cdb1349bf4c74b5a1654c6504016`.
+The first65-pass/two-failure run is retained separately: one fabricated
+legacy fixture reached a missing-checkpoint refusal and one expected a
+later pin failure instead of the earlier provenance refusal. Empty-input
+admission now has an explicit refusal, and the assertion was corrected.
+The intermediate68-pass root/final
+`l02-materialized-export-audit-light-cb0e725e-040d-45f0-97ae-5b7432400b3e` /
+`1def1f361edd88455e41d8218442f7dc455ffcec0cbf392217ae923bcbffd2fc`
+also remains retained. The final rerun follows restoration of exact full
+pair-context equality and explicit side/payload-digest checks. This is test
+evidence only; no real jsPDF comparison was retried.
+
+Current runner/test pins:
+`880c88455b854d00eca5bc85268185037c383948d28202184fe706deac366a71` /
+`c32af81c500e1ce5a7471f54fe0c8e60193a64c6084efd8411e1581a13530030`.
+The rule version is still `strict-if-consequent-block-v1`; its implementation
+binding is now
+`8b7108d1b6dfabd19d2666fed994bb05bf064c9fc4f2c83e2ba8d6e5f974277f`
+because the bound validator changed. The tiny canonical comparison digest
+is unchanged, and the old raw mismatching digests/refusal still survive.
+Syntax/JSON/diff checks pass. The original84 comparison execute/finalize
+commands above remain review-only; independent provenance recheck and a
+separate grant are required. Real added-pass memory/work/time/output fit,
+full1401/194, compilation, provider/runtime/browser/CSS/XLSX/native-target/
+adoption and parent acceptance remain false.

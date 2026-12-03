@@ -8,6 +8,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'nod
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { StringDecoder } from 'node:string_decoder';
+import { deflateRawSync, inflateRawSync } from 'node:zlib';
 
 const self = fileURLToPath(import.meta.url);
 const workspace = basename(dirname(self)).startsWith('l02-materialized-export-audit-')
@@ -17,6 +18,8 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const read = file => nativeRead(file, 'utf8'), json = file => JSON.parse(read(file));
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 let outputBudget = null;
+let activeComparisonPhase = null, activeComparisonReuse = null;
+const manifestComparisonRules = new WeakMap();
 const inside = (root, file) => {
   const part = relative(root, file);
   return part === '' || (!isAbsolute(part) && part !== '..' && !part.startsWith('..' + sep));
@@ -116,6 +119,24 @@ export const REUSE_R2 = Object.freeze({
     'ac88b86cf438bf0a188c23a7699f1d402e9c36a8bcd4c09fb2c044be385fee61',
   ],
 });
+export const AST_FORENSIC = Object.freeze({
+  root: join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-r1'),
+  index: 84, traceBytes: 6 * 1024 ** 2, pageBytes: 256 * 1024, recordBytes: 64 * 1024,
+  depth: 256, pathBytes: 4096, differences: 128, records: 750000,
+  pins: {
+    'executor.private.mjs': '082681614eca25a4cb9750af951582d75dffdd79c4cbcb2b88338889f24f984e',
+    'build-inputs.private.json': '72d34003309b87ec3cb6febdd142d6445471617be29130894e19367d2396e012',
+    'checkpoints/verified.json': '186d582d092f837ab747cd89e74e5702cb2bed5aa47db7eb78a2ed49aab408a2',
+    'checkpoints/large-00084-pair.json': '4d82bd64616afe5cc0b80c13ab441017b76ccdabb1f36f7292c3480261d7cd91',
+    'audit-final.private.json': 'd357000087b892362deacee59819e803da7f572a8a615f37c483346cf9e3f91b',
+    'phase-terminal.private.json': '47f75b52cbb96f59408a8fa30cd2a9606bcf96d3bfd7952820ce2dac191ad06a',
+  },
+});
+export const AST_REFINEMENT = Object.freeze({ rounds: 64, children: 32, objectKeys: 64 });
+export const CANONICAL_PAGES = Object.freeze({ work: 750000, pageBytes: 256 * 1024, pages: 64,
+  cursorBytes: 64 * 1024, sideBytes: 6 * 1024 ** 2 });
+export const IF_BLOCK_RULE = Object.freeze({ version: 'strict-if-consequent-block-v1',
+  schema: 'strict-module-if-comparison-v1', observations: 128, risks: 16, work: 750000 });
 export function pin(file, bound = LIMITS.manifest) {
   const real = fs.realpathSync(file);
   need(real === resolve(file), 'SYMLINK_INPUT_IDENTITY', file);
@@ -371,6 +392,118 @@ function structuralHash(babel, ast) {
     digest.update(JSON.stringify(value) ?? 'undefined');
   }
   visit(ast.program); return digest.digest('hex');
+}
+export function writeStructuralTrace(output, side, ast, expectedHash, limits = AST_FORENSIC) {
+  need(['pre', 'post'].includes(side), 'AST_TRACE_SIDE');
+  const ignored = new Set(['start', 'end', 'loc', 'extra', 'tokens',
+    'comments', 'leadingComments', 'trailingComments', 'innerComments', 'errors']);
+  const digest = createHash('sha256'), pages = [];
+  let text = '', pendingBytes = 0, bytes = 0, records = 0;
+  function flush() {
+    if (!text) return;
+    const file = join(output, 'ast-traces', side, String(pages.length).padStart(5, '0') + '.jsonl');
+    write(file, text); pages.push(pin(file, limits.pageBytes)); text = ''; pendingBytes = 0;
+  }
+  function emit(row, token) {
+    const line = JSON.stringify(row) + '\n', size = Buffer.byteLength(line);
+    need(size <= limits.recordBytes && size <= limits.pageBytes, 'AST_TRACE_RECORD_BOUND');
+    need(++records <= limits.records && bytes + size <= limits.traceBytes, 'AST_TRACE_BYTE_BOUND');
+    if (pendingBytes + size > limits.pageBytes) flush();
+    text += line; pendingBytes += size; bytes += size; digest.update(token);
+  }
+  function visit(value, depth) {
+    need(depth <= limits.depth, 'AST_TRACE_DEPTH_BOUND');
+    if (Array.isArray(value)) {
+      emit(['['], '['); value.forEach(item => visit(item, depth + 1)); emit([']'], ']'); return;
+    }
+    if (value && typeof value === 'object') {
+      emit(['{', value.type ?? null, value.loc ? { start: value.loc.start, end: value.loc.end } : null], '{');
+      for (const key of Object.keys(value).filter(key => !ignored.has(key)).sort()) {
+        emit(['k', key], JSON.stringify(key)); visit(value[key], depth + 1);
+      }
+      emit(['}'], '}'); return;
+    }
+    const token = JSON.stringify(value) ?? 'undefined'; emit(['v', token], token);
+  }
+  visit(ast.program, 0); flush();
+  const canonicalSha256 = digest.digest('hex');
+  need(canonicalSha256 === expectedHash, 'AST_TRACE_HASH_DIFFERENCE');
+  return { schema: 'canonical-structural-trace-v1', side, bytes, records, canonicalSha256, pages,
+    limits: { traceBytes: limits.traceBytes, pageBytes: limits.pageBytes, recordBytes: limits.recordBytes,
+      depth: limits.depth, pathBytes: limits.pathBytes, differences: limits.differences, records: limits.records } };
+}
+function* structuralTraceEvents(trace, limits) {
+  need(trace.schema === 'canonical-structural-trace-v1' && trace.pages.length <= 64 &&
+    trace.bytes <= limits.traceBytes && trace.records <= limits.records, 'AST_TRACE_DESCRIPTOR_BOUND');
+  const digest = createHash('sha256'), stack = [];
+  let records = 0, bytes = 0, root = false;
+  function position() {
+    const parent = stack.at(-1);
+    if (!parent) { need(!root, 'AST_TRACE_ROOT'); root = true; return []; }
+    const key = parent.array ? parent.index++ : parent.key;
+    need(key !== undefined, 'AST_TRACE_KEY'); parent.key = undefined;
+    const path = [...parent.path, key];
+    need(path.length <= limits.depth && Buffer.byteLength(JSON.stringify(path)) <= limits.pathBytes,
+      'AST_TRACE_PATH_BOUND');
+    return path;
+  }
+  for (const [index, page] of trace.pages.entries()) {
+    need(basename(page.file) === String(index).padStart(5, '0') + '.jsonl', 'AST_TRACE_PAGE_ORDER');
+    assertPin(page, limits.pageBytes); const text = read(page.file); bytes += Buffer.byteLength(text);
+    need(bytes <= limits.traceBytes && text.endsWith('\n'), 'AST_TRACE_PAGE_BOUND');
+    for (const line of text.slice(0, -1).split('\n')) {
+      need(Buffer.byteLength(line + '\n') <= limits.recordBytes && ++records <= limits.records,
+        'AST_TRACE_RECORD_BOUND');
+      const row = JSON.parse(line), kind = row[0];
+      if (kind === 'k') {
+        need(stack.length && !stack.at(-1).array && typeof row[1] === 'string', 'AST_TRACE_KEY');
+        stack.at(-1).key = row[1]; digest.update(JSON.stringify(row[1])); continue;
+      }
+      if (kind === '}' || kind === ']') {
+        need(stack.length && stack.at(-1).array === (kind === ']'), 'AST_TRACE_CLOSE');
+        stack.pop(); digest.update(kind); continue;
+      }
+      need(kind === '{' || kind === '[' || (kind === 'v' && typeof row[1] === 'string'), 'AST_TRACE_TOKEN');
+      const path = position(), ancestor = [...stack].reverse().find(row => row.nodeKind);
+      const token = kind === 'v' ? row[1] : kind;
+      const event = { path, token, nodeKind: kind === '{' ? row[1] : ancestor?.nodeKind ?? null,
+        location: kind === '{' ? row[2] : ancestor?.location ?? null };
+      digest.update(token);
+      if (kind !== 'v') stack.push({ path, array: kind === '[', index: 0, key: undefined,
+        nodeKind: kind === '{' ? row[1] : null, location: kind === '{' ? row[2] : null });
+      yield event;
+    }
+  }
+  need(root && !stack.length && bytes === trace.bytes && records === trace.records &&
+    digest.digest('hex') === trace.canonicalSha256, 'AST_TRACE_REPLAY_HASH');
+}
+function compareTracePaths(a, b) {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    if (a[i] === b[i]) continue;
+    need(typeof a[i] === typeof b[i], 'AST_TRACE_PATH_TYPE');
+    return a[i] < b[i] ? -1 : 1;
+  }
+  return a.length - b.length;
+}
+export function compareStructuralTraces(pre, post, limits = AST_FORENSIC, onDifference = () => {}) {
+  const before = structuralTraceEvents(pre, limits), after = structuralTraceEvents(post, limits);
+  const differences = []; let left = before.next(), right = after.next(), compared = 0;
+  while (!left.done || !right.done) {
+    const order = left.done ? 1 : right.done ? -1 : compareTracePaths(left.value.path, right.value.path);
+    if (order || left.value?.token !== right.value?.token) {
+      need(differences.length < limits.differences, 'AST_DIFFERENCE_RECORD_BOUND');
+      const row = { path: order > 0 ? right.value.path : left.value.path,
+        before: order > 0 ? null : left.value, after: order < 0 ? null : right.value };
+      need(Buffer.byteLength(JSON.stringify(row)) <= limits.recordBytes, 'AST_DIFFERENCE_VALUE_BOUND');
+      differences.push(row); onDifference(row, differences.length);
+    }
+    need(++compared <= 2 * limits.records, 'AST_TRACE_COMPARE_BOUND');
+    if (order <= 0) left = before.next();
+    if (order >= 0) right = after.next();
+  }
+  return { diagnostic: true, staticProofComplete: false, compileAccepted: false,
+    preHash: pre.canonicalSha256, postHash: post.canonicalSha256, differences, complete: true, compared,
+    classification: 'Evidence only; no semantic normalization or acceptance change' };
 }
 // The returned object contains only compact facts. No AST, scope or map consumer escapes.
 export function extractFacts(babel, code, id, actualFile, resolveReference) {
@@ -645,6 +778,263 @@ function comparePair(job, pre, post, preMap, postMap) {
     actualPostCode: job.after.output.file, kind: job.kind, pre, post, maps: { pre: preMap, post: postMap },
     accepted: Boolean(digestSame && provenanceMapEqual && pre.findings.length === 0 && post.findings.length === 0) };
 }
+function comparisonBudget() {
+  const metrics = { work: 0, observerCallbacks: 0, eligibilityVisits: 0,
+    valueVisits: 0, keyVisits: 0, largeScalarBlocks: 0, canonicalUpdates: 0 };
+  return { metrics, charge(key, amount = 1) {
+    metrics[key] += amount; metrics.work += amount;
+    need(metrics.work <= IF_BLOCK_RULE.work, 'IF_COMPARISON_WORK_BOUND');
+  } };
+}
+function comparisonPath(path) {
+  const result = [];
+  let current = path;
+  for (; current && !current.isProgram(); current = current.parentPath) {
+    need(current.parentPath, 'IF_COMPARISON_PROGRAM_PATH');
+    if (current.listKey) result.unshift(current.listKey, current.key);
+    else result.unshift(current.key);
+  }
+  need(current?.isProgram(), 'IF_COMPARISON_PROGRAM_PATH');
+  need(result.length <= AST_FORENSIC.depth && Buffer.byteLength(JSON.stringify(result)) <= AST_FORENSIC.pathBytes,
+    'IF_COMPARISON_PATH_BOUND');
+  return result;
+}
+function comparisonObserver(ast, budget) {
+  const observations = [], eligible = new Map(), moduleRisks = [];
+  const unmodifiedShapes = { directNonSingleIf: 0, sampledNonSingleIf: 0 };
+  const strictModule = ast?.program.sourceType === 'module';
+  function risk(code, path) {
+    need(moduleRisks.length < IF_BLOCK_RULE.risks, 'IF_COMPARISON_RISK_BOUND');
+    moduleRisks.push({ code, path: comparisonPath(path), type: path.node.type, location: path.node.loc?.start ?? null });
+  }
+  const visitor = {
+    ReferencedIdentifier(path) {
+      budget.charge('observerCallbacks');
+      if (path.node.name === 'eval' && !path.scope.getBinding('eval')) risk('UNSHADOWED_EVAL_REFERENCE', path);
+    },
+    WithStatement(path) { budget.charge('observerCallbacks'); risk('WITH_CONTEXT_UNPROVED', path); },
+    BlockStatement(path) {
+      budget.charge('observerCallbacks');
+      const node = path.node, direct = path.parentPath?.isIfStatement() && path.key === 'consequent';
+      const singleIf = node.body.length === 1 && node.body[0].type === 'IfStatement';
+      if (!direct && !singleIf) return;
+      if (!singleIf) {
+        unmodifiedShapes.directNonSingleIf++;
+        if (unmodifiedShapes.sampledNonSingleIf >= IF_BLOCK_RULE.risks) return;
+        unmodifiedShapes.sampledNonSingleIf++;
+      }
+      need(observations.length < IF_BLOCK_RULE.observations, 'IF_COMPARISON_OBSERVATION_BOUND');
+      const ownedScope = path.scope?.block === node;
+      const measuredBindings = ownedScope && singleIf, names = measuredBindings ? Object.keys(path.scope.bindings) : [];
+      need(names.length <= IF_BLOCK_RULE.observations, 'IF_COMPARISON_BINDING_BOUND');
+      budget.charge('eligibilityVisits', names.length);
+      const bindings = names.map(name => ({ name, kind: path.scope.bindings[name].kind,
+        declarationType: path.scope.bindings[name].path.type }));
+      const labels = [];
+      for (let ancestor = path.parentPath; ancestor && !ancestor.isFunction() && !ancestor.isProgram(); ancestor = ancestor.parentPath) {
+        budget.charge('eligibilityVisits');
+        if (ancestor.isLabeledStatement()) labels.push(ancestor.node.label.name);
+      }
+      const innerRisks = [];
+      if (direct && singleIf) path.traverse({
+        enter(child) {
+          budget.charge('eligibilityVisits');
+          if ((child.isVariableDeclaration() && child.node.kind !== 'var') ||
+            child.isFunctionDeclaration() || child.isClassDeclaration() || child.isLabeledStatement() ||
+            ((child.isBreakStatement() || child.isContinueStatement()) && child.node.label)) {
+            need(innerRisks.length < IF_BLOCK_RULE.risks, 'IF_COMPARISON_RISK_BOUND');
+            innerRisks.push({ type: child.node.type, kind: child.node.kind ?? null, path: comparisonPath(child) });
+          }
+          if (child.isFunction() || child.isClass()) child.skip();
+        },
+      });
+      const checks = { strictModule, strictPath: typeof path.isInStrictMode === 'function' && path.isInStrictMode(),
+        directConsequent: Boolean(direct), bodyCount: node.body.length, innerType: node.body[0]?.type ?? null,
+        canonicalBlockKeys: Object.keys(node).filter(key => !astIgnored.has(key)).sort(),
+        directives: node.directives?.length ?? 0, ownedBlockScope: ownedScope,
+        ownBindingsMeasured: measuredBindings, ownBindings: bindings,
+        labelledAncestors: labels, innerRisks };
+      const reasons = [];
+      if (!checks.strictModule || !checks.strictPath) reasons.push('STRICT_ES_MODULE_REQUIRED');
+      if (!checks.directConsequent) reasons.push('NOT_DIRECT_IF_CONSEQUENT');
+      if (!singleIf) reasons.push('BODY_NOT_SINGLE_IF');
+      if (checks.directives) reasons.push('BLOCK_DIRECTIVES');
+      if (!checks.ownedBlockScope || !checks.ownBindingsMeasured || checks.ownBindings.length)
+        reasons.push('OWN_BINDINGS_OR_SCOPE_UNPROVED');
+      if (checks.labelledAncestors.length) reasons.push('LABELLED_ANCESTOR');
+      if (checks.innerRisks.length) reasons.push('DECLARATION_OR_LABEL_REGION_UNPROVED');
+      if (!node.loc || !node.body[0]?.loc) reasons.push('SOURCE_LOCATION_UNPROVED');
+      if (!checks.canonicalBlockKeys.every(key => ['type', 'body', 'directives'].includes(key)))
+        reasons.push('EXTRA_BLOCK_FIELDS');
+      const row = { actualPath: comparisonPath(path), innerPath: [...comparisonPath(path), 'body', 0],
+        nodeType: node.type, location: node.loc ? { start: node.loc.start, end: node.loc.end } : null,
+        innerLocation: singleIf && node.body[0].loc ? { start: node.body[0].loc.start, end: node.body[0].loc.end } : null,
+        checks, reasons, eligible: reasons.length === 0 };
+      observations.push(row); if (row.eligible) eligible.set(node, row);
+    },
+  };
+  return { strictModule, observations, eligible, moduleRisks, unmodifiedShapes, visitor };
+}
+export function ifBlockRuleBinding() {
+  return { version: IF_BLOCK_RULE.version, implementationSha256: hash(JSON.stringify({
+    rule: IF_BLOCK_RULE, ignored: [...astIgnored], budget: comparisonBudget.toString(),
+    path: comparisonPath.toString(), observer: comparisonObserver.toString(),
+    digest: ifBlockComparisonDigest.toString(), validation: validateIfComparison.toString(),
+    extraction: extractComparisonSide.toString(), pairing: compareIfGrammarPair.toString(),
+    pairValidation: validateComparisonPair.toString(), smallPair: pairComparisonFacts.toString(),
+  })) };
+}
+export function ifBlockComparisonDigest(babel, ast, rawHash, actualFile, observed = null, budget = comparisonBudget()) {
+  const state = observed ?? comparisonObserver(ast, budget);
+  if (!observed) babel.traverse(ast, state.visitor);
+  const refusals = [...(!state.strictModule ? [{ code: 'STRICT_ES_MODULE_REQUIRED' }] : []),
+    ...state.moduleRisks];
+  const digest = createHash('sha256'), wrappers = [];
+  function update(text) { budget.metrics.canonicalUpdates++; digest.update(text); }
+  function visit(value, actualPath, logicalPath, depth) {
+    budget.charge('valueVisits'); need(depth <= AST_FORENSIC.depth, 'IF_COMPARISON_DEPTH_BOUND');
+    if (state.eligible.has(value)) {
+      const row = state.eligible.get(value);
+      need(equal(row.actualPath, actualPath), 'IF_COMPARISON_PATH_DIFFERENCE');
+      wrappers.push({ ...row, comparisonPath: logicalPath, actualFile });
+      visit(value.body[0], [...actualPath, 'body', 0], logicalPath, depth + 1); return;
+    }
+    if (Array.isArray(value)) {
+      update('['); value.forEach((child, i) => visit(child, [...actualPath, i], [...logicalPath, i], depth + 1)); update(']');
+    } else if (value && typeof value === 'object') {
+      const keys = Object.keys(value).filter(key => !astIgnored.has(key)).sort();
+      need(keys.length <= AST_REFINEMENT.objectKeys, 'IF_COMPARISON_KEY_BOUND'); update('{');
+      for (const key of keys) {
+        budget.charge('keyVisits'); update(JSON.stringify(key));
+        visit(value[key], [...actualPath, key], [...logicalPath, key], depth + 1);
+      }
+      update('}');
+    } else {
+      const text = JSON.stringify(value) ?? 'undefined';
+      budget.charge('largeScalarBlocks', Math.max(0, Math.ceil(Buffer.byteLength(text) / 64) - 1)); update(text);
+    }
+  }
+  let actualDigest = null;
+  if (!refusals.length) {
+    update(IF_BLOCK_RULE.version + '\0'); visit(ast.program, [], [], 0); actualDigest = digest.digest('hex');
+  }
+  const data = { schema: IF_BLOCK_RULE.schema, rule: ifBlockRuleBinding(), rawHash, actualFile,
+    strictModule: state.strictModule, applicable: refusals.length === 0, digest: actualDigest,
+    wrapperCount: wrappers.length, wrappers, observations: state.observations,
+    unmodifiedShapes: state.unmodifiedShapes, refusals, metrics: budget.metrics };
+  return { ...data, proofSha256: hash(JSON.stringify(data)) };
+}
+export function extractComparisonSide(t, job, side, mapping, outputs, providerSet) {
+  let ast = null, observed = null, parseCalls = 0, traversalCalls = 0;
+  const budget = comparisonBudget(), babel = { ...t.babel,
+    parseSync(...args) { need(++parseCalls === 1, 'IF_COMPARISON_SECOND_PARSE');
+      ast = t.babel.parseSync(...args); observed = comparisonObserver(ast, budget); return ast; },
+    traverse(tree, visitor, ...args) {
+      traversalCalls++;
+      if (traversalCalls !== 1) return t.babel.traverse(tree, visitor, ...args);
+      const composed = { ...visitor };
+      for (const [key, fn] of Object.entries(observed.visitor)) {
+        const prior = composed[key];
+        composed[key] = path => { if (typeof prior === 'function') prior(path); fn(path); };
+      }
+      return t.babel.traverse(tree, composed, ...args);
+    },
+  };
+  const facts = extractSide({ ...t, babel }, job, side, mapping, outputs, providerSet);
+  if (ast) facts.ifComparison = ifBlockComparisonDigest(t.babel, ast, facts.astHash, facts.actualFile, observed, budget);
+  else {
+    const data = { schema: IF_BLOCK_RULE.schema, rule: ifBlockRuleBinding(), rawHash: facts.astHash,
+      actualFile: facts.actualFile, strictModule: false, applicable: false, digest: null, wrapperCount: 0,
+      wrappers: [], observations: [], unmodifiedShapes: { directNonSingleIf: 0, sampledNonSingleIf: 0 },
+      refusals: [{ code: 'NO_PARSED_STRICT_MODULE' }], metrics: budget.metrics };
+    facts.ifComparison = { ...data, proofSha256: hash(JSON.stringify(data)) };
+  }
+  facts.ifComparisonExecution = { parseCalls, rawTraversalCalls: traversalCalls };
+  return facts;
+}
+export function validateIfComparison(fact, rule = ifBlockRuleBinding()) {
+  const proof = fact.ifComparison;
+  need(proof && proof.schema === IF_BLOCK_RULE.schema && equal(proof.rule, rule) &&
+    proof.rawHash === fact.astHash && proof.actualFile === fact.actualFile, 'IF_COMPARISON_BINDING');
+  const { proofSha256, ...data } = proof;
+  need(proofSha256 === hash(JSON.stringify(data)), 'IF_COMPARISON_PROOF_HASH');
+  const workKeys = ['observerCallbacks', 'eligibilityVisits', 'valueVisits', 'keyVisits', 'largeScalarBlocks'];
+  need([...workKeys, 'work', 'canonicalUpdates'].every(key => Number.isSafeInteger(proof.metrics[key]) && proof.metrics[key] >= 0) &&
+    workKeys.reduce((sum, key) => sum + proof.metrics[key], 0) === proof.metrics.work &&
+    proof.metrics.work <= IF_BLOCK_RULE.work && proof.observations.length <= IF_BLOCK_RULE.observations &&
+    proof.wrapperCount === proof.wrappers.length, 'IF_COMPARISON_BOUND');
+  if (!proof.applicable) { need(proof.digest === null && proof.refusals.length > 0, 'IF_COMPARISON_REFUSAL'); return proof; }
+  need(proof.strictModule && proof.refusals.length === 0 && /^[a-f0-9]{64}$/.test(proof.digest), 'IF_COMPARISON_APPLICABILITY');
+  const keys = new Set();
+  for (const row of proof.wrappers) {
+    const c = row.checks, key = JSON.stringify(row.actualPath);
+    const positions = [row.location?.start, row.location?.end, row.innerLocation?.start, row.innerLocation?.end];
+    need(!keys.has(key) && row.actualPath.at(-1) === 'consequent' && row.nodeType === 'BlockStatement' &&
+      equal(row.innerPath, [...row.actualPath, 'body', 0]) && row.actualFile === fact.actualFile &&
+      row.eligible && row.reasons.length === 0 && c.strictModule && c.strictPath && c.directConsequent &&
+      c.bodyCount === 1 && c.innerType === 'IfStatement' && c.directives === 0 && c.ownedBlockScope && c.ownBindingsMeasured &&
+      c.ownBindings.length === 0 && c.labelledAncestors.length === 0 && c.innerRisks.length === 0 &&
+      c.canonicalBlockKeys.every(key => ['type', 'body', 'directives'].includes(key)) &&
+      positions.every(position => position && Number.isSafeInteger(position.line) && position.line >= 1 &&
+        Number.isSafeInteger(position.column) && position.column >= 0 &&
+        Number.isSafeInteger(position.index) && position.index >= 0 && position.index <= LIMITS.perCode) &&
+      proof.observations.some(candidate => equal(candidate.actualPath, row.actualPath) &&
+        equal(candidate.checks, row.checks) && candidate.eligible), 'IF_COMPARISON_ELIGIBILITY');
+    keys.add(key);
+    const logical = [];
+    for (let i = 0; i < row.actualPath.length; i++) {
+      logical.push(row.actualPath[i]);
+      if (proof.wrappers.some(parent => equal(parent.actualPath, row.actualPath.slice(0, i + 1))) &&
+        row.actualPath[i + 1] === 'body' && row.actualPath[i + 2] === 0) i += 2;
+    }
+    need(equal(logical, row.comparisonPath), 'IF_COMPARISON_LOGICAL_PATH');
+  }
+  need(proof.wrappers.length === proof.observations.filter(row => row.eligible).length, 'IF_COMPARISON_WRAPPER_COMPLETENESS');
+  return proof;
+}
+export function compareIfGrammarPair(job, pre, post, preMap, postMap, rule = ifBlockRuleBinding()) {
+  const before = validateIfComparison(pre, rule), after = validateIfComparison(post, rule);
+  const raw = comparePair(job, { ...pre, findings: [...pre.findings] }, { ...post, findings: [...post.findings] }, preMap, postMap);
+  const rawControl = { accepted: raw.accepted, preHash: pre.astHash, postHash: post.astHash,
+    preFindings: raw.pre.findings, postFindings: raw.post.findings };
+  const mapEqual = preMap.sources.every(row => postMap.sources.some(other =>
+    row.file === other.file && row.sha256 === other.sha256));
+  const grammarEqual = before.applicable && after.applicable && before.digest === after.digest;
+  const accepted = raw.accepted || Boolean(grammarEqual && mapEqual && !pre.findings.length && !post.findings.length);
+  return { ...raw, pre, post, accepted, rawControl,
+    comparisonDecision: { rule, mode: raw.accepted ? 'RAW_EQUALITY' : grammarEqual ? 'GRAMMAR_DIGEST_EQUALITY' : 'REFUSED',
+      grammarEqual, accepted, rawMismatchRetained: pre.astHash !== post.astHash,
+      preDigest: before.digest, postDigest: after.digest,
+      wrapperCounts: { pre: before.wrapperCount, post: after.wrapperCount }, staticOnly: true, compileAccepted: false } };
+}
+function validateComparisonPair(facts, rule) {
+  need(equal(rule, ifBlockRuleBinding()), 'IF_COMPARISON_RULE_SUBSTITUTION');
+  need(facts.pre.ifComparison && facts.post.ifComparison && facts.rawControl && facts.comparisonDecision,
+    'IF_COMPARISON_PROOFS_REQUIRED');
+  const pre = validateIfComparison(facts.pre, rule), post = validateIfComparison(facts.post, rule);
+  need(facts.rawControl && facts.comparisonDecision && equal(facts.comparisonDecision.rule, rule) &&
+    facts.rawControl.preHash === facts.pre.astHash && facts.rawControl.postHash === facts.post.astHash,
+  'IF_COMPARISON_PAIR_BINDING');
+  const grammar = pre.applicable && post.applicable && pre.digest === post.digest;
+  const mapEqual = facts.maps.pre.sources.every(row => facts.maps.post.sources.some(other =>
+    row.file === other.file && row.sha256 === other.sha256));
+  const rawEqual = Boolean(facts.pre.astHash && facts.pre.astHash === facts.post.astHash);
+  const rawAccepted = rawEqual && mapEqual && !facts.pre.findings.length && !facts.post.findings.length;
+  const accepted = rawAccepted || Boolean(grammar && mapEqual && !facts.pre.findings.length && !facts.post.findings.length);
+  const expectedRaw = [...facts.post.findings];
+  if (!rawEqual) expectedRaw.push({ code: 'NON_SPECIFIER_AST_DIFFERENCE', detail: facts.id });
+  if (!mapEqual) expectedRaw.push({ code: 'PRE_POST_MAP_ORIGIN_DIFFERENCE', detail: facts.id });
+  need(facts.comparisonDecision.grammarEqual === grammar &&
+    facts.comparisonDecision.preDigest === pre.digest && facts.comparisonDecision.postDigest === post.digest &&
+    facts.rawControl.accepted === rawAccepted && equal(facts.rawControl.preFindings, facts.pre.findings) &&
+    equal(facts.rawControl.postFindings, expectedRaw) && facts.accepted === accepted &&
+    equal(facts.comparisonDecision.wrapperCounts, { pre: pre.wrapperCount, post: post.wrapperCount }) &&
+    facts.comparisonDecision.mode === (rawAccepted ? 'RAW_EQUALITY' : grammar ? 'GRAMMAR_DIGEST_EQUALITY' : 'REFUSED') &&
+    facts.comparisonDecision.accepted === accepted, 'IF_COMPARISON_PAIR_DECISION');
+  if (facts.pre.astHash !== facts.post.astHash)
+    need(facts.rawControl.postFindings.some(row => row.code === 'NON_SPECIFIER_AST_DIFFERENCE'),
+      'IF_COMPARISON_RAW_CONTROL_MISSING');
+}
 export function pairFacts(t, job, mapping, outputs, providers, known) {
   need(['module', 'bridge', 'style', 'json'].includes(job.kind), 'UNSUPPORTED_MATERIALIZATION_KIND', job.kind);
   assertJobPins(job);
@@ -666,6 +1056,15 @@ export function pairFacts(t, job, mapping, outputs, providers, known) {
   const preMap = verifyMap(t, job.code, job.map, known, pre.locations);
   const postMap = verifyMap(t, job.after.output, job.after.map, known, post.locations);
   return comparePair(job, pre, post, preMap, postMap);
+}
+export function pairComparisonFacts(t, job, mapping, outputs, providerSet, known, rule = ifBlockRuleBinding()) {
+  if (job.kind === 'style' || job.kind === 'json') return pairFacts(t, job, mapping, outputs, providerSet, known);
+  need(['module', 'bridge'].includes(job.kind), 'UNSUPPORTED_MATERIALIZATION_KIND');
+  assertJobPins(job);
+  const pre = extractComparisonSide(t, job, 'pre', mapping, outputs, providerSet);
+  const post = extractComparisonSide(t, job, 'post', mapping, outputs, providerSet);
+  return compareIfGrammarPair(job, pre, post, verifyMap(t, job.code, job.map, known, pre.locations),
+    verifyMap(t, job.after.output, job.after.map, known, post.locations), rule);
 }
 
 function image(support, pid = process.pid) {
@@ -836,6 +1235,11 @@ export async function verifyRetained(output, manifest, h) {
     need(manifest.reuseAudit === REUSE_R2.root, 'UNAPPROVED_REUSE_ROOT');
     inspectReuseSource(REUSE_R2, row => add(row));
   }
+  if (manifest.astForensic) {
+    const basis = authenticateForensicBasis({ index: AST_FORENSIC.index,
+      data: jobs[AST_FORENSIC.index], sha256: hash(JSON.stringify(jobs[AST_FORENSIC.index])) }, row => add(row));
+    checkpoint(output, manifest, 'ast-forensic-basis', basis, basis.inputs, LIMITS.facts);
+  }
   const jobIndex = writeIndex(output, 'module-jobs', jobs);
   const mappingIndex = writeIndex(output, 'target-mapping', [...mapping].map(([id, target]) => ({ id, target })));
   const ledgerPin = l.finish();
@@ -897,12 +1301,188 @@ export function proveSemanticContract(t, oldProgram) {
     oldProgram: pin(oldProgram), parser: '@babel/core from the authenticated existing tool seal',
     equivalence: 'Unchanged Babel facts/scoping/hash/map functions; side resolver and pair equivalence covered by pinned real fixtures' };
 }
+function assertManifestComparisonRule(output, manifest, manifestSha256) {
+  let pinned = manifestComparisonRules.get(manifest);
+  if (!pinned) {
+    const file = join(output, 'build-inputs.private.json'), actual = json(file), sealed = pin(file);
+    need(sealed.sha256 === manifestSha256, 'IF_COMPARISON_MANIFEST_DRIFT');
+    pinned = { output, sha256: sealed.sha256, rule: JSON.stringify(actual.comparisonRule ?? null) };
+    manifestComparisonRules.set(manifest, pinned);
+  }
+  need(pinned.output === output && pinned.sha256 === manifestSha256 &&
+    pinned.rule === JSON.stringify(manifest.comparisonRule ?? null), 'IF_COMPARISON_RULE_SUBSTITUTION');
+}
 function extractionContext(output, manifest, verified, envelope) {
   need(hash(JSON.stringify(envelope.data)) === envelope.sha256, 'JOB_ENVELOPE_DRIFT');
-  return { binding: binding(output, manifest), jobIndex: envelope.index, jobSha256: envelope.sha256,
-    semantic: semanticRevision(), verified: pin(join(output, 'checkpoints/verified.json')).sha256 };
+  const basis = binding(output, manifest); assertManifestComparisonRule(output, manifest, basis.manifest);
+  if (manifest.comparisonRule) need(equal(manifest.comparisonRule, ifBlockRuleBinding()), 'IF_COMPARISON_RULE_SUBSTITUTION');
+  return { binding: basis, jobIndex: envelope.index, jobSha256: envelope.sha256,
+    semantic: semanticRevision(), verified: pin(join(output, 'checkpoints/verified.json')).sha256,
+    ...(manifest.comparisonRule ? { comparisonRule: manifest.comparisonRule } : {}) };
 }
 function moduleFactPath(output, index) { return join(output, 'module-facts', String(index).padStart(5, '0') + '.json'); }
+function createComparisonWitness(output, manifest, phase, attempt, start) {
+  const basis = binding(output, manifest);
+  assertManifestComparisonRule(output, manifest, basis.manifest);
+  const checkedStart = checkPhaseStart(output, basis, { sequence: attempt.sequence, phase,
+    previous: attempt.previous }, start);
+  const entries = attempt.previous ? phaseChainWithBasis(output, basis, attempt.previous, false).entries : [];
+  need(entries.length === attempt.sequence &&
+    (!entries.length ? phase === 'verify' : entries.at(-1).nextPhase === phase), 'IF_COMPARISON_ACTIVE_CHAIN');
+  return { output, basis, phase, sequence: attempt.sequence, start: checkedStart.pin,
+    previous: attempt.previous, entries };
+}
+function comparisonWitness(output, manifest, allowTerminal = true) {
+  const basis = binding(output, manifest);
+  if (activeComparisonPhase) {
+    const current = activeComparisonPhase;
+    need(current.output === output && equal(current.basis, basis), 'IF_COMPARISON_ACTIVE_BASIS');
+    checkPhaseStart(output, basis, current, current.start);
+    return current;
+  }
+  need(allowTerminal, 'IF_COMPARISON_ACTIVE_START_REQUIRED');
+  const history = inspectPhaseHistory(output, manifest);
+  need(history.integrity && history.complete && history.chain && history.terminal,
+    'IF_COMPARISON_AUTHENTICATED_CHAIN_REQUIRED');
+  const chain = phaseChainWithBasis(output, basis, history.chain.tip, true);
+  return { output, basis, phase: null, sequence: null, start: null, entries: chain.entries };
+}
+function anchoredComparisonProducer(output, manifest, expectedPhase, producer, result, writing = false) {
+  const witness = comparisonWitness(output, manifest, !writing);
+  need(producer?.phase === expectedPhase && Number.isSafeInteger(producer.sequence), 'IF_COMPARISON_STAGE_PRODUCER');
+  if (writing) {
+    need(witness.phase === expectedPhase && producer.sequence === witness.sequence &&
+      equal(producer.start, witness.start), 'IF_COMPARISON_ACTIVE_START_REQUIRED');
+    return { producer: { phase: witness.phase, sequence: witness.sequence, start: witness.start }, witness };
+  }
+  const matches = witness.entries.filter(row => row.phase === expectedPhase);
+  need(matches.length === 1 && matches[0].sequence === producer.sequence &&
+    equal(matches[0].start, producer.start), 'IF_COMPARISON_STAGE_SEAL');
+  const entry = matches[0], actual = assertPin(entry.pin), report = json(actual.file);
+  assertPin(entry.start);
+  need(entry.ok && entry.exitCode === 0 && report.ok === true && report.exitCode === 0 &&
+    report.schema === 'audit-phase-attempt-v2' && report.phase === expectedPhase &&
+    report.sequence === entry.sequence && equal(report.binding, witness.basis) &&
+    equal(report.start, entry.start) && equal(report.result, result), 'IF_COMPARISON_STAGE_SEAL');
+  return { report: actual, start: entry.start, witness };
+}
+function comparisonPairEvidence(output, manifest, verified, envelope, facts, inputs, provenance, writing = false) {
+  need(provenance?.staged === true, 'IF_COMPARISON_STAGED_FACT_REQUIRED');
+  const phase = `large-${String(envelope.index).padStart(5, '0')}-pair`;
+  const file = join(output, 'checkpoints', phase + '.json'), expected = inputs.find(row => row.file === file);
+  need(expected, 'IF_COMPARISON_PAIR_RECEIPT_MISSING');
+  const actual = assertPin(expected, LIMITS.facts), pair = json(file);
+  need(equal(pair.binding, binding(output, manifest)) &&
+    equal(pair.data.context, extractionContext(output, manifest, verified, envelope)) && pair.data.side === 'pair' &&
+    equal(pair.data.payload, facts) && pair.data.payloadSha256 === hash(JSON.stringify(facts)),
+  'IF_COMPARISON_PAIRED_FACT_SUBSTITUTION');
+  anchoredComparisonProducer(output, manifest, phase, pair.data.producer, actual, writing);
+  const prior = [];
+  for (const side of ['pre', 'post', 'pre-map', 'post-map']) {
+    const priorPhase = `large-${String(envelope.index).padStart(5, '0')}-${side}`;
+    const pinRow = pair.data.previous[prior.length];
+    need(pinRow?.file === join(output, 'checkpoints', priorPhase + '.json'), 'IF_COMPARISON_PRIOR_STAGE');
+    const saved = assertPin(pinRow, LIMITS.facts), row = json(saved.file);
+    need(equal(row.binding, pair.binding) && equal(row.data.context, pair.data.context) &&
+      row.data.side === side && equal(row.data.previous, prior) &&
+      row.data.payloadSha256 === hash(JSON.stringify(row.data.payload)), 'IF_COMPARISON_PRIOR_STAGE');
+    anchoredComparisonProducer(output, manifest, priorPhase, row.data.producer, saved);
+    const payload = side === 'pre' ? facts.pre : side === 'post' ? facts.post :
+      side === 'pre-map' ? facts.maps.pre : facts.maps.post;
+    need(equal(payload, row.data.payload), 'IF_COMPARISON_PAIRED_FACT_SUBSTITUTION');
+    prior.push(saved);
+  }
+  need(equal(pair.data.previous, prior) && equal(inputs, [...prior, actual]), 'IF_COMPARISON_PRIOR_COMPLETENESS');
+}
+function legacyComparisonProvenance(rule, spec, contract, origin) {
+  return { reused: true, sourceBuilder: spec.pins['executor.private.mjs'], contract,
+    originallyCompleteBatch: Boolean(origin.completedBatch),
+    comparisonReuse: { rule, mode: origin.accepted ? 'LEGACY_RAW_EQUAL_ONLY' : 'LEGACY_UNACCEPTED',
+      newDigestComputed: false, sourceIndex: origin.index, sourceReceipt: origin.receipt } };
+}
+function validateLegacyComparisonFact(output, manifest, verified, envelope, facts, inputs, provenance, writing = false) {
+  need(equal(manifest.comparisonRule, ifBlockRuleBinding()), 'IF_COMPARISON_RULE_SUBSTITUTION');
+  need(Number.isInteger(envelope.index) && envelope.index >= 0 && envelope.index < REUSE_R2.count,
+    'IF_COMPARISON_LEGACY_PREFIX');
+  need(!facts.pre.ifComparison && !facts.post.ifComparison && !facts.rawControl && !facts.comparisonDecision &&
+    provenance?.reused === true && provenance.comparisonReuse?.newDigestComputed === false &&
+    manifest.reuseAudit && Array.isArray(inputs) && inputs.length > 0,
+  'IF_COMPARISON_AUTHENTICATED_LEGACY_REQUIRED');
+  const witness = comparisonWitness(output, manifest, !writing);
+  let catalog;
+  if (writing) {
+    catalog = activeComparisonReuse;
+    need(catalog && catalog.output === output && catalog.witness === witness && witness.phase === 'reuse',
+      'IF_COMPARISON_AUTHENTICATED_LEGACY_REQUIRED');
+  } else {
+    const file = join(output, 'checkpoints/reuse-prefix.json'), actual = pin(file), saved = json(file);
+    need(equal(saved.binding, witness.basis) && saved.data.comparisonOrigins,
+      'IF_COMPARISON_AUTHENTICATED_LEGACY_REQUIRED');
+    const data = saved.data, seal = data.comparisonOrigins;
+    anchoredComparisonProducer(output, manifest, 'reuse', seal.producer, actual);
+    if (witness.legacyCatalog) {
+      catalog = witness.legacyCatalog;
+      need(equal(catalog.checkpoint, actual), 'IF_COMPARISON_LEGACY_CHECKPOINT_DRIFT');
+    } else {
+      const spec = seal.spec;
+      need(spec?.root === manifest.reuseAudit && spec.root === data.source &&
+        spec.count === data.count && spec.count > 0 && spec.count <= REUSE_R2.count &&
+        spec.pins?.['executor.private.mjs'] === REUSE_R2.pins['executor.private.mjs'] &&
+        (spec.root !== REUSE_R2.root || equal(spec, REUSE_R2)), 'IF_COMPARISON_LEGACY_SOURCE_BASIS');
+      const allowed = new Map();
+      for (const row of data.inputs) {
+        need(!allowed.has(row.file), 'IF_COMPARISON_LEGACY_INPUT_DUPLICATE'); allowed.set(row.file, row);
+      }
+      for (const [name, sha256] of Object.entries(spec.pins)) {
+        const expected = { file: join(spec.root, name), sha256 }, recorded = allowed.get(expected.file);
+        need(recorded?.sha256 === sha256, 'IF_COMPARISON_LEGACY_SOURCE_BASIS'); assertPin(recorded);
+      }
+      const oldVerified = json(join(spec.root, 'checkpoints/verified.json'));
+      const oldBasis = { builder: spec.pins['executor.private.mjs'], manifest: spec.pins['build-inputs.private.json'] };
+      need(equal(oldVerified.binding, oldBasis) && seal.origins.length === spec.count &&
+        seal.origins.every((row, index) => row.index === index), 'IF_COMPARISON_LEGACY_SOURCE_BASIS');
+      const progressRows = read(join(spec.root, 'fact-progress.private.jsonl')).trim().split('\n').filter(Boolean).map(JSON.parse);
+      need(progressRows.length === spec.count, 'IF_COMPARISON_LEGACY_PREFIX');
+      catalog = { checkpoint: actual, spec, contract: data.contract, origins: seal.origins, allowed,
+        oldVerified: oldVerified.data, oldBasis, progressRows };
+      witness.legacyCatalog = catalog;
+    }
+  }
+  const { spec, contract } = catalog, origin = catalog.origins[envelope.index];
+  need(spec.root === manifest.reuseAudit && spec.count > envelope.index && origin?.index === envelope.index &&
+    origin.jobSha256 === envelope.sha256 && contract.revision === semanticRevision() &&
+    contract.oldProgram.sha256 === REUSE_R2.pins['executor.private.mjs'] &&
+    equal(provenance, legacyComparisonProvenance(manifest.comparisonRule, spec, contract, origin)),
+  'IF_COMPARISON_LEGACY_PROVENANCE');
+  const requiredInputs = [origin.receipt, ...[origin.completedBatch, origin.completedPhase].filter(Boolean)];
+  need(equal(inputs, requiredInputs), 'IF_COMPARISON_LEGACY_INPUTS');
+  const oldBasis = catalog.oldBasis, oldVerified = catalog.oldVerified;
+  const progressRow = catalog.progressRows[envelope.index];
+  assertPin({ file: join(spec.root, 'fact-progress.private.jsonl'), sha256: spec.pins['fact-progress.private.jsonl'] });
+  need(progressRow?.index === envelope.index && progressRow.batch === Math.floor(envelope.index / oldVerified.jobIndex.batchSize) &&
+    progressRow.id === envelope.data.id && equal(progressRow.receipt, origin.receipt) &&
+    progressRow.accepted === origin.accepted && origin.receipt.file === moduleFactPath(spec.root, envelope.index),
+  'IF_COMPARISON_LEGACY_PROGRESS');
+  const shard = oldVerified.jobIndex.shards[Math.floor(envelope.index / oldVerified.jobIndex.batchSize)];
+  need(catalog.allowed.get(shard.file)?.sha256 === shard.sha256, 'IF_COMPARISON_LEGACY_JOB');
+  assertPin(shard, LIMITS.shard);
+  const oldJob = readBatch(spec.root, oldVerified.jobIndex,
+    Math.floor(envelope.index / oldVerified.jobIndex.batchSize)).find(row => row.index === envelope.index);
+  need(oldJob && oldJob.sha256 === envelope.sha256 && equal(oldJob.data, envelope.data), 'IF_COMPARISON_LEGACY_JOB');
+  for (const expected of requiredInputs) {
+    need(catalog.allowed.get(expected.file)?.sha256 === expected.sha256, 'IF_COMPARISON_LEGACY_RECEIPT');
+    assertPin(expected);
+  }
+  const old = json(origin.receipt.file);
+  need(equal(old.binding, oldBasis) && old.jobIndex === envelope.index && old.jobSha256 === envelope.sha256 &&
+    equal(old.facts, facts) && old.facts.accepted === origin.accepted &&
+    old.facts.id === envelope.data.id && old.facts.pre.id === envelope.data.id && old.facts.post.id === envelope.data.id &&
+    old.facts.pre.actualFile === envelope.data.code.file && old.facts.post.actualFile === envelope.data.after.output.file &&
+    !old.facts.pre.ifComparison && !old.facts.post.ifComparison &&
+    (!old.facts.accepted || (old.facts.pre.astHash && old.facts.pre.astHash === old.facts.post.astHash &&
+      !old.facts.pre.findings.length && !old.facts.post.findings.length)), 'IF_COMPARISON_LEGACY_PAYLOAD');
+  assertJobPins(envelope.data);
+}
 export function readModuleFact(output, manifest, verified, envelope) {
   const file = moduleFactPath(output, envelope.index), actual = pin(file, LIMITS.facts), row = json(file);
   need(equal(row.context, extractionContext(output, manifest, verified, envelope)) &&
@@ -911,10 +1491,28 @@ export function readModuleFact(output, manifest, verified, envelope) {
     row.facts.pre.actualFile === envelope.data.code.file &&
     row.facts.post.actualFile === envelope.data.after.output.file, 'MODULE_FACT_BINDING', file);
   for (const input of row.inputs) assertPin(input);
+  if (manifest.comparisonRule) {
+    if (!row.facts.pre.ifComparison && !row.facts.post.ifComparison)
+      validateLegacyComparisonFact(output, manifest, verified, envelope, row.facts, row.inputs, row.provenance);
+    else {
+      validateComparisonPair(row.facts, manifest.comparisonRule);
+      comparisonPairEvidence(output, manifest, verified, envelope, row.facts, row.inputs, row.provenance);
+    }
+  }
   return { facts: row.facts, pin: actual, provenance: row.provenance };
 }
 export function storeModuleFact(output, manifest, verified, envelope, facts, inputs = [], provenance = null) {
-  const row = { context: extractionContext(output, manifest, verified, envelope),
+  const context = extractionContext(output, manifest, verified, envelope);
+  if (manifest.comparisonRule) {
+    need(equal(manifest.comparisonRule, ifBlockRuleBinding()), 'IF_COMPARISON_RULE_SUBSTITUTION');
+    if (!facts.pre.ifComparison && !facts.post.ifComparison)
+      validateLegacyComparisonFact(output, manifest, verified, envelope, facts, inputs, provenance, true);
+    else {
+      validateComparisonPair(facts, manifest.comparisonRule);
+      comparisonPairEvidence(output, manifest, verified, envelope, facts, inputs, provenance, true);
+    }
+  }
+  const row = { context,
     factsSha256: hash(JSON.stringify(facts)), facts, inputs, provenance };
   const file = moduleFactPath(output, envelope.index);
   receipt(file, row, LIMITS.facts, 'COMPACT_FACT_BYTE_BOUND');
@@ -941,6 +1539,7 @@ export function advanceBatch(output, manifest, verified, batch, t, thresholds = 
     }
     if (extractionRoute(envelope.data, thresholds).large)
       return { rows, next: `large-${String(envelope.index).padStart(5, '0')}-pre` };
+    need(!manifest.comparisonRule, 'IF_COMPARISON_STAGED_FACT_REQUIRED');
     const job = envelope.data; let facts;
     try {
       facts = pairFacts(t, job, mapping, outputs, providers(verified.providers), known);
@@ -965,7 +1564,7 @@ export function extractBatch(output, manifest, verified, batch, t) {
   const result = advanceBatch(output, manifest, verified, batch, t);
   need(!result.next, 'LARGE_STAGES_REQUIRED', result.next); return result.rows;
 }
-export function runLargeStage(output, manifest, verified, index, side, t, observe = () => {}) {
+export function runLargeStage(output, manifest, verified, index, side, t, observe = () => {}, producer = null) {
   need(largeSides.includes(side), 'LARGE_STAGE_SIDE');
   need(!fs.existsSync(join(output, 'checkpoints', `large-${String(index).padStart(5, '0')}-${side}.json`)),
     'DUPLICATE_LARGE_STAGE');
@@ -973,6 +1572,12 @@ export function runLargeStage(output, manifest, verified, index, side, t, observ
   const envelope = readBatch(output, verified.jobIndex, batch).find(row => row.index === index);
   need(envelope && !fs.existsSync(moduleFactPath(output, index)), 'LARGE_STAGE_JOB_OR_DUPLICATE');
   const job = envelope.data, context = extractionContext(output, manifest, verified, envelope);
+  if (manifest.comparisonRule) {
+    const witness = comparisonWitness(output, manifest, false);
+    need(producer?.phase === witness.phase && producer?.sequence === witness.sequence &&
+      witness.phase === `large-${String(index).padStart(5, '0')}-${side}`, 'IF_COMPARISON_ACTIVE_START_REQUIRED');
+    producer = { phase: witness.phase, sequence: witness.sequence, start: witness.start };
+  }
   need(['module', 'bridge'].includes(job.kind), 'LARGE_STAGE_KIND');
   const { mapping, known, outputs } = extractionInputs(output, verified);
   assertJobPins(job);
@@ -982,16 +1587,27 @@ export function runLargeStage(output, manifest, verified, index, side, t, observ
     need(equal(saved.data.context, context) && saved.data.side === previous &&
       equal(saved.data.previous, completed.map(row => row.pin)) &&
       saved.data.payloadSha256 === hash(JSON.stringify(saved.data.payload)), 'LARGE_STAGE_BINDING', previous);
+    if (manifest.comparisonRule) {
+      anchoredComparisonProducer(output, manifest, `large-${String(index).padStart(5, '0')}-${previous}`,
+        saved.data.producer, saved.pin);
+    }
     completed.push(saved); data[previous] = saved.data.payload;
   }
   observe({ event: 'start', index, side, sizes: extractionRoute(job).sizes, jobSha256: envelope.sha256 });
   let payload;
-  if (side === 'pre' || side === 'post') payload = extractSide(t, job, side, mapping, outputs, providers(verified.providers));
+  if (side === 'pre' || side === 'post') payload = manifest.comparisonRule ?
+    extractComparisonSide(t, job, side, mapping, outputs, providers(verified.providers)) :
+    extractSide(t, job, side, mapping, outputs, providers(verified.providers));
   else if (side === 'pre-map') payload = verifyMap(t, job.code, job.map, known, data.pre.locations);
   else if (side === 'post-map') payload = verifyMap(t, job.after.output, job.after.map, known, data.post.locations);
-  else payload = comparePair(job, data.pre, data.post, data['pre-map'], data['post-map']);
+  else payload = manifest.comparisonRule ?
+    compareIfGrammarPair(job, data.pre, data.post, data['pre-map'], data['post-map'], manifest.comparisonRule) :
+    comparePair(job, data.pre, data.post, data['pre-map'], data['post-map']);
   const name = `large-${String(index).padStart(5, '0')}-${side}`;
+  if (manifest.comparisonRule) need(producer?.phase === name && Number.isInteger(producer.sequence),
+    'IF_COMPARISON_STAGE_PRODUCER');
   checkpoint(output, manifest, name, { context, side, previous: completed.map(row => row.pin),
+    ...(manifest.comparisonRule ? { producer } : {}),
     payloadSha256: hash(JSON.stringify(payload)), payload },
   [verified.jobIndex.shards[batch], ...completed.map(row => row.pin)], LIMITS.facts);
   const saved = pin(join(output, 'checkpoints', name + '.json'));
@@ -1001,6 +1617,785 @@ export function runLargeStage(output, manifest, verified, index, side, t, observ
   return { next: side === 'pair' ? `extract-${String(batch).padStart(5, '0')}` :
     `large-${String(index).padStart(5, '0')}-${largeSides[largeSides.indexOf(side) + 1]}`, receipt: saved,
   facts: side === 'pair' ? payload : null };
+}
+export function authenticateForensicBasis(envelope, collect = () => {}, spec = AST_FORENSIC) {
+  const saved = new Map();
+  function owned(row) {
+    need(inside(spec.root, row.file), 'AST_FORENSIC_FOREIGN_INPUT');
+    const actual = assertPin(row); saved.set(actual.file, actual); collect(actual); return actual;
+  }
+  for (const [file, sha256] of Object.entries(spec.pins)) owned({ file: join(spec.root, file), sha256 });
+  const oldManifest = json(join(spec.root, 'build-inputs.private.json'));
+  const oldBasis = { builder: spec.pins['executor.private.mjs'], manifest: spec.pins['build-inputs.private.json'] };
+  need(oldManifest.builderSha256 === oldBasis.builder && envelope.index === spec.index,
+    'AST_FORENSIC_EXECUTOR_INDEX');
+  const original = json(join(spec.root, 'checkpoints/large-' + String(spec.index).padStart(5, '0') + '-pair.json'));
+  const oldVerified = json(join(spec.root, 'checkpoints/verified.json'));
+  need(equal(original.binding, oldBasis) && equal(oldVerified.binding, oldBasis), 'AST_FORENSIC_ORIGINAL_BASIS');
+  const shard = oldVerified.data.jobIndex.shards[Math.floor(spec.index / oldVerified.data.jobIndex.batchSize)];
+  owned(shard);
+  const oldJob = readBatch(spec.root, oldVerified.data.jobIndex,
+    Math.floor(spec.index / oldVerified.data.jobIndex.batchSize)).find(row => row.index === spec.index);
+  need(oldJob && oldJob.sha256 === envelope.sha256 && equal(oldJob.data, envelope.data) &&
+    original.data.context.jobSha256 === envelope.sha256 &&
+    original.data.context.verified === spec.pins['checkpoints/verified.json'], 'AST_FORENSIC_JOB_SUBSTITUTION');
+  original.inputs.forEach(owned);
+  const terminal = json(join(spec.root, 'phase-terminal.private.json'));
+  const chain = phaseChainWithBasis(spec.root, oldBasis, terminal.tip, true);
+  chain.entries.forEach(row => { owned(row.pin); owned(row.start); });
+  need(chain.summary.terminalPhase === `large-${String(spec.index).padStart(5, '0')}-pair` &&
+    chain.summary.terminalExitCode === 1 && chain.summary.nextPhase === null &&
+    equal(terminal.binding, oldBasis), 'AST_FORENSIC_ORIGINAL_TERMINAL');
+  const facts = original.data.payload, finalized = json(join(spec.root, 'audit-final.private.json'));
+  need(facts.accepted === false && facts.pre.astHash && facts.post.astHash &&
+    facts.pre.findings.length === 0 && facts.post.findings.length === 1 &&
+    facts.post.findings[0].code === 'NON_SPECIFIER_AST_DIFFERENCE' &&
+    finalized.allOwnedUnitsProcessesExited === true && finalized.staticProofComplete === false &&
+    finalized.phaseHistory.chain.chainSha256 === chain.summary.chainSha256,
+  'AST_FORENSIC_ORIGINAL_REFUSAL');
+  return { originalBasis: oldBasis, jobSha256: envelope.sha256, semantic: original.data.context.semantic,
+    hashes: { pre: facts.pre.astHash, post: facts.post.astHash },
+    originalPair: saved.get(join(spec.root, 'checkpoints/large-' + String(spec.index).padStart(5, '0') + '-pair.json')),
+    inputs: [...saved.values()] };
+}
+export function runAstForensicStage(output, manifest, verified, index, side, t, observe = () => {},
+  spec = AST_FORENSIC) {
+  need(['pre', 'post', 'compare'].includes(side) && index === spec.index, 'AST_FORENSIC_STAGE');
+  const envelope = readBatch(output, verified.jobIndex, Math.floor(index / verified.jobIndex.batchSize))
+    .find(row => row.index === index);
+  need(envelope, 'AST_FORENSIC_JOB_MISSING');
+  const savedBasis = readCheckpoint(output, manifest, 'ast-forensic-basis', LIMITS.facts), basis = savedBasis.data;
+  need(basis.jobSha256 === envelope.sha256 &&
+    basis.originalBasis.builder === spec.pins['executor.private.mjs'] &&
+    basis.originalBasis.manifest === spec.pins['build-inputs.private.json'], 'AST_FORENSIC_JOB_SUBSTITUTION');
+  for (const [name, sha256] of Object.entries(spec.pins))
+    need(basis.inputs.some(row => row.file === join(spec.root, name) && row.sha256 === sha256),
+      'AST_FORENSIC_ORIGINAL_BASIS');
+  basis.inputs.forEach(row => assertPin(row));
+  need(basis.semantic === semanticRevision(), 'AST_FORENSIC_SEMANTIC_DRIFT');
+  const context = extractionContext(output, manifest, verified, envelope), prior = [];
+  for (const previous of ['pre', 'post'].slice(0, ['pre', 'post', 'compare'].indexOf(side))) {
+    const value = readCheckpoint(output, manifest, `ast-${String(index).padStart(5, '0')}-${previous}`, LIMITS.facts);
+    need(equal(value.data.context, context) && equal(value.data.basis, basis) &&
+      value.data.side === previous && equal(value.data.previous, prior.map(row => row.pin)),
+    'AST_FORENSIC_STAGE_BINDING');
+    need(value.data.payload.fact.astHash === basis.hashes[previous] &&
+      value.data.payload.trace.canonicalSha256 === basis.hashes[previous], 'AST_FORENSIC_TRACE_HASH_BINDING');
+    prior.push(value);
+  }
+  observe({ event: 'start', index, side, jobSha256: envelope.sha256 });
+  let payload;
+  if (side !== 'compare') {
+    const { mapping, outputs } = extractionInputs(output, verified), job = envelope.data;
+    assertJobPins(job);
+    let ast = null, parses = 0;
+    const babel = { ...t.babel, parseSync(...args) { need(++parses === 1, 'AST_FORENSIC_ONE_PARSE');
+      ast = t.babel.parseSync(...args); return ast; } };
+    const fact = extractSide({ ...t, babel }, job, side, mapping, outputs, providers(verified.providers));
+    need(ast && fact.findings.length === 0 && fact.astHash === basis.hashes[side],
+      'AST_FORENSIC_MEASURED_HASH_NOT_REPRODUCED');
+    payload = { fact, trace: writeStructuralTrace(output, side, ast, fact.astHash), parses };
+    ast = null;
+  } else {
+    payload = compareStructuralTraces(prior[0].data.payload.trace, prior[1].data.payload.trace, spec,
+      (row, count) => {
+        if (count === 1) receipt(join(output, 'ast-first-difference.private.json'), row, spec.recordBytes);
+      });
+  }
+  const name = `ast-${String(index).padStart(5, '0')}-${side}`;
+  checkpoint(output, manifest, name, { context, side, basis, previous: prior.map(row => row.pin), payload },
+    [verified.jobIndex.shards[Math.floor(index / verified.jobIndex.batchSize)], savedBasis.pin, ...basis.inputs,
+      ...prior.map(row => row.pin), ...(payload.trace?.pages ?? [])], LIMITS.facts);
+  const result = pin(join(output, 'checkpoints', name + '.json'), LIMITS.facts);
+  observe({ event: 'finish', index, side, receipt: result, canonicalHash: payload.trace?.canonicalSha256,
+    traceBytes: payload.trace?.bytes, differences: payload.differences?.length });
+  return { receipt: result, payload, next: side === 'compare' ? null :
+    `ast-${String(index).padStart(5, '0')}-${side === 'pre' ? 'post' : 'compare'}` };
+}
+const astIgnored = new Set(['start', 'end', 'loc', 'extra', 'tokens',
+  'comments', 'leadingComments', 'trailingComments', 'innerComments', 'errors']);
+const astKind = value => Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value;
+export function structuralSnapshot(ast, selector, expected, previousWholeWork = null) {
+  need(Array.isArray(selector.path) && selector.path.length <= AST_FORENSIC.depth &&
+    Buffer.byteLength(JSON.stringify(selector.path)) <= AST_FORENSIC.pathBytes, 'AST_REFINEMENT_PATH_BOUND');
+  let value = ast.program, owner = value;
+  for (const key of selector.path) {
+    need(value && typeof value === 'object' && Object.hasOwn(value, key) &&
+      (Array.isArray(value) ? Number.isInteger(key) && key >= 0 : typeof key === 'string' && !astIgnored.has(key)),
+    'AST_REFINEMENT_PATH');
+    value = value[key]; if (value?.type && value.loc) owner = value;
+  }
+  const kind = astKind(value), ranged = selector.range !== null;
+  need(!ranged || (kind === 'array' && Array.isArray(selector.range) && selector.range.length === 2 &&
+    selector.range.every(Number.isInteger) && selector.range[0] >= 0 &&
+    selector.range[1] <= value.length && selector.range[1] > selector.range[0]), 'AST_REFINEMENT_RANGE');
+  const parent = createHash('sha256'), children = [];
+  let work = 0, canonicalTokens = 0;
+  function emit(token, digests, canonical = true) {
+    need(++work <= AST_FORENSIC.records, 'AST_REFINEMENT_WORK_BOUND');
+    if (canonical) canonicalTokens++;
+    for (const digest of digests) digest.update(token);
+  }
+  function walk(node, digests, depth) {
+    need(depth <= AST_FORENSIC.depth, 'AST_REFINEMENT_DEPTH_BOUND');
+    if (Array.isArray(node)) {
+      emit('[', digests);
+      for (let i = 0; i < node.length; i++) {
+        need(Object.hasOwn(node, i), 'AST_REFINEMENT_SPARSE_ARRAY'); walk(node[i], digests, depth + 1);
+      }
+      emit(']', digests);
+    } else if (node && typeof node === 'object') {
+      emit('{', digests);
+      for (const key of Object.keys(node).filter(key => !astIgnored.has(key)).sort()) {
+        emit(JSON.stringify(key), digests); walk(node[key], digests, depth + 1);
+      }
+      emit('}', digests);
+    } else emit(JSON.stringify(node) ?? 'undefined', digests);
+  }
+  if (kind === 'array') {
+    const [start, end] = selector.range ?? [0, value.length], width = Math.max(1, Math.ceil((end - start) / AST_REFINEMENT.children));
+    emit('[', [parent]);
+    for (let first = start; first < end; first += width) {
+      const last = Math.min(end, first + width), digest = createHash('sha256'), group = last - first > 1;
+      if (group) emit('[', [digest], false);
+      for (let i = first; i < last; i++) {
+        need(Object.hasOwn(value, i), 'AST_REFINEMENT_SPARSE_ARRAY'); walk(value[i], [parent, digest], selector.path.length + 1);
+      }
+      if (group) emit(']', [digest], false);
+      children.push({ field: group ? { range: [first, last] } : first, sha256: digest.digest('hex') });
+    }
+    emit(']', [parent]);
+  } else if (kind === 'object') {
+    const keys = Object.keys(value).filter(key => !astIgnored.has(key)).sort();
+    need(keys.length <= AST_REFINEMENT.objectKeys, 'AST_REFINEMENT_KEY_BOUND');
+    emit('{', [parent]);
+    for (const key of keys) {
+      emit(JSON.stringify(key), [parent]); const digest = createHash('sha256');
+      walk(value[key], [parent, digest], selector.path.length + 1);
+      children.push({ field: key, sha256: digest.digest('hex') });
+    }
+    emit('}', [parent]);
+  } else walk(value, [parent], selector.path.length);
+  const sha256 = parent.digest('hex'), wholeWork = previousWholeWork ?? canonicalTokens;
+  need(sha256 === expected, 'AST_REFINEMENT_SUBTREE_HASH');
+  need(Number.isInteger(wholeWork) && wholeWork > 0 && wholeWork <= AST_FORENSIC.records,
+    'AST_REFINEMENT_WORK_BOUND');
+  const scalar = kind !== 'object' && kind !== 'array' ? JSON.stringify(value) ?? 'undefined' : null;
+  need(scalar === null || Buffer.byteLength(scalar) <= AST_FORENSIC.recordBytes, 'AST_REFINEMENT_SCALAR_BOUND');
+  return { selector, sha256, kind, nodeKind: value?.type ?? owner?.type ?? null,
+    location: value?.loc ? { start: value.loc.start, end: value.loc.end } :
+      owner?.loc ? { start: owner.loc.start, end: owner.loc.end } : null,
+    length: kind === 'array' ? value.length : null,
+    keys: kind === 'object' ? Object.keys(value).filter(key => !astIgnored.has(key)).sort() : null,
+    children, scalar, wholeWork,
+    work, diagnosticTokenVisits: work, originalHasherTokenVisits: wholeWork,
+    totalCanonicalVisits: work + wholeWork };
+}
+function checkSnapshot(snapshot) {
+  const { selector, kind, children } = snapshot;
+  need(children.length <= (kind === 'array' ? AST_REFINEMENT.children : AST_REFINEMENT.objectKeys) &&
+    /^[a-f0-9]{64}$/.test(snapshot.sha256) && snapshot.work <= AST_FORENSIC.records &&
+    snapshot.work === snapshot.diagnosticTokenVisits &&
+    snapshot.totalCanonicalVisits === snapshot.work + snapshot.originalHasherTokenVisits &&
+    snapshot.originalHasherTokenVisits <= AST_FORENSIC.records &&
+    snapshot.wholeWork === snapshot.originalHasherTokenVisits, 'AST_REFINEMENT_SNAPSHOT');
+  if (kind === 'array') {
+    const [start, end] = selector.range ?? [0, snapshot.length];
+    const width = Math.max(1, Math.ceil((end - start) / AST_REFINEMENT.children));
+    const fields = [];
+    for (let first = start; first < end; first += width) {
+      const last = Math.min(end, first + width);
+      fields.push(last - first > 1 ? { range: [first, last] } : first);
+    }
+    need(equal(children.map(row => row.field), fields), 'AST_REFINEMENT_ARRAY_COVERAGE');
+  } else if (kind === 'object') {
+    const keys = children.map(row => row.field);
+    need(keys.every(key => typeof key === 'string' && !astIgnored.has(key)) &&
+      new Set(keys).size === keys.length && equal(keys, [...keys].sort()) &&
+      equal(keys, snapshot.keys), 'AST_REFINEMENT_KEY_COVERAGE');
+  } else need(children.length === 0 && typeof snapshot.scalar === 'string', 'AST_REFINEMENT_SCALAR');
+  need(children.every(row => /^[a-f0-9]{64}$/.test(row.sha256)), 'AST_REFINEMENT_CHILD_HASH');
+}
+export function chooseStructuralRefinement(pre, post) {
+  checkSnapshot(pre); checkSnapshot(post);
+  need(equal(pre.selector, post.selector), 'AST_REFINEMENT_SELECTOR_DIFFERENCE');
+  const selector = pre.selector, proof = (field, before, after) => ({ completeDifferenceSet: false,
+    difference: { path: field === null ? selector.path : [...selector.path, field],
+      before, after, preNodeKind: pre.nodeKind, postNodeKind: post.nodeKind,
+      preLocation: pre.location, postLocation: post.location }, next: null });
+  if (pre.kind !== post.kind) return proof(null, { kind: pre.kind }, { kind: post.kind });
+  if (pre.kind === 'array' && pre.length !== post.length) return proof('length', pre.length, post.length);
+  if (pre.kind === 'object' && !equal(pre.children.map(row => row.field), post.children.map(row => row.field))) {
+    const key = [...new Set([...pre.children, ...post.children].map(row => row.field))].sort()
+      .find(key => pre.children.some(row => row.field === key) !== post.children.some(row => row.field === key));
+    return proof(key, { present: pre.children.some(row => row.field === key) },
+      { present: post.children.some(row => row.field === key) });
+  }
+  if (!['object', 'array'].includes(pre.kind)) {
+    need(pre.scalar !== post.scalar && pre.sha256 !== post.sha256, 'AST_REFINEMENT_EQUAL_SCALAR');
+    return proof(null, pre.scalar, post.scalar);
+  }
+  const index = pre.children.findIndex((row, i) => row.sha256 !== post.children[i]?.sha256);
+  need(index >= 0 && pre.sha256 !== post.sha256, 'AST_REFINEMENT_NO_DIFFERING_CHILD');
+  const before = pre.children[index], after = post.children[index];
+  need(equal(before.field, after.field), 'AST_REFINEMENT_CHILD_ORDER');
+  const group = typeof before.field === 'object';
+  return { difference: null, next: { path: group ? selector.path : [...selector.path, before.field],
+    range: group ? before.field.range : null, expected: { pre: before.sha256, post: after.sha256 },
+    wholeWork: { pre: pre.wholeWork, post: post.wholeWork } } };
+}
+export function refinementRetainedBytes(previous, wrapperBytes, basisBytes) {
+  need([previous, wrapperBytes, basisBytes].every(value => Number.isSafeInteger(value) && value >= 0),
+    'AST_REFINEMENT_RETAINED_ACCOUNTING');
+  const charged = previous + wrapperBytes + basisBytes + 2 * AST_FORENSIC.recordBytes;
+  need(charged <= AST_FORENSIC.traceBytes, 'AST_REFINEMENT_RETAINED_BOUND');
+  return charged;
+}
+function refinementEvidence(output, context, round, hashes) {
+  need(Number.isInteger(round) && round >= 0 && round < AST_REFINEMENT.rounds, 'AST_REFINEMENT_COUNT_BOUND');
+  let selector = { path: [], range: null }, expected = null, previous = [], totals = { pre: 0, post: 0 };
+  function load(name) {
+    const file = join(output, 'checkpoints', name + '.json'), descriptor = pin(file, LIMITS.facts), value = json(file);
+    need(equal(value.binding, context.binding) && equal(value.data.context, context), 'AST_REFINEMENT_BASIS');
+    value.inputs.forEach(row => assertPin(row));
+    const match = /^refine-(\d{2})-(pre|post|compare)$/.exec(name);
+    need(match, 'AST_REFINEMENT_PHASE_NAME');
+    const sequence = 1 + Number(match[1]) * 3 + ['pre', 'post', 'compare'].indexOf(match[2]);
+    const phasePin = pin(phaseReportPath(output, sequence, name)), phase = json(phasePin.file);
+    need(phase.ok === true && phase.exitCode === 0 && equal(phase.binding, context.binding) &&
+      equal(phase.result, descriptor), 'AST_REFINEMENT_PHASE_RESULT');
+    const start = assertPin(phase.start);
+    return { data: value.data, pin: descriptor, retainedBytes: descriptor.bytes + phasePin.bytes + start.bytes };
+  }
+  for (let i = 0; i < round; i++) {
+    const label = String(i).padStart(2, '0'), pre = load(`refine-${label}-pre`), post = load(`refine-${label}-post`);
+    const choice = load(`refine-${label}-compare`);
+    need([pre, post, choice].every(row => row.data.round === i && equal(row.data.selector, selector) &&
+      equal(row.data.parents, previous)) && pre.data.side === 'pre' && post.data.side === 'post' &&
+      choice.data.side === 'compare', 'AST_REFINEMENT_HISTORY');
+    for (const [side, saved] of [['pre', pre], ['post', post]])
+      need(equal(saved.data.snapshot.selector, selector) && saved.data.wholeHash === hashes[side] &&
+        saved.data.snapshot.sha256 === (expected?.expected[side] ?? hashes[side]), 'AST_REFINEMENT_ROOT_HASH');
+    if (expected) for (const side of ['pre', 'post'])
+      need((side === 'pre' ? pre : post).data.snapshot.sha256 === expected.expected[side],
+        'AST_REFINEMENT_PARENT_SUBTREE');
+    const actual = chooseStructuralRefinement(pre.data.snapshot, post.data.snapshot);
+    need(actual.next && equal(actual, choice.data.choice) &&
+      equal(choice.data.snapshots, [pre.pin, post.pin]), 'AST_REFINEMENT_CHOICE');
+    selector = { path: actual.next.path, range: actual.next.range }; expected = actual.next;
+    previous = [pre.pin, post.pin, choice.pin];
+    const bytes = pre.retainedBytes + post.retainedBytes + choice.retainedBytes;
+    totals.pre += bytes; totals.post += bytes;
+  }
+  need(totals.pre <= AST_FORENSIC.traceBytes && totals.post <= AST_FORENSIC.traceBytes,
+    'AST_REFINEMENT_RETAINED_BOUND');
+  return { selector, expected, previous, totals, load };
+}
+export function runStructuralRefinement(output, manifest, verified, round, side, t, observe = () => {},
+  spec = AST_FORENSIC) {
+  need(['pre', 'post', 'compare'].includes(side), 'AST_REFINEMENT_SIDE');
+  need(Number.isInteger(round) && round >= 0 && round < AST_REFINEMENT.rounds, 'AST_REFINEMENT_COUNT_BOUND');
+  need(!fs.existsSync(join(output, 'checkpoints', `refine-${String(round).padStart(2, '0')}-${side}.json`)),
+    'DUPLICATE_AST_REFINEMENT');
+  const envelope = readBatch(output, verified.jobIndex, Math.floor(spec.index / verified.jobIndex.batchSize))
+    .find(row => row.index === spec.index);
+  need(envelope, 'AST_REFINEMENT_JOB');
+  const original = readCheckpoint(output, manifest, 'ast-forensic-basis', LIMITS.facts), basis = original.data;
+  need(basis.jobSha256 === envelope.sha256 && basis.semantic === semanticRevision(), 'AST_REFINEMENT_JOB_BASIS');
+  for (const [name, sha256] of Object.entries(spec.pins))
+    need(basis.inputs.some(row => row.file === join(spec.root, name) && row.sha256 === sha256),
+      'AST_REFINEMENT_ORIGINAL_SUBSTITUTION');
+  const context = extractionContext(output, manifest, verified, envelope);
+  const history = refinementEvidence(output, context, round, basis.hashes), { selector, previous } = history;
+  const expected = history.expected?.expected ?? basis.hashes, wholeWork = history.expected?.wholeWork ?? null;
+  const label = String(round).padStart(2, '0'), data = { context, round, side, selector, parents: previous };
+  const inputs = [original.pin, verified.jobIndex.shards[Math.floor(spec.index / verified.jobIndex.batchSize)], ...previous];
+  observe({ event: 'start', index: spec.index, side, round, selector, expected });
+  let next = null;
+  if (side !== 'compare') {
+    if (side === 'post') {
+      const pre = history.load(`refine-${label}-pre`);
+      need(pre.data.side === 'pre' && equal(pre.data.selector, selector) && equal(pre.data.parents, previous),
+        'AST_REFINEMENT_PRE_REQUIRED'); inputs.push(pre.pin);
+      history.totals.pre += pre.retainedBytes; history.totals.post += pre.retainedBytes;
+    }
+    const job = envelope.data, { mapping, outputs } = extractionInputs(output, verified);
+    assertJobPins(job); let ast = null, parses = 0;
+    const babel = { ...t.babel, parseSync(...args) { need(++parses === 1, 'AST_REFINEMENT_ONE_PARSE');
+      ast = t.babel.parseSync(...args); return ast; } };
+    const fact = extractSide({ ...t, babel }, job, side, mapping, outputs, providers(verified.providers));
+    need(ast && fact.findings.length === 0 && fact.astHash === basis.hashes[side], 'AST_REFINEMENT_WHOLE_HASH');
+    data.snapshot = structuralSnapshot(ast, selector, expected[side], wholeWork?.[side] ?? null);
+    data.wholeHash = fact.astHash; data.parses = parses; ast = null;
+    next = `refine-${label}-${side === 'pre' ? 'post' : 'compare'}`;
+  } else {
+    const pre = history.load(`refine-${label}-pre`), post = history.load(`refine-${label}-post`);
+    for (const [which, saved] of [['pre', pre], ['post', post]]) need(saved.data.side === which &&
+      saved.data.round === round && equal(saved.data.parents, previous) && equal(saved.data.selector, selector) &&
+      saved.data.wholeHash === basis.hashes[which] && saved.data.snapshot.sha256 === expected[which],
+    'AST_REFINEMENT_CURRENT_SNAPSHOT');
+    data.snapshots = [pre.pin, post.pin]; inputs.push(...data.snapshots);
+    data.choice = chooseStructuralRefinement(pre.data.snapshot, post.data.snapshot);
+    if (data.choice.next) {
+      need(round + 1 < AST_REFINEMENT.rounds, 'AST_REFINEMENT_COUNT_BOUND');
+      next = `refine-${String(round + 1).padStart(2, '0')}-pre`;
+    }
+    const bytes = pre.retainedBytes + post.retainedBytes;
+    history.totals.pre += bytes; history.totals.post += bytes;
+  }
+  const file = join(output, 'checkpoints', `refine-${label}-${side}.json`);
+  const serialized = serializeReceipt({ binding: context.binding, inputs, data }, LIMITS.facts, 'CHECKPOINT_BYTE_BOUND');
+  for (const which of ['pre', 'post'])
+    refinementRetainedBytes(history.totals[which], Buffer.byteLength(serialized), original.pin.bytes);
+  write(file, serialized); const actual = pin(file, LIMITS.facts);
+  observe({ event: 'finish', index: spec.index, round, side, selector, receipt: actual,
+    work: data.snapshot?.work, difference: data.choice?.difference ?? null });
+  return { receipt: actual, next, data, totals: history.totals };
+}
+export function canonicalWork(max = CANONICAL_PAGES.work) {
+  need(Number.isInteger(max) && max > 0 && max <= CANONICAL_PAGES.work, 'CANONICAL_WORK_LIMIT');
+  const categories = {};
+  return { max, used: 0, categories,
+    charge(kind, amount = 1) {
+      need(Number.isSafeInteger(amount) && amount >= 0 && this.used + amount <= max, 'CANONICAL_WORK_BOUND');
+      this.used += amount; categories[kind] = (categories[kind] ?? 0) + amount;
+    } };
+}
+export function normalizedForensicAst(t, job, side, mapping, outputs, providerSet, work) {
+  need(['pre', 'post'].includes(side), 'CANONICAL_SIDE');
+  const actual = side === 'pre' ? job.code : job.after.output;
+  assertJobPins(job); const code = read(actual.file);
+  const ast = t.babel.parseSync(code, { filename: actual.file, configFile: false, babelrc: false, sourceType: 'module' });
+  t.babel.traverse(ast, { enter() { work.charge('normalizationNodeVisits'); } });
+  let cursor = 0;
+  function reference(path, source, kind) {
+    const edge = job.edges[cursor++]; let id, external = false;
+    need(edge && edge.kind === kind, 'CANONICAL_EDGE_SEQUENCE');
+    if (side === 'pre') {
+      need(edge.source === source.value && edge.start === path.node.start, 'CANONICAL_PRE_EDGE');
+      if (edge.external) {
+        need(providerSet.forward.has(source.value), 'CANONICAL_PROVIDER');
+        id = source.value; external = true;
+      } else { id = outputs.get(mapping.get(edge.to)); need(id, 'CANONICAL_PRE_TARGET'); }
+    } else if (edge.external) {
+      id = providerSet.reverse.get(source.value);
+      need(id === edge.source, 'CANONICAL_POST_PROVIDER'); external = true;
+    } else {
+      const destination = resolve(dirname(job.after.output.file), source.value);
+      need((source.value.startsWith('.') || isAbsolute(source.value)) && destination === mapping.get(edge.to) &&
+        outputs.has(destination), 'CANONICAL_POST_TARGET');
+      id = outputs.get(destination);
+    }
+    source.value = external ? `provider:${id}` : `module:${id}`;
+    if (source.extra) delete source.extra;
+  }
+  t.babel.traverse(ast, {
+    enter() { work.charge('normalizationNodeVisits'); },
+    ImportDeclaration(path) { reference(path, path.node.source, 'import'); },
+    ExportNamedDeclaration(path) { if (path.node.source) reference(path, path.node.source, 'export'); },
+    ExportAllDeclaration(path) { reference(path, path.node.source, 'export'); },
+    CallExpression(path) {
+      if (path.node.callee.type === 'Import') {
+        need(path.node.arguments.length === 1 && path.node.arguments[0].type === 'StringLiteral', 'CANONICAL_DYNAMIC_IMPORT');
+        reference(path, path.node.arguments[0], 'dynamic');
+      }
+      if (path.node.callee.type === 'Identifier' && path.node.callee.name === 'require' && !path.scope.getBinding('require'))
+        fail('CANONICAL_RESIDUAL_REQUIRE', job.id);
+    },
+  });
+  need(cursor === job.edges.length, 'CANONICAL_EDGE_COMPLETENESS');
+  return { ast, code, codePin: actual, parseCount: 1 };
+}
+function canonicalNode(root, path, work) {
+  need(Array.isArray(path) && path.length <= AST_FORENSIC.depth &&
+    Buffer.byteLength(JSON.stringify(path)) <= AST_FORENSIC.pathBytes, 'CANONICAL_PATH_BOUND');
+  let value = root, owner = root;
+  for (const key of path) {
+    work.charge('cursorPathVisits');
+    need(value && typeof value === 'object' && Object.hasOwn(value, key) &&
+      (Array.isArray(value) ? Number.isInteger(key) && key >= 0 : typeof key === 'string' && !astIgnored.has(key)),
+    'CANONICAL_CURSOR_PATH');
+    value = value[key]; if (value?.type && value.loc) owner = value;
+  }
+  return { value, owner };
+}
+function canonicalFrame(root, path, work) {
+  return canonicalValueFrame(canonicalNode(root, path, work).value, path, work);
+}
+function canonicalValueFrame(value, path, work) {
+  const kind = astKind(value);
+  const keys = kind === 'object' ? Object.keys(value).filter(key => !astIgnored.has(key)).sort() : null;
+  if (keys) { need(keys.length <= AST_REFINEMENT.objectKeys, 'CANONICAL_KEY_BOUND'); work.charge('cursorKeys', keys.length); }
+  return { path, kind, step: kind === 'array' || kind === 'object' ? 'open' : 'value', index: 0, offset: 0,
+    shape: kind === 'array' ? value.length : keys ? hash(JSON.stringify(keys)) : kind };
+}
+export function initialCanonicalCursor(root, work = canonicalWork()) {
+  return { schema: 'canonical-dfs-cursor-v1', bytes: 0, tokens: 0, finished: false,
+    stack: [canonicalFrame(root, [], work)] };
+}
+function validateCanonicalCursor(root, cursor, work) {
+  need(cursor?.schema === 'canonical-dfs-cursor-v1' && typeof cursor.finished === 'boolean' &&
+    [cursor.bytes, cursor.tokens].every(value => Number.isSafeInteger(value) && value >= 0) &&
+    Array.isArray(cursor.stack) && cursor.stack.length <= AST_FORENSIC.depth + 1 &&
+    Buffer.byteLength(JSON.stringify(cursor)) <= CANONICAL_PAGES.cursorBytes, 'CANONICAL_CURSOR_BOUND');
+  if (cursor.finished) { need(cursor.stack.length === 0 && cursor.bytes > 0, 'CANONICAL_ROOT_END'); return; }
+  need(cursor.stack.length > 0 && equal(cursor.stack[0].path, []), 'CANONICAL_ROOT_START');
+  for (const [i, frame] of cursor.stack.entries()) {
+    work.charge('cursorFrames');
+    const real = canonicalFrame(root, frame.path, work);
+    need(frame.kind === real.kind && equal(frame.shape, real.shape) && Number.isInteger(frame.index) &&
+      Number.isInteger(frame.offset) && frame.offset >= 0, 'CANONICAL_CURSOR_SHAPE');
+    const { value } = canonicalNode(root, frame.path, work);
+    const length = frame.kind === 'array' ? value.length : frame.kind === 'object'
+      ? Object.keys(value).filter(key => !astIgnored.has(key)).length : 0;
+    const container = ['object', 'array'].includes(frame.kind);
+    need(container ? (['open', 'key', 'child', 'after', 'close'].includes(frame.step) &&
+      (frame.step === 'open' ? frame.index === 0 : frame.step === 'close' ? frame.index === length :
+        frame.index >= 0 && frame.index < length) && (frame.kind === 'object' || frame.step !== 'key')) :
+      frame.step === 'value' && frame.index === 0, 'CANONICAL_CURSOR_POSITION');
+    if (i < cursor.stack.length - 1) {
+      need(frame.step === 'after' && frame.offset === 0, 'CANONICAL_CURSOR_ANCESTOR');
+      const key = frame.kind === 'array' ? frame.index :
+        Object.keys(value).filter(key => !astIgnored.has(key)).sort()[frame.index];
+      need(equal(cursor.stack[i + 1].path, [...frame.path, key]), 'CANONICAL_CURSOR_CHILD');
+    } else need(frame.step !== 'after' && frame.step !== 'child', 'CANONICAL_CURSOR_TIP');
+  }
+}
+export function emitCanonicalPage(root, start, work = canonicalWork(), limits = CANONICAL_PAGES, target = null) {
+  need(limits.pageBytes > 0 && limits.pageBytes <= CANONICAL_PAGES.pageBytes &&
+    limits.work > 0 && limits.work <= CANONICAL_PAGES.work, 'CANONICAL_PAGE_LIMIT');
+  validateCanonicalCursor(root, start, work);
+  need(!start.finished, 'CANONICAL_ALREADY_FINISHED');
+  const cursor = structuredClone(start), pieces = [];
+  const live = cursor.stack.map(frame => {
+    const node = canonicalNode(root, frame.path, work);
+    return { ...node, keys: frame.kind === 'object' ? Object.keys(node.value).filter(key => !astIgnored.has(key)).sort() : null };
+  });
+  let bytes = 0, completedTokens = 0, event = null;
+  const stop = Math.min(work.max, limits.work) - 6 * Math.ceil(limits.pageBytes / 64);
+  function advance() {
+    cursor.stack.pop(); live.pop(); const parent = cursor.stack.at(-1);
+    if (!parent) { cursor.finished = true; return; }
+    need(parent.step === 'after', 'CANONICAL_PARENT_AFTER');
+    work.charge('cursorTransitions');
+    const runtime = live.at(-1), length = parent.kind === 'array' ? runtime.value.length : runtime.keys.length;
+    parent.index++; parent.step = parent.index === length ? 'close' : parent.kind === 'array' ? 'child' : 'key';
+  }
+  function normalize() {
+    while (!cursor.finished && cursor.stack.at(-1).step === 'child') {
+      work.charge('cursorTransitions');
+      const parent = cursor.stack.at(-1), runtime = live.at(-1), value = runtime.value;
+      const key = parent.kind === 'array' ? parent.index : runtime.keys[parent.index];
+      need(Object.hasOwn(value, key), 'CANONICAL_SPARSE_ARRAY');
+      const child = value[key], owner = child?.type && child.loc ? child : runtime.owner;
+      const frame = canonicalValueFrame(child, [...parent.path, key], work);
+      parent.step = 'after'; cursor.stack.push(frame);
+      live.push({ value: child, owner, keys: frame.kind === 'object' ?
+        Object.keys(child).filter(key => !astIgnored.has(key)).sort() : null });
+      need(cursor.stack.length <= AST_FORENSIC.depth + 1, 'CANONICAL_DEPTH_BOUND');
+    }
+  }
+  while (bytes < limits.pageBytes && !cursor.finished) {
+    if (work.used + 2 * AST_FORENSIC.depth + 128 >= stop && bytes) break;
+    normalize(); const frame = cursor.stack.at(-1), { value, owner, keys: cachedKeys } = live.at(-1);
+    work.charge('canonicalTokenVisits');
+    let text, kind = frame.step, keys = null, eventPath = frame.path;
+    if (frame.step === 'open') text = frame.kind === 'array' ? '[' : '{';
+    else if (frame.step === 'close') text = frame.kind === 'array' ? ']' : '}';
+    else if (frame.step === 'key') {
+      keys = cachedKeys;
+      text = JSON.stringify(keys[frame.index]); eventPath = [...frame.path, keys[frame.index]];
+    } else { need(frame.step === 'value', 'CANONICAL_EMIT_POSITION'); text = JSON.stringify(value) ?? 'undefined'; }
+    const token = Buffer.from(text);
+    need(token.length <= AST_FORENSIC.traceBytes && frame.offset < token.length, 'CANONICAL_TOKEN_BOUND');
+    work.charge('tokenByteBlocks', Math.ceil(token.length / 64));
+    const take = Math.min(token.length - frame.offset, limits.pageBytes - bytes);
+    const globalTokenStart = cursor.bytes - frame.offset;
+    if (target !== null && target >= bytes && target < bytes + take) {
+      need(token.length <= AST_FORENSIC.recordBytes, 'CANONICAL_PROOF_VALUE_BOUND');
+      event = { path: eventPath, kind, token: text, tokenStart: globalTokenStart, tokenBytes: token.length,
+        nodeKind: value?.type ?? owner?.type ?? null,
+        location: (value?.loc ?? owner?.loc) ? { start: (value?.loc ?? owner.loc).start, end: (value?.loc ?? owner.loc).end } : null,
+        keys: keys ?? cachedKeys,
+        arrayLength: frame.kind === 'array' ? value.length : null };
+    }
+    pieces.push(token.subarray(frame.offset, frame.offset + take)); frame.offset += take; bytes += take; cursor.bytes += take;
+    if (frame.offset === token.length) {
+      frame.offset = 0; completedTokens++; cursor.tokens++;
+      if (frame.step === 'open') {
+        const length = frame.kind === 'array' ? value.length : cachedKeys.length;
+        frame.step = !length ? 'close' : frame.kind === 'array' ? 'child' : 'key';
+      } else if (frame.step === 'key') frame.step = 'child';
+      else advance();
+    }
+    normalize();
+  }
+  need(bytes > 0, 'CANONICAL_PAGE_NO_PROGRESS');
+  need(Buffer.byteLength(JSON.stringify(cursor)) <= CANONICAL_PAGES.cursorBytes, 'CANONICAL_CURSOR_BOUND');
+  return { fragment: Buffer.concat(pieces, bytes), start, end: cursor, bytes, completedTokens, event,
+    work: { used: work.used, categories: { ...work.categories }, limit: work.max } };
+}
+function readCanonicalCheckpoint(output, context, name, work) {
+  const file = join(output, 'checkpoints', name + '.json'), actual = pin(file, LIMITS.facts), row = json(file);
+  work.charge('metadataDigestBlocks', Math.ceil(actual.bytes / 64));
+  need(equal(row.binding, context.binding) && equal(row.data.context, context), 'CANONICAL_CHECKPOINT_BASIS');
+  const phaseFile = phaseReportPath(output, row.data.sequence, name), phasePin = pin(phaseFile), phase = json(phaseFile);
+  const start = assertPin(phase.start);
+  work.charge('metadataDigestBlocks', Math.ceil((phasePin.bytes + start.bytes) / 64));
+  need(phase.ok === true && phase.exitCode === 0 && equal(phase.binding, context.binding) &&
+    equal(phase.result, actual), 'CANONICAL_PHASE_RESULT');
+  return { data: row.data, pin: actual, retained: actual.bytes + phasePin.bytes + start.bytes,
+    toolSet: phase.loadedToolFiles?.manifest ?? null };
+}
+function canonicalCatalog(output, context, side, count, work, complete = false) {
+  const pages = [], tools = new Map(); let previous = null, cursor = null, retained = 0;
+  for (let i = 0; i < (count ?? CANONICAL_PAGES.pages); i++) {
+    const name = `page-${side}-${String(i).padStart(2, '0')}`;
+    const saved = readCanonicalCheckpoint(output, context, name, work), row = saved.data;
+    need(row.side === side && row.index === i && equal(row.previous, previous) &&
+      (cursor ? equal(row.start, cursor) : row.start.bytes === 0 && row.start.tokens === 0 &&
+        !row.start.finished && row.start.stack.length === 1 && row.start.stack[0].step === 'open') &&
+      row.bytes > 0 && row.bytes <= CANONICAL_PAGES.pageBytes &&
+      row.end.bytes === row.start.bytes + row.bytes && row.end.tokens === row.start.tokens + row.completedTokens &&
+      row.work.used <= CANONICAL_PAGES.work && row.parseCount === 1 &&
+      row.encoding === 'deflate-raw-v1' && /^[a-f0-9]{64}$/.test(row.canonicalSha256) &&
+      row.chunk.file === join(output, 'canonical', side, String(i).padStart(2, '0') + '.deflate') &&
+      row.chunk.bytes <= CANONICAL_PAGES.pageBytes, 'CANONICAL_PAGE_LINK');
+    const chunk = assertPin(row.chunk, CANONICAL_PAGES.pageBytes);
+    work.charge('fragmentDigestBlocks', Math.ceil(chunk.bytes / 64));
+    if (saved.toolSet && !tools.has(saved.toolSet.file)) {
+      const tool = assertPin(saved.toolSet);
+      work.charge('metadataDigestBlocks', Math.ceil(tool.bytes / 64)); tools.set(tool.file, tool);
+    }
+    retained += saved.retained + chunk.bytes; pages.push(saved); previous = saved.pin; cursor = row.end;
+    if (cursor.finished) {
+      need(count === undefined || i === count - 1, 'CANONICAL_EARLY_ROOT_END'); break;
+    }
+  }
+  if (complete) {
+    need(cursor?.finished, 'CANONICAL_INCOMPLETE_ROOT');
+    for (let i = pages.length; i < CANONICAL_PAGES.pages; i++)
+      need(!fs.existsSync(join(output, 'checkpoints', `page-${side}-${String(i).padStart(2, '0')}.json`)) &&
+        !fs.existsSync(join(output, 'canonical', side, String(i).padStart(2, '0') + '.deflate')), 'CANONICAL_EXTRA_PAGE');
+  }
+  retained += [...tools.values()].reduce((sum, row) => sum + row.bytes, 0);
+  return { pages, cursor, retained };
+}
+function pageCatalogs(output, context, work) {
+  const pre = canonicalCatalog(output, context, 'pre', undefined, work, true);
+  const post = canonicalCatalog(output, context, 'post', undefined, work, true);
+  need(pre.pages.length + post.pages.length <= CANONICAL_PAGES.pages &&
+    pre.pages[0].data.sequence === 1 &&
+    [...pre.pages, ...post.pages].every((row, i) => row.data.sequence === i + 1), 'CANONICAL_PAGE_SEQUENCE');
+  return { pre, post };
+}
+function* canonicalBuffers(catalog, work, verify = true) {
+  for (const page of catalog.pages) {
+    if (page.data.encoding === 'deflate-raw-v1') {
+      const compressed = nativeRead(page.data.chunk.file);
+      need(compressed.length <= CANONICAL_PAGES.pageBytes, 'CANONICAL_ENCODED_PAGE_BOUND');
+      const raw = inflateRawSync(compressed, { maxOutputLength: CANONICAL_PAGES.pageBytes });
+      work.charge('inflationByteBlocks', Math.ceil((compressed.length + raw.length) / 64));
+      need(raw.length === page.data.bytes, 'CANONICAL_INFLATED_BYTES');
+      if (verify) {
+        work.charge('fragmentCanonicalDigestBlocks', Math.ceil(raw.length / 64));
+        need(hash(raw) === page.data.canonicalSha256, 'CANONICAL_INFLATED_DIGEST');
+      }
+      for (let offset = 0; offset < raw.length; offset += 65536) yield raw.subarray(offset, offset + 65536);
+      continue;
+    }
+    need(page.data.encoding === 'raw-v1', 'CANONICAL_ENCODING');
+    const fd = nativeOpen(page.data.chunk.file, 'r'), buffer = Buffer.alloc(65536); let n;
+    try { while ((n = fs.readSync(fd, buffer, 0, buffer.length, null))) {
+      work.charge('assemblyByteBlocks', Math.ceil(n / 64)); yield Buffer.from(buffer.subarray(0, n));
+    } } finally { fs.closeSync(fd); }
+  }
+}
+export function assembleCanonicalPages(catalogs, expected, work = canonicalWork()) {
+  const hashes = {};
+  for (const side of ['pre', 'post']) {
+    hashes[side] = assembleCanonicalSide(catalogs[side], expected[side], work);
+  }
+  return compareCanonicalPages(catalogs, hashes, work);
+}
+export function assembleCanonicalSide(catalog, expected, work = canonicalWork()) {
+  const digest = createHash('sha256'); let bytes = 0;
+  for (const buffer of canonicalBuffers(catalog, work)) {
+    work.charge('wholeStreamDigestBlocks', Math.ceil(buffer.length / 64)); digest.update(buffer); bytes += buffer.length;
+  }
+  const actual = digest.digest('hex');
+  need(actual === expected && bytes === catalog.cursor.bytes, 'CANONICAL_FINAL_DIGEST');
+  return { sha256: actual, bytes, tokens: catalog.cursor.tokens };
+}
+function compareCanonicalPages(catalogs, hashes, work) {
+  const a = canonicalBuffers(catalogs.pre, work, false), b = canonicalBuffers(catalogs.post, work, false);
+  let left = a.next(), right = b.next(), ai = 0, bi = 0, offset = 0, first = null;
+  try {
+    while (!left.done || !right.done) {
+      if (left.done || right.done) { first = { offset, preByte: left.done ? null : left.value[ai],
+        postByte: right.done ? null : right.value[bi] }; break; }
+      const n = Math.min(left.value.length - ai, right.value.length - bi);
+      work.charge('comparisonByteBlocks', Math.ceil(n / 64));
+      const av = left.value.subarray(ai, ai + n), bv = right.value.subarray(bi, bi + n);
+      if (!av.equals(bv)) {
+        for (let i = 0; i < n; i++) { work.charge('firstDifferenceByteVisits');
+          if (av[i] !== bv[i]) { first = { offset: offset + i, preByte: av[i], postByte: bv[i] }; break; } }
+        break;
+      }
+      offset += n; ai += n; bi += n;
+      if (ai === left.value.length) { left = a.next(); ai = 0; }
+      if (bi === right.value.length) { right = b.next(); bi = 0; }
+    }
+  } finally { a.return(); b.return(); }
+  need(first, 'CANONICAL_IDENTICAL_STREAMS');
+  const selected = {};
+  for (const side of ['pre', 'post']) {
+    const found = catalogs[side].pages.find(row => first.offset >= row.data.start.bytes && first.offset < row.data.end.bytes);
+    selected[side] = found ? { page: found.pin, relativeOffset: first.offset - found.data.start.bytes } :
+      { rootEnd: true, bytes: hashes[side].bytes };
+  }
+  return { hashes, first, selected, completeCanonicalCoverage: true, completeDifferenceSet: false };
+}
+function canonicalCommonBytes(output, context, work) {
+  let bytes = 0;
+  for (const name of ['page-assemble-pre', 'page-assemble-post', 'page-compare', 'page-locate-pre', 'page-locate-post', 'page-proof']) {
+    if (fs.existsSync(join(output, 'checkpoints', name + '.json')))
+      bytes += readCanonicalCheckpoint(output, context, name, work).retained;
+  }
+  return bytes;
+}
+export function canonicalRetainedBytes(oldBytes, rawBytes, wrapperBytes, basisBytes, commonBytes = 0) {
+  need([oldBytes, rawBytes, wrapperBytes, basisBytes, commonBytes].every(n => Number.isSafeInteger(n) && n >= 0),
+    'CANONICAL_BYTE_ACCOUNTING');
+  const charged = oldBytes + rawBytes + wrapperBytes + basisBytes + commonBytes + 2 * AST_FORENSIC.recordBytes;
+  need(charged <= CANONICAL_PAGES.sideBytes, 'CANONICAL_SIDE_BYTE_BOUND'); return charged;
+}
+export function runPagedCanonicalStage(output, manifest, verified, phase, t, observe, sequence,
+  spec = AST_FORENSIC, limits = CANONICAL_PAGES) {
+  need(Number.isInteger(limits.pages) && limits.pages > 0 && limits.pages <= CANONICAL_PAGES.pages &&
+    Number.isInteger(limits.pageBytes) && limits.pageBytes > 0 && limits.pageBytes <= CANONICAL_PAGES.pageBytes,
+  'CANONICAL_PHASE_LIMITS');
+  need(/^page-(?:(?:pre|post)-\d{2}|assemble-(?:pre|post)|compare|locate-(?:pre|post)|proof)$/.test(phase), 'CANONICAL_PHASE');
+  need(Number.isInteger(sequence) && sequence > 0, 'CANONICAL_SEQUENCE');
+  const destination = join(output, 'checkpoints', phase + '.json');
+  need(!fs.existsSync(destination), 'DUPLICATE_CANONICAL_STAGE');
+  const work = canonicalWork(limits.work);
+  work.charge('newCheckpointDigestUpperBoundBlocks', LIMITS.facts / 64);
+  const envelope = readBatch(output, verified.jobIndex,
+    Math.floor(spec.index / verified.jobIndex.batchSize)).find(row => row.index === spec.index);
+  need(envelope, 'CANONICAL_JOB');
+  const original = readCheckpoint(output, manifest, 'ast-forensic-basis', LIMITS.facts), basis = original.data;
+  need(basis.jobSha256 === envelope.sha256 && basis.semantic === semanticRevision(), 'CANONICAL_JOB_BASIS');
+  for (const [name, sha256] of Object.entries(spec.pins))
+    need(basis.inputs.some(row => row.file === join(spec.root, name) && row.sha256 === sha256), 'CANONICAL_ORIGINAL_INPUT');
+  const context = extractionContext(output, manifest, verified, envelope), job = envelope.data;
+  const data = { context, sequence, phase }, inputs = [original.pin,
+    verified.jobIndex.shards[Math.floor(spec.index / verified.jobIndex.batchSize)]];
+  const retained = { pre: 0, post: 0 }; let next, raw = null, rawPin = null, failure = null;
+  const pageMatch = /^page-(pre|post)-(\d{2})$/.exec(phase);
+  observe({ event: 'start', index: spec.index, phase, sequence });
+  if (pageMatch) {
+    const side = pageMatch[1], index = Number(pageMatch[2]);
+    const earlier = canonicalCatalog(output, context, side, index, work);
+    const pre = side === 'post' ? canonicalCatalog(output, context, 'pre', undefined, work, true) : null;
+    need(!earlier.cursor?.finished && index + (pre?.pages.length ?? 0) < limits.pages &&
+      sequence === 1 + index + (pre?.pages.length ?? 0), 'CANONICAL_PAGE_ORDER');
+    retained[side] = earlier.retained; if (pre) retained.pre = pre.retained;
+    const { mapping, outputs } = extractionInputs(output, verified);
+    const parsed = normalizedForensicAst(t, job, side, mapping, outputs, providers(verified.providers), work);
+    const start = earlier.cursor ?? initialCanonicalCursor(parsed.ast.program, work);
+    const page = emitCanonicalPage(parsed.ast.program, start, work, limits);
+    const canonical = page.fragment; raw = deflateRawSync(canonical, { level: 1 });
+    work.charge('compressionByteBlocks', Math.ceil(canonical.length / 64));
+    work.charge('fragmentDigestBlocks', Math.ceil(canonical.length / 64) + 2 * Math.ceil(raw.length / 64));
+    need(raw.length <= CANONICAL_PAGES.pageBytes, 'CANONICAL_ENCODED_PAGE_BOUND');
+    rawPin = { file: join(output, 'canonical', side, String(index).padStart(2, '0') + '.deflate'),
+      bytes: raw.length, sha256: hash(raw) };
+    next = page.end.finished ? side === 'pre' ? 'page-post-00' : 'page-assemble-pre' :
+      `page-${side}-${String(index + 1).padStart(2, '0')}`;
+    if (!page.end.finished && index + (pre?.pages.length ?? 0) + 1 === limits.pages) {
+      failure = { code: 'CANONICAL_PAGE_COUNT_BOUND', message: 'Incomplete root at the fixed page count' }; next = null;
+    }
+    Object.assign(data, { side, index, start, end: page.end, bytes: page.bytes, completedTokens: page.completedTokens,
+      chunk: rawPin, encoding: 'deflate-raw-v1', canonicalSha256: hash(canonical),
+      previous: earlier.pages.at(-1)?.pin ?? null, parseCount: parsed.parseCount,
+      code: parsed.codePin, next, failure, work: { used: work.used, limit: work.max, categories: { ...work.categories } } });
+    inputs.push(...[data.previous, pre?.pages.at(-1)?.pin, rawPin].filter(Boolean));
+  } else if (phase.startsWith('page-assemble-')) {
+    const catalogs = pageCatalogs(output, context, work);
+    retained.pre = catalogs.pre.retained; retained.post = catalogs.post.retained;
+    data.side = phase.slice(14);
+    need(['pre', 'post'].includes(data.side), 'CANONICAL_ASSEMBLY_SIDE');
+    if (data.side === 'post') inputs.push(readCanonicalCheckpoint(output, context, 'page-assemble-pre', work).pin);
+    data.result = assembleCanonicalSide(catalogs[data.side], basis.hashes[data.side], work);
+    data.catalog = catalogs[data.side].pages.map(row => row.pin); inputs.push(...data.catalog);
+    next = data.side === 'pre' ? 'page-assemble-post' : 'page-compare';
+  } else if (phase === 'page-compare') {
+    const catalogs = pageCatalogs(output, context, work), hashes = {};
+    retained.pre = catalogs.pre.retained; retained.post = catalogs.post.retained;
+    for (const side of ['pre', 'post']) {
+      const saved = readCanonicalCheckpoint(output, context, 'page-assemble-' + side, work);
+      need(saved.data.side === side && equal(saved.data.catalog, catalogs[side].pages.map(row => row.pin)) &&
+        saved.data.result.sha256 === basis.hashes[side], 'CANONICAL_ASSEMBLY_BINDING');
+      hashes[side] = saved.data.result; inputs.push(saved.pin);
+    }
+    data.result = compareCanonicalPages(catalogs, hashes, work); next = 'page-locate-pre';
+  } else {
+    const assembled = readCanonicalCheckpoint(output, context, 'page-compare', work), result = assembled.data.result;
+    inputs.push(assembled.pin); data.assembly = assembled.pin;
+    if (phase.startsWith('page-locate-')) {
+      const side = phase.slice(12), selected = result.selected[side]; data.side = side;
+      data.globalOffset = result.first.offset;
+      if (selected.rootEnd) {
+        data.event = { kind: 'root-end', path: [], token: null, tokenStart: selected.bytes, tokenBytes: 0,
+          nodeKind: null, location: null }; data.parseCount = 0;
+      } else {
+        const index = Number(basename(selected.page.file).slice(-7, -5));
+        const saved = readCanonicalCheckpoint(output, context, `page-${side}-${String(index).padStart(2, '0')}`, work);
+        need(equal(saved.pin, selected.page), 'CANONICAL_LOCATOR_PAGE');
+        const { mapping, outputs } = extractionInputs(output, verified);
+        const parsed = normalizedForensicAst(t, job, side, mapping, outputs, providers(verified.providers), work);
+        const replay = emitCanonicalPage(parsed.ast.program, saved.data.start, work,
+          { ...limits, pageBytes: saved.data.bytes }, selected.relativeOffset);
+        work.charge('replayDigestBlocks', Math.ceil(replay.bytes / 64));
+        need(replay.bytes === saved.data.bytes && hash(replay.fragment) === saved.data.canonicalSha256 &&
+          equal(replay.end, saved.data.end) && replay.event, 'CANONICAL_LOCATOR_REPLAY');
+        const event = replay.event, start = event.location?.start.index ?? 0;
+        event.source = { pin: parsed.codePin, startUtf16: start, snippet: parsed.code.slice(start, start + 256) };
+        data.event = event; data.replayedPage = saved.pin; data.parseCount = parsed.parseCount;
+        inputs.push(saved.pin);
+      }
+      next = side === 'pre' ? 'page-locate-post' : 'page-proof';
+    } else {
+      const pre = readCanonicalCheckpoint(output, context, 'page-locate-pre', work);
+      const post = readCanonicalCheckpoint(output, context, 'page-locate-post', work);
+      for (const [side, saved] of [['pre', pre], ['post', post]]) {
+        const event = saved.data.event, byte = event.token === null ? null :
+          Buffer.from(event.token)[result.first.offset - event.tokenStart];
+        need(saved.data.side === side && equal(saved.data.assembly, assembled.pin) &&
+          saved.data.globalOffset === result.first.offset && byte === result.first[side + 'Byte'],
+        'CANONICAL_FIELD_PROOF');
+      }
+      data.proof = { before: pre.data.event, after: post.data.event, firstByte: result.first,
+        actualWholeHashes: result.hashes, sameFieldPath: equal(pre.data.event.path, post.data.event.path),
+        completeCanonicalCoverage: true, completeDifferenceSet: false, diagnostic: true,
+        staticProofComplete: false, compileAccepted: false, classification: 'ACTUAL_STRUCTURAL_FIELDS_LOCATED' };
+      inputs.push(pre.pin, post.pin); next = null;
+    }
+    const catalogs = pageCatalogs(output, context, work);
+    retained.pre = catalogs.pre.retained; retained.post = catalogs.post.retained;
+  }
+  const common = canonicalCommonBytes(output, context, work);
+  data.work ??= { used: work.used, limit: work.max, categories: { ...work.categories } };
+  data.next = next;
+  const serialized = serializeReceipt({ binding: context.binding, inputs, data }, LIMITS.facts, 'CHECKPOINT_BYTE_BOUND');
+  for (const side of pageMatch ? [pageMatch[1]] : ['pre', 'post'])
+    canonicalRetainedBytes(retained[side], raw?.length ?? 0, Buffer.byteLength(serialized), original.pin.bytes, common);
+  if (raw) { write(rawPin.file, raw); assertPin(rawPin, CANONICAL_PAGES.pageBytes); }
+  write(destination, serialized); const actual = pin(destination, LIMITS.facts);
+  observe({ event: 'finish', index: spec.index, phase, sequence, receipt: actual, bytes: data.bytes,
+    work: work.used, cursorBytes: data.end?.bytes, rootEnd: data.end?.finished, proof: data.proof ?? null });
+  return { receipt: actual, data, next, failure };
 }
 export function inspectReuseSource(spec, collect = () => {}) {
   const root = spec.root, tracked = new Map();
@@ -1069,6 +2464,23 @@ export function reuseVerifiedPrefix(output, manifest, verified, t, spec = REUSE_
     source.verified.entry === verified.entry && source.verified.jobIndex.count === verified.jobIndex.count,
   'REUSE_GRAPH_POLICY');
   const known = readVerifiedPins(output, verified);
+  const previousAuthorization = activeComparisonReuse;
+  let comparisonOrigins = null;
+  if (manifest.comparisonRule) {
+    const witness = comparisonWitness(output, manifest, false);
+    need(witness.phase === 'reuse' && spec.root === manifest.reuseAudit && spec.count <= REUSE_R2.count &&
+      spec.pins['executor.private.mjs'] === REUSE_R2.pins['executor.private.mjs'] &&
+      (spec.root !== REUSE_R2.root || equal(spec, REUSE_R2)), 'IF_COMPARISON_LEGACY_SOURCE_BASIS');
+    const origins = source.facts.map(old => ({ index: old.envelope.index, jobSha256: old.envelope.sha256,
+      receipt: old.receipt, accepted: old.facts.accepted, completedBatch: old.completedBatch, completedPhase: old.completedPhase }));
+    const allowed = new Map(source.inputs.map(row => [row.file, row]));
+    const oldBasis = { builder: spec.pins['executor.private.mjs'], manifest: spec.pins['build-inputs.private.json'] };
+    const progressRows = read(join(spec.root, 'fact-progress.private.jsonl')).trim().split('\n').filter(Boolean).map(JSON.parse);
+    activeComparisonReuse = { output, witness, spec, contract, origins, allowed, oldBasis,
+      oldVerified: source.verified, progressRows };
+    comparisonOrigins = { spec, origins, producer: { phase: witness.phase, sequence: witness.sequence, start: witness.start } };
+  }
+  try {
   for (const old of source.facts) {
     const batch = Math.floor(old.envelope.index / verified.jobIndex.batchSize);
     const job = readBatch(output, verified.jobIndex, batch).find(row => row.index === old.envelope.index);
@@ -1080,12 +2492,16 @@ export function reuseVerifiedPrefix(output, manifest, verified, t, spec = REUSE_
     assertJobPins(job.data);
     storeModuleFact(output, manifest, verified, job, old.facts,
       [old.receipt, ...[old.completedBatch, old.completedPhase].filter(Boolean)],
-      { reused: true, sourceBuilder: spec.pins['executor.private.mjs'], contract,
-        originallyCompleteBatch: Boolean(old.completedBatch) });
+      manifest.comparisonRule ? legacyComparisonProvenance(manifest.comparisonRule, spec, contract,
+        activeComparisonReuse.origins[job.index]) : { reused: true, sourceBuilder: spec.pins['executor.private.mjs'], contract,
+        originallyCompleteBatch: Boolean(old.completedBatch),
+      });
   }
   const result = { source: spec.root, count: source.facts.length, completedSourceBatches: source.completedBatches,
-    partialSourceBatchIsNotPromoted: true, contract, inputs: source.inputs };
+    partialSourceBatchIsNotPromoted: true, contract, inputs: source.inputs,
+    ...(comparisonOrigins ? { comparisonOrigins } : {}) };
   checkpoint(output, manifest, 'reuse-prefix', result, source.inputs); return result;
+  } finally { activeComparisonReuse = previousAuthorization; }
 }
 export function finishFacts(output, manifest, verified) {
   const originPins = partitionEvidence(verified, readVerifiedPins(output, verified));
@@ -1104,7 +2520,9 @@ export function finishFacts(output, manifest, verified) {
         'FACT_RECEIPT_DIFFERENCE');
       pre.push(saved.facts.pre); post.push(saved.facts.post);
       if (!saved.facts.accepted) pairDifferences.push({ id: row.data.id,
-        pre: saved.facts.pre.findings, post: saved.facts.post.findings });
+        pre: saved.facts.pre.findings, post: saved.facts.post.findings,
+        ...(saved.facts.rawControl ? { rawControl: saved.facts.rawControl,
+          comparisonDecision: saved.facts.comparisonDecision } : {}) });
     });
   }
   need(pre.length === verified.jobIndex.count && new Set(pre.map(row => row.id)).size === pre.length,
@@ -1118,6 +2536,7 @@ export function finishFacts(output, manifest, verified) {
     compileAccepted: false, successfulCompilation: false, browserAcceptance: false, providerAcceptance: false, adopted: false,
     requiredModules: verified.jobIndex.count, before, after, comparison, pairDifferences,
     verifiedInputs: inputStable, originPins, facts: factInputs,
+    ...(manifest.comparisonRule ? { comparisonRule: manifest.comparisonRule } : {}),
     ...(comparison.accepted && pairDifferences.length === 0 ? {} :
       { failure: { code: 'STATIC_EXPORT_PROOF_INCOMPLETE', message: 'Required static proof has unsupported or differing facts' } }) };
   receipt(join(output, 'static-export-result.private.json'), result);
@@ -1153,6 +2572,8 @@ function loadManifest(output) {
   need(manifest.output === output && manifest.mode === 'compile' && manifest.auditMode === 'STATIC_EXPORT_AUDIT_ONLY',
     'AUDIT_MANIFEST_IDENTITY');
   assertPin({ file: join(output, 'executor.private.mjs'), sha256: manifest.builderSha256 });
+  manifestComparisonRules.set(manifest, { output, sha256: pin(join(output, 'build-inputs.private.json')).sha256,
+    rule: JSON.stringify(manifest.comparisonRule ?? null) });
   return manifest;
 }
 export function auditReadInspector(manifest, extraPins = []) {
@@ -1195,7 +2616,7 @@ function isolated(manifest, support) {
     Object.fromEntries(['net', 'mnt', 'pid'].map(name => [name, fs.readlinkSync(`/proc/self/ns/${name}`)])),
     manifest, read('/proc/net/route'), support.networkInterfacesFromProc(read('/proc/net/dev')));
 }
-const phaseLabel = /^(?:verify|reuse|resolve|extract-\d{5}|large-\d{5}-(?:pre|post|pre-map|post-map|pair))$/;
+const phaseLabel = /^(?:verify|reuse|resolve|extract-\d{5}|large-\d{5}-(?:pre|post|pre-map|post-map|pair)|ast-\d{5}-(?:pre|post|compare)|refine-\d{2}-(?:pre|post|compare)|page-(?:(?:pre|post)-\d{2}|assemble-(?:pre|post)|compare|locate-(?:pre|post)|proof))$/;
 const phaseReportPath = (output, sequence, phase) =>
   join(output, 'receipts', `phase-${String(sequence).padStart(6, '0')}-${phase}.json`);
 const phaseStartPath = (output, sequence, phase) =>
@@ -1345,10 +2766,47 @@ export function recordToolSet(output, t) {
   need(hash(JSON.stringify(json(file))) === digest, 'TOOL_SET_SUBSTITUTION');
   return { count: rows.length, manifest: actual };
 }
-export async function dispatchAuditPhase(output, manifest, phase, verified, t, observe = () => {}, stage = runLargeStage) {
+export async function dispatchAuditPhase(output, manifest, phase, verified, t, observe = () => {}, stage = runLargeStage,
+  forensicStage = runAstForensicStage, refinementStage = runStructuralRefinement,
+  pagedStage = runPagedCanonicalStage, sequence = 0, reuseStage = reuseVerifiedPrefix) {
   if (phase === 'verify') {
     await verifyRetained(output, manifest, await helpers());
-    return { next: manifest.reuseAudit ? 'reuse' : 'extract-00000', exitCode: 0, fields: {} };
+    return { next: manifest.astPaged ? 'page-pre-00' : manifest.astRefinement ? 'refine-00-pre' : manifest.astForensic ? 'ast-00084-pre' :
+      manifest.reuseAudit ? 'reuse' : 'extract-00000', exitCode: 0, fields: {} };
+  }
+  if (/^page-(?:(?:pre|post)-\d{2}|assemble-(?:pre|post)|compare|locate-(?:pre|post)|proof)$/.test(phase)) {
+    need(manifest.astPaged === true && manifest.diagnosticIndex === AST_FORENSIC.index, 'EXACT_CANONICAL_TARGET');
+    const result = pagedStage(output, manifest, verified, phase, t, observe, sequence);
+    if (!result.next) receipt(join(output, 'compile-result.private.json'), {
+      status: result.failure ? 'STATIC_EXPORT_AST_FORENSIC_FAILED' : 'STATIC_EXPORT_AST_FORENSIC_ONLY',
+      diagnostic: true, index: AST_FORENSIC.index, staticProofComplete: false, compileAccepted: false,
+      successfulCompilation: false, providerAcceptance: false, browserAcceptance: false, adopted: false,
+      result: result.receipt, ...(result.failure ? { failure: result.failure } : {}) });
+    return { next: result.next, exitCode: result.failure ? 1 : 0, failure: result.failure,
+      fields: { index: AST_FORENSIC.index, diagnostic: true, result: result.receipt,
+        loadedToolFiles: t ? recordToolSet(output, t) : null } };
+  }
+  if (/^refine-\d{2}-(?:pre|post|compare)$/.test(phase)) {
+    need(manifest.astRefinement === true && manifest.diagnosticIndex === AST_FORENSIC.index, 'EXACT_AST_REFINEMENT_TARGET');
+    const round = Number(phase.slice(7, 9)), side = phase.slice(10);
+    const result = refinementStage(output, manifest, verified, round, side, t, observe);
+    if (!result.next) receipt(join(output, 'compile-result.private.json'), {
+      status: 'STATIC_EXPORT_AST_FORENSIC_ONLY', diagnostic: true, index: AST_FORENSIC.index,
+      staticProofComplete: false, compileAccepted: false, successfulCompilation: false,
+      providerAcceptance: false, browserAcceptance: false, adopted: false, result: result.receipt });
+    return { next: result.next, exitCode: 0, fields: { index: AST_FORENSIC.index, round, side,
+      diagnostic: true, result: result.receipt, loadedToolFiles: t ? recordToolSet(output, t) : null } };
+  }
+  if (/^ast-\d{5}-(?:pre|post|compare)$/.test(phase)) {
+    need(manifest.astForensic === true && manifest.diagnosticIndex === AST_FORENSIC.index &&
+      Number(phase.slice(4, 9)) === AST_FORENSIC.index, 'EXACT_AST_FORENSIC_TARGET');
+    const side = phase.slice(10), result = forensicStage(output, manifest, verified, AST_FORENSIC.index, side, t, observe);
+    if (side === 'compare') receipt(join(output, 'compile-result.private.json'), {
+      status: 'STATIC_EXPORT_AST_FORENSIC_ONLY', diagnostic: true, index: AST_FORENSIC.index,
+      staticProofComplete: false, compileAccepted: false, successfulCompilation: false,
+      providerAcceptance: false, browserAcceptance: false, adopted: false, result: result.receipt });
+    return { next: result.next, exitCode: 0, fields: { index: AST_FORENSIC.index, side,
+      diagnostic: true, result: result.receipt, loadedToolFiles: t ? recordToolSet(output, t) : null } };
   }
   if (/^extract-\d{5}$/.test(phase)) {
     const batch = Number(phase.slice(8)), result = advanceBatch(output, manifest, verified, batch, t);
@@ -1359,8 +2817,9 @@ export async function dispatchAuditPhase(output, manifest, phase, verified, t, o
   }
   if (/^large-\d{5}-(?:pre|post|pre-map|post-map|pair)$/.test(phase)) {
     const index = Number(phase.slice(6, 11)), side = phase.slice(12);
-    const result = stage(output, manifest, verified, index, side, t, observe);
-    const fields = { index, side, loadedToolFiles: recordToolSet(output, t) };
+    const result = stage(output, manifest, verified, index, side, t, observe, { phase, sequence });
+    const fields = { index, side, loadedToolFiles: recordToolSet(output, t),
+      ...(manifest.comparisonRule ? { result: result.receipt } : {}) };
     if (side === 'pair' && manifest.diagnosticIndex === index) {
       const failure = result.facts.accepted ? null :
         { code: 'DIAGNOSTIC_FACTS_REFUSED', message: 'The diagnostic paired facts retain unsupported or differing evidence' };
@@ -1372,9 +2831,13 @@ export async function dispatchAuditPhase(output, manifest, phase, verified, t, o
     }
     return { next: result.next, exitCode: 0, fields };
   }
-  if (phase === 'reuse') return { next: manifest.diagnosticIndex === undefined ? 'extract-00000' :
-    `large-${String(manifest.diagnosticIndex).padStart(5, '0')}-pre`, exitCode: 0,
-  fields: { reuse: reuseVerifiedPrefix(output, manifest, verified, t), loadedToolFiles: recordToolSet(output, t) } };
+  if (phase === 'reuse') {
+    const reused = reuseStage(output, manifest, verified, t);
+    return { next: manifest.diagnosticIndex === undefined ? 'extract-00000' :
+      `large-${String(manifest.diagnosticIndex).padStart(5, '0')}-pre`, exitCode: 0,
+    fields: { reuse: reused, loadedToolFiles: recordToolSet(output, t),
+      ...(manifest.comparisonRule ? { result: pin(join(output, 'checkpoints/reuse-prefix.json')) } : {}) } };
+  }
   if (phase === 'resolve') {
     const result = finishFacts(output, manifest, verified);
     return { next: null, exitCode: result.staticProofComplete ? 0 : 1, failure: result.failure, fields: {} };
@@ -1382,7 +2845,11 @@ export async function dispatchAuditPhase(output, manifest, phase, verified, t, o
   fail('UNKNOWN_AUDIT_PHASE', phase);
 }
 export async function executeAuditAttempt(output, manifest, phase, attempt, verified, t,
-  { observe = () => {}, stage = runLargeStage, deadline = Date.now() + LIMITS.phaseMs } = {}) {
+  { observe = () => {}, stage = runLargeStage, forensicStage = runAstForensicStage,
+    refinementStage = runStructuralRefinement,
+    pagedStage = runPagedCanonicalStage,
+    reuseStage = reuseVerifiedPrefix,
+    deadline = Date.now() + LIMITS.phaseMs } = {}) {
   const start = beginPhaseAttempt(output, manifest, phase, attempt);
   const report = { phase, startedAt: new Date().toISOString(), ok: false, exitCode: 1 };
   let next = null, actual = null;
@@ -1395,8 +2862,14 @@ export async function executeAuditAttempt(output, manifest, phase, attempt, veri
   try {
     observe({ event: 'start', sequence: attempt.sequence });
     need(Date.now() < deadline, 'AUDIT_DEADLINE');
-    const result = await dispatchAuditPhase(output, manifest, phase, verified, t,
-      detail => observe({ stage: true, sequence: attempt.sequence, ...detail }), stage);
+    const previousWitness = activeComparisonPhase;
+    let result;
+    try {
+      activeComparisonPhase = manifest.comparisonRule ? createComparisonWitness(output, manifest, phase, attempt, start) : null;
+      result = await dispatchAuditPhase(output, manifest, phase, verified, t,
+        detail => observe({ stage: true, sequence: attempt.sequence, ...detail }), stage, forensicStage, refinementStage,
+        pagedStage, attempt.sequence, reuseStage);
+    } finally { activeComparisonPhase = previousWitness; }
     Object.assign(report, result.fields);
     next = result.next; report.exitCode = result.exitCode; report.ok = result.exitCode === 0;
     if (result.failure) report.failure = result.failure;
@@ -1425,7 +2898,8 @@ export async function phaseMain(output, phase, attempt = { sequence: 0, previous
   if (phase !== 'verify') {
     verified = readCheckpoint(output, manifest, 'verified').data;
     installAuditGuards(manifest, [...readVerifiedPins(output, verified).values()]);
-    if (phase !== 'resolve') t = toolset(manifest);
+    if (phase !== 'resolve' && phase !== 'ast-00084-compare' && !/^refine-\d{2}-compare$/.test(phase) &&
+      !['page-assemble-pre', 'page-assemble-post', 'page-compare', 'page-proof'].includes(phase)) t = toolset(manifest);
   }
   const result = await executeAuditAttempt(output, manifest, phase, attempt, verified, t,
     { deadline, observe: detail => progress(output, h.support, phase, detail) });
@@ -1536,6 +3010,20 @@ export async function prepare(output, input, options = {}) {
     need(options.diagnosticIndex === undefined || (options.reuseAudit &&
       Number.isSafeInteger(options.diagnosticIndex) && options.diagnosticIndex === REUSE_R2.count),
     'EXACT_FIRST_UNFINISHED_DIAGNOSTIC_REQUIRED');
+    need(!options.astForensic || (options.diagnosticIndex === AST_FORENSIC.index &&
+      output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-ast-r1')),
+    'EXACT_AST_FORENSIC_OUTPUT_TARGET');
+    need(!options.astRefinement || (!options.astForensic && options.diagnosticIndex === AST_FORENSIC.index &&
+      output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-ast-r2')),
+    'EXACT_AST_REFINEMENT_OUTPUT_TARGET');
+    need(!options.astPaged || (!options.astForensic && !options.astRefinement &&
+      options.diagnosticIndex === AST_FORENSIC.index &&
+      output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-ast-r3')),
+    'EXACT_CANONICAL_OUTPUT_TARGET');
+    need(!options.comparisonRule || (options.comparisonRule === IF_BLOCK_RULE.version &&
+      options.diagnosticIndex === AST_FORENSIC.index && !options.astPaged && !options.astForensic &&
+      !options.astRefinement && output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r1')),
+    'EXACT_IF_COMPARISON_CANDIDATE_TARGET');
     for (const part of ['empty', 'tmp', 'receipts', 'source/components/ibiz-next-vue3'])
       fs.mkdirSync(join(directory, part), { recursive: true, mode: 0o700 });
     write(join(directory, 'executor.private.mjs'), nativeRead(self));
@@ -1550,6 +3038,10 @@ export async function prepare(output, input, options = {}) {
     const manifest = { ...previous, output: directory, workspace, mode: 'compile', auditMode: 'STATIC_EXPORT_AUDIT_ONLY',
       auditInput: input, ...(options.reuseAudit ? { reuseAudit: options.reuseAudit } : {}),
       ...(options.diagnosticIndex === undefined ? {} : { diagnosticIndex: options.diagnosticIndex }),
+      ...(options.astForensic ? { astForensic: true } : {}),
+      ...(options.astRefinement ? { astRefinement: true, astForensic: true } : {}),
+      ...(options.astPaged ? { astPaged: true, astForensic: true } : {}),
+      ...(options.comparisonRule ? { comparisonRule: ifBlockRuleBinding() } : {}),
       sources: [...previous.sources, ...fixed], builderSha256: pin(join(directory, 'executor.private.mjs')).sha256,
       compileUnit: `aibiz-l02-export-audit-${id}.service`, controllerUnit: `aibiz-l02-export-audit-controller-${id}.service`,
       launcherImage: image(h.support), outerNamespaces: Object.fromEntries(['net', 'mnt', 'pid']
@@ -1578,7 +3070,10 @@ if (process.argv[1] && resolve(process.argv[1]) === self) {
     const { values } = parseArgs({ options: { execute: { type: 'boolean' }, output: { type: 'string' },
       input: { type: 'string' }, finalize: { type: 'string' }, controller: { type: 'string' },
       inner: { type: 'string' }, phase: { type: 'string' }, 'phase-output': { type: 'string' },
-      'reuse-audit': { type: 'string' }, 'diagnostic-index': { type: 'string' },
+      'reuse-audit': { type: 'string' }, 'diagnostic-index': { type: 'string' }, 'ast-forensic': { type: 'boolean' },
+      'ast-refinement': { type: 'boolean' },
+      'ast-paged': { type: 'boolean' },
+      'comparison-rule': { type: 'string' },
       'phase-sequence': { type: 'string' }, 'previous-phase': { type: 'string' }, 'previous-sha': { type: 'string' } } });
     if (values.controller) await auditControl(resolve(values.controller));
     else if (values.inner) await inner(resolve(values.inner));
@@ -1592,6 +3087,10 @@ if (process.argv[1] && resolve(process.argv[1]) === self) {
       await launch(resolve(values.output), resolve(values.input), {
         ...(values['reuse-audit'] ? { reuseAudit: resolve(values['reuse-audit']) } : {}),
         ...(values['diagnostic-index'] === undefined ? {} : { diagnosticIndex: Number(values['diagnostic-index']) }),
+        ...(values['ast-forensic'] ? { astForensic: true } : {}),
+        ...(values['ast-refinement'] ? { astRefinement: true } : {}),
+        ...(values['ast-paged'] ? { astPaged: true } : {}),
+        ...(values['comparison-rule'] ? { comparisonRule: values['comparison-rule'] } : {}),
       });
     }
   } catch (error) { console.error(error.stack); process.exitCode = 1; }

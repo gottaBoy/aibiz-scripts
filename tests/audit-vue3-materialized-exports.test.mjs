@@ -5,6 +5,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { after, test } from 'node:test';
+import vm from 'node:vm';
 import { BASIS, FROZEN, LIMITS, assertPin, pin, helpers, freshRoot, toolset, extractFacts, resolveFacts,
   compareResolutions, pairFacts, verifyMap, writeIndex, readIndex, readBatch, checkpoint, readCheckpoint,
   extractBatch, finishFacts, rehashLedger, controllerArguments, violationEvidence,
@@ -12,7 +13,13 @@ import { BASIS, FROZEN, LIMITS, assertPin, pin, helpers, freshRoot, toolset, ext
   readVerifiedPins, auditReadInspector, finalizeAuditInputs, advanceBatch, runLargeStage, LARGE_ROUTE,
   extractionRoute, semanticRevision, proveSemanticContract, inspectReuseSource, reuseVerifiedPrefix, REUSE_R2, recordToolSet,
   reserveRegularOutput, phaseReceiptPlan, recordPhaseAttempt, validatePhaseChain, inspectPhaseHistory,
-  beginPhaseAttempt, executeAuditAttempt, serializeReceipt, storeModuleFact, readModuleFact, setOutputBudget
+  beginPhaseAttempt, executeAuditAttempt, serializeReceipt, storeModuleFact, readModuleFact, setOutputBudget,
+  AST_FORENSIC, writeStructuralTrace, compareStructuralTraces, extractSide, runAstForensicStage, authenticateForensicBasis,
+  AST_REFINEMENT, structuralSnapshot, chooseStructuralRefinement, runStructuralRefinement, refinementRetainedBytes,
+  CANONICAL_PAGES, canonicalWork, normalizedForensicAst, initialCanonicalCursor, emitCanonicalPage,
+  canonicalRetainedBytes, assembleCanonicalPages, runPagedCanonicalStage,
+  IF_BLOCK_RULE, ifBlockRuleBinding, ifBlockComparisonDigest, extractComparisonSide,
+  validateIfComparison, pairComparisonFacts
 } from '../audit-vue3-materialized-exports.mjs';
 
 assert.ok(process.execArgv.includes('--test-isolation=none'), 'ONE_PROCESS_REQUIRED');
@@ -113,10 +120,1035 @@ function providerMaps(values) {
   const forward = new Map(values.map(value => [value, 'aibiz-parity-provider:' + hash(value)]));
   return { forward, reverse: new Map([...forward].map(([a, b]) => [b, a])) };
 }
+function comparisonFixture(name, data, extra = {}) {
+  const f = phaseFixture(name, data, 'fixture', { comparisonRule: ifBlockRuleBinding(), ...extra });
+  const verify = recordPhaseAttempt(f.base, f.manifest, 'verify',
+    { sequence: 0, previous: null }, { ok: true, exitCode: 0 }, 'reuse');
+  const previous = recordPhaseAttempt(f.base, f.manifest, 'reuse',
+    { sequence: 1, previous: verify }, { ok: true, exitCode: 0 }, 'large-00000-pre');
+  return { ...f, previous };
+}
+async function comparisonStages(f) {
+  let previous = f.previous, sequence = 2; const stages = [];
+  for (const side of ['pre', 'post', 'pre-map', 'post-map', 'pair']) {
+    const result = await executeAuditAttempt(f.base, f.manifest, 'large-00000-' + side,
+      { sequence: sequence++, previous }, f.verified, t);
+    assert.equal(result.exitCode, 0, result.report.failure?.message);
+    previous = result.receipt; stages.push(result);
+  }
+  return { stages, previous, sequence };
+}
+async function comparisonReuse(name, source, data) {
+  const f = phaseFixture(name, data, 'fixture', { comparisonRule: ifBlockRuleBinding(),
+    reuseAudit: source.spec.root, diagnosticIndex: 0 });
+  const verify = recordPhaseAttempt(f.base, f.manifest, 'verify',
+    { sequence: 0, previous: null }, { ok: true, exitCode: 0 }, 'reuse');
+  const reused = await executeAuditAttempt(f.base, f.manifest, 'reuse', { sequence: 1, previous: verify },
+    f.verified, t, { reuseStage: (...args) => reuseVerifiedPrefix(...args, source.spec) });
+  assert.equal(reused.exitCode, 0, reused.report.failure?.message);
+  const saved = [];
+  const stopped = await executeAuditAttempt(f.base, f.manifest, 'large-00000-pre',
+    { sequence: 2, previous: reused.receipt }, f.verified, t, { stage() {
+      for (const envelope of readBatch(f.base, f.verified.jobIndex, 0).slice(0, source.spec.count))
+        saved.push(readModuleFact(f.base, f.manifest, f.verified, envelope));
+      throw Object.assign(new Error('tiny reuse fixture stops before any new parser'), { code: 'FIXTURE_REUSE_STOP' });
+    } });
+  assert.equal(stopped.report.failure.code, 'FIXTURE_REUSE_STOP');
+  assert.equal(inspectPhaseHistory(f.base, f.manifest).reason, 'FAILED_TERMINAL');
+  return { ...f, reused, stopped, saved };
+}
 async function tools() {
   if (!t) { h = await helpers(); t = toolset(prior); }
   return t;
 }
+async function forensicFixture(name, beforeCode, afterCode = beforeCode) {
+  await tools();
+  const base = join(root, name), source = join(base, 'source.js'), destination = join(base, 'materialized.js');
+  write(source, beforeCode);
+  const inputMap = { version: 3, sources: [source], sourcesContent: [beforeCode], names: [], mappings: 'AAAA' };
+  const converted = await h.linked.rewriteResolved(t.babel, afterCode, source, destination, [],
+    new Map([[source, destination]]), prior.external, inputMap);
+  write(destination, converted.code); json(destination + '.map', converted.map);
+  const mapping = new Map([[source, destination]]), outputs = new Map([[destination, source]]);
+  const job = { id: source, kind: 'module', original: pin(source), code: pin(source), map: null, edges: [],
+    after: { output: pin(destination), map: pin(destination + '.map') } };
+  const known = new Map([[source, pin(source)], [destination, pin(destination)]]);
+  return { base, jobs: [job], mapping, outputs, known, entry: source, expected: ['value'] };
+}
+function traceFixture(base, side, job, data) {
+  let ast;
+  const babel = { ...t.babel, parseSync(...args) { ast = t.babel.parseSync(...args); return ast; } };
+  const facts = extractSide({ ...t, babel }, job, side, data.mapping, data.outputs, providerMaps(prior.external));
+  return { facts, trace: writeStructuralTrace(base, side, ast, facts.astHash) };
+}
+function captureFixtureAst(data, side) {
+  let ast;
+  const babel = { ...t.babel, parseSync(...args) { ast = t.babel.parseSync(...args); return ast; } };
+  const facts = extractSide({ ...t, babel }, data.jobs[0], side, data.mapping, data.outputs, providerMaps(prior.external));
+  return { ast, facts };
+}
+const strictIfSource = `function exercise(outer,inner){
+  if(mark("outer-test",outer))
+    if(mark("inner-test",inner))return mark("then",10);
+    else{var saved=mark("inner-else",20);return saved}
+  else return mark("outer-else",30)
+}`;
+function strictObservation(code, outer, inner, throwAt = null) {
+  const trace = [];
+  const globals = { outer, inner, mark(label, value) {
+    trace.push(label); if (label === throwAt) throw new Error('fixture:' + label); return value;
+  } };
+  try { return { value: vm.runInNewContext('"use strict";\n' + code + '\nexercise(outer,inner)', globals,
+    { timeout: 1000 }), trace, thrown: null }; }
+  catch (error) { return { value: null, trace, thrown: error.message }; }
+}
+test('strict consequent comparison keeps raw mismatch and one parse while actual frozen rewrite and VM observations agree', async () => {
+  const data = await forensicFixture('if-rule-positive', strictIfSource);
+  const job = data.jobs[0], raw = pairFacts(t, job, data.mapping, data.outputs, providerMaps(prior.external), data.known);
+  assert.equal(raw.accepted, false); assert.equal(raw.post.findings[0].code, 'NON_SPECIFIER_AST_DIFFERENCE');
+  let parses = 0;
+  const counted = { ...t, babel: { ...t.babel, parseSync(...args) { parses++; return t.babel.parseSync(...args); } } };
+  const candidate = pairComparisonFacts(counted, job, data.mapping, data.outputs, providerMaps(prior.external), data.known);
+  assert.equal(parses, 2); assert.equal(candidate.accepted, true);
+  assert.equal(candidate.rawControl.accepted, false);
+  assert.equal(candidate.rawControl.postFindings[0].code, 'NON_SPECIFIER_AST_DIFFERENCE');
+  assert.equal(candidate.pre.astHash, raw.pre.astHash); assert.equal(candidate.post.astHash, raw.post.astHash);
+  assert.equal(candidate.pre.ifComparisonExecution.parseCalls, 1);
+  assert.equal(candidate.post.ifComparisonExecution.parseCalls, 1);
+  assert.equal(candidate.post.ifComparisonExecution.rawTraversalCalls, 2);
+  assert.equal(candidate.pre.ifComparison.wrapperCount, 0); assert.equal(candidate.post.ifComparison.wrapperCount, 1);
+  const wrapper = candidate.post.ifComparison.wrappers[0];
+  assert.equal(wrapper.checks.ownedBlockScope, true); assert.deepEqual(wrapper.checks.ownBindings, []);
+  assert.equal(wrapper.checks.strictPath, true); assert.equal(wrapper.actualPath.at(-1), 'consequent');
+  validateIfComparison(candidate.pre); validateIfComparison(candidate.post);
+  const generated = fs.readFileSync(job.after.output.file, 'utf8'), observations = [];
+  for (const outer of [false, true]) for (const inner of [false, true])
+    for (const throwAt of [null, 'outer-test', 'inner-test', 'then', 'inner-else', 'outer-else']) {
+      const before = strictObservation(strictIfSource, outer, inner, throwAt);
+      const after = strictObservation(generated, outer, inner, throwAt);
+      assert.deepEqual(after, before); observations.push({ outer, inner, throwAt, before, after });
+    }
+  const serialized = JSON.stringify(candidate);
+  assert(!serialized.includes('"parentPath":')); assert(!serialized.includes('"scope":'));
+  sampleReceipts.push(pin(json(join(data.base, 'comparison-proof.private.json'), { raw, candidate, observations,
+    programBytesUnchanged: { before: pin(job.code.file), after: pin(job.after.output.file) } })));
+});
+test('bounded actual r3 spans prove the first added block contains the same complete IfStatement', async () => {
+  await tools();
+  const proofPin = assertPin({ file: join(workspace,
+    '.artifacts/l02-materialized-export-audit-20261203-job84-ast-r3/checkpoints/page-proof.json'),
+  sha256: '5f921300633c73178ab8297c655bf1937653df8025aa477f31ddbd1084868b7c' });
+  const proof = JSON.parse(fs.readFileSync(proofPin.file, 'utf8')).data.proof;
+  function selected(event) {
+    const start = event.location.start.index, end = event.location.end.index;
+    assert(end <= 8192 && end - start <= 512 && start >= 0);
+    assertPin(event.source.pin, LIMITS.perCode);
+    const buffer = Buffer.alloc(32768), fd = fs.openSync(event.source.pin.file, 'r');
+    let n; try { n = fs.readSync(fd, buffer, 0, buffer.length, 0); } finally { fs.closeSync(fd); }
+    const text = buffer.subarray(0, n).toString('utf8').slice(start, end);
+    assert.equal(text.length, end - start);
+    return { text, start, end, sha256: hash(text), pin: event.source.pin };
+  }
+  const before = selected(proof.before), after = selected(proof.after);
+  const beforeAst = t.babel.parseSync(before.text, { configFile: false, babelrc: false, sourceType: 'module' });
+  const afterAst = t.babel.parseSync(after.text, { configFile: false, babelrc: false, sourceType: 'module' });
+  assert.equal(beforeAst.program.body[0].type, 'IfStatement');
+  const block = afterAst.program.body[0]; assert.equal(block.type, 'BlockStatement');
+  assert.equal(block.body.length, 1); assert.equal(block.body[0].type, 'IfStatement');
+  assert.equal(block.directives.length, 0);
+  function subtree(code, ast, path) {
+    const facts = extractFacts(t.babel, code, 'bounded-statement', 'bounded-statement.js', () => null);
+    let selector = { path: [], range: null }, digest = facts.astHash;
+    let snapshot = structuralSnapshot(ast, selector, digest);
+    for (const key of path) {
+      digest = snapshot.children.find(row => row.field === key).sha256;
+      selector = { path: [...selector.path, key], range: null };
+      snapshot = structuralSnapshot(ast, selector, digest, snapshot.wholeWork);
+    }
+    return snapshot.sha256;
+  }
+  const oldChild = subtree(before.text, beforeAst, ['body', 0]);
+  const newChild = subtree(after.text, afterAst, ['body', 0, 'body', 0]);
+  assert.equal(oldChild, newChild);
+  const wrappedBefore = 'function exercise(e,r,n){if(outer)' + before.text + 'else fallback()}';
+  const wrappedAfter = 'function exercise(e,r,n){if(outer)' + after.text + 'else fallback()}';
+  const data = await forensicFixture('if-rule-actual-bounded-spans', wrappedBefore, wrappedAfter);
+  const comparison = pairComparisonFacts(t, data.jobs[0], data.mapping, data.outputs, providerMaps(prior.external), data.known);
+  assert.equal(comparison.accepted, true); assert.equal(comparison.rawControl.accepted, false);
+  assert.equal(comparison.post.ifComparison.wrapperCount, 1);
+  sampleReceipts.push(pin(json(join(data.base, 'actual-first-block-proof.private.json'), {
+    proof: proofPin, before, after, identicalIfSubtreeSha256: oldChild, comparison,
+    actualLargeModuleGrammarDigestComputed: false, completeLargeDifferenceSetClaimed: false,
+  })));
+});
+test('whole-tree candidate retains condition branch literal operator return throw order and default/copy distinctions', async () => {
+  const variants = [
+    strictIfSource.replace('outer-test",outer', 'outer-test",!outer'),
+    strictIfSource.replace('inner-test",inner', 'inner-test",!inner'),
+    strictIfSource.replace('"then",10', '"changed",10'),
+    strictIfSource.replace('"inner-else",20', '"inner-else",21'),
+    strictIfSource.replace('return mark("then",10)', 'throw mark("then",10)'),
+    strictIfSource.replace('return mark("then",10)', 'return (mark("extra",0),mark("then",10))'),
+    strictIfSource.replace('"then",10', '"then",10+1'),
+    'function exercise(outer,inner){if(mark("outer-test",outer)){if(mark("inner-test",inner))return mark("then",10)}else return mark("outer-else",30)}',
+  ];
+  const results = [];
+  for (const [index, changed] of variants.entries()) {
+    const data = await forensicFixture('if-rule-changed-' + index, strictIfSource, changed);
+    const pair = pairComparisonFacts(t, data.jobs[0], data.mapping, data.outputs, providerMaps(prior.external), data.known);
+    assert.equal(pair.accepted, false); assert.notEqual(pair.pre.ifComparison.digest, pair.post.ifComparison.digest);
+    assert.equal(pair.rawControl.accepted, false); results.push(pair);
+  }
+  const before = 'let live=1;export {live as value};export default live;export const copied=live;';
+  for (const [index, changed] of [
+    'let live=1;export {live as value,live as default};export const copied=live;',
+    'let live=1;export {live as value,live as copied};export default live;',
+    'let changed=1;export {changed as value};export default changed;export const copied=changed;',
+  ].entries()) {
+    const data = await forensicFixture('if-rule-bindings-' + index, before, changed);
+    const pair = pairComparisonFacts(t, data.jobs[0], data.mapping, data.outputs, providerMaps(prior.external), data.known);
+    assert.equal(pair.accepted, false);
+    assert.equal(pair.pre.explicit.length, pair.post.explicit.length); results.push(pair);
+  }
+  const identities = await fixture('if-rule-namespace', {
+    'entry.js': 'export * as ns from "./leaf.js"; export {value as alias} from "./leaf.js";',
+    'leaf.js': 'export let value=1;export function update(){value++;}',
+  });
+  for (const job of identities.jobs) assert.equal(pairComparisonFacts(t, job, identities.mapping, identities.outputs,
+    providerMaps(prior.external), identities.known).accepted, true);
+  for (const [index, [beforeCode, afterCode]] of [
+    ['"use strict";' + strictIfSource, '"changed directive";' + strictIfSource],
+    [strictIfSource + ';const re=/left/g;', strictIfSource + ';const re=/right/g;'],
+    [strictIfSource + ';label: while(false){break label}', strictIfSource + ';other: while(false){break other}'],
+  ].entries()) {
+    const data = await forensicFixture('if-rule-extra-negative-' + index, beforeCode, afterCode);
+    const pair = pairComparisonFacts(t, data.jobs[0], data.mapping, data.outputs, providerMaps(prior.external), data.known);
+    assert.equal(pair.accepted, false); assert.notEqual(pair.pre.ifComparison.digest, pair.post.ifComparison.digest);
+    results.push(pair);
+  }
+  sampleReceipts.push(pin(json(join(root, 'if-rule-semantic-refusals.private.json'), results)));
+});
+test('strict scope eligibility refuses eval, scripts, AnnexB, labels and declaration/directive/multiple boundaries', async () => {
+  await tools(); const observations = [];
+  for (const [index, code] of [
+    'function value(o,i){if(o){let local=1;if(i)use(local);else other()}else fallback()}',
+    'function value(o,i){if(o){class Local{};if(i)use(Local);else other()}else fallback()}',
+    'function value(o,i){if(o){function local(){};if(i)use(local);else other()}else fallback()}',
+    'function value(o,i){if(o){"use strict";if(i)use();else other()}else fallback()}',
+    'function value(o,i){if(o){effect();if(i)use();else other()}else fallback()}',
+    'function value(o,i){done:if(o){if(i)break done;else other()}else fallback()}',
+    'function value(o,i){label:{if(i)use();else other()}}',
+    'function value(o,i){if(o){if(i){let inner=1;use(inner)}else other()}else fallback()}',
+    'function value(o,i){if(o){if(i){function inner(){};use(inner)}else other()}else fallback()}',
+    'function value(o,i){if(o)fallback();else{if(i)use();else other()}}',
+  ].entries()) {
+    const data = await forensicFixture('if-rule-boundary-' + index, code);
+    const pair = pairComparisonFacts(t, data.jobs[0], data.mapping, data.outputs, providerMaps(prior.external), data.known);
+    assert.equal(pair.pre.ifComparison.wrapperCount, 0);
+    assert.equal(pair.post.ifComparison.wrapperCount, 0);
+    assert(pair.post.ifComparison.observations.some(row => row.reasons.length)); observations.push(pair);
+  }
+  for (const [index, code] of [
+    'function value(o,i){if(o)if(i)eval("value");else other();else fallback()}',
+    'const dynamic=eval;function value(o,i){if(o)if(i)dynamic("value");else other();else fallback()}',
+  ].entries()) {
+    const data = await forensicFixture('if-rule-eval-' + index, code);
+    const pair = pairComparisonFacts(t, data.jobs[0], data.mapping, data.outputs, providerMaps(prior.external), data.known);
+    assert.equal(pair.accepted, false); assert.equal(pair.pre.ifComparison.applicable, false);
+    assert.equal(pair.post.ifComparison.digest, null);
+    assert(pair.post.ifComparison.refusals.some(row => row.code === 'UNSHADOWED_EVAL_REFERENCE')); observations.push(pair);
+  }
+  for (const code of ['if(o){if(i)use();else other()}', 'with(obj){if(o){if(i)use();else other()}}',
+    'if(o)function annex(){}']) {
+    const ast = t.babel.parseSync(code, { configFile: false, babelrc: false, sourceType: 'script' });
+    const result = ifBlockComparisonDigest(t.babel, ast, null, 'sloppy.fixture.js');
+    assert.equal(result.applicable, false); assert.equal(result.digest, null); assert.equal(result.wrapperCount, 0);
+    observations.push(result);
+  }
+  const directiveAst = t.babel.parseSync('if(o){if(i)use();else other()}', { configFile: false, babelrc: false, sourceType: 'module' });
+  directiveAst.program.body[0].consequent.directives = [t.babel.types.directive(t.babel.types.directiveLiteral('use strict'))];
+  const directed = ifBlockComparisonDigest(t.babel, directiveAst, null, 'directives.fixture.js');
+  assert.equal(directed.wrapperCount, 0);
+  assert(directed.observations.some(row => row.reasons.includes('BLOCK_DIRECTIVES')));
+  const extraAst = t.babel.parseSync('if(o){if(i)use();else other()}', { configFile: false, babelrc: false, sourceType: 'module' });
+  extraAst.program.body[0].consequent.unprovedSemanticField = 'retained';
+  const extra = ifBlockComparisonDigest(t.babel, extraAst, null, 'extra.fixture.js');
+  assert.equal(extra.wrapperCount, 0); assert(extra.observations.some(row => row.reasons.includes('EXTRA_BLOCK_FIELDS')));
+  assert.throws(() => t.babel.parseSync('function exercise(outer,inner,eval){if(outer)if(inner)eval();else other();else fallback()}',
+    { configFile: false, babelrc: false, sourceType: 'module' }), /strict mode|Binding 'eval'/);
+  sampleReceipts.push(pin(json(join(root, 'if-rule-boundaries.private.json'), {
+    observations, directed, extra, strictEvalBindingRejectedByParser: true })));
+});
+test('candidate rule proof and staged producer seals refuse eligibility digest rule and path substitutions before output', async () => {
+  const data = await forensicFixture('if-rule-seals', strictIfSource);
+  const pair = pairComparisonFacts(t, data.jobs[0], data.mapping, data.outputs, providerMaps(prior.external), data.known);
+  function changed(change, reseal = false) {
+    const fact = structuredClone(pair.post); change(fact.ifComparison);
+    if (reseal) {
+      const { proofSha256, ...payload } = fact.ifComparison;
+      fact.ifComparison.proofSha256 = hash(JSON.stringify(payload));
+    }
+    return fact;
+  }
+  assert.throws(() => validateIfComparison(changed(p => { p.rule.version = 'foreign-rule'; })), /IF_COMPARISON_BINDING/);
+  assert.throws(() => validateIfComparison(changed(p => { p.digest = '0'.repeat(64); })), /IF_COMPARISON_PROOF_HASH/);
+  assert.throws(() => validateIfComparison(changed(p => { p.wrappers[0].checks.ownBindingsMeasured = false; }, true)),
+    /IF_COMPARISON_ELIGIBILITY/);
+  assert.throws(() => validateIfComparison(changed(p => { p.wrappers[0].comparisonPath = ['foreign']; }, true)),
+    /IF_COMPARISON_LOGICAL_PATH/);
+  assert.throws(() => validateIfComparison(changed(p => { p.wrapperCount = 0; }, true)), /IF_COMPARISON_BOUND/);
+  assert.throws(() => validateIfComparison(changed(p => { p.metrics.work = IF_BLOCK_RULE.work + 1; }, true)),
+    /IF_COMPARISON_BOUND/);
+  function setup(name) {
+    const fixture = phaseFixture(name, data, 'fixture', { comparisonRule: ifBlockRuleBinding(), diagnosticIndex: 0 });
+    const verify = recordPhaseAttempt(fixture.base, fixture.manifest, 'verify',
+      { sequence: 0, previous: null }, { ok: true, exitCode: 0 }, 'reuse');
+    const reuse = recordPhaseAttempt(fixture.base, fixture.manifest, 'reuse',
+      { sequence: 1, previous: verify }, { ok: true, exitCode: 0 }, 'large-00000-pre');
+    return { ...fixture, previous: reuse };
+  }
+  const staged = setup('if-rule-staged');
+  let previous = staged.previous, sequence = 2;
+  const stages = [];
+  for (const side of ['pre', 'post', 'pre-map', 'post-map', 'pair']) {
+    const result = await executeAuditAttempt(staged.base, staged.manifest, 'large-00000-' + side,
+      { sequence: sequence++, previous }, staged.verified, t);
+    assert.equal(result.exitCode, 0, result.report.failure?.message); previous = result.receipt; stages.push(result);
+  }
+  const envelope = readBatch(staged.base, staged.verified.jobIndex, 0)[0];
+  const saved = readModuleFact(staged.base, staged.manifest, staged.verified, envelope);
+  assert.equal(saved.facts.accepted, true); assert.equal(saved.facts.rawControl.accepted, false);
+  assert.deepEqual(saved.facts.pre.ifComparison.rule, staged.manifest.comparisonRule);
+  assert.deepEqual(JSON.parse(fs.readFileSync(saved.pin.file)).context.comparisonRule, ifBlockRuleBinding());
+  const cleanup = { allOwnedUnitsProcessesExited: true, compileAccepted: false, compileStatus: 'STATIC_EXPORT_AUDIT_ONLY' };
+  json(join(staged.base, 'final.private.json'), cleanup);
+  const final = completeFinalization(staged.base, cleanup, rehashLedger(staged.base));
+  assert.equal(final.staticProofComplete, false); assert.equal(final.compileAccepted, false);
+  assert.equal(final.phaseHistory.diagnostic, true); assert.equal(final.phaseHistory.successfulTerminal, true);
+  const originalModuleBytes = fs.readFileSync(saved.pin.file);
+  const originalModulePin = pin(write(join(staged.base, 'preserved-original-module.private.json'), originalModuleBytes));
+  const resealedModule = JSON.parse(originalModuleBytes);
+  for (const side of ['pre', 'post']) {
+    const evidence = resealedModule.facts[side].ifComparison;
+    evidence.digest = '1'.repeat(64);
+    const { proofSha256, ...rest } = evidence; evidence.proofSha256 = hash(JSON.stringify(rest));
+    resealedModule.facts.comparisonDecision[side + 'Digest'] = evidence.digest;
+  }
+  resealedModule.factsSha256 = hash(JSON.stringify(resealedModule.facts));
+  const substitutedModuleBytes = JSON.stringify(resealedModule) + '\n';
+  const substitutedModule = pin(write(join(staged.base, 'substituted-module.private.json'), substitutedModuleBytes));
+  fs.writeFileSync(saved.pin.file, substitutedModuleBytes);
+  assert.throws(() => readModuleFact(staged.base, staged.manifest, staged.verified, envelope),
+    /IF_COMPARISON_PAIRED_FACT_SUBSTITUTION/);
+  fs.writeFileSync(saved.pin.file, originalModuleBytes);
+  const tampered = setup('if-rule-resealed-side-control');
+  const pre = await executeAuditAttempt(tampered.base, tampered.manifest, 'large-00000-pre',
+    { sequence: 2, previous: tampered.previous }, tampered.verified, t);
+  assert.equal(pre.exitCode, 0);
+  const preFile = join(tampered.base, 'checkpoints/large-00000-pre.json');
+  const original = fs.readFileSync(preFile);
+  write(join(tampered.base, 'preserved-original-pre.private.json'), original);
+  const row = JSON.parse(original), proof = row.data.payload.ifComparison;
+  proof.digest = '0'.repeat(64);
+  const { proofSha256, ...payload } = proof; proof.proofSha256 = hash(JSON.stringify(payload));
+  row.data.payloadSha256 = hash(JSON.stringify(row.data.payload));
+  fs.writeFileSync(preFile, JSON.stringify(row) + '\n');
+  let parses = 0;
+  const counted = { ...t, babel: { ...t.babel, parseSync(...args) { parses++; return t.babel.parseSync(...args); } } };
+  const refused = await executeAuditAttempt(tampered.base, tampered.manifest, 'large-00000-post',
+    { sequence: 3, previous: pre.receipt }, tampered.verified, counted);
+  assert.equal(refused.exitCode, 1); assert.equal(refused.next, null);
+  assert.equal(refused.report.failure.code, 'IF_COMPARISON_STAGE_SEAL'); assert.equal(parses, 0);
+  assert.equal(fs.existsSync(join(tampered.base, 'checkpoints/large-00000-post.json')), false);
+  const wrongRule = { ...staged.manifest, comparisonRule: { ...ifBlockRuleBinding(), version: 'substituted' } };
+  assert.throws(() => storeModuleFact(staged.base, wrongRule, staged.verified, envelope, pair), /IF_COMPARISON_RULE_SUBSTITUTION/);
+  const rawDropped = structuredClone(pair); rawDropped.rawControl.postFindings = [];
+  const target = phaseFixture('if-rule-dropped-raw-control', data, 'fixture', { comparisonRule: ifBlockRuleBinding() });
+  assert.throws(() => storeModuleFact(target.base, target.manifest, target.verified,
+    readBatch(target.base, target.verified.jobIndex, 0)[0], rawDropped), /IF_COMPARISON_PAIR_DECISION/);
+  assert.equal(fs.existsSync(join(target.base, 'fact-progress.private.jsonl')), false);
+  sampleReceipts.push(pin(json(join(staged.base, 'stage-proof.private.json'), { stages, facts: saved, final, refused,
+    preservedPre: pin(join(tampered.base, 'preserved-original-pre.private.json')), originalModulePin, substitutedModule })));
+});
+test('new rule context reuses authenticated raw-equal legacy facts without inventing comparison digests', async () => {
+  const data = await fixture('if-rule-legacy-input', {
+    'entry.js': 'export {value} from "./leaf.js";', 'leaf.js': 'export const value=1;',
+  });
+  const source = await reuseFixture('if-rule-legacy-source', 1, data);
+  const target = await comparisonReuse('if-rule-legacy-target', source, data);
+  const sourceFact = JSON.parse(fs.readFileSync(join(source.base, 'module-facts/00000.json'))).facts;
+  const result = target.reused.report.reuse;
+  assert.equal(result.count, 1); assert.equal(result.partialSourceBatchIsNotPromoted, true);
+  const envelope = readBatch(target.base, target.verified.jobIndex, 0)[0];
+  const saved = readModuleFact(target.base, target.manifest, target.verified, envelope);
+  assert.deepEqual(saved.facts, sourceFact);
+  assert.equal(saved.facts.pre.ifComparison, undefined); assert.equal(saved.facts.post.ifComparison, undefined);
+  assert.equal(saved.provenance.comparisonReuse.mode, 'LEGACY_RAW_EQUAL_ONLY');
+  assert.equal(saved.provenance.comparisonReuse.newDigestComputed, false);
+  assert.equal(saved.facts.pre.astHash, saved.facts.post.astHash);
+  assert.deepEqual(JSON.parse(fs.readFileSync(saved.pin.file)).context.comparisonRule, ifBlockRuleBinding());
+  sampleReceipts.push(pin(json(join(target.base, 'legacy-proof.private.json'), { result, originalFactsSha256: hash(JSON.stringify(sourceFact)), saved })));
+});
+test('redirected stage producer900 outside the unchanged incoming chain refuses before parsing or publication', async () => {
+  const data = await forensicFixture('if-producer-input', strictIfSource), controls = [];
+  for (const mode of ['minimal-no-start', 'well-shaped-unlinked', 'foreign-basis', 'stale-failed']) {
+    const f = comparisonFixture('if-producer-' + mode, data);
+    const pre = await executeAuditAttempt(f.base, f.manifest, 'large-00000-pre',
+      { sequence: 2, previous: f.previous }, f.verified, t);
+    assert.equal(pre.exitCode, 0);
+    const genuine = pin(pre.receipt.file), originalReport = fs.readFileSync(pre.receipt.file);
+    const file = join(f.base, 'checkpoints/large-00000-pre.json'), row = JSON.parse(fs.readFileSync(file));
+    write(join(f.base, 'preserved-original-pre.private.json'), fs.readFileSync(file));
+    const proof = row.data.payload.ifComparison;
+    proof.digest = '2'.repeat(64);
+    const { proofSha256, ...payload } = proof; proof.proofSha256 = hash(JSON.stringify(payload));
+    row.data.payloadSha256 = hash(JSON.stringify(row.data.payload)); row.data.producer.sequence = 900;
+    const genuineReport = JSON.parse(originalReport), fake = mode === 'minimal-no-start' ?
+      { ok: true, exitCode: 0, binding: row.binding } :
+      { ...genuineReport, sequence: 900, ok: true, exitCode: 0 };
+    if (mode !== 'minimal-no-start') {
+      const startFile = join(f.base, 'phase-starts/start-000900-large-00000-pre.json');
+      const start = JSON.parse(fs.readFileSync(genuineReport.start.file));
+      start.sequence = 900;
+      fake.start = pin(json(startFile, start)); row.data.producer.start = fake.start;
+    }
+    if (mode === 'foreign-basis') fake.binding = { ...fake.binding, builder: 'foreign' };
+    if (mode === 'stale-failed') { fake.ok = false; fake.exitCode = 1; fake.nextPhase = null; }
+    fs.writeFileSync(file, JSON.stringify(row) + '\n'); fake.result = pin(file);
+    const unlinked = pin(json(join(f.base, 'receipts/phase-000900-large-00000-pre.json'), fake));
+    let parses = 0;
+    const counted = { ...t, babel: { ...t.babel, parseSync(...args) { parses++; return t.babel.parseSync(...args); } } };
+    const refused = await executeAuditAttempt(f.base, f.manifest, 'large-00000-post',
+      { sequence: 3, previous: pre.receipt }, f.verified, counted);
+    assert.equal(refused.exitCode, 1); assert.equal(refused.next, null);
+    assert.equal(refused.report.failure.code, 'IF_COMPARISON_STAGE_SEAL'); assert.equal(parses, 0);
+    assert.deepEqual(fs.readFileSync(genuine.file), originalReport); assertPin(genuine);
+    assert.equal(fs.existsSync(join(f.base, 'checkpoints/large-00000-post.json')), false);
+    assert.equal(fs.existsSync(join(f.base, 'module-facts/00000.json')), false);
+    controls.push({ mode, genuine, unlinked, refused, parses });
+  }
+  sampleReceipts.push(pin(json(join(root, 'if-producer-attack-proof.private.json'), controls)));
+});
+test('paired module reads anchor the successful producer and every prior stage to the active incoming chain', async () => {
+  const data = await forensicFixture('if-pair-producer-input', strictIfSource), controls = [];
+  for (const target of ['pair', 'pre']) {
+    const f = comparisonFixture('if-pair-producer-' + target, data), run = await comparisonStages(f);
+    const envelope = readBatch(f.base, f.verified.jobIndex, 0)[0];
+    const genuine = pin(run.previous.file), originalReport = fs.readFileSync(genuine.file);
+    const factFile = join(f.base, 'module-facts/00000.json'), fact = JSON.parse(fs.readFileSync(factFile));
+    const stageFile = join(f.base, 'checkpoints/large-00000-' + target + '.json');
+    const row = JSON.parse(fs.readFileSync(stageFile)); row.data.producer.sequence = 900;
+    write(join(f.base, 'preserved-original-stage.private.json'), fs.readFileSync(stageFile));
+    fs.writeFileSync(stageFile, JSON.stringify(row) + '\n');
+    const changedPin = pin(stageFile);
+    if (target === 'pre') {
+      // Re-seal every downstream checkpoint link, leaving all genuine phase reports untouched.
+      const previous = [changedPin];
+      for (const side of ['post', 'pre-map', 'post-map', 'pair']) {
+        const file = join(f.base, 'checkpoints/large-00000-' + side + '.json');
+        const saved = JSON.parse(fs.readFileSync(file));
+        saved.data.previous = [...previous];
+        saved.inputs = saved.inputs.map(input => previous.find(p => p.file === input.file) ?? input);
+        fs.writeFileSync(file, JSON.stringify(saved) + '\n'); previous.push(pin(file));
+      }
+      fact.inputs = previous;
+    } else fact.inputs = fact.inputs.map(input => input.file === stageFile ? changedPin : input);
+    fs.writeFileSync(factFile, JSON.stringify(fact) + '\n');
+    const unlinked = pin(json(join(f.base, 'receipts/phase-000900-large-00000-' + target + '.json'),
+      { ok: true, exitCode: 0, binding: row.binding, result: changedPin }));
+    let parses = 0;
+    const counted = { ...t, babel: { ...t.babel, parseSync(...args) { parses++; return t.babel.parseSync(...args); } } };
+    const refused = await executeAuditAttempt(f.base, f.manifest, 'extract-00000',
+      { sequence: run.sequence, previous: run.previous }, f.verified, counted);
+    assert.equal(refused.exitCode, 1); assert.equal(refused.next, null);
+    assert.equal(refused.report.failure.code, 'IF_COMPARISON_STAGE_SEAL'); assert.equal(parses, 0);
+    assert.deepEqual(fs.readFileSync(genuine.file), originalReport); assertPin(genuine);
+    assert.equal(fs.existsSync(join(f.base, 'checkpoints/facts-00000.json')), false);
+    controls.push({ target, genuine, unlinked, refused, parses });
+  }
+  sampleReceipts.push(pin(json(join(root, 'if-pair-producer-attack-proof.private.json'), controls)));
+});
+test('new candidate facts cannot downgrade into legacy by stripping both proofs and resealing accepted raw hashes', async () => {
+  const data = await forensicFixture('if-downgrade-input', strictIfSource);
+  const f = comparisonFixture('if-downgrade-staged', data, { diagnosticIndex: 0 });
+  await comparisonStages(f);
+  const envelope = readBatch(f.base, f.verified.jobIndex, 0)[0], file = join(f.base, 'module-facts/00000.json');
+  const original = fs.readFileSync(file), valid = JSON.parse(original), controls = [];
+  for (const mode of ['both-proofs', 'one-proof', 'fabricated-legacy', 'empty-legacy', 'index84', 'stripped-rule']) {
+    const row = structuredClone(valid);
+    delete row.facts.pre.ifComparison;
+    if (mode !== 'one-proof') delete row.facts.post.ifComparison;
+    delete row.facts.rawControl; delete row.facts.comparisonDecision;
+    row.facts.post.astHash = row.facts.pre.astHash; row.facts.accepted = true;
+    row.factsSha256 = hash(JSON.stringify(row.facts)); row.inputs = [];
+    row.provenance = mode === 'fabricated-legacy' ? { reused: true,
+      comparisonReuse: { rule: ifBlockRuleBinding(), mode: 'LEGACY_RAW_EQUAL_ONLY', newDigestComputed: false } } :
+      mode === 'empty-legacy' ? { reused: true, comparisonReuse: {} } : null;
+    let target = envelope;
+    if (mode === 'index84') { target = { ...envelope, index: 84 }; row.context.jobIndex = 84; }
+    if (mode === 'stripped-rule') delete row.context.comparisonRule;
+    const destination = join(f.base, 'module-facts', String(target.index).padStart(5, '0') + '.json');
+    if (destination !== file) write(destination, JSON.stringify(row) + '\n');
+    else fs.writeFileSync(destination, JSON.stringify(row) + '\n');
+    assert.throws(() => readModuleFact(f.base, f.manifest, f.verified, target),
+      /IF_COMPARISON_(?:AUTHENTICATED_LEGACY_REQUIRED|PROOFS_REQUIRED|LEGACY_PREFIX)|MODULE_FACT_BINDING/);
+    const before = pin(join(f.base, 'fact-progress.private.jsonl'));
+    assert.throws(() => storeModuleFact(f.base, f.manifest, f.verified, target,
+      row.facts, row.inputs, row.provenance),
+    /IF_COMPARISON_(?:AUTHENTICATED_LEGACY_REQUIRED|PROOFS_REQUIRED|LEGACY_PREFIX)/);
+    assertPin(before);
+    controls.push({ mode, index: target.index, refusedReadAndStore: true, progress: before });
+  }
+  fs.writeFileSync(file, original);
+  const missingRule = { ...f.manifest }; delete missingRule.comparisonRule;
+  assert.throws(() => storeModuleFact(f.base, missingRule, f.verified, envelope, valid.facts),
+    /IF_COMPARISON_RULE_SUBSTITUTION/);
+  assert.throws(() => readModuleFact(f.base, missingRule, f.verified, envelope), /IF_COMPARISON_RULE_SUBSTITUTION/);
+  assert.equal(readModuleFact(f.base, f.manifest, f.verified, envelope).facts.accepted, true);
+  sampleReceipts.push(pin(json(join(root, 'if-downgrade-attack-proof.private.json'), controls)));
+});
+test('active pair writer retains genuine diagnostic refusal and failed terminal cannot authorize subsequent consumption', async () => {
+  const data = await forensicFixture('if-provenance-refusal-input', strictIfSource, strictIfSource.replace('10', '11'));
+  const f = comparisonFixture('if-provenance-refusal', data, { diagnosticIndex: 0 });
+  let previous = f.previous, sequence = 2, result;
+  for (const side of ['pre', 'post', 'pre-map', 'post-map', 'pair']) {
+    result = await executeAuditAttempt(f.base, f.manifest, 'large-00000-' + side,
+      { sequence: sequence++, previous }, f.verified, t);
+    assert.equal(result.exitCode, side === 'pair' ? 1 : 0); previous = result.receipt;
+  }
+  assert.equal(result.next, null); assert.equal(result.report.failure.code, 'DIAGNOSTIC_FACTS_REFUSED');
+  const row = JSON.parse(fs.readFileSync(join(f.base, 'module-facts/00000.json')));
+  assert.equal(row.facts.accepted, false); assert(row.facts.pre.ifComparison && row.facts.post.ifComparison);
+  assert(row.facts.rawControl && row.facts.comparisonDecision);
+  assert.equal(row.provenance.staged, true);
+  const compiled = JSON.parse(fs.readFileSync(join(f.base, 'compile-result.private.json')));
+  for (const key of ['staticProofComplete', 'compileAccepted', 'successfulCompilation', 'providerAcceptance', 'browserAcceptance'])
+    assert.equal(compiled[key], false);
+  assert.equal(inspectPhaseHistory(f.base, f.manifest).reason, 'FAILED_TERMINAL');
+  assert.throws(() => readModuleFact(f.base, f.manifest, f.verified, readBatch(f.base, f.verified.jobIndex, 0)[0]),
+    /IF_COMPARISON_STAGE_SEAL/);
+  assert.throws(() => phaseReceiptPlan(f.base, f.manifest, 'extract-00000', sequence, previous),
+    /PHASE_PREDECESSOR_BINDING/);
+  sampleReceipts.push(pin(json(join(f.base, 'refusal-proof.private.json'), { result, compiled,
+    fact: pin(join(f.base, 'module-facts/00000.json')), history: inspectPhaseHistory(f.base, f.manifest) })));
+});
+test('comparison legacy reuse authenticates complete partial and unaccepted originals and refuses altered source evidence', async () => {
+  const data = await fixture('if-legacy-controls-input', {
+    'entry.js': 'export {value} from "./leaf.js";', 'leaf.js': 'export const value=1;',
+  });
+  const controls = [];
+  for (const prefix of [1, 2]) {
+    const source = await reuseFixture('if-legacy-controls-source-' + prefix, prefix, data);
+    const f = await comparisonReuse('if-legacy-controls-target-' + prefix, source, data);
+    assert.equal(f.reused.report.reuse.completedSourceBatches, prefix === 2 ? 1 : 0);
+    for (const envelope of readBatch(f.base, f.verified.jobIndex, 0).slice(0, prefix)) {
+      const saved = readModuleFact(f.base, f.manifest, f.verified, envelope);
+      const original = JSON.parse(fs.readFileSync(join(source.base, 'module-facts',
+        String(envelope.index).padStart(5, '0') + '.json'))).facts;
+      assert.deepEqual(saved.facts, original); assert.equal(saved.provenance.comparisonReuse.newDigestComputed, false);
+    }
+    const envelope = readBatch(f.base, f.verified.jobIndex, 0)[0], file = join(f.base, 'module-facts/00000.json');
+    const original = fs.readFileSync(file), baseRow = JSON.parse(original);
+    for (const mode of ['missing-receipt', 'wrong-receipt', 'accepted', 'hash', 'finding', 'provenance', 'empty-inputs']) {
+      const row = structuredClone(baseRow);
+      if (mode === 'missing-receipt' || mode === 'empty-inputs') row.inputs = [];
+      if (mode === 'wrong-receipt') row.inputs[0] = pin(join(source.base, 'build-inputs.private.json'));
+      if (mode === 'accepted') row.facts.accepted = !row.facts.accepted;
+      if (mode === 'hash') row.facts.post.astHash = '0'.repeat(64);
+      if (mode === 'finding') row.facts.post.findings.push({ code: 'fabricated' });
+      if (mode === 'provenance') row.provenance.comparisonReuse.sourceIndex = 80;
+      row.factsSha256 = hash(JSON.stringify(row.facts)); fs.writeFileSync(file, JSON.stringify(row) + '\n');
+      assert.throws(() => readModuleFact(f.base, f.manifest, f.verified, envelope),
+        /IF_COMPARISON_LEGACY_(?:INPUTS|PAYLOAD|PROVENANCE)|IF_COMPARISON_AUTHENTICATED_LEGACY_REQUIRED/);
+      controls.push({ prefix, mode, refused: true });
+    }
+    fs.writeFileSync(file, original);
+    const oldFile = join(source.base, 'module-facts/00000.json'), oldBytes = fs.readFileSync(oldFile);
+    const preserved = join(source.base, 'preserved-original-fact.private.json');
+    fs.renameSync(oldFile, preserved);
+    assert.throws(() => readModuleFact(f.base, f.manifest, f.verified, envelope), /ENOENT/);
+    fs.renameSync(preserved, oldFile);
+    const old = JSON.parse(oldBytes); old.facts.accepted = false;
+    fs.writeFileSync(oldFile, JSON.stringify(old) + '\n');
+    assert.throws(() => readModuleFact(f.base, f.manifest, f.verified, envelope), /INPUT_PIN_DRIFT/);
+    const changed = JSON.parse(original); changed.inputs[0] = pin(oldFile);
+    changed.provenance.comparisonReuse.sourceReceipt = changed.inputs[0];
+    fs.writeFileSync(file, JSON.stringify(changed) + '\n');
+    assert.throws(() => readModuleFact(f.base, f.manifest, f.verified, envelope),
+      /INPUT_PIN_DRIFT|IF_COMPARISON_LEGACY_PROVENANCE/);
+    fs.writeFileSync(oldFile, oldBytes); fs.writeFileSync(file, original);
+    assert.equal(readModuleFact(f.base, f.manifest, f.verified, envelope).facts.accepted, true);
+    controls.push({ prefix, genuineAfterRestore: true, source: source.spec,
+      reuseReceipt: f.reused.receipt, failedFixtureTerminal: f.stopped.receipt });
+  }
+  const unsupported = await fixture('if-legacy-unaccepted-input', { 'entry.js': 'export * from "vue";' });
+  const source = await reuseFixture('if-legacy-unaccepted-source', 1, unsupported);
+  const f = await comparisonReuse('if-legacy-unaccepted-target', source, unsupported), saved = f.saved[0];
+  assert.equal(saved.facts.accepted, false); assert.equal(saved.provenance.comparisonReuse.mode, 'LEGACY_UNACCEPTED');
+  assert.equal(saved.provenance.comparisonReuse.newDigestComputed, false);
+  const factFile = join(f.base, 'module-facts/00000.json'), bytes = fs.readFileSync(factFile), fake = JSON.parse(bytes);
+  fake.facts.accepted = true; fake.facts.pre.findings = []; fake.facts.post.findings = [];
+  fake.facts.post.astHash = fake.facts.pre.astHash; fake.factsSha256 = hash(JSON.stringify(fake.facts));
+  fs.writeFileSync(factFile, JSON.stringify(fake) + '\n');
+  assert.throws(() => readModuleFact(f.base, f.manifest, f.verified, readBatch(f.base, f.verified.jobIndex, 0)[0]),
+    /IF_COMPARISON_LEGACY_PAYLOAD/);
+  fs.writeFileSync(factFile, bytes);
+  controls.push({ unacceptedOriginal: saved, source: source.spec });
+  sampleReceipts.push(pin(json(join(root, 'if-legacy-controls-proof.private.json'), controls)));
+});
+function completeTraceBytes(trace) {
+  const pieces = [];
+  for (const page of trace.pages) for (const line of fs.readFileSync(page.file, 'utf8').trim().split('\n')) {
+    const row = JSON.parse(line);
+    pieces.push(row[0] === 'k' ? JSON.stringify(row[1]) : row[0] === 'v' ? row[1] : row[0]);
+  }
+  return Buffer.from(pieces.join(''));
+}
+test('work-paged raw bytes reproduce frozen canonical traces with direct sparse cursor restoration and Unicode', async () => {
+  const data = await forensicFixture('paged-unicode', 'export const value="\\u{1f600}e\\u0301";');
+  const summaries = [];
+  for (const side of ['pre', 'post']) {
+    const old = captureFixtureAst(data, side), work = canonicalWork();
+    const parsed = normalizedForensicAst(t, data.jobs[0], side, data.mapping, data.outputs, providerMaps(prior.external), work);
+    const trace = writeStructuralTrace(join(data.base, 'oracle-' + side), side, parsed.ast, old.facts.astHash);
+    const expected = completeTraceBytes(trace), limits = { ...CANONICAL_PAGES, pageBytes: 17, work: 1500 };
+    let cursor = initialCanonicalCursor(parsed.ast.program), pages = [];
+    while (!cursor.finished) {
+      const budget = canonicalWork(limits.work), page = emitCanonicalPage(parsed.ast.program, cursor, budget, limits);
+      assert(page.bytes <= 17); assert(page.work.used <= 1500);
+      if (pages.length) {
+        assert(page.work.categories.canonicalTokenVisits < page.end.tokens);
+        assert((page.work.categories.cursorFrames ?? 0) <= AST_FORENSIC.depth + 1);
+      }
+      pages.push(page); cursor = page.end; assert(pages.length <= CANONICAL_PAGES.pages);
+    }
+    assert(pages.length > 10); assert.deepEqual(Buffer.concat(pages.map(row => row.fragment)), expected);
+    assert.equal(hash(expected), old.facts.astHash);
+    const chosen = pages.find(row => row.bytes > 1 && row.start.bytes > 0);
+    const replay = emitCanonicalPage(parsed.ast.program, chosen.start, canonicalWork(limits.work), limits, 1);
+    assert.deepEqual(replay.fragment, chosen.fragment); assert.deepEqual(replay.end, chosen.end);
+    assert(replay.event); assert(replay.event.tokenStart <= chosen.start.bytes + 1);
+    summaries.push({ side, parseCount: parsed.parseCount, normalization: work.categories,
+      pages: pages.map(({ fragment, ...row }) => ({ ...row, fragmentSha256: hash(fragment) })),
+      expectedSha256: hash(expected), bytes: expected.length });
+  }
+  const identities = await fixture('paged-identities', {
+    'entry.js': 'import {live} from "./leaf.js"; export {live}; export * as ns from "./leaf.js"; export default live; export const copied=live;',
+    'leaf.js': 'export let live=1; export function update(){live++;}',
+  });
+  for (const job of identities.jobs) for (const side of ['pre', 'post']) {
+    const parsed = normalizedForensicAst(t, job, side, identities.mapping, identities.outputs, providerMaps(prior.external), canonicalWork());
+    const facts = extractSide(t, job, side, identities.mapping, identities.outputs, providerMaps(prior.external));
+    writeStructuralTrace(join(identities.base, hash(job.id).slice(0, 8)), side, parsed.ast, facts.astHash);
+  }
+  for (const [index, code] of [
+    'export const value=1+2;',
+    '"use strict";export const value=/a/g;',
+    'let x=1;export default x;export const copied=x;',
+    'let x=1;export{x as default};export const value=(a(),b());',
+    'const other=1;export {other as value};',
+  ].entries()) {
+    const control = await forensicFixture('paged-semantic-' + index, code);
+    for (const side of ['pre', 'post']) {
+      const node = normalizedForensicAst(t, control.jobs[0], side, control.mapping, control.outputs,
+        providerMaps(prior.external), canonicalWork());
+      const facts = captureFixtureAst(control, side).facts;
+      const trace = writeStructuralTrace(control.base, side, node.ast, facts.astHash);
+      let cursor = initialCanonicalCursor(node.ast.program); const chunks = [];
+      while (!cursor.finished) {
+        const page = emitCanonicalPage(node.ast.program, cursor, canonicalWork(), { ...CANONICAL_PAGES, pageBytes: 128 });
+        chunks.push(page.fragment); cursor = page.end; assert(chunks.length <= CANONICAL_PAGES.pages);
+      }
+      assert.deepEqual(Buffer.concat(chunks), completeTraceBytes(trace));
+    }
+  }
+  sampleReceipts.push(pin(json(join(data.base, 'paged-byte-proof.private.json'), summaries)));
+});
+test('paged cursors, final digest, incomplete streams and byte/work accounting reject substitutions without large files', async () => {
+  const data = await forensicFixture('paged-refusals', 'export const value=1;', 'export const value=2;');
+  const parsed = normalizedForensicAst(t, data.jobs[0], 'pre', data.mapping, data.outputs, providerMaps(prior.external), canonicalWork());
+  const start = initialCanonicalCursor(parsed.ast.program);
+  const shape = structuredClone(start); shape.stack[0].shape = 'wrong';
+  assert.throws(() => emitCanonicalPage(parsed.ast.program, shape), /CANONICAL_CURSOR_SHAPE/);
+  const path = structuredClone(start); path.stack[0].path = ['foreign'];
+  assert.throws(() => emitCanonicalPage(parsed.ast.program, path), /CANONICAL_ROOT_START/);
+  const badPosition = structuredClone(start); badPosition.stack[0].index = 42;
+  assert.throws(() => emitCanonicalPage(parsed.ast.program, badPosition), /CANONICAL_CURSOR_POSITION/);
+  assert.throws(() => emitCanonicalPage(parsed.ast.program, start, canonicalWork(1)), /CANONICAL_WORK_BOUND/);
+  const limited = { ...CANONICAL_PAGES, pageBytes: 64, work: 1200 }, catalogs = {}, expected = {};
+  for (const side of ['pre', 'post']) {
+    const node = normalizedForensicAst(t, data.jobs[0], side, data.mapping, data.outputs, providerMaps(prior.external), canonicalWork());
+    const facts = captureFixtureAst(data, side).facts; expected[side] = facts.astHash;
+    let cursor = initialCanonicalCursor(node.ast.program); const pages = [];
+    while (!cursor.finished) {
+      const page = emitCanonicalPage(node.ast.program, cursor, canonicalWork(limited.work), limited);
+      const file = write(join(data.base, side, String(pages.length) + '.bin'), page.fragment);
+      pages.push({ data: { start: page.start, end: page.end, encoding: 'raw-v1', chunk: pin(file) }, pin: pin(file) }); cursor = page.end;
+    }
+    catalogs[side] = { pages, cursor };
+  }
+  const assembled = assembleCanonicalPages(catalogs, expected);
+  assert.equal(assembled.completeCanonicalCoverage, true); assert(assembled.first.offset > 0);
+  assert.throws(() => assembleCanonicalPages(catalogs, { ...expected, post: '0'.repeat(64) }), /CANONICAL_FINAL_DIGEST/);
+  assert.throws(() => assembleCanonicalPages({ ...catalogs, pre: { ...catalogs.pre, pages: catalogs.pre.pages.slice(1) } },
+    expected), /CANONICAL_FINAL_DIGEST/);
+  assert.throws(() => assembleCanonicalPages({ ...catalogs, pre: { ...catalogs.pre,
+    pages: [catalogs.pre.pages[0], ...catalogs.pre.pages] } }, expected), /CANONICAL_FINAL_DIGEST/);
+  const exact = CANONICAL_PAGES.sideBytes - 2 * AST_FORENSIC.recordBytes - 100 - 200;
+  assert.equal(canonicalRetainedBytes(exact, 100, 200, 0), CANONICAL_PAGES.sideBytes);
+  assert.throws(() => canonicalRetainedBytes(exact + 1, 100, 200, 0), /CANONICAL_SIDE_BYTE_BOUND/);
+  sampleReceipts.push(pin(json(join(data.base, 'refusals.private.json'), { assembled, exact,
+    caps: CANONICAL_PAGES, finalDigestExpected: expected })));
+});
+test('compact refinement agrees with complete token traces for real tiny rewrites and semantic distinctions', async () => {
+  const observations = [];
+  for (const [index, [beforeCode, afterCode]] of [
+    ['export const value=1;', 'export const value=2;'],
+    ['export const value=1+2;', 'export const value=1-2;'],
+    ['"use strict";export const value=1;', '"use different";export const value=1;'],
+    ['export const value=/a/g;', 'export const value=/b/g;'],
+    ['let x=1;export{x as value};', 'let x=1;export const value=x;'],
+    ['let x=1;export default x;', 'let x=1;export{x as default};'],
+    ['export const value=(a(),b());', 'export const value=(b(),a());'],
+    ['export const value=[1,2];', 'export const value=[2,1];'],
+    ['export const value=[1,2];', 'export const value=[1,2,3];'],
+    ['export const value=({x:1});', 'export const value=({x:1,y:2});'],
+    ['export const value=a.x;', 'export const value=a?.x;'],
+    [`export const value=[${Array.from({ length: 80 }, (_, i) => i).join(',')}];`,
+      `export const value=[${Array.from({ length: 80 }, (_, i) => i === 67 ? 900 : i).join(',')}];`],
+  ].entries()) {
+    const data = await forensicFixture('refinement-control-' + index, beforeCode, afterCode);
+    const pre = captureFixtureAst(data, 'pre'), post = captureFixtureAst(data, 'post');
+    const preTrace = writeStructuralTrace(data.base, 'pre', pre.ast, pre.facts.astHash);
+    const postTrace = writeStructuralTrace(data.base, 'post', post.ast, post.facts.astHash);
+    const full = compareStructuralTraces(preTrace, postTrace);
+    assert(full.differences.length > 0);
+    let selector = { path: [], range: null }, expected = { pre: pre.facts.astHash, post: post.facts.astHash }, wholeWork = null;
+    const history = [];
+    for (let round = 0; round < AST_REFINEMENT.rounds; round++) {
+      const before = structuralSnapshot(pre.ast, selector, expected.pre, wholeWork?.pre ?? null);
+      const after = structuralSnapshot(post.ast, selector, expected.post, wholeWork?.post ?? null);
+      const choice = chooseStructuralRefinement(before, after);
+      history.push({ selector, before, after, choice });
+      if (!choice.next) { assert(choice.difference); break; }
+      selector = { path: choice.next.path, range: choice.next.range }; expected = choice.next.expected;
+      wholeWork = choice.next.wholeWork;
+    }
+    const proof = history.at(-1).choice;
+    assert(proof.difference); assert.equal(proof.completeDifferenceSet, false);
+    observations.push({ case: index, full, history, proof });
+  }
+  const first = observations[0].proof.difference;
+  assert.deepEqual(first.path, ['body', 0, 'declaration', 'declarations', 0, 'init', 'value']);
+  assert.equal(first.before, '1'); assert.equal(first.after, '2'); assert.equal(first.preNodeKind, 'NumericLiteral');
+  sampleReceipts.push(pin(json(join(root, 'refinement-token-equivalence.private.json'), observations)));
+});
+test('compact descriptors refuse missing coverage, substituted subtree, path, range and unchanged resource bounds', async () => {
+  const data = await forensicFixture('refinement-refusals', 'export const value=[1,2];', 'export const value=[1,3];');
+  const pre = captureFixtureAst(data, 'pre'), post = captureFixtureAst(data, 'post'), selector = { path: [], range: null };
+  const a = structuralSnapshot(pre.ast, selector, pre.facts.astHash), b = structuralSnapshot(post.ast, selector, post.facts.astHash);
+  const missing = structuredClone(a); missing.children.pop();
+  assert.throws(() => chooseStructuralRefinement(missing, b), /AST_REFINEMENT_KEY_COVERAGE/);
+  const duplicate = structuredClone(a); duplicate.children.push(duplicate.children[0]);
+  assert.throws(() => chooseStructuralRefinement(duplicate, b), /AST_REFINEMENT_KEY_COVERAGE/);
+  assert.throws(() => structuralSnapshot(pre.ast, { path: ['foreign'], range: null }, 'bad'), /AST_REFINEMENT_PATH/);
+  assert.throws(() => structuralSnapshot(pre.ast, { path: [], range: [0, 1] }, 'bad'), /AST_REFINEMENT_RANGE/);
+  assert.throws(() => structuralSnapshot(pre.ast, selector, '0'.repeat(64)), /AST_REFINEMENT_SUBTREE_HASH/);
+  assert.throws(() => structuralSnapshot(pre.ast, selector, pre.facts.astHash, AST_FORENSIC.records + 1),
+    /AST_REFINEMENT_WORK_BOUND/);
+  assert.throws(() => chooseStructuralRefinement(a, { ...b, selector: { path: ['body'], range: null } }),
+    /AST_REFINEMENT_SELECTOR_DIFFERENCE/);
+  const exact = AST_FORENSIC.traceBytes - 2 * AST_FORENSIC.recordBytes - 100 - 200;
+  assert.equal(refinementRetainedBytes(exact, 100, 200), AST_FORENSIC.traceBytes);
+  assert.throws(() => refinementRetainedBytes(exact + 1, 100, 200), /AST_REFINEMENT_RETAINED_BOUND/);
+  sampleReceipts.push(pin(json(join(root, 'refinement-refusals.private.json'), { a, b, exact,
+    originalLimits: { trace: AST_FORENSIC.traceBytes, work: AST_FORENSIC.records, rounds: AST_REFINEMENT.rounds } })));
+});
+test('forensic trace replays exact unchanged canonical hashes and retains real field/value differences', async () => {
+  const data = await forensicFixture('ast-forensic-values', 'export const value = 1;', 'export const value = 2;');
+  const pre = traceFixture(data.base, 'pre', data.jobs[0], data);
+  const post = traceFixture(data.base, 'post', data.jobs[0], data);
+  const result = compareStructuralTraces(pre.trace, post.trace);
+  assert.equal(result.complete, true); assert.equal(result.differences.length, 1);
+  const difference = result.differences[0];
+  assert.deepEqual(difference.path, ['body', 0, 'declaration', 'declarations', 0, 'init', 'value']);
+  assert.equal(difference.before.token, '1'); assert.equal(difference.after.token, '2');
+  assert.equal(difference.before.nodeKind, 'NumericLiteral');
+  assert.equal(result.staticProofComplete, false); assert.equal(result.compileAccepted, false);
+  assert.throws(() => compareStructuralTraces({ ...pre.trace, canonicalSha256: '0'.repeat(64) }, post.trace),
+    /AST_TRACE_REPLAY_HASH/);
+  const page = pre.trace.pages[0], original = fs.readFileSync(page.file, 'utf8');
+  const substitute = write(join(data.base, 'substituted', '00000.jsonl'), original.replace('NumericLiteral', 'StringLiteral'));
+  assert.throws(() => compareStructuralTraces({ ...pre.trace, pages: [{ ...page, file: substitute }] }, post.trace),
+    /INPUT_(?:HASH|PIN)_DRIFT|INPUT_HASH|INPUT_SUBSTITUTION/);
+  json(join(data.base, 'trace-proof.private.json'), { pre, post, result });
+});
+test('actual frozen rewrite trace corpus preserves formatting controls and detects syntax/semantic controls', async () => {
+  const corpus = [
+    'export const value=1;;',
+    'const a=1; export const value={a,method(){return a},get x(){return a}};',
+    '"use strict"; export const value=/a+/gi;',
+    'export const value = (function(){return "e\\u0301";})();',
+    'export const value=(x=>x+1)(1);',
+    'export const value=0x10+1e-7;',
+    'export const value=(true?1:2);',
+    'export const value=new (class {m(){return 1}})();',
+  ];
+  const observations = [];
+  for (const [index, code] of corpus.entries()) {
+    const data = await forensicFixture('ast-corpus-' + index, code);
+    const pre = traceFixture(data.base, 'pre', data.jobs[0], data), post = traceFixture(data.base, 'post', data.jobs[0], data);
+    observations.push({ code, result: compareStructuralTraces(pre.trace, post.trace),
+      generated: fs.readFileSync(data.jobs[0].after.output.file, 'utf8') });
+  }
+  for (const [index, [preCode, postCode]] of [
+    ['export const value=1+2;', 'export const value=1-2;'],
+    ['"use strict";export const value=1;', '"use different";export const value=1;'],
+    ['export const value=/a/g;', 'export const value=/b/g;'],
+    ['const x=1; export const value=x;', 'const y=1; export const value=y;'],
+    ['export const value=(a(),b());', 'export const value=(b(),a());'],
+  ].entries()) {
+    const data = await forensicFixture('ast-negative-' + index, preCode, postCode);
+    const pre = traceFixture(data.base, 'pre', data.jobs[0], data), post = traceFixture(data.base, 'post', data.jobs[0], data);
+    const result = compareStructuralTraces(pre.trace, post.trace);
+    assert(result.differences.length > 0);
+    observations.push({ negativeControl: true, result });
+  }
+  const bounded = { ...AST_FORENSIC, traceBytes: 24 };
+  const ast = t.babel.parseSync('export const value=1;', { configFile: false, babelrc: false });
+  assert.throws(() => writeStructuralTrace(join(root, 'trace-bound'), 'pre', ast, 'unused', bounded),
+    /AST_TRACE_BYTE_BOUND/);
+  assert.equal(fs.existsSync(join(root, 'trace-bound/ast-traces/pre/00000.jsonl')), false);
+  json(join(root, 'ast-corpus-proof.private.json'), observations);
+});
+test('forensic stages authenticate original failed evidence and reproduce both hashes without accepting the pair', async () => {
+  const data = await forensicFixture('ast-stage-input', 'export const value=1;', 'export const value=2;');
+  const program = pin(join(workspace, 'scripts/audit-vue3-materialized-exports.mjs'));
+  const old = phaseFixture('ast-old-diagnostic', data, program.sha256);
+  write(join(old.base, 'executor.private.mjs'), fs.readFileSync(program.file));
+  const job = readBatch(old.base, old.verified.jobIndex, 0)[0];
+  const facts = pairFacts(t, job.data, data.mapping, data.outputs, providerMaps(prior.external), data.known);
+  assert.equal(facts.accepted, false); assert.equal(facts.post.findings[0].code, 'NON_SPECIFIER_AST_DIFFERENCE');
+  checkpoint(old.base, old.manifest, 'large-00000-pair', { context: {
+    jobSha256: job.sha256, verified: pin(join(old.base, 'checkpoints/verified.json')).sha256,
+    semantic: semanticRevision() }, payload: facts }, [old.verified.jobIndex.shards[0]]);
+  let previous = null;
+  for (const [sequence, phase] of ['verify', 'large-00000-pair'].entries()) {
+    previous = recordPhaseAttempt(old.base, old.manifest, phase, { sequence, previous },
+      { ok: sequence === 0, exitCode: sequence === 0 ? 0 : 1 },
+      sequence === 0 ? 'large-00000-pair' : null);
+  }
+  const history = inspectPhaseHistory(old.base, old.manifest);
+  json(join(old.base, 'audit-final.private.json'), { allOwnedUnitsProcessesExited: true,
+    staticProofComplete: false, phaseHistory: history });
+  const files = ['executor.private.mjs', 'build-inputs.private.json', 'checkpoints/verified.json',
+    'checkpoints/large-00000-pair.json', 'audit-final.private.json', 'phase-terminal.private.json'];
+  const spec = { ...AST_FORENSIC, root: old.base, index: 0,
+    pins: Object.fromEntries(files.map(file => [file, pin(join(old.base, file)).sha256])) };
+  const current = phaseFixture('ast-new-diagnostic', data);
+  const authenticated = authenticateForensicBasis(job, () => {}, spec);
+  checkpoint(current.base, current.manifest, 'ast-forensic-basis', authenticated, authenticated.inputs, LIMITS.facts);
+  const reports = ['pre', 'post', 'compare'].map(side =>
+    runAstForensicStage(current.base, current.manifest, current.verified, 0, side, side === 'compare' ? null : t,
+      () => {}, spec));
+  assert.equal(reports[0].next, 'ast-00000-post');
+  assert.equal(reports[1].next, 'ast-00000-compare'); assert.equal(reports[2].next, null);
+  assert.equal(reports[0].payload.parses, 1); assert.equal(reports[1].payload.parses, 1);
+  assert.equal(reports[2].payload.differences.length, 1);
+  assert.equal(reports[2].payload.staticProofComplete, false);
+  const wrong = { ...spec, pins: { ...spec.pins, 'audit-final.private.json': '0'.repeat(64) } };
+  const refused = phaseFixture('ast-substituted-evidence', data);
+  checkpoint(refused.base, refused.manifest, 'ast-forensic-basis', authenticated, authenticated.inputs, LIMITS.facts);
+  assert.throws(() => runAstForensicStage(refused.base, refused.manifest, refused.verified, 0, 'pre', t,
+    () => {}, wrong), /AST_FORENSIC_ORIGINAL_BASIS/);
+  assert.equal(fs.existsSync(join(refused.base, 'ast-traces')), false);
+  assert.throws(() => runAstForensicStage(refused.base, refused.manifest, refused.verified, 0, 'post', t,
+    () => {}, spec), /ENOENT/);
+  const dispatched = phaseFixture('ast-dispatched', data, 'fixture', { astForensic: true, diagnosticIndex: 84 });
+  checkpoint(dispatched.base, dispatched.manifest, 'ast-forensic-basis', authenticated, authenticated.inputs, LIMITS.facts);
+  let previousPhase = recordPhaseAttempt(dispatched.base, dispatched.manifest, 'verify',
+    { sequence: 0, previous: null }, { ok: true, exitCode: 0 }, 'ast-00084-pre');
+  for (const [offset, side] of ['pre', 'post', 'compare'].entries()) {
+    const result = await executeAuditAttempt(dispatched.base, dispatched.manifest, 'ast-00084-' + side,
+      { sequence: offset + 1, previous: previousPhase }, dispatched.verified, side === 'compare' ? null : t, {
+        forensicStage(output, manifest, verified, requestedIndex, stageSide, tools, observe) {
+          assert.equal(requestedIndex, 84);
+          const result = runAstForensicStage(output, manifest, verified, 0, stageSide, tools, observe, spec);
+          return { ...result, next: result.next?.replace('00000', '00084') ?? null };
+        },
+      });
+    assert.equal(result.exitCode, 0); previousPhase = result.receipt;
+    assert.equal(result.next, side === 'compare' ? null : 'ast-00084-' + (side === 'pre' ? 'post' : 'compare'));
+  }
+  const compile = JSON.parse(fs.readFileSync(join(dispatched.base, 'compile-result.private.json')));
+  assert.equal(compile.status, 'STATIC_EXPORT_AST_FORENSIC_ONLY');
+  assert.equal(compile.staticProofComplete, false); assert.equal(compile.compileAccepted, false);
+  assert.equal(inspectPhaseHistory(dispatched.base, dispatched.manifest).diagnostic, true);
+  const refined = phaseFixture('ast-refinement-dispatched', data, 'fixture', { astRefinement: true, diagnosticIndex: 84 });
+  checkpoint(refined.base, refined.manifest, 'ast-forensic-basis', authenticated, authenticated.inputs, LIMITS.facts);
+  let phase = 'refine-00-pre', sequence = 1, terminal = null;
+  let priorPhase = recordPhaseAttempt(refined.base, refined.manifest, 'verify',
+    { sequence: 0, previous: null }, { ok: true, exitCode: 0 }, phase);
+  const phases = [];
+  while (phase) {
+    const round = Number(phase.slice(7, 9)), stageSide = phase.slice(10);
+    const result = await executeAuditAttempt(refined.base, refined.manifest, phase,
+      { sequence: sequence++, previous: priorPhase }, refined.verified, stageSide === 'compare' ? null : t, {
+        refinementStage(output, manifest, verified, requestedRound, requestedSide, tools, observe) {
+          return runStructuralRefinement(output, manifest, verified, requestedRound, requestedSide, tools, observe, spec);
+        },
+      });
+    assert.equal(result.exitCode, 0, result.report.failure?.message); phases.push(result.receipt);
+    terminal = JSON.parse(fs.readFileSync(result.report.result.file)); priorPhase = result.receipt; phase = result.next;
+    assert(sequence <= 3 * AST_REFINEMENT.rounds + 1);
+  }
+  assert.equal(terminal.data.choice.difference.before, '1');
+  assert.equal(terminal.data.choice.difference.after, '2');
+  assert.equal(JSON.parse(fs.readFileSync(join(refined.base, 'compile-result.private.json'))).compileAccepted, false);
+  assert.equal(inspectPhaseHistory(refined.base, refined.manifest).successfulTerminal, true);
+  assert.throws(() => runStructuralRefinement(refined.base, refined.manifest, refined.verified, 0, 'pre',
+    t, () => {}, spec), /DUPLICATE_AST_REFINEMENT/);
+  assert.throws(() => runStructuralRefinement(refined.base, refined.manifest, refined.verified,
+    AST_REFINEMENT.rounds, 'pre', t, () => {}, spec), /AST_REFINEMENT_COUNT_BOUND/);
+  const skipped = phaseFixture('ast-refinement-skipped-round', data, 'fixture', { astRefinement: true, diagnosticIndex: 84 });
+  checkpoint(skipped.base, skipped.manifest, 'ast-forensic-basis', authenticated, authenticated.inputs, LIMITS.facts);
+  assert.throws(() => runStructuralRefinement(skipped.base, skipped.manifest, skipped.verified, 1, 'pre',
+    t, () => {}, spec), /ENOENT/);
+  assert.equal(fs.existsSync(join(skipped.base, 'checkpoints/refine-01-pre.json')), false);
+  const ancestorFile = join(refined.base, 'checkpoints/refine-00-pre.json');
+  const ancestorBytes = fs.readFileSync(ancestorFile);
+  write(join(refined.base, 'preserved-original-root.private.json'), ancestorBytes);
+  const changed = JSON.parse(ancestorBytes); changed.data.snapshot.children[0].sha256 = '0'.repeat(64);
+  fs.writeFileSync(ancestorFile, JSON.stringify(changed) + '\n');
+  const nextRound = terminal.data.round + 1;
+  assert.throws(() => runStructuralRefinement(refined.base, refined.manifest, refined.verified, nextRound, 'pre',
+    t, () => {}, spec), /AST_REFINEMENT_PHASE_RESULT|INPUT_/);
+  assert.equal(fs.existsSync(join(refined.base, 'checkpoints', `refine-${String(nextRound).padStart(2, '0')}-pre.json`)), false);
+  const failedRefine = phaseFixture('ast-refinement-failed-stage', data, 'fixture', { astRefinement: true, diagnosticIndex: 84 });
+  const verifyPhase = recordPhaseAttempt(failedRefine.base, failedRefine.manifest, 'verify',
+    { sequence: 0, previous: null }, { ok: true, exitCode: 0 }, 'refine-00-pre');
+  const failure = await executeAuditAttempt(failedRefine.base, failedRefine.manifest, 'refine-00-pre',
+    { sequence: 1, previous: verifyPhase }, failedRefine.verified, t, {
+      refinementStage() { const error = new Error('bounded fixture refusal'); error.code = 'AST_REFINEMENT_WORK_BOUND'; throw error; },
+    });
+  assert.equal(failure.exitCode, 1); assert.equal(failure.next, null);
+  assert.equal(inspectPhaseHistory(failedRefine.base, failedRefine.manifest).reason, 'FAILED_TERMINAL');
+  const paged = phaseFixture('ast-paged-dispatched', data, 'fixture', { astPaged: true, diagnosticIndex: 84 });
+  checkpoint(paged.base, paged.manifest, 'ast-forensic-basis', authenticated, authenticated.inputs, LIMITS.facts);
+  let pagePhase = 'page-pre-00', pageSequence = 1;
+  let previousPagePhase = recordPhaseAttempt(paged.base, paged.manifest, 'verify',
+    { sequence: 0, previous: null }, { ok: true, exitCode: 0 }, pagePhase);
+  const pageReports = [], pageData = [];
+  while (pagePhase) {
+    const current = await executeAuditAttempt(paged.base, paged.manifest, pagePhase,
+      { sequence: pageSequence++, previous: previousPagePhase }, paged.verified,
+      ['page-assemble-pre', 'page-assemble-post', 'page-compare', 'page-proof'].includes(pagePhase) ? null : t, {
+        pagedStage(output, manifest, verified, actualPhase, tools, observe, actualSequence) {
+          return runPagedCanonicalStage(output, manifest, verified, actualPhase, tools, observe, actualSequence,
+            spec, { ...CANONICAL_PAGES, pageBytes: 96 });
+        },
+      });
+    assert.equal(current.exitCode, 0, current.report.failure?.message);
+    pageReports.push(current.receipt); pageData.push(JSON.parse(fs.readFileSync(current.report.result.file)).data);
+    previousPagePhase = current.receipt; pagePhase = current.next;
+    assert(pageSequence <= CANONICAL_PAGES.pages + 7);
+  }
+  const field = pageData.at(-1).proof;
+  assert.equal(field.before.token, '1'); assert.equal(field.after.token, '2');
+  assert.equal(field.before.nodeKind, 'NumericLiteral');
+  assert.deepEqual(field.before.path, ['body', 0, 'declaration', 'declarations', 0, 'init', 'value']);
+  assert.equal(field.actualWholeHashes.pre.sha256, facts.pre.astHash);
+  assert.equal(field.actualWholeHashes.post.sha256, facts.post.astHash);
+  assert.equal(field.completeCanonicalCoverage, true); assert.equal(field.completeDifferenceSet, false);
+  assert.equal(inspectPhaseHistory(paged.base, paged.manifest).successfulTerminal, true);
+  assert.equal(JSON.parse(fs.readFileSync(join(paged.base, 'compile-result.private.json'))).staticProofComplete, false);
+  const noPrefix = pageData.filter(row => row.side === 'pre' && row.index !== undefined);
+  assert(noPrefix.length > 2);
+  assert(noPrefix.at(-1).work.categories.canonicalTokenVisits < noPrefix.at(-1).end.tokens);
+  const skippedPage = phaseFixture('ast-paged-skipped', data, 'fixture', { astPaged: true, diagnosticIndex: 84 });
+  checkpoint(skippedPage.base, skippedPage.manifest, 'ast-forensic-basis', authenticated, authenticated.inputs, LIMITS.facts);
+  assert.throws(() => runPagedCanonicalStage(skippedPage.base, skippedPage.manifest, skippedPage.verified,
+    'page-pre-01', t, () => {}, 2, spec), /ENOENT/);
+  assert.equal(fs.existsSync(join(skippedPage.base, 'canonical')), false);
+  assert.throws(() => runPagedCanonicalStage(paged.base, paged.manifest, paged.verified,
+    'page-pre-00', t, () => {}, 1, spec), /DUPLICATE_CANONICAL_STAGE/);
+  const boundPage = phaseFixture('ast-paged-bound', data, 'fixture', { astPaged: true, diagnosticIndex: 84 });
+  checkpoint(boundPage.base, boundPage.manifest, 'ast-forensic-basis', authenticated, authenticated.inputs, LIMITS.facts);
+  let boundNext = 'page-pre-00', boundSequence = 1;
+  let boundPrevious = recordPhaseAttempt(boundPage.base, boundPage.manifest, 'verify',
+    { sequence: 0, previous: null }, { ok: true, exitCode: 0 }, boundNext);
+  let boundResult;
+  while (boundNext) {
+    boundResult = await executeAuditAttempt(boundPage.base, boundPage.manifest, boundNext,
+      { sequence: boundSequence++, previous: boundPrevious }, boundPage.verified, t, {
+        pagedStage(output, manifest, verified, actualPhase, tools, observe, actualSequence) {
+          return runPagedCanonicalStage(output, manifest, verified, actualPhase, tools, observe, actualSequence,
+            spec, { ...CANONICAL_PAGES, pageBytes: 16, pages: 2 });
+        },
+      });
+    boundPrevious = boundResult.receipt; boundNext = boundResult.next;
+  }
+  assert.equal(boundResult.exitCode, 1); assert.equal(boundResult.report.failure.code, 'CANONICAL_PAGE_COUNT_BOUND');
+  assert.equal(inspectPhaseHistory(boundPage.base, boundPage.manifest).reason, 'FAILED_TERMINAL');
+  const refusalControls = [];
+  const firstCompressed = noPrefix[0].chunk.file, compressedBytes = fs.readFileSync(firstCompressed);
+  const badCompressed = Buffer.from(compressedBytes); badCompressed[0] ^= 1;
+  const badCompressedCopy = write(join(paged.base, 'substituted-fragment.private.deflate'), badCompressed);
+  fs.writeFileSync(firstCompressed, badCompressed);
+  try {
+    assert.throws(() => runPagedCanonicalStage(paged.base, paged.manifest, paged.verified,
+      'page-pre-' + String(noPrefix.length).padStart(2, '0'), t, () => {}, noPrefix.length + 1, spec), /INPUT_/);
+    refusalControls.push({ kind: 'compressed-fragment-substitution', copy: pin(badCompressedCopy) });
+  } finally { fs.writeFileSync(firstCompressed, compressedBytes); }
+  const missingCopy = join(paged.base, 'temporarily-missing-fragment.private.deflate');
+  fs.renameSync(firstCompressed, missingCopy);
+  try {
+    assert.throws(() => runPagedCanonicalStage(paged.base, paged.manifest, paged.verified,
+      'page-pre-' + String(noPrefix.length).padStart(2, '0'), t, () => {}, noPrefix.length + 1, spec), /ENOENT/);
+    refusalControls.push({ kind: 'missing-fragment', expected: noPrefix[0].chunk });
+  } finally { fs.renameSync(missingCopy, firstCompressed); }
+  const sourceFile = data.jobs[0].code.file, sourceBytes = fs.readFileSync(sourceFile);
+  const substitutedSource = Buffer.from(sourceBytes.toString('utf8') + '\nexport const changed=99;');
+  const badSourceCopy = write(join(skippedPage.base, 'substituted-source.private.js'), substitutedSource);
+  fs.writeFileSync(sourceFile, substitutedSource);
+  try {
+    assert.throws(() => runPagedCanonicalStage(skippedPage.base, skippedPage.manifest, skippedPage.verified,
+      'page-pre-00', t, () => {}, 1, spec), /INPUT_/);
+    refusalControls.push({ kind: 'source-substitution-before-output', copy: pin(badSourceCopy) });
+    assert.equal(fs.existsSync(join(skippedPage.base, 'canonical')), false);
+  } finally { fs.writeFileSync(sourceFile, sourceBytes); }
+  const foreign = phaseFixture('ast-paged-foreign', data, 'fixture', { astPaged: true, diagnosticIndex: 84 });
+  checkpoint(foreign.base, foreign.manifest, 'ast-forensic-basis', authenticated, authenticated.inputs, LIMITS.facts);
+  write(join(foreign.base, 'checkpoints/page-pre-00.json'),
+    fs.readFileSync(join(paged.base, 'checkpoints/page-pre-00.json')));
+  assert.throws(() => runPagedCanonicalStage(foreign.base, foreign.manifest, foreign.verified,
+    'page-pre-01', t, () => {}, 2, spec), /CANONICAL_CHECKPOINT_BASIS/);
+  refusalControls.push({ kind: 'foreign-page-before-output' });
+  const timed = phaseFixture('ast-paged-deadline', data, 'fixture', { astPaged: true, diagnosticIndex: 84 });
+  const timedPrevious = recordPhaseAttempt(timed.base, timed.manifest, 'verify',
+    { sequence: 0, previous: null }, { ok: true, exitCode: 0 }, 'page-pre-00');
+  let timedCalls = 0;
+  const timedResult = await executeAuditAttempt(timed.base, timed.manifest, 'page-pre-00',
+    { sequence: 1, previous: timedPrevious }, timed.verified, t, {
+      deadline: 0, pagedStage() { timedCalls++; throw new Error('unreachable'); },
+    });
+  assert.equal(timedCalls, 0); assert.equal(timedResult.exitCode, 1);
+  assert.equal(timedResult.report.failure.code, 'AUDIT_DEADLINE'); assert.equal(timedResult.next, null);
+  const originalCursorFile = join(paged.base, 'checkpoints/page-pre-00.json');
+  const originalCursor = fs.readFileSync(originalCursorFile);
+  write(join(paged.base, 'preserved-first-page.private.json'), originalCursor);
+  const cursorSubstitution = JSON.parse(originalCursor); cursorSubstitution.data.end.bytes++;
+  fs.writeFileSync(originalCursorFile, JSON.stringify(cursorSubstitution) + '\n');
+  assert.throws(() => runPagedCanonicalStage(paged.base, paged.manifest, paged.verified,
+    'page-pre-' + String(noPrefix.length).padStart(2, '0'), t, () => {}, noPrefix.length + 1, spec),
+  /CANONICAL_PHASE_RESULT/);
+  sampleReceipts.push(pin(json(join(paged.base, 'pipeline-proof.private.json'), { pageReports, pageData,
+    originalCursorControl: pin(join(paged.base, 'preserved-first-page.private.json')),
+    refusalControls, boundResult, timedResult })));
+  sampleReceipts.push(pin(json(join(refined.base, 'pipeline-proof.private.json'), { phases, terminal,
+    immutableAncestorControl: pin(join(refined.base, 'preserved-original-root.private.json')), failure })));
+  json(join(current.base, 'stage-proof.private.json'), { reports, originalFailureRetained: facts.post.findings });
+});
 async function fixture(name, definitions, entry = 'entry.js') {
   await tools();
   const base = join(root, name), source = join(base, 'source'), materialized = join(base, 'materialized');
