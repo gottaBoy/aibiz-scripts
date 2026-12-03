@@ -1,0 +1,138 @@
+{
+  "contract": "k01-recursive-closure-sanitized-summary-v1",
+  "checkpointDate": "2026-12-02",
+  "timezone": "America/Los_Angeles",
+  "startedAt": "2026-12-03T02:03:13.189Z",
+  "finishedAt": "2026-12-03T02:03:35.727Z",
+  "scriptsHead": "18e5dacff71d675fc0a30e7aa6a1e340e326fb23",
+  "scope": "Complete regular tracked source bytes within per-checkout budgets; npm package-lock v3 exact-reference graph tooling; supplied source snapshot equality only; no native installation or parent acceptance",
+  "privateAuditReportSha256": "6eb950df97594090adb9c48d394c95493c3e1af2448101fc4defec1024390dd0",
+  "rawReportPersisted": false,
+  "runtime": {
+    "node": "v24.21.0",
+    "maxOldSpaceMiB": 256,
+    "peakRssKiB": 296772,
+    "sourceBytesBudgetPerCheckout": 134217728,
+    "sourceEntriesBudgetPerCheckout": 20000,
+    "observedAuditExitCode": 2
+  },
+  "implementationFiles": [
+    { "path": "scripts/k01-catalog-source-audit.mjs", "bytes": 30550, "sha256": "3f33aba33abad23eefae9928dc11f8c154ec5b8e2c892861026a3b415898cf59" },
+    { "path": "scripts/k01-recursive-source-closure.mjs", "bytes": 14140, "sha256": "a0fff285900b7056740aabdc55cf5f299f709507e5a20a17148c463f6915da27" },
+    { "path": "scripts/tests/k01-catalog-source-audit.test.mjs", "bytes": 15877, "sha256": "3f65afe91413e0e546175bdfe2856b5e04828c25e32c06d5be01f642b09f087d" },
+    { "path": "scripts/tests/k01-recursive-source-closure.test.mjs", "bytes": 11693, "sha256": "095a23a46ae44a9331a3ebbd6f9ae742f63dc81b6fe7f79d030d7535165d94dd" }
+  ],
+  "sharedImplementationInputs": [
+    { "path": "scripts/native-candidate-files.mjs", "bytes": 8816, "sha256": "87f8459409844bda2c0e049efaf565836fd695c65413c1aee85690a94225aada" },
+    { "path": "scripts/harness-plugin-audit.mjs", "bytes": 14483, "sha256": "6e6a261af07ad701979c00ba93a1933eaaf14cce3c7981f060bb9181aca8df85" }
+  ],
+  "auditInputsWithPrivatePathsHashed": [
+    { "pathSha256": "cd6a95a817b66aebeed6039a9aac0a39d115f29c0fdbd9c13de2f9b76bf83740", "bytes": 13075, "sha256": "7226ad276eef2f78ee8a984826dfc5ddff9665ab4b461551c7d64ed85b77f4b0" },
+    { "pathSha256": "116f2f9e4190b2f7f42ed5da901d3b80e93194f9b94d677a4b03eb0d554c69c3", "bytes": 24763, "sha256": "4d6262ef7c50b5f908f85ecf5e08c514ed0dea6e0341bcc50c8b0f7ca4fb7316" },
+    { "pathSha256": "ad98938402544c686c9fe115a6707e1220e50895848bafc3f23b89bd53c4b82d", "bytes": 2816, "sha256": "9780115bd083c738fdd611c2797d993f4b1ea34bc4cb6ba06e1d40553248b1cf" },
+    { "pathSha256": "1c92005447b258feaca801cefdb9b5051331f247ceb978d9641f407b6de2cbd7", "bytes": 6810, "sha256": "25c019cf48c1694ba43c6cae7fba847e58b6cab3a254d690c9ddce2b9bbc89e7" }
+  ],
+  "summary": {
+    "catalogs": 23,
+    "checkoutMetadataObserved": 18,
+    "gitObjectsOnly": 1,
+    "blockedExpectedCheckouts": 4,
+    "sourceBudgetRejections": 2,
+    "unreadableExpectedSourcePaths": 2,
+    "retainedRecoverySelectedBytesRevalidated": 2,
+    "completeCurrentTrackedSources": 18,
+    "suppliedInstalledSourceSnapshotsBound": 0,
+    "recursiveDependencyGraphsResolved": 0,
+    "acceptedCatalogs": 0,
+    "installedRevisionsBound": 0,
+    "sourceAuthenticityAccepted": 0,
+    "dependencyLicenseClosures": 0,
+    "hostFrontendClosures": 0
+  },
+  "completeCurrentTrackedSources": [
+    { "catalogId": "BASE.ibizmodeling.formdesign.formdesign", "revision": "2a0d5707a55a941eee95514586573749da5517a3", "tree": "c4a11fd0861c808e7d3680859a2abc7ce7064456", "files": 3249, "sourceFingerprint": "159b7c74981d9e0116115e1dbdfe51c8e966f0945d81acb0d6566d172d759294" },
+    { "catalogId": "EXTENSION.ibizmodeling.ibizappviewcreator", "revision": "356a4f2417ac9a4afaf584a0ab70c9f0ff4f9725", "tree": "f235c86dc85b10f1706e10135677145f54c2d011", "files": 502, "sourceFingerprint": "b94d600eb8657b40f8168d3c4e8a7637bd4477f06dcdf5bc00f6f86a99c91f03" },
+    { "catalogId": "BASE.ibizmodeling.workflowdesign.workflowdesign", "revision": "e1702fb3bcd4d4a4a8245d70b8b76f4018cf6855", "tree": "38e77d2fdb025133b184df13dcbde3b16cc8bf7d", "files": 4576, "sourceFingerprint": "b356e97e6b83a20dcea761546ab5da9908b8d485dfaaf87db83827041a809015" },
+    { "catalogId": "BASE.ibizmodeling.menudesign.menudesign", "revision": "81107a48be2b822027aaf87c729f3a9de12e4a52", "tree": "d2ad72bbcdd5100744737207f82d55456a64536e", "files": 4646, "sourceFingerprint": "49f98e7a24c590503afb44e6798676caf970e1c14d87082146ccac57779814e0" },
+    { "catalogId": "BASE.ibizmodeling.erdesign.erdesign", "revision": "13d7b692d31ad1b0c0dd426ef43d9da82c0c2358", "tree": "b6cce04ab05b86d18585eaf39e85148f3c00f362", "files": 4934, "sourceFingerprint": "e0ae0ca2851772974e5d39d03c1ab0577d94a6816919588a192dbb5ca806adb5" },
+    { "catalogId": "BASE.ibizmodeling.griddesign.griddesign", "revision": "9fc7009a1485deba4d4e10d12c3288efa1f4d959", "tree": "fa71ee94aacbc38970ffb1fd9799b46691bb1623", "files": 5208, "sourceFingerprint": "5e13c0b6f945b6714c6ffb43fbe21cbf029e1b4a7aed33911ad1e2367b875930" },
+    { "catalogId": "BASE.ibizmodeling.toolbardesign.toolbardesign", "revision": "6bd3ba48b9f95e08e9e8889eb56398373d59c7c8", "tree": "ddf0f30f08997333f48ee764e9d30b853def91a5", "files": 4662, "sourceFingerprint": "2c6b04c10a184c5323f0b11944106aac3fa6b86762dfb1583f520054fb676e55" },
+    { "catalogId": "BASE.ibizmodeling.dataquerydesign.dataquerydesign", "revision": "30ab6eed90a2a08328aedd3d1ed3a5cd97a6ed24", "tree": "985659e8d2d5c20fda45f6c6cf0653331c8cc837", "files": 4822, "sourceFingerprint": "178f7c23255c74145ae68038f87e404752dd21b892edc23d2b2cbb1900db595d" },
+    { "catalogId": "BASE.ibizmodeling.treeviewdesign.treeviewdesign", "revision": "17b76f0596cff4a91ab6395ac0188a746bc81d0d", "tree": "66f600b7aa8be549437dabffeeafb0dc14fe022b", "files": 5738, "sourceFingerprint": "adbc4c82f0070f109f369f7ff8ac2f2bcc968e02318ca892db4f5df5c7f47925" },
+    { "catalogId": "BASE.ibizmodeling.dataflowdesign.dataflowdesign", "revision": "77dff50518be5c012428deac98b65a134a9c89fd", "tree": "367acf72d04b85b06929460200c41d796b80516a", "files": 4238, "sourceFingerprint": "20416316294bb3798e6ee961a432600f4bef2fc943470f39c29720edd23fdf4b" },
+    { "catalogId": "BASE.ibizmodeling.dashboarddesign.dashboarddesign", "revision": "feeae45e0b30c46f32bb4f39c0302c1f63d255bc", "tree": "d342b72ced88b5b85c5951415131d24d2a89d1e1", "files": 8349, "sourceFingerprint": "6d25789a59ca573bda33a03f50c0e6c29f0c42de0885a0735828e1338a6ef37f" },
+    { "catalogId": "BASE.ibizmodeling.valueruledesign.valueruledesign", "revision": "6ade65e476619120fa9bd047eefb4dd3ce1c9d1d", "tree": "5d693c0716dae630c6aa0191e02879dd91ffc56c", "files": 3456, "sourceFingerprint": "d722ca420563991a342380bf16eaadbd3212cf62c9ee6cab71d87e7d23a552d6" },
+    { "catalogId": "BASE.ibizmodeling.chartdesign.chartdesign", "revision": "0cdb43293b5a8eb993bbcd497fba3bb7ec2ba2fa", "tree": "65cbff92fcd3bebe46bb0335fd6d718186675023", "files": 5102, "sourceFingerprint": "02e74a96c160280e80c7f76c8acbd2b1f5581649c507a78c84cb4410747085d3" },
+    { "catalogId": "BASE.ibizmodeling.bireportdesign.bireportdesign", "revision": "fc4a475e4efcf374a37eb6aad709df2a971fc807", "tree": "fc77c98a03154cd87e41f36b070a16f05a57081c", "files": 6088, "sourceFingerprint": "365be17ea8f168bdfb08a82d6374a15aa32f6d137fc9d0614efea33a933d275d" },
+    { "catalogId": "EXTENSION.ibizmodeling.ibizdbschemaimporter", "revision": "5a32ce596f900d6894273fe7375d5ffc84b0e639", "tree": "671665b9015fd39f51c4deb63d33bc74745bebf3", "files": 1743, "sourceFingerprint": "0412dcd39a75cc754a9491697bfc15e7ac611bea977efba1e1dfd9318e85c093" },
+    { "catalogId": "EXTENSION.ibizmodeling.modelperspectivetool", "revision": "d0ef3450691bf8833b51c40bd97001bd2e8aff6e", "tree": "0a4f1e18637affb32aff3d5b85c37ff40c0cbdce", "files": 2321, "sourceFingerprint": "bb655b34256de7f521e6279209665e04a818948a837c7367adc4698159fd42a4" },
+    { "catalogId": "EXTENSION.ibizmodeling.plm4modeling", "revision": "d04e938964ac6a503a333dd08e508d3e7f41c976", "tree": "475123a125fd5838074846a9effce6132f59eb2c", "files": 514, "sourceFingerprint": "6f872bf1aaf7cec028ae2e608949efbc8c7d1df787799dead99c0a7b4392e23c" },
+    { "catalogId": "EXTENSION.ibizmodeling.ibizmodelingadvanced", "revision": "d8364cd4eedd6e764b054979a3e21b3906f41e36", "tree": "36e502017702b8a7018888c99fd0b110319ac999", "files": 606, "sourceFingerprint": "6443abf6fd26ccd81fa559a9d636edca3bd46a8fceb0985b364c9d83da7569e9" }
+  ],
+  "sourceBudgetRejections": [
+    { "catalogId": "BASE.ibizmodeling.viewdesign.viewdesign", "trackedFiles": 8825, "trackedBytes": 135980444, "currentCompleteSourceBytesRevalidated": false, "diagnostic": "read-only ls-tree size sum; no unsupported tree-record format" },
+    { "catalogId": "BASE.ibizmodeling.mddesign.mddesign", "trackedFiles": 9139, "trackedBytes": 143113882, "currentCompleteSourceBytesRevalidated": false, "diagnostic": "read-only ls-tree size sum; no unsupported tree-record format" }
+  ],
+  "objectOnlyCatalog": "BASE.ibizmodeling.logicdesign.logicdesign",
+  "unreadableExpectedSourceCatalogs": [
+    "EXTENSION.ibizmodeling.ibizmodellibrary",
+    "EXTENSION.ibizmodeling.ibizmodelincrementpackage"
+  ],
+  "independentToolchainLockObservation": {
+    "scope": "scripts/package.json and package-lock.json only; not catalog or host closure",
+    "inputs": [
+      { "path": "scripts/package.json", "bytes": 3282, "sha256": "dad2adcf9a0fb665f9c0ea79142f3a41a716217453a8e7efadf14ba4f195deaf" },
+      { "path": "scripts/package-lock.json", "bytes": 7697, "sha256": "e9fc7265a2ea296737ca17a3c93bb5307e585859be64b5da57caab825c7bbada" }
+    ],
+    "graphs": 1,
+    "visitedPackages": 16,
+    "dependencyEdges": 15,
+    "declaredLicenses": 15,
+    "sourceRevisionsBound": 0,
+    "graphResolved": false,
+    "blockerCodes": ["unsupported-dependency-reference"],
+    "graphFingerprint": "9e8964571bdb92f94a7590abc453a9b289ee5344022850f646e5398436978d27",
+    "verdictsFingerprint": "10a84762aecf9a64570f4603878d39e6120324ec92a3e45e9fc123e0ddec606f",
+    "recursiveSourceAndLicenseClosure": false,
+    "rawDependencyLicenseInventoryPublished": false
+  },
+  "verification": {
+    "command": "node --max-old-space-size=256 --test --test-concurrency=1 scripts/tests/k01-catalog-source-audit.test.mjs scripts/tests/k01-recursive-source-closure.test.mjs scripts/tests/close-owned-marketplace-sources.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+    "passed": 33,
+    "failed": 0,
+    "skipped": 0,
+    "currentAuditEntry": "auditK01CatalogSources() in one read-only Node process; existing scripts manifest/lock inspected in the same process",
+    "repeatableAuditCommand": "node --max-old-space-size=256 scripts/k01-catalog-source-audit.mjs",
+    "sourceAndToolchainInputsReread": true,
+    "fixtureTemporaryFilesCleaned": true,
+    "fullScriptsSuiteRun": false,
+    "browserOrNativeMarketplaceRun": false
+  },
+  "fullK01Acceptance": false,
+  "fullD01Acceptance": false,
+  "coordinatorReview": {
+    "currentInputHashesMatched": 8,
+    "currentReadOnlyCatalogReplay": true,
+    "completeTreeFingerprintsMatched": 18,
+    "budgetRejectionsRetained": 2,
+    "objectOnlyTreesRetained": 1,
+    "unreadableExpectedPathsRetained": 2,
+    "sourceFixtureTestsRerun": false,
+    "nativeInstallationInferred": false,
+    "parentClosure": false
+  },
+  "topLevelItemsClosed": [],
+  "boundaries": {
+    "networkRequests": false,
+    "auditRepositoryWrites": false,
+    "dependencyInstallation": false,
+    "dockerOperations": false,
+    "servicesStartedOrChanged": false,
+    "sharedWrites": false,
+    "historicalRefsPromotedToCurrent": false,
+    "nativeInstallationObserved": false,
+    "sourceOrLicenseLegalApproval": false,
+    "sourceCatalogsOrExistingRecordsModified": false,
+    "commitsOrPush": false
+  }
+}

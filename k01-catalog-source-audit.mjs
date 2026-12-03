@@ -4,11 +4,13 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { PinnedDirectories, readPinnedFile } from './native-candidate-files.mjs';
 import { collectPluginReferences } from './harness-plugin-audit.mjs';
+import { inspectRecursiveSourceClosure, summarizeRecursiveSourceClosure,
+  validateInstalledSnapshotManifest } from './k01-recursive-source-closure.mjs';
 
 const workspaceDefault = resolve(import.meta.dirname, '..');
 const inventoryPath = 'scripts/docs/MARKETPLACE-SOURCE-INVENTORY-20261103.json';
@@ -24,17 +26,21 @@ const oid = value => /^[a-f0-9]{40}$/.test(value ?? '');
 const binding = (path, data) => ({ path, bytes: data.length, sha256: hash(data) });
 
 function reader(workspace) {
-  const directories = new PinnedDirectories(), inputs = new Map();
+  const directories = new PinnedDirectories(), inputs = new Map(), modes = new Map();
   const read = path => {
     assert.ok(safePath(path), 'Noncanonical input path');
     const absolute = join(workspace, path);
-    const data = readPinnedFile(directories, directories.open(dirname(absolute)), basename(absolute)).data;
+    const { data, identity } = readPinnedFile(directories,
+      directories.open(dirname(absolute)), basename(absolute));
     const item = binding(path, data);
     if (inputs.has(path)) assert.deepEqual(item, inputs.get(path), 'Input changed during audit');
+    const mode = identity.mode & 0o111 ? '100755' : '100644';
+    if (modes.has(path)) assert.equal(mode, modes.get(path), 'Input mode changed during audit');
     inputs.set(path, item);
+    modes.set(path, mode);
     return data;
   };
-  return { read, inputs, close: () => directories.close(),
+  return { read, inputs, modes, directories, close: () => directories.close(),
     verify: () => { for (const path of inputs.keys()) read(path); } };
 }
 
@@ -147,7 +153,102 @@ export function inspectDeclarations(files) {
     generatorImplementationRebuilt: false, repositoryScriptsExecuted: false };
 }
 
-const selected = path => /(?:^|\/)(?:pom\.xml|package\.json|\.ibizproject|ibizmodel\.yaml|PSSYSAPP(?:\.[^/]+)?\.json|LICENSE(?:\.[^/]+)?|NOTICE(?:\.[^/]+)?)$/i.test(path);
+const selected = path => /(?:^|\/)(?:pom\.xml|package\.json|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|\.ibizproject|ibizmodel\.yaml|PSSYSAPP(?:\.[^/]+)?\.json|LICENSE(?:\.[^/]+)?|NOTICE(?:\.[^/]+)?)$/i.test(path);
+
+function inspectCurrentTrackedSource(io, sourcePath, treeBytes) {
+  const records = new TextDecoder('utf-8', { fatal: true }).decode(treeBytes).split('\0').filter(Boolean);
+  assert.ok(records.length > 0 && records.length <= 20000, 'Source path count exceeds audit budget');
+  let total = 0;
+  const entries = records.map(record => {
+    const match = /^([0-7]{6}) (blob|commit) ([a-f0-9]{40}) +(\d+|-)\t(.+)$/.exec(record);
+    assert.ok(match && safePath(match[5]), 'Unsupported source tree entry');
+    const [, mode, type, objectId, size, path] = match;
+    total += size === '-' ? 0 : Number(size);
+    assert.ok(total <= 128 * 1024 ** 2, 'Source byte count exceeds audit budget');
+    return { mode, type, objectId, bytes: size === '-' ? null : Number(size), path };
+  });
+  const observed = entries.map(entry => observe(() => {
+    assert.ok(entry.type === 'blob' && ['100644', '100755'].includes(entry.mode),
+      'Symlinks and submodules require independent source evidence');
+    const path = `${sourcePath}/${entry.path}`, data = io.read(path);
+    assert.equal(data.length, entry.bytes, 'Source size differs from revision');
+    const blob = createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex');
+    assert.equal(blob, entry.objectId, 'Current source bytes differ from revision');
+    assert.equal(io.modes.get(path), entry.mode, 'Current source mode differs from revision');
+    return { ...binding(entry.path, data), mode: entry.mode };
+  }));
+  const matched = observed.filter(row => row.status === 'observed');
+  const complete = matched.length === entries.length;
+  return { trackedFiles: entries.length, trackedBytes: total, matchedTrackedFiles: matched.length,
+    fullCurrentSourceBytesRevalidated: complete,
+    trackedSourceFingerprint: complete ? hash(JSON.stringify(matched.map(({ status, ...row }) => row)
+      .sort((left, right) => left.path.localeCompare(right.path)))) : null,
+    unsupportedOrMismatchedTrackedFiles: entries.length - matched.length,
+    sourceTreeEntryFingerprint: hash(treeBytes) };
+}
+
+export function auditInstalledSourceSnapshot({ workspace, entry, checkout, manifestPath, manifestSha256 }) {
+  assert.match(manifestSha256 ?? '', /^[a-f0-9]{64}$/, 'Exact installed manifest digest required');
+  const io = reader(workspace);
+  try {
+    const source = auditCheckout({ workspace, entry });
+    const sourceEvidence = value => Object.fromEntries(['revision', 'tree', 'trackedSourceFingerprint',
+      'fullCurrentSourceBytesRevalidated', 'clean'].map(key => [key, value[key]]));
+    if (checkout) assert.deepEqual(sourceEvidence(checkout), sourceEvidence(source),
+      'Source checkout evidence differs from current audit');
+    const bytes = io.read(manifestPath);
+    assert.equal(hash(bytes), manifestSha256, 'Installed manifest digest differs');
+    const manifest = validateInstalledSnapshotManifest(bytes, entry, source);
+    assert.ok(safePath(manifest.installedSourcePath), 'Canonical installed source path required');
+    const sourcePath = entry.localPath ?? entry.expectedLocalPath;
+    assert.ok(manifest.installedSourcePath !== sourcePath
+      && !manifest.installedSourcePath.startsWith(`${sourcePath}/`)
+      && !sourcePath.startsWith(`${manifest.installedSourcePath}/`),
+    'Installed snapshot and source checkout must have disjoint roots');
+    const root = join(workspace, manifest.installedSourcePath);
+    const scan = () => {
+      const entries = [];
+      let total = 0, directoryCount = 0;
+      const visit = (directory, depth = 0) => {
+        directoryCount += 1;
+        assert.ok(directoryCount <= 20000 && depth <= 128, 'Installed source directory budget exceeded');
+        io.directories.verify(directory);
+        const names = fs.readdirSync(directory.access).sort();
+        for (const name of names) {
+          assert.ok(name !== '.git', 'Git metadata is not an installed source payload');
+          const absolute = join(directory.path, name);
+          const info = fs.lstatSync(io.directories.entry(directory, name));
+          assert.ok(!info.isSymbolicLink(), 'Installed source symlink rejected');
+          if (info.isDirectory()) visit(io.directories.open(absolute), depth + 1);
+          else {
+            assert.ok(entries.length < 20000, 'Installed source path count exceeds audit budget');
+            total += info.size;
+            assert.ok(total <= 128 * 1024 ** 2, 'Installed source bytes exceed audit budget');
+            const path = relative(workspace, absolute), data = io.read(path);
+            entries.push({ ...binding(relative(root, absolute), data), mode: io.modes.get(path) });
+          }
+        }
+        io.directories.verify(directory);
+        assert.deepEqual(fs.readdirSync(directory.access).sort(), names, 'Installed source membership changed');
+      };
+      visit(io.directories.open(root));
+      entries.sort((left, right) => left.path.localeCompare(right.path));
+      return { files: entries.length, fingerprint: hash(JSON.stringify(entries)) };
+    };
+    const before = scan();
+    assert.equal(before.fingerprint, source.trackedSourceFingerprint, 'Installed source differs from exact tree');
+    io.verify();
+    assert.deepEqual(scan(), before, 'Installed source changed during audit');
+    io.verify();
+    assert.deepEqual(sourceEvidence(auditCheckout({ workspace, entry })), sourceEvidence(source),
+      'Source checkout changed while binding installed snapshot');
+    return { contract: manifest.contract, catalogId: entry.catalogId, revision: manifest.revision,
+      tree: manifest.tree, manifestSha256, installedSourceFiles: before.files,
+      trackedSourceFingerprint: before.fingerprint, suppliedSourceSnapshotBound: true,
+      nativeInstallationObserved: false, currentRuntimeArtifactBinding: false,
+      acceptance: false };
+  } finally { io.close(); }
+}
 
 export function auditCheckout({ workspace, entry }) {
   const io = reader(workspace), sourcePath = entry.localPath ?? entry.expectedLocalPath;
@@ -175,7 +276,7 @@ export function auditCheckout({ workspace, entry }) {
       return { path, data };
     });
     let present = 0;
-    // Membership and selected bytes are audited; this deliberately is not a full source byte scan.
+    // Keep materialization observations distinct from the complete tracked-byte check below.
     for (const path of names) if (fs.existsSync(join(repository, path))) present += 1;
     const current = files.map(file => observe(() => {
       const data = io.read(`${sourcePath}/${file.path}`);
@@ -183,6 +284,9 @@ export function auditCheckout({ workspace, entry }) {
       return binding(file.path, data);
     }));
     const declarations = inspectDeclarations(files);
+    const recursiveClosure = inspectRecursiveSourceClosure(files);
+    const fullTreeBytes = git(repository, ['ls-tree', '-rz', '--long', before.revision]);
+    const fullSource = inspectCurrentTrackedSource(io, sourcePath, fullTreeBytes);
     const licenses = files.filter(file => /^(?:LICENSE|NOTICE)(?:\.[^/]+)?$/i.test(file.path))
       .map(file => ({ ...binding(file.path, file.data),
         observedFirstLine: file.data.toString().split(/\r?\n/, 1)[0] === 'MIT License' ? 'MIT License' : 'other',
@@ -190,6 +294,7 @@ export function auditCheckout({ workspace, entry }) {
     io.verify();
     assert.deepEqual(snapshot(), before, 'Repository changed during audit');
     assert.deepEqual(git(repository, ['ls-tree', '-rz', '--name-only', before.revision]), treeBytes);
+    assert.deepEqual(git(repository, ['ls-tree', '-rz', '--long', before.revision]), fullTreeBytes);
     return { status: present === 0 ? 'git-objects-only' : 'checkout-metadata-observed',
       sourcePath, ...before, recordedRevision: entry.gitCommit,
       recordedRevisionMatches: before.revision === entry.gitCommit,
@@ -197,8 +302,9 @@ export function auditCheckout({ workspace, entry }) {
       clean: before.statusSha256 === hash(Buffer.alloc(0)),
       selectedFiles: files.length, selectedCurrentFilesMatched: current.filter(row => row.status === 'observed').length,
       selectedInputsFingerprint: hash(encode(files.map(file => binding(file.path, file.data)))),
-      fullCurrentSourceBytesRevalidated: false, originAuthenticatesSource: false,
-      sourceAndIndexUnchanged: true, licenses, declarations };
+      ...fullSource, originAuthenticatesSource: false,
+      sourceAndIndexUnchanged: true, licenses, declarations,
+      recursiveClosure: summarizeRecursiveSourceClosure(recursiveClosure) };
   } finally { io.close(); }
 }
 
@@ -286,20 +392,27 @@ export function deriveClosureGates(entry, checkout, recovery) {
   if (checkout.status === 'git-objects-only') missing.push('materialized-current-source-checkout');
   if (checkout.status === 'blocked-input' && !recovery) missing.push('readable-exact-source-and-license');
   if (checkout.recordedRevisionMatches === false) missing.push('source-revision-differs-from-inventory');
+  if (checkout.fullCurrentSourceBytesRevalidated !== true) missing.push('complete-current-tracked-source-tree-not-bound');
+  if (checkout.recursiveClosure?.graphResolved !== true) missing.push('recursive-dependency-graph-not-resolved');
   return { catalogId: entry.catalogId, sourceAuthenticity: false, installedRevision: false,
     transitiveDependenciesAndLicenses: false, hostFrontend: false,
     accepted: false, missing };
 }
 
-export function auditK01CatalogSources({ workspace = workspaceDefault, onProgress = () => {} } = {}) {
+export function auditK01CatalogSources({ workspace = workspaceDefault, onProgress = () => {},
+  installedSnapshot } = {}) {
   workspace = resolve(workspace);
   const io = reader(workspace);
   const implementation = reader(workspaceDefault);
   try {
     for (const path of ['scripts/k01-catalog-source-audit.mjs', 'scripts/native-candidate-files.mjs',
-      'scripts/harness-plugin-audit.mjs']) implementation.read(path);
+      'scripts/harness-plugin-audit.mjs', 'scripts/k01-recursive-source-closure.mjs']) implementation.read(path);
     const inventory = JSON.parse(io.read(inventoryPath));
     const entries = validateCatalog(inventory, JSON.parse(io.read(inventory.catalogEvidence)));
+    if (installedSnapshot) {
+      assert.ok(entries.some(entry => entry.catalogId === installedSnapshot.catalogId),
+        'Installed snapshot must select an exact catalog identity');
+    }
     const recovery = observe(() => auditRetainedRecovery({ workspace, inventory }));
     const resources = observe(() => auditResourceReceipts({ workspace }));
     const host = observe(() => {
@@ -319,10 +432,16 @@ export function auditK01CatalogSources({ workspace = workspaceDefault, onProgres
       const declarations = checkout.declarations ?? recovered?.declarations ?? null;
       const { declarations: checkoutDeclarations, ...checkoutSummary } = checkout;
       const { declarations: recoveryDeclarations, ...recoverySummary } = recovered ?? {};
+      const installedSourceSnapshot = installedSnapshot?.catalogId === entry.catalogId
+        ? observe(() => auditInstalledSourceSnapshot({ workspace, entry, checkout,
+          manifestPath: installedSnapshot.path, manifestSha256: installedSnapshot.sha256 }))
+        : { status: 'missing-input', suppliedSourceSnapshotBound: false,
+          nativeInstallationObserved: false, acceptance: false };
       return { catalogId: entry.catalogId, repository: entry.repository,
         historicalCatalogState: entry.catalogState, catalogObservedAt: inventory.catalogObservedAt,
         nativeInstalledRevision: null, installedRevisionInferredFromLocalHead: false,
         checkout: checkoutSummary, retainedRecovery: recovered ? recoverySummary : null,
+        installedSourceSnapshot,
         dependencyObservation: declarations ? {
           poms: declarations.poms.length, dependencies: declarations.poms.reduce((sum, row) => sum + row.dependencies.length, 0),
           profiles: declarations.poms.reduce((sum, row) => sum + row.profiles.length, 0),
@@ -336,7 +455,7 @@ export function auditK01CatalogSources({ workspace = workspaceDefault, onProgres
     implementation.verify();
     return { contract: 'k01-catalog-source-readonly-audit-v1', schemaVersion: 1,
       observedAt: new Date().toISOString(), status: 'PARTIAL-K01-CLOSURE-BLOCKED',
-      scope: 'current-checkout-metadata-selected-source-license-and-resource-bytes-not-complete-source-scan',
+      scope: 'current-tracked-source-bytes-and-bounded-npm-v3-graph-native-install-authenticity-and-licenses-unproven',
       implementationInputs: [...implementation.inputs.values()],
       inputs: [...io.inputs.values()], recoveryReceipt: recovery.receipt ?? recovery,
       resourceReceipts: resources, hostFrontend: host,
@@ -345,6 +464,10 @@ export function auditK01CatalogSources({ workspace = workspaceDefault, onProgres
         gitObjectsOnly: catalogs.filter(row => row.checkout.status === 'git-objects-only').length,
         blockedExpectedCheckouts: catalogs.filter(row => row.checkout.status === 'blocked-input').length,
         retainedRecoverySelectedBytesRevalidated: recovery.sources?.length ?? 0,
+        completeCurrentTrackedSources: catalogs.filter(row => row.checkout.fullCurrentSourceBytesRevalidated).length,
+        suppliedInstalledSourceSnapshotsBound: catalogs.filter(row =>
+          row.installedSourceSnapshot.suppliedSourceSnapshotBound).length,
+        recursiveDependencyGraphsResolved: catalogs.filter(row => row.checkout.recursiveClosure?.graphResolved).length,
         acceptedCatalogs: 0, installedRevisionsBound: 0, sourceAuthenticityAccepted: 0,
         dependencyLicenseClosures: 0, hostFrontendClosures: 0 },
       catalogs, fullK01Acceptance: false, topLevelItemsClosed: [],
@@ -356,9 +479,15 @@ export function auditK01CatalogSources({ workspace = workspaceDefault, onProgres
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ strict: true, allowPositionals: false,
-    options: { workspace: { type: 'string' } } });
+    options: { workspace: { type: 'string' }, 'installed-snapshot': { type: 'string' },
+      'installed-snapshot-sha256': { type: 'string' }, 'installed-catalog-id': { type: 'string' } } });
+  const installed = ['installed-snapshot', 'installed-snapshot-sha256', 'installed-catalog-id'];
+  assert.ok(installed.every(key => values[key]) || installed.every(key => !values[key]),
+    'Installed snapshot path, exact digest and catalog ID are required together');
   const report = auditK01CatalogSources({ workspace: values.workspace,
-    onProgress: id => process.stderr.write(`K01 selected-input audit: ${id}\n`) });
+    installedSnapshot: values['installed-snapshot'] ? { path: values['installed-snapshot'],
+      sha256: values['installed-snapshot-sha256'], catalogId: values['installed-catalog-id'] } : undefined,
+    onProgress: id => process.stderr.write(`K01 tracked-source and recursive-input audit: ${id}\n`) });
   process.stdout.write(encode(report));
   process.exitCode = report.fullK01Acceptance ? 0 : 2;
 }

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "checkpointDate": "2026-12-02",
+  "timezone": "America/Los_Angeles",
+  "status": "multiagent-round-r39-exact-source-tree-and-recursive-lock-audit",
+  "parentCount": 25,
+  "parentStatus": {"PARTIAL": 16, "ACTIVE": 3, "OPEN": 4, "BLOCKED": 2},
+  "closedParents": [],
+  "all25Accepted": false,
+  "deliveries": [
+    {
+      "items": ["K01", "D01"],
+      "repository": "scripts",
+      "status": "REVIEWED_EXACT_SOURCE_AND_BOUNDED_RECURSIVE_LOCK_TOOLING",
+      "focusedTestsPassed": 33,
+      "focusedTestsSkipped": 0,
+      "currentInputHashesMatched": 8,
+      "coordinatorReadOnlyReplay": true,
+      "completeTreeFingerprintsMatched": 18,
+      "sourceBudgetRejections": 2,
+      "objectOnlyTrees": 1,
+      "unreadableExpectedPaths": 2,
+      "separateToolchainPackagesVisited": 16,
+      "separateToolchainDependencyEdges": 15,
+      "catalogDependencyGraphsResolved": 0,
+      "nativeInstalledRevisionsAccepted": 0,
+      "sourceAndLicenseClosuresAccepted": 0,
+      "parentClosure": false
+    }
+  ],
+  "boundaries": {
+    "dockerCreateRequests": 0,
+    "dockerRecreateRequests": 0,
+    "imagePullRequests": 0,
+    "sharedRestartRequests": 0,
+    "sharedReloadRequests": 0,
+    "sharedDatabaseWrites": 0,
+    "directSqlWrites": 0,
+    "businessMutationRequests": 0,
+    "sharedCacheFlushes": 0,
+    "sharedBrokerPublishes": 0,
+    "cloudOperations": 0,
+    "networkDownloads": 0,
+    "ownedBusinessRowsCleaned": false,
+    "retainedKanbanFixture": true,
+    "historicalReceiptsOverwritten": false
+  }
+}
