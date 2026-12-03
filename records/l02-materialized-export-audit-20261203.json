@@ -1,7 +1,7 @@
 {
   "schema": "l02-materialized-export-static-auditor-v1",
   "date": "2026-12-03",
-  "status": "ORDERED_AND_R4_WORK_BOUND_BEFORE_FIRST_SIDE_PROOF",
+  "status": "ORDERED_REFERENCE_PARTITION_CANDIDATE_REVIEW_REQUIRED_NO_REAL_RUN",
   "exclusiveFiles": [
     "scripts/audit-vue3-materialized-exports.mjs",
     "scripts/tests/audit-vue3-materialized-exports.test.mjs",
@@ -9,8 +9,8 @@
     "scripts/records/l02-materialized-export-audit-20261203.json"
   ],
   "source": {
-    "runnerSha256": "6789fb115114784112797f5a01eb0f9404ffbd77043ff654abc210c98f1c8ed5",
-    "testSha256": "067d3912aad08eea27d2fe56713376c56f66adffc6bf7813da930017b1a51a4a",
+    "runnerSha256": "4d724b2effb02f798209558593e946939867abb71cbcae1a4a9696ffe1f474f5",
+    "testSha256": "3a6f18129ce6cf8c20b063357ffe6ef89bbe0fc5a8abf67e26cd569e3b5d2315",
     "frozenForwardingDeliveries": {
       "runner": "a921b77921d4de47344f5ff0645dee18d68e966597be8f9380eb837657ed8788",
       "test": "55e713d7bafc05034095d107baa9ea71475cbf37dfc4cb6fe6c3281da7165c59",
@@ -2862,6 +2862,132 @@
     "documentationOnlyTestsNotRepeated":true,
     "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false,
     "newV3WholeDigestsFullResidualSetAndFullGraphAcceptanceMeasured":false
+  },
+  "orderedReferencePartitionCandidate": {
+    "status":"UNSTAGED_LIGHT_TESTED_INDEPENDENT_REVIEW_REQUIRED",
+    "actualR4OutcomeCommit":"a288902ecfb702b9b40a0accee3e1399de80dc02",
+    "actualR4OutcomePushedBeforeCandidate":true,
+    "preChangeFourSha256":[
+      "6789fb115114784112797f5a01eb0f9404ffbd77043ff654abc210c98f1c8ed5",
+      "067d3912aad08eea27d2fe56713376c56f66adffc6bf7813da930017b1a51a4a",
+      "b7aaa959500b244956d82530724c7502c714a5e2b4c1be361f1e9993074f6883",
+      "bad9660bf63ed4f8c7db45f2c19c648ad53dd2fd059d0910e1fb04594accb20c"
+    ],
+    "version":"ordered-and-reference-partition-v1",
+    "implementationSha256":"7dc41dd02533a30e3559fe1eea1099b1c637e9ee0247fe2d2443808db0dc4c71",
+    "unchangedBindings":{
+      "v1":"18bef36de0fcff26bb0fd55c2cd6c8207a7c64fc84bf116f45c55668a9fe5798",
+      "v2":"05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a",
+      "view":"7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8",
+      "v3":"a705c5272e316dde23f608a414144ec3e3c6abfc06741c78ee469fe096cd9359"
+    },
+    "canonicalEligibilityDomainProofSchemaParserScopingAndRawHashUnchanged":true,
+    "alternativeSelected":"One explicit authenticated preparation phase, no new pagination",
+    "preparation":{
+      "phase":"reference-00084",
+      "after":"reuse","before":"large-00084-pre",
+      "fullReadOrderedAndBasisAndAllRetainedPinRehashActuallyPerformed":true,
+      "noReferenceChargeDeletedOrDiscounted":true,
+      "oneResultContainsIndividuallyHashedPrePostMaterials":true,
+      "producerActualStartSequenceResultAndCurrentJobContextRequired":true,
+      "compactInputs":"Full basis file pin, original side/producers/starts/tools, current job shard and exact code/maps",
+      "fullHeavyCatalogRetainedAsMetadataNotRecursivelyRehashedByParserReader":true
+    },
+    "freshParserChecks":{
+      "actualSuccessfulPreparationAncestorResultAndStart":true,
+      "manifestProtocolRuleJobSourceMapToolProofPins":true,
+      "rawFactsAndFreshV2EligibilityMatchAuthenticatedOriginal":true,
+      "sameFrozenV3ExtractorAndCanonicalDigest":true,
+      "requiredReferencePreparationAuthorizationInEveryNewSideFact":true,
+      "missingAuthorizationProtocolOrNewProofCannotDowngrade":true
+    },
+    "remainingFullChecks":{
+      "verifyBootstrapFullAuthentication":true,
+      "pairStoreReadOriginalFullReferenceValidation":true,
+      "finalFullVerifiedInputLedgerStability":true,
+      "unusedReferenceDriftCannotInfluenceUnreadParserInputsAndStillRefusesFullReadOrFinalization":true,
+      "readonlyHostGuardsAndExactWritableOutputUnchanged":true,
+      "old0Through83ByteEquivalentLegacyNoNewDigestUnchanged":true
+    },
+    "work":{
+      "perPhaseLimit":750000,
+      "preparationAndParserImagesEachChargeActualWorkSeparately":true,
+      "genericParserHashGuardStoreReadIoNotClaimedAsAddedCounterWork":true,
+      "boundedFailureDirectory":"comparison-failures",
+      "failureFields":["phase","used","limit","categories","rejected.kind","rejected.amount"],
+      "throwPreservedNoResetNoNextNoSuccessfulProofOrCheckpoint":true,
+      "strictAuthenticatedPhaseReportDirectoryNotRelaxed":true
+    },
+    "tests":90,"priorChecksRetained":85,"pass":90,"fail":0,"skipped":0,"exit":0,
+    "durationMs":4883.098135,
+    "productionArgvReducedPinEightReportPipelineAndStaticOnlyFinalization":true,
+    "bodyParses":2,
+    "heavyFixtureBytes":2097152,
+    "actualHeavyBytesReadByPhase":{
+      "reference":2097152,"pre":0,"post":0,"pre-map":0,"post-map":0,"pair":2097152
+    },
+    "tinyWork":{
+      "preparation":52502,"referencePinDigestBlocks":40937,"referenceSideDigestBlocks":2908,
+      "pre":11141,"post":11437,
+      "preparationMetadataAndReceiptReserveStillCharged":true
+    },
+    "actualCompactStageBytes":[26592,13705,17013,3587,4968,33379],
+    "tinyV3DigestBeforeAndAfterProtocol":"085e813c4f3c97cd07cf341a19a8938188ed9c54f66d9cd4d671c05497a873f4",
+    "tinyWholeBytes":2425,"tinyChainsPerSide":1,"tinyRawAndV2RefusalRetained":true,
+    "frozenR4ExecutorComparisonOfDigestBytesAndChains":true,
+    "independentOldLeafTokenAndWholeOracle":{
+      "leaves":6,"wholeBytes":1552,
+      "wholeSha256":"242a9f5f3017722fe05a318202c241eb4eaf96019291e9546a2a2690ae52488b",
+      "productionAstCloneOrCanonicalChange":false
+    },
+    "compactRawV2Producer900NonImmediateSourceMapJobToolSubstitutionsBeforeParserRefuse":true,
+    "missingPreparationModeProofRawControlAndLegacyDowngradeRefuse":true,
+    "completePartialLegacyPayloadsExactNoNewDigest":true,
+    "phaseReorderDuplicateAndFailedContinuationRefuse":true,
+    "referenceDriftFullReadAndFinalLedgerRefuse":true,
+    "forcedOverflows":[
+      {"phase":"reference-00000","used":0,"limit":1,"rejectedKind":"referenceMetadataDigestByteBlocks","rejectedAmount":465,"diagnosticBytes":392},
+      {"phase":"large-00000-pre","used":2948,"limit":2948,"rejectedKind":"wholeDigestByteBlocks","rejectedAmount":1,"diagnosticBytes":741}
+    ],
+    "forcedOverflowHistoriesIntegralFailedTerminalNoNextAndNoCheckpoint":true,
+    "lightProcess":{
+      "heapMiB":192,"rssKiB":397192,"hwmKiB":403920,"limitKiB":458752,
+      "pid":706561,"startTicks":"102157196","independentlyAbsent":true,
+      "childrenEmptyGlobalsResolverAndReadSyncRestored":true,
+      "loadedToolsIndependentlyVerified":415,"evidencePinsIndependentlyVerified":104
+    },
+    "lightPrivateLabel":"l02-materialized-export-audit-light-c10591c4-f722-430d-885b-c184926044c5",
+    "lightFinalSha256":"18cfb208c9cc3a0a336bcf187ed8cac74a1a94ecdd0db922d4085644144abc71",
+    "verificationPrivateLabel":"l02-ordered-reference-partition-candidate-20261204-62293c01/verification.private.json",
+    "verificationSha256":"bdc5613823c3e421dd2fa69b0efb3955c67534bf4e3bc3ac80f3f14a37559e37",
+    "criticalReceipts":{
+      "partition-phase-proof.private.json":"04c627ddd59a30d5678653c4133da1e4bbc42f49cb3930e3adff5e2acaa44aae",
+      "partition-oracle-proof.private.json":"e461db4f58f1c8cfd9445f8e6c27b4c5e20b6f00eaf69903a7de18db30fe3e8a",
+      "partition-attack-proof.private.json":"4e611b85395054b0c07f5db1367ae8bfe67991a58d8d80981680385365890dd3",
+      "partition-overflow-proof.private.json":"78dd98658dcf9617e27c9efc9094323203e91bc23c43b8fc6b3618a5d36fc3de",
+      "partition-legacy-proof.private.json":"5a33d4ee2ec6816f863d8cfa8abe239431e86ad962a5fee5035e231572b296a9"
+    },
+    "failedLightRunsRetained":[
+      {"pass":86,"fail":3,"exit":1,"durationMs":4506.902873,"hwmKiB":427004,
+        "finalSha256":"8b2286d9cf61c9b279d3a374e9e66ea7c89b24da5497b61779edb6324a5f73e4",
+        "reason":"Position instance versus JSON-object assertion and two dependent fixture failures"},
+      {"pass":89,"fail":1,"exit":1,"durationMs":4794.669839,"hwmKiB":419612,
+        "finalSha256":"51a57704ebe5513bcacef58f9031f101a003485c86d950bae42c27d5ae7898e3",
+        "reason":"Failure diagnostic initially used strict receipts directory; moved without weakening history checks"}
+    ],
+    "allEarlierLightProcessesExitedAnd85PriorControlsPassed":true,
+    "syntaxJsonScopedDiffChecksPass":true,
+    "candidateStagedCommittedOrPushed":false,"nativeAuditSlotAcquired":false,
+    "actualNewRealModuleParseOrDigest":false,
+    "reviewOnlyExecute":"node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --ordered-reference-partition --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r5",
+    "reviewOnlyFinalizeAfterExit":"node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r5",
+    "proposedRootAbsent":true,
+    "expectedPhasePlan":["verify","reuse","reference-00084","large-00084-pre","large-00084-post","large-00084-pre-map","large-00084-post-map","large-00084-pair"],
+    "noJob85OrFullResolution":true,"allResourceByteWorkTimeAndIsolationCapsUnchanged":true,
+    "futureRealWorkObservationSerializationRssTimeOutputFitUnmeasured":true,
+    "completeV3ResidualSetUnmeasured":true,
+    "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false,
+    "full1401Static194NativeXlsxProviderBrowserCssRuntimeAdoptionAccepted":false
   },
   "futureLaunch": {
     "implemented": true,

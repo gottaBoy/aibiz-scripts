@@ -23,7 +23,8 @@ import { BASIS, FROZEN, LIMITS, assertPin, pin, helpers, freshRoot, toolset, ext
   phaseAttemptFromArguments, COMPARISON_VIEW_REFERENCE, comparisonViewBinding, createComparisonView,
   initialComparisonCursor, emitComparisonPage, authenticateComparisonViewBasis, runComparisonViewStage,
   ORDERED_AND_RULE, orderedAndRuleBinding, extractOrderedAndSide, validateOrderedAndProof,
-  compareOrderedAndPair, runOrderedAndStage, validateOrderedAndOptions
+  compareOrderedAndPair, runOrderedAndStage, validateOrderedAndOptions,
+  orderedReferenceProtocolBinding, prepareOrderedReference, runPreparedOrderedStage, validateOrderedReferenceOptions
 } from '../audit-vue3-materialized-exports.mjs';
 
 assert.ok(process.execArgv.includes('--test-isolation=none'), 'ONE_PROCESS_REQUIRED');
@@ -1339,9 +1340,9 @@ async function orderedTinyReference() {
     pins: Object.fromEntries(names.map(name => [name, pin(join(f.base, name)).sha256])) };
   return orderedReference = { ...f, spec };
 }
-function orderedTarget(name, reference) {
+function orderedTarget(name, reference, extra = {}) {
   const f = phaseFixture(name, reference.data, 'fixture', {
-    comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version), orderedAndRule: orderedAndRuleBinding(), diagnosticIndex: 0,
+    comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version), orderedAndRule: orderedAndRuleBinding(), diagnosticIndex: 0, ...extra,
   });
   const envelope = readBatch(f.base, f.verified.jobIndex, 0)[0];
   const retained = authenticateComparisonViewBasis(envelope, () => {}, reference.spec);
@@ -1351,7 +1352,7 @@ function orderedTarget(name, reference) {
   const verify = recordPhaseAttempt(f.base, f.manifest, 'verify', { sequence: 0, previous: null, start },
     { ok: true, exitCode: 0, result: basis }, 'reuse');
   const previous = recordPhaseAttempt(f.base, f.manifest, 'reuse', { sequence: 1, previous: verify },
-    { ok: true, exitCode: 0 }, 'large-00000-pre');
+    { ok: true, exitCode: 0 }, extra.orderedReferenceProtocol ? 'reference-00000' : 'large-00000-pre');
   return { ...f, previous, basis };
 }
 test('ordered numeric-member AND preserves exact frozen printer cause raw and v2 refusal while its whole tiny digest matches', async () => {
@@ -1664,6 +1665,7 @@ test('ordered AND preserves authenticated complete and partial old raw-equal reu
 });
 test('ordered AND balanced nested associations leaf provenance and actual UTF8 receipt and observation bounds remain explicit', async () => {
   const exact = join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r4');
+  const consumed = fs.existsSync(exact) ? pin(join(exact, 'executor.private.mjs')) : null;
   validateOrderedAndOptions(exact, { orderedAndComparison: true, diagnosticIndex: 84 });
   for (const options of [
     { diagnosticIndex: 85 }, { comparisonRule: IF_LABEL_RULE.version }, { comparisonView: true },
@@ -1672,7 +1674,7 @@ test('ordered AND balanced nested associations leaf provenance and actual UTF8 r
     /EXACT_ORDERED_AND_OUTPUT_TARGET/);
   assert.throws(() => validateOrderedAndOptions(exact.replace('r4', 'r3'),
     { orderedAndComparison: true, diagnosticIndex: 84 }), /EXACT_ORDERED_AND_OUTPUT_TARGET/);
-  assert.equal(fs.existsSync(exact), false);
+  if (consumed) assertPin(consumed);
   const forms = [
     '1===this.a&&(2===this.b&&(3===this.c&&4===this.d))',
     '(1===this.a&&2===this.b)&&(3===this.c&&4===this.d)',
@@ -1725,6 +1727,251 @@ test('ordered AND balanced nested associations leaf provenance and actual UTF8 r
   assert(text.endsWith('\n')); assert(Buffer.byteLength(text) <= LIMITS.facts);
   sampleReceipts.push(pin(json(join(root, 'ordered-and-bounds-proof.private.json'),
     { records, flags, countResult, compactUtf8LfBytes: Buffer.byteLength(text), version: orderedAndRuleBinding() })));
+});
+let partitionReference;
+async function heavyPartitionReference() {
+  if (partitionReference) return partitionReference;
+  const original = await orderedTinyReference();
+  const heavy = pin(write(join(original.base, 'heavy-reference.private.json'), '{}' + ' '.repeat(2 * 1024 ** 2 - 2)));
+  return partitionReference = { ...original, heavy,
+    data: { ...original.data, known: new Map([...original.data.known, [heavy.file, heavy]]) },
+    spec: { ...original.spec, pins: { ...original.spec.pins, 'heavy-reference.private.json': heavy.sha256 } } };
+}
+function partitionTarget(name, reference) {
+  return orderedTarget(name, reference, { orderedReferenceProtocol: orderedReferenceProtocolBinding() });
+}
+function countHeavyReads(file, run) {
+  const original = fs.readSync; let bytes = 0;
+  fs.readSync = function (fd, ...args) {
+    const n = Reflect.apply(original, this, [fd, ...args]);
+    try { if (fs.readlinkSync('/proc/self/fd/' + fd) === file) bytes += n; } catch {}
+    return n;
+  };
+  return Promise.resolve().then(run).then(value => ({ value, bytes })).finally(() => { fs.readSync = original; });
+}
+let partitionSuccess;
+test('partitioned reference validates actual heavy bytes in its own ancestor phase and keeps frozen v3 digests through CLI pair and finalization', async () => {
+  const reference = await heavyPartitionReference(), f = partitionTarget('partition-complete', reference);
+  let phase = 'reference-00000', sequence = 2, previous = f.previous, parses = 0;
+  const counted = { ...t, babel: { ...t.babel, parseSync(...args) { parses++; return t.babel.parseSync(...args); } } };
+  const rows = [];
+  while (phase) {
+    const args = phaseArguments(f.base, { ...f.manifest, node: prior.node }, phase, { sequence, previous });
+    const attempt = phaseAttemptFromArguments(parseAuditArguments(args.slice(3)));
+    const observed = await countHeavyReads(reference.heavy.file, () =>
+      executeAuditAttempt(f.base, f.manifest, phase, attempt, f.verified, counted));
+    const result = observed.value;
+    assert.equal(result.exitCode, 0, result.report.failure?.message);
+    if (phase === 'reference-00000') assert.equal(observed.bytes, reference.heavy.bytes);
+    if (['large-00000-pre', 'large-00000-post'].includes(phase)) assert.equal(observed.bytes, 0);
+    rows.push({ phase, heavyBytesRead: observed.bytes, result });
+    previous = result.receipt; phase = result.next; sequence++;
+  }
+  assert.equal(parses, 2); assert.equal(rows.length, 6);
+  const envelope = readBatch(f.base, f.verified.jobIndex, 0)[0];
+  const stored = readModuleFact(f.base, f.manifest, f.verified, envelope);
+  const frozen = await import(pathToFileURL(join(workspace,
+    '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r4/executor.private.mjs')));
+  assert.deepEqual(frozen.orderedAndRuleBinding(), orderedAndRuleBinding());
+  for (const side of ['pre', 'post']) {
+    const original = JSON.parse(fs.readFileSync(join(reference.base, 'module-facts/00000.json'))).facts[side];
+    const current = stored.facts[side];
+    const old = frozen.extractOrderedAndSide(t, reference.data.jobs[0], side, reference.data.mapping, reference.data.outputs,
+      providerMaps(prior.external), { fact: original, code: side === 'pre' ? reference.data.jobs[0].code :
+        reference.data.jobs[0].after.output, evidence: current.retainedV2 });
+    assert.equal(old.orderedAndComparison.digest, current.orderedAndComparison.digest);
+    assert.equal(old.orderedAndComparison.bytes, current.orderedAndComparison.bytes);
+    assert.equal(JSON.stringify(old.orderedAndComparison.chains), JSON.stringify(current.orderedAndComparison.chains));
+    assert.equal(current.ifComparison.proofSha256, original.ifComparison.proofSha256);
+  }
+  assert.equal(stored.facts.accepted, true); assert.equal(stored.facts.rawControl.accepted, false);
+  assert.equal(stored.facts.comparisonDecision.mode, 'REFUSED');
+  const cleanup = { allOwnedUnitsProcessesExited: true, compileAccepted: false, compileStatus: 'STATIC_EXPORT_AUDIT_ONLY' };
+  json(join(f.base, 'final.private.json'), cleanup);
+  const final = completeFinalization(f.base, cleanup, rehashLedger(f.base));
+  assert.equal(final.staticProofComplete, false); assert.equal(final.phaseHistory.chain.count, 8);
+  const compile = JSON.parse(fs.readFileSync(join(f.base, 'compile-result.private.json')));
+  assert.equal(compile.providerAcceptance, false); assert.equal(compile.browserAcceptance, false);
+  partitionSuccess = { ...f, rows, stored, final, parses };
+  sampleReceipts.push(pin(json(join(root, 'partition-phase-proof.private.json'), {
+    rows, stored, final, parses, heavy: reference.heavy, noHostExecveOrUnits: true,
+  })));
+});
+test('partition stream leaf bytes have an independent frozen token-tracer oracle and all old semantic bindings stay exact', async () => {
+  const data = await forensicFixture('partition-oracle', orderedSource), pair = newOrderedPair(data).pair;
+  const { ast } = captureFixtureAst(data, 'pre'), leaves = [];
+  t.babel.traverse(ast, { BinaryExpression(path) { leaves.push(path.node); } });
+  assert.equal(leaves.length, 6);
+  const encodedLeaves = leaves.map((leaf, index) => {
+    const expected = pair.pre.orderedAndComparison.chains[0].leaves[index];
+    const trace = writeStructuralTrace(join(root, 'partition-leaf-oracle-' + index), 'pre', { program: leaf }, expected.sha256);
+    const bytes = completeTraceBytes(trace);
+    assert.equal(bytes.length, expected.canonicalBytes); assert.equal(hash(bytes), expected.sha256);
+    sampleReceipts.push(...trace.pages); return bytes;
+  });
+  const sentinel = t.babel.types.stringLiteral('PARTITION_ORACLE_ONLY');
+  ast.program.body[0].body.body[0].argument = sentinel;
+  const facts = extractFacts({ ...t.babel, parseSync() { return ast; } }, orderedSource, data.jobs[0].id,
+    data.jobs[0].code.file, () => null);
+  const trace = writeStructuralTrace(join(root, 'partition-whole-oracle'), 'pre', ast, facts.astHash);
+  const whole = completeTraceBytes(trace), marker = Buffer.from('{"type""StringLiteral""value""PARTITION_ORACLE_ONLY"}');
+  const offset = whole.indexOf(marker);
+  assert(offset >= 0); assert.equal(whole.indexOf(marker, offset + 1), -1);
+  const oracle = Buffer.concat([Buffer.from(ORDERED_AND_RULE.version + '\0'), whole.subarray(0, offset),
+    Buffer.from('@' + ORDERED_AND_RULE.domain + '['), ...encodedLeaves, Buffer.from(']'),
+    whole.subarray(offset + marker.length)]);
+  assert.equal(hash(oracle), pair.pre.orderedAndComparison.digest);
+  assert.equal(oracle.length, pair.pre.orderedAndComparison.bytes);
+  assert.equal(orderedAndRuleBinding().implementationSha256, 'a705c5272e316dde23f608a414144ec3e3c6abfc06741c78ee469fe096cd9359');
+  assert.equal(comparisonViewBinding().implementationSha256, '7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8');
+  sampleReceipts.push(pin(json(join(root, 'partition-oracle-proof.private.json'), {
+    oracleSha256: hash(oracle), bytes: oracle.length, trace, originalV3: pair.pre.orderedAndComparison,
+    independentLeafTokenOracle: true, productionAstClone: false,
+  })));
+});
+test('prepared reference substitutions and parent900 source map job tool and rule stripping cannot authorize another parse or accepted output', async () => {
+  const reference = await heavyPartitionReference(), controls = [];
+  for (const attack of ['compact', 'raw', 'v2', 'producer900', 'ancestor', 'source', 'map', 'job', 'tool']) {
+    const f = partitionTarget('partition-attack-' + attack, reference);
+    const prepared = await executeAuditAttempt(f.base, f.manifest, 'reference-00000',
+      { sequence: 2, previous: f.previous }, f.verified, t);
+    assert.equal(prepared.exitCode, 0, prepared.report.failure?.message);
+    const receiptFile = prepared.report.result.file, row = JSON.parse(fs.readFileSync(receiptFile));
+    let restore = () => {};
+    if (['compact', 'raw', 'v2', 'producer900'].includes(attack)) {
+      if (attack === 'compact') row.data.fullBasis.sha256 = '0'.repeat(64);
+      if (attack === 'raw') row.data.sides.pre.material.fact.astHash = '0'.repeat(64);
+      if (attack === 'v2') row.data.sides.pre.material.fact.ifComparison.digest = '0'.repeat(64);
+      if (attack === 'producer900') {
+        row.data.producer.sequence = 900;
+        json(join(f.base, 'receipts/phase-000900-reference-00000.json'),
+          { ok: true, exitCode: 0, binding: row.binding, result: pin(receiptFile) });
+      }
+      fs.writeFileSync(receiptFile, JSON.stringify(row) + '\n');
+    } else {
+      const file = attack === 'ancestor' ? join(f.base, 'phase-starts/start-000000-verify.json') :
+        attack === 'source' ? reference.data.jobs[0].code.file :
+        attack === 'map' ? reference.data.jobs[0].after.map.file :
+        attack === 'job' ? f.verified.jobIndex.shards[0].file : row.data.sides.pre.material.tools.file;
+      const original = fs.readFileSync(file); fs.writeFileSync(file, Buffer.concat([original, Buffer.from(' ')]));
+      restore = () => fs.writeFileSync(file, original);
+    }
+    let parses = 0, result = null, failure = null;
+    const counted = { ...t, babel: { ...t.babel, parseSync(...args) { parses++; return t.babel.parseSync(...args); } } };
+    try { result = await executeAuditAttempt(f.base, f.manifest, 'large-00000-pre',
+      { sequence: 3, previous: prepared.receipt }, f.verified, counted); }
+    catch (error) { failure = { code: error.code, message: error.message }; }
+    finally { restore(); }
+    assert.equal(parses, 0); assert(result?.exitCode === 1 || failure);
+    assert.equal(fs.existsSync(join(f.base, 'checkpoints/large-00000-pre.json')), false);
+    assertPin(prepared.receipt); controls.push({ attack, result, failure, parses });
+  }
+  const f = partitionSuccess, envelope = readBatch(f.base, f.verified.jobIndex, 0)[0];
+  const file = join(f.base, 'module-facts/00000.json'), original = fs.readFileSync(file);
+  const altered = JSON.parse(original); delete altered.facts.pre.referencePreparation;
+  altered.factsSha256 = hash(JSON.stringify(altered.facts)); fs.writeFileSync(file, JSON.stringify(altered) + '\n');
+  assert.throws(() => readModuleFact(f.base, f.manifest, f.verified, envelope), /ORDERED_REFERENCE_FACT_AUTHORIZATION/);
+  fs.writeFileSync(file, original);
+  const stripped = { ...f.manifest }; delete stripped.orderedReferenceProtocol;
+  assert.throws(() => readModuleFact(f.base, stripped, f.verified, envelope), /IF_COMPARISON_RULE_SUBSTITUTION/);
+  const bytes = fs.readFileSync(reference.heavy.file);
+  fs.writeFileSync(reference.heavy.file, Buffer.concat([bytes, Buffer.from(' ')]));
+  assert.throws(() => finalizeAuditInputs(f.base, f.verified), /INPUT_PIN_DRIFT/);
+  assert.throws(() => readModuleFact(f.base, f.manifest, f.verified, envelope), /INPUT_PIN_DRIFT/);
+  fs.writeFileSync(reference.heavy.file, bytes);
+  sampleReceipts.push(pin(json(join(root, 'partition-attack-proof.private.json'),
+    { controls, missingPreparationRefused: true, strippedProtocolRefused: true,
+      unusedReferenceDriftDetectedByFullStoreReadAndFinalLedger: true })));
+});
+test('partitioned phase work overflows retain bounded categories rejected charge and failed terminal without a successful checkpoint', async () => {
+  const reference = await heavyPartitionReference(), controls = [];
+  for (const side of ['reference', 'pre']) {
+    const f = partitionTarget('partition-overflow-' + side, reference);
+    let previous = f.previous, sequence = 2;
+    if (side === 'pre') {
+      const result = await executeAuditAttempt(f.base, f.manifest, 'reference-00000',
+        { sequence, previous }, f.verified, t);
+      assert.equal(result.exitCode, 0); previous = result.receipt; sequence++;
+    }
+    const phase = side === 'reference' ? 'reference-00000' : 'large-00000-pre';
+    const successful = partitionSuccess.stored.facts.pre.orderedAndComparison.work;
+    const maximum = side === 'reference' ? 1 : successful.used - successful.categories.proofDigestReservedByteBlocks - 1;
+    const result = await executeAuditAttempt(f.base, f.manifest, phase, { sequence, previous }, f.verified, t, {
+      referenceStage: (...args) => prepareOrderedReference(...args, maximum),
+      preparedStage: (...args) => runPreparedOrderedStage(...args, maximum),
+    });
+    assert.equal(result.exitCode, 1); assert.equal(result.next, null);
+    assert.equal(result.report.failure.code, 'CANONICAL_WORK_BOUND');
+    const diagnostics = result.report.failure.workFailure;
+    assert.equal(diagnostics.phase, phase); assert.equal(diagnostics.limit, maximum);
+    assert(diagnostics.used <= maximum);
+    assert.equal(Object.values(diagnostics.categories).reduce((sum, n) => sum + n, 0), diagnostics.used);
+    assert(diagnostics.rejected.amount > 0); assert(diagnostics.receipt);
+    assert.equal(fs.existsSync(join(f.base, 'checkpoints', phase + '.json')), false);
+    assert.equal(inspectPhaseHistory(f.base, f.manifest).reason, 'FAILED_TERMINAL');
+    const bytes = fs.readFileSync(diagnostics.receipt.file); assert(bytes.length <= LIMITS.facts);
+    assert(bytes.toString().endsWith('\n')); controls.push(result);
+  }
+  const exact = join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r5');
+  validateOrderedReferenceOptions(exact, { orderedReferencePartition: true, diagnosticIndex: 84 });
+  for (const changed of [{ diagnosticIndex: 85 }, { orderedAndComparison: true }, { comparisonRule: IF_LABEL_RULE.version },
+    { comparisonView: true }, { astPaged: true }]) assert.throws(() =>
+    validateOrderedReferenceOptions(exact, { orderedReferencePartition: true, diagnosticIndex: 84, ...changed }),
+  /EXACT_ORDERED_REFERENCE_OUTPUT_TARGET/);
+  assert.equal(fs.existsSync(exact), false);
+  assert.equal(parseAuditArguments(['--ordered-reference-partition'])['ordered-reference-partition'], true);
+  sampleReceipts.push(pin(json(join(root, 'partition-overflow-proof.private.json'), controls)));
+});
+test('partition protocol preserves full and partial authenticated legacy payloads and refuses phase skips duplicates and missing proofs', async () => {
+  const data = await fixture('partition-legacy-input', {
+    'entry.js': 'export{value}from"./leaf.js";', 'leaf.js': 'export const value=1;',
+  }), records = [];
+  for (const prefix of [1, 2]) {
+    const source = await reuseFixture('partition-legacy-source-' + prefix, prefix, data);
+    const f = phaseFixture('partition-legacy-target-' + prefix, data, 'fixture', {
+      comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version), orderedAndRule: orderedAndRuleBinding(),
+      orderedReferenceProtocol: orderedReferenceProtocolBinding(), diagnosticIndex: 0, reuseAudit: source.spec.root,
+    });
+    const first = recordPhaseAttempt(f.base, f.manifest, 'verify', { sequence: 0, previous: null },
+      { ok: true, exitCode: 0 }, 'reuse');
+    const reused = await executeAuditAttempt(f.base, f.manifest, 'reuse', { sequence: 1, previous: first },
+      f.verified, t, { reuseStage: (...args) => reuseVerifiedPrefix(...args, source.spec) });
+    assert.equal(reused.exitCode, 0); assert.equal(reused.next, 'reference-00000');
+    assert.throws(() => phaseArguments(f.base, { ...f.manifest, node: prior.node }, 'large-00000-post',
+      { sequence: 2, previous: reused.receipt }), /PHASE_PREDECESSOR_BINDING/);
+    const stopped = recordPhaseAttempt(f.base, f.manifest, 'reference-00000',
+      { sequence: 2, previous: reused.receipt }, { ok: false, exitCode: 1,
+        failure: { code: 'FIXTURE_STOP_BEFORE_NEW_PARSE' } }, null);
+    const envelopes = readBatch(f.base, f.verified.jobIndex, 0).slice(0, prefix);
+    for (const envelope of envelopes) {
+      const row = readModuleFact(f.base, f.manifest, f.verified, envelope);
+      assert.equal(row.provenance.comparisonReuse.newDigestComputed, false);
+      assert.equal(row.facts.pre.orderedAndComparison, undefined);
+      assert.equal(row.provenance.comparisonReuse.mode, 'LEGACY_RAW_EQUAL_ONLY');
+    }
+    assert.throws(() => phaseArguments(f.base, { ...f.manifest, node: prior.node }, 'reference-00000',
+      { sequence: 3, previous: stopped }), /PHASE_PREDECESSOR_BINDING/);
+    records.push({ prefix, reused, stopped, reads: envelopes.length });
+  }
+  const f = partitionSuccess, envelope = readBatch(f.base, f.verified.jobIndex, 0)[0];
+  const file = join(f.base, 'module-facts/00000.json'), bytes = fs.readFileSync(file);
+  for (const variant of ['new-proof', 'raw-control', 'all-proofs']) {
+    const row = JSON.parse(bytes);
+    if (variant === 'new-proof') delete row.facts.post.orderedAndComparison;
+    if (variant === 'raw-control') delete row.facts.rawControl;
+    if (variant === 'all-proofs') {
+      for (const side of ['pre', 'post']) {
+        delete row.facts[side].ifComparison; delete row.facts[side].orderedAndComparison;
+        delete row.facts[side].referencePreparation; delete row.facts[side].retainedV2;
+      }
+      delete row.facts.rawControl; delete row.facts.comparisonDecision; delete row.facts.orderedAndDecision;
+      row.facts.post.astHash = row.facts.pre.astHash; row.inputs = []; row.provenance = {};
+    }
+    row.factsSha256 = hash(JSON.stringify(row.facts)); fs.writeFileSync(file, JSON.stringify(row) + '\n');
+    assert.throws(() => readModuleFact(f.base, f.manifest, f.verified, envelope), /ORDERED_|IF_COMPARISON_/);
+  }
+  fs.writeFileSync(file, bytes);
+  sampleReceipts.push(pin(json(join(root, 'partition-legacy-proof.private.json'), records)));
 });
 test('work-paged raw bytes reproduce frozen canonical traces with direct sparse cursor restoration and Unicode', async () => {
   const data = await forensicFixture('paged-unicode', 'export const value="\\u{1f600}e\\u0301";');

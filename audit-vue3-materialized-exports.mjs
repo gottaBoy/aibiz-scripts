@@ -1531,6 +1531,166 @@ export function validateOrderedAndOptions(output, options) {
     output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r4')),
   'EXACT_ORDERED_AND_OUTPUT_TARGET');
 }
+export function orderedReferenceProtocolBinding() {
+  return { version: 'ordered-and-reference-partition-v1', rule: orderedAndRuleBinding(),
+    implementationSha256: hash(JSON.stringify({
+      work: partitionComparisonWork.toString(), failure: retainPartitionFailure.toString(),
+      preparation: prepareOrderedReference.toString(), reading: readPreparedOrderedReference.toString(),
+      stage: runPreparedOrderedStage.toString(), evidence: validatePreparedOrderedEvidence.toString(),
+      options: validateOrderedReferenceOptions.toString(),
+      context: extractionContext.toString(), manifest: assertManifestComparisonRule.toString(),
+      readingFacts: readModuleFact.toString(), storingFacts: storeModuleFact.toString(),
+      dispatch: dispatchAuditPhase.toString(), execution: executeAuditAttempt.toString(), phases: phaseLabel.source,
+    })) };
+}
+function partitionComparisonWork(phase, maximum = CANONICAL_PAGES.work) {
+  const work = canonicalWork(maximum), charge = work.charge.bind(work);
+  work.charge = (kind, amount = 1) => {
+    try { charge(kind, amount); }
+    catch (error) {
+      if (error.code === 'CANONICAL_WORK_BOUND') error.workFailure = {
+        phase, used: work.used, limit: work.max, categories: { ...work.categories },
+        rejected: { kind, amount }, completeProof: false, noContinuation: true,
+      };
+      throw error;
+    }
+  };
+  return work;
+}
+function retainPartitionFailure(output, phase, error, work) {
+  const data = { diagnostic: true, phase, failure: { code: error.code, message: error.message },
+    work: error.workFailure ?? { phase, used: work.used, limit: work.max, categories: { ...work.categories } },
+    completeProof: false, staticProofComplete: false, compileAccepted: false, next: null };
+  try {
+    const file = join(output, 'comparison-failures', `${phase}.json`);
+    receipt(file, data, LIMITS.facts, 'COMPARISON_FAILURE_BYTE_BOUND');
+    error.workFailure = { ...data.work, receipt: pin(file, LIMITS.facts) };
+  } catch (recording) { error.diagnosticRecordingFailure = { code: recording.code, message: recording.message }; }
+}
+export function prepareOrderedReference(output, manifest, verified, index, maximum = CANONICAL_PAGES.work) {
+  const phase = `reference-${String(index).padStart(5, '0')}`, work = partitionComparisonWork(phase, maximum);
+  try {
+    const batch = Math.floor(index / verified.jobIndex.batchSize);
+    const envelope = readBatch(output, verified.jobIndex, batch).find(row => row.index === index);
+    need(envelope, 'ORDERED_REFERENCE_JOB');
+    const context = extractionContext(output, manifest, verified, envelope);
+    need(equal(manifest.orderedReferenceProtocol, orderedReferenceProtocolBinding()), 'ORDERED_REFERENCE_PROTOCOL');
+    const witness = comparisonWitness(output, manifest, false);
+    need(witness.phase === phase, 'ORDERED_REFERENCE_ACTIVE_START');
+    const full = readOrderedAndBasis(output, manifest, envelope, work);
+    const inputs = new Map([[full.pin.file, full.pin],
+      [verified.jobIndex.shards[batch].file, verified.jobIndex.shards[batch]]]);
+    for (const source of [envelope.data.original, envelope.data.code, envelope.data.map,
+      envelope.data.after.output, envelope.data.after.map].filter(Boolean)) inputs.set(source.file, assertPin(source));
+    const sides = {};
+    for (const side of ['pre', 'post']) {
+      const sealed = full.data.retained.sides[side], sidePin = assertPin(sealed.checkpoint, LIMITS.facts);
+      const fact = json(sidePin.file).data.payload;
+      need(equal(fact.ifComparison, sealed.ifComparison) && fact.astHash === sealed.astHash &&
+        fact.actualFile === sealed.code.file, 'ORDERED_REFERENCE_SIDE');
+      validateIfComparison(fact, manifest.comparisonRule);
+      const report = json(assertPin(sealed.producer).file), tools = assertPin(report.loadedToolFiles.manifest);
+      for (const row of [sidePin, sealed.producer, sealed.start, tools]) {
+        const actual = assertPin(row); inputs.set(actual.file, actual);
+        work.charge('referenceSideDigestByteBlocks', Math.ceil(actual.bytes / 64));
+      }
+      const material = { fact, code: sealed.code, tools,
+        evidence: { basis: full.pin, originalSide: sidePin, producer: sealed.producer,
+          start: sealed.start, proofSha256: sealed.ifComparison.proofSha256 } };
+      sides[side] = { material, sha256: hash(JSON.stringify(material)) };
+    }
+    work.charge('referenceReceiptDigestReservedByteBlocks', LIMITS.facts / 64);
+    const data = { context, protocol: manifest.orderedReferenceProtocol, jobIndex: index,
+      jobSha256: envelope.sha256, fullBasis: full.pin, sides,
+      producer: { phase, sequence: witness.sequence, start: witness.start },
+      work: { used: work.used, limit: work.max, categories: { ...work.categories } },
+      heavyReferencePins: full.data.retained.inputs, heavyValidationComplete: true };
+    const saved = checkpoint(output, manifest, phase, data, [...inputs.values()], LIMITS.facts);
+    return { receipt: saved, next: `large-${String(index).padStart(5, '0')}-pre`, work: data.work };
+  } catch (error) { retainPartitionFailure(output, phase, error, work); throw error; }
+}
+function readPreparedOrderedReference(output, manifest, verified, envelope, side, work) {
+  need(equal(manifest.orderedReferenceProtocol, orderedReferenceProtocolBinding()), 'ORDERED_REFERENCE_PROTOCOL');
+  const phase = `reference-${String(envelope.index).padStart(5, '0')}`;
+  const saved = readCheckpoint(output, manifest, phase, LIMITS.facts), row = saved.data;
+  anchoredComparisonProducer(output, manifest, phase, row.producer, saved.pin);
+  work.charge('preparedReceiptDigestByteBlocks', Math.ceil(saved.pin.bytes / 64));
+  const wrapper = json(saved.pin.file);
+  work.charge('preparedInputPinDigestByteBlocks',
+    wrapper.inputs.reduce((sum, pin) => sum + Math.ceil(pin.bytes / 64), 0));
+  need(equal(row.context, extractionContext(output, manifest, verified, envelope)) &&
+    equal(row.protocol, manifest.orderedReferenceProtocol) && row.jobIndex === envelope.index &&
+    row.jobSha256 === envelope.sha256 && row.heavyValidationComplete === true &&
+    row.work.limit === CANONICAL_PAGES.work && row.work.used <= row.work.limit &&
+    Object.values(row.work.categories).reduce((sum, n) => sum + n, 0) === row.work.used,
+  'ORDERED_REFERENCE_BINDING');
+  const selected = row.sides[side], material = selected?.material;
+  need(material && selected.sha256 === hash(JSON.stringify(material)) &&
+    equal(material.evidence.basis, row.fullBasis) &&
+    material.fact.actualFile === (side === 'pre' ? envelope.data.code.file : envelope.data.after.output.file) &&
+    material.fact.ifComparison.proofSha256 === material.evidence.proofSha256,
+  'ORDERED_REFERENCE_MATERIAL');
+  assertJobPins(envelope.data);
+  return { material, authorization: { protocol: row.protocol, receipt: saved.pin,
+    producer: row.producer, side, materialSha256: selected.sha256 } };
+}
+function validatePreparedOrderedEvidence(output, manifest, verified, envelope, facts) {
+  for (const side of ['pre', 'post']) {
+    const prepared = readPreparedOrderedReference(output, manifest, verified, envelope, side,
+      partitionComparisonWork(`validate-${side}`));
+    need(equal(facts[side].referencePreparation, prepared.authorization), 'ORDERED_REFERENCE_FACT_AUTHORIZATION');
+  }
+}
+export function runPreparedOrderedStage(output, manifest, verified, index, side, t, observe = () => {}, producer = null,
+  maximum = CANONICAL_PAGES.work) {
+  const name = `large-${String(index).padStart(5, '0')}-${side}`, work = partitionComparisonWork(name, maximum);
+  try {
+    need(largeSides.includes(side) && !fs.existsSync(join(output, 'checkpoints', name + '.json')), 'DUPLICATE_LARGE_STAGE');
+    const batch = Math.floor(index / verified.jobIndex.batchSize);
+    const envelope = readBatch(output, verified.jobIndex, batch).find(row => row.index === index);
+    need(envelope && !fs.existsSync(moduleFactPath(output, index)), 'LARGE_STAGE_JOB_OR_DUPLICATE');
+    const context = extractionContext(output, manifest, verified, envelope), witness = comparisonWitness(output, manifest, false);
+    need(witness.phase === name && producer?.phase === name && producer.sequence === witness.sequence,
+      'IF_COMPARISON_ACTIVE_START_REQUIRED');
+    producer = { phase: name, sequence: witness.sequence, start: witness.start };
+    const completed = [], data = {}, job = envelope.data;
+    for (const previous of largeSides.slice(0, largeSides.indexOf(side))) {
+      const phase = `large-${String(index).padStart(5, '0')}-${previous}`;
+      const saved = readCheckpoint(output, manifest, phase, LIMITS.facts);
+      need(equal(saved.data.context, context) && saved.data.side === previous &&
+        equal(saved.data.previous, completed.map(row => row.pin)) &&
+        saved.data.payloadSha256 === hash(JSON.stringify(saved.data.payload)), 'LARGE_STAGE_BINDING');
+      anchoredComparisonProducer(output, manifest, phase, saved.data.producer, saved.pin);
+      work.charge('stageMetadataDigestByteBlocks', Math.ceil(saved.pin.bytes / 64));
+      completed.push(saved); data[previous] = saved.data.payload;
+    }
+    const { mapping, known, outputs } = extractionInputs(output, verified);
+    assertJobPins(job); let payload;
+    if (side === 'pre' || side === 'post') {
+      const prepared = readPreparedOrderedReference(output, manifest, verified, envelope, side, work);
+      payload = extractOrderedAndSide(t, job, side, mapping, outputs, providers(verified.providers), prepared.material, work);
+      payload.referencePreparation = prepared.authorization;
+    } else if (side === 'pre-map') payload = verifyMap(t, job.code, job.map, known, data.pre.locations);
+    else if (side === 'post-map') payload = verifyMap(t, job.after.output, job.after.map, known, data.post.locations);
+    else payload = compareOrderedAndPair(job, data.pre, data.post, data['pre-map'], data['post-map'], manifest.orderedAndRule);
+    checkpoint(output, manifest, name, { context, side, producer, previous: completed.map(row => row.pin),
+      payloadSha256: hash(JSON.stringify(payload)), payload },
+    [verified.jobIndex.shards[batch], ...completed.map(row => row.pin)], LIMITS.facts);
+    const saved = pin(join(output, 'checkpoints', name + '.json'));
+    if (side === 'pair') storeModuleFact(output, manifest, verified, envelope, payload,
+      [...completed.map(row => row.pin), saved], { staged: true });
+    observe({ event: 'finish', index, side, receipt: saved, work: work.used });
+    return { receipt: saved, facts: side === 'pair' ? payload : null,
+      next: side === 'pair' ? null : `large-${String(index).padStart(5, '0')}-${largeSides[largeSides.indexOf(side) + 1]}` };
+  } catch (error) { retainPartitionFailure(output, name, error, work); throw error; }
+}
+export function validateOrderedReferenceOptions(output, options) {
+  need(!options.orderedReferencePartition || (!options.astForensic && !options.astRefinement && !options.astPaged &&
+    !options.comparisonView && !options.comparisonRule && !options.orderedAndComparison &&
+    options.diagnosticIndex === COMPARISON_VIEW_REFERENCE.index &&
+    output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r5')),
+  'EXACT_ORDERED_REFERENCE_OUTPUT_TARGET');
+}
 
 function image(support, pid = process.pid) {
   return support.parseStatus(read(`/proc/${pid}/status`), read(`/proc/${pid}/stat`),
@@ -1787,13 +1947,15 @@ function assertManifestComparisonRule(output, manifest, manifestSha256) {
     const file = join(output, 'build-inputs.private.json'), actual = json(file), sealed = pin(file);
     need(sealed.sha256 === manifestSha256, 'IF_COMPARISON_MANIFEST_DRIFT');
     pinned = { output, sha256: sealed.sha256, rule: JSON.stringify(actual.comparisonRule ?? null),
-      view: JSON.stringify(actual.comparisonView ?? null), ordered: JSON.stringify(actual.orderedAndRule ?? null) };
+      view: JSON.stringify(actual.comparisonView ?? null), ordered: JSON.stringify(actual.orderedAndRule ?? null),
+      reference: JSON.stringify(actual.orderedReferenceProtocol ?? null) };
     manifestComparisonRules.set(manifest, pinned);
   }
   need(pinned.output === output && pinned.sha256 === manifestSha256 &&
     pinned.rule === JSON.stringify(manifest.comparisonRule ?? null) &&
     pinned.view === JSON.stringify(manifest.comparisonView ?? null) &&
-    pinned.ordered === JSON.stringify(manifest.orderedAndRule ?? null), 'IF_COMPARISON_RULE_SUBSTITUTION');
+    pinned.ordered === JSON.stringify(manifest.orderedAndRule ?? null) &&
+    pinned.reference === JSON.stringify(manifest.orderedReferenceProtocol ?? null), 'IF_COMPARISON_RULE_SUBSTITUTION');
 }
 function extractionContext(output, manifest, verified, envelope) {
   need(hash(JSON.stringify(envelope.data)) === envelope.sha256, 'JOB_ENVELOPE_DRIFT');
@@ -1801,11 +1963,14 @@ function extractionContext(output, manifest, verified, envelope) {
   if (manifest.comparisonRule) need(comparisonRuleMatches(manifest.comparisonRule), 'IF_COMPARISON_RULE_SUBSTITUTION');
   if (manifest.orderedAndRule) need(equal(manifest.orderedAndRule, orderedAndRuleBinding()) &&
     equal(manifest.comparisonRule, manifest.orderedAndRule.baseRule), 'ORDERED_AND_RULE_SUBSTITUTION');
+  if (manifest.orderedReferenceProtocol) need(equal(manifest.orderedReferenceProtocol, orderedReferenceProtocolBinding()) &&
+    equal(manifest.orderedAndRule, manifest.orderedReferenceProtocol.rule), 'ORDERED_REFERENCE_PROTOCOL');
   return { binding: basis, jobIndex: envelope.index, jobSha256: envelope.sha256,
     semantic: semanticRevision(), verified: pin(join(output, 'checkpoints/verified.json')).sha256,
     ...(manifest.comparisonRule ? { comparisonRule: manifest.comparisonRule } : {}),
     ...(manifest.comparisonView ? { comparisonView: manifest.comparisonView } : {}),
-    ...(manifest.orderedAndRule ? { orderedAndRule: manifest.orderedAndRule } : {}) };
+    ...(manifest.orderedAndRule ? { orderedAndRule: manifest.orderedAndRule } : {}),
+    ...(manifest.orderedReferenceProtocol ? { orderedReferenceProtocol: manifest.orderedReferenceProtocol } : {}) };
 }
 function moduleFactPath(output, index) { return join(output, 'module-facts', String(index).padStart(5, '0') + '.json'); }
 function createComparisonWitness(output, manifest, phase, attempt, start) {
@@ -1980,12 +2145,15 @@ export function readModuleFact(output, manifest, verified, envelope) {
   for (const input of row.inputs) assertPin(input);
   need(manifest.orderedAndRule || !(row.facts.orderedAndDecision ||
     row.facts.pre.orderedAndComparison || row.facts.post.orderedAndComparison), 'ORDERED_AND_MODE_REQUIRED');
+  need(manifest.orderedReferenceProtocol || !(row.facts.pre.referencePreparation || row.facts.post.referencePreparation),
+    'ORDERED_REFERENCE_MODE_REQUIRED');
   if (manifest.comparisonRule) {
     if (!row.facts.pre.ifComparison && !row.facts.post.ifComparison)
       validateLegacyComparisonFact(output, manifest, verified, envelope, row.facts, row.inputs, row.provenance);
     else {
       if (manifest.orderedAndRule) {
         validateOrderedAndPair(row.facts, manifest.orderedAndRule);
+        if (manifest.orderedReferenceProtocol) validatePreparedOrderedEvidence(output, manifest, verified, envelope, row.facts);
         validateOrderedAndEvidence(output, manifest, verified, envelope, row.facts);
       } else validateComparisonPair(row.facts, manifest.comparisonRule);
       comparisonPairEvidence(output, manifest, verified, envelope, row.facts, row.inputs, row.provenance);
@@ -1997,6 +2165,8 @@ export function storeModuleFact(output, manifest, verified, envelope, facts, inp
   const context = extractionContext(output, manifest, verified, envelope);
   need(manifest.orderedAndRule || !(facts.orderedAndDecision ||
     facts.pre.orderedAndComparison || facts.post.orderedAndComparison), 'ORDERED_AND_MODE_REQUIRED');
+  need(manifest.orderedReferenceProtocol || !(facts.pre.referencePreparation || facts.post.referencePreparation),
+    'ORDERED_REFERENCE_MODE_REQUIRED');
   if (manifest.comparisonRule) {
     need(comparisonRuleMatches(manifest.comparisonRule), 'IF_COMPARISON_RULE_SUBSTITUTION');
     if (!facts.pre.ifComparison && !facts.post.ifComparison)
@@ -2004,6 +2174,7 @@ export function storeModuleFact(output, manifest, verified, envelope, facts, inp
     else {
       if (manifest.orderedAndRule) {
         validateOrderedAndPair(facts, manifest.orderedAndRule);
+        if (manifest.orderedReferenceProtocol) validatePreparedOrderedEvidence(output, manifest, verified, envelope, facts);
         validateOrderedAndEvidence(output, manifest, verified, envelope, facts);
       } else validateComparisonPair(facts, manifest.comparisonRule);
       comparisonPairEvidence(output, manifest, verified, envelope, facts, inputs, provenance, true);
@@ -3355,7 +3526,7 @@ function loadManifest(output) {
   assertPin({ file: join(output, 'executor.private.mjs'), sha256: manifest.builderSha256 });
   manifestComparisonRules.set(manifest, { output, sha256: pin(join(output, 'build-inputs.private.json')).sha256,
     rule: JSON.stringify(manifest.comparisonRule ?? null), view: JSON.stringify(manifest.comparisonView ?? null),
-    ordered: JSON.stringify(manifest.orderedAndRule ?? null) });
+    ordered: JSON.stringify(manifest.orderedAndRule ?? null), reference: JSON.stringify(manifest.orderedReferenceProtocol ?? null) });
   return manifest;
 }
 export function auditReadInspector(manifest, extraPins = []) {
@@ -3398,7 +3569,7 @@ function isolated(manifest, support) {
     Object.fromEntries(['net', 'mnt', 'pid'].map(name => [name, fs.readlinkSync(`/proc/self/ns/${name}`)])),
     manifest, read('/proc/net/route'), support.networkInterfacesFromProc(read('/proc/net/dev')));
 }
-const phaseLabel = /^(?:verify|reuse|resolve|extract-\d{5}|large-\d{5}-(?:pre|post|pre-map|post-map|pair)|ast-\d{5}-(?:pre|post|compare)|refine-\d{2}-(?:pre|post|compare)|page-(?:(?:pre|post)-\d{2}|assemble-(?:pre|post)|compare|locate-(?:pre|post)|proof))$/;
+const phaseLabel = /^(?:verify|reuse|resolve|reference-\d{5}|extract-\d{5}|large-\d{5}-(?:pre|post|pre-map|post-map|pair)|ast-\d{5}-(?:pre|post|compare)|refine-\d{2}-(?:pre|post|compare)|page-(?:(?:pre|post)-\d{2}|assemble-(?:pre|post)|compare|locate-(?:pre|post)|proof))$/;
 const phaseReportPath = (output, sequence, phase) =>
   join(output, 'receipts', `phase-${String(sequence).padStart(6, '0')}-${phase}.json`);
 const phaseStartPath = (output, sequence, phase) =>
@@ -3562,7 +3733,8 @@ export function parseAuditArguments(args = process.argv.slice(2)) {
     inner: { type: 'string' }, phase: { type: 'string' }, 'phase-output': { type: 'string' },
     'reuse-audit': { type: 'string' }, 'diagnostic-index': { type: 'string' }, 'ast-forensic': { type: 'boolean' },
     'ast-refinement': { type: 'boolean' }, 'ast-paged': { type: 'boolean' }, 'comparison-view': { type: 'boolean' },
-    'comparison-rule': { type: 'string' }, 'ordered-and-comparison': { type: 'boolean' }, 'phase-sequence': { type: 'string' },
+    'comparison-rule': { type: 'string' }, 'ordered-and-comparison': { type: 'boolean' },
+    'ordered-reference-partition': { type: 'boolean' }, 'phase-sequence': { type: 'string' },
     'previous-phase': { type: 'string' }, 'previous-sha': { type: 'string' } } }).values;
 }
 export function phaseAttemptFromArguments(values) {
@@ -3589,10 +3761,17 @@ export function recordToolSet(output, t) {
 export async function dispatchAuditPhase(output, manifest, phase, verified, t, observe = () => {}, stage = runLargeStage,
   forensicStage = runAstForensicStage, refinementStage = runStructuralRefinement,
   pagedStage = runPagedCanonicalStage, sequence = 0, reuseStage = reuseVerifiedPrefix,
-  viewStage = runComparisonViewStage) {
+  viewStage = runComparisonViewStage, referenceStage = prepareOrderedReference, preparedStage = runPreparedOrderedStage) {
   if (manifest.orderedAndRule) need(phase === 'verify' || phase === 'reuse' ||
+    (manifest.orderedReferenceProtocol && phase === `reference-${String(manifest.diagnosticIndex).padStart(5, '0')}`) ||
     new RegExp(`^large-${String(manifest.diagnosticIndex).padStart(5, '0')}-(?:pre|post|pre-map|post-map|pair)$`).test(phase),
   'ORDERED_AND_DIAGNOSTIC_ONLY');
+  if (/^reference-\d{5}$/.test(phase)) {
+    need(manifest.orderedReferenceProtocol, 'ORDERED_REFERENCE_PROTOCOL');
+    const result = referenceStage(output, manifest, verified, Number(phase.slice(10)));
+    return { next: result.next, exitCode: 0, fields: { result: result.receipt,
+      loadedToolFiles: t ? recordToolSet(output, t) : null } };
+  }
   if (phase === 'verify') {
     await verifyRetained(output, manifest, await helpers());
     return { next: manifest.astPaged ? 'page-pre-00' : manifest.astRefinement ? 'refine-00-pre' : manifest.astForensic ? 'ast-00084-pre' :
@@ -3643,7 +3822,8 @@ export async function dispatchAuditPhase(output, manifest, phase, verified, t, o
   }
   if (/^large-\d{5}-(?:pre|post|pre-map|post-map|pair)$/.test(phase)) {
     const index = Number(phase.slice(6, 11)), side = phase.slice(12);
-    const result = (manifest.orderedAndRule ? runOrderedAndStage : stage)(output, manifest, verified, index, side, t, observe,
+    const result = (manifest.orderedReferenceProtocol ? preparedStage : manifest.orderedAndRule ? runOrderedAndStage : stage)(
+      output, manifest, verified, index, side, t, observe,
       { phase, sequence });
     const fields = { index, side, loadedToolFiles: recordToolSet(output, t),
       ...(manifest.comparisonRule ? { result: result.receipt } : {}) };
@@ -3660,7 +3840,8 @@ export async function dispatchAuditPhase(output, manifest, phase, verified, t, o
   }
   if (phase === 'reuse') {
     const reused = reuseStage(output, manifest, verified, t);
-    return { next: manifest.diagnosticIndex === undefined ? 'extract-00000' :
+    return { next: manifest.orderedReferenceProtocol ? `reference-${String(manifest.diagnosticIndex).padStart(5, '0')}` :
+      manifest.diagnosticIndex === undefined ? 'extract-00000' :
       `large-${String(manifest.diagnosticIndex).padStart(5, '0')}-pre`, exitCode: 0,
     fields: { reuse: reused, loadedToolFiles: recordToolSet(output, t),
       ...(manifest.comparisonRule ? { result: pin(join(output, 'checkpoints/reuse-prefix.json')) } : {}) } };
@@ -3677,13 +3858,16 @@ export async function executeAuditAttempt(output, manifest, phase, attempt, veri
     pagedStage = runPagedCanonicalStage,
     reuseStage = reuseVerifiedPrefix,
     viewStage = runComparisonViewStage,
+    referenceStage = prepareOrderedReference, preparedStage = runPreparedOrderedStage,
     deadline = Date.now() + LIMITS.phaseMs } = {}) {
   attempt = normalizePhaseAttempt(output, manifest, phase, attempt);
   const start = beginPhaseAttempt(output, manifest, phase, attempt);
   const report = { phase, startedAt: new Date().toISOString(), ok: false, exitCode: 1 };
   let next = null, actual = null;
   const capture = error => {
-    const failure = { code: error.code ?? 'AUDIT_PHASE_FAILURE', message: error.message, stack: error.stack };
+    const failure = { code: error.code ?? 'AUDIT_PHASE_FAILURE', message: error.message, stack: error.stack,
+      ...(error.workFailure ? { workFailure: error.workFailure } : {}),
+      ...(error.diagnosticRecordingFailure ? { diagnosticRecordingFailure: error.diagnosticRecordingFailure } : {}) };
     if (!report.failure) report.failure = failure;
     else (report.recordingFailures ??= []).push(failure);
     report.ok = false; report.exitCode = 1; next = null;
@@ -3698,7 +3882,7 @@ export async function executeAuditAttempt(output, manifest, phase, attempt, veri
         createComparisonWitness(output, manifest, phase, attempt, start) : null;
       result = await dispatchAuditPhase(output, manifest, phase, verified, t,
         detail => observe({ stage: true, sequence: attempt.sequence, ...detail }), stage, forensicStage, refinementStage,
-        pagedStage, attempt.sequence, reuseStage, viewStage);
+        pagedStage, attempt.sequence, reuseStage, viewStage, referenceStage, preparedStage);
     } finally { activeComparisonPhase = previousWitness; }
     Object.assign(report, result.fields);
     next = result.next; report.exitCode = result.exitCode; report.ok = result.exitCode === 0;
@@ -3855,6 +4039,7 @@ export async function prepare(output, input, options = {}) {
       output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-v2-view-r1')),
     'EXACT_COMPARISON_VIEW_OUTPUT_TARGET');
     validateOrderedAndOptions(output, options);
+    validateOrderedReferenceOptions(output, options);
     need(!options.comparisonRule || ([IF_BLOCK_RULE.version, IF_LABEL_RULE.version].includes(options.comparisonRule) &&
       options.diagnosticIndex === AST_FORENSIC.index && !options.astPaged && !options.astForensic &&
       !options.astRefinement && output === join(workspace, options.comparisonRule === IF_LABEL_RULE.version ?
@@ -3882,6 +4067,8 @@ export async function prepare(output, input, options = {}) {
       ...(options.comparisonRule ? { comparisonRule: ifBlockRuleBinding(options.comparisonRule) } : {}),
       ...(options.orderedAndComparison ? { orderedAndRule: orderedAndRuleBinding(),
         comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version) } : {}),
+      ...(options.orderedReferencePartition ? { orderedReferenceProtocol: orderedReferenceProtocolBinding(),
+        orderedAndRule: orderedAndRuleBinding(), comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version) } : {}),
       sources: [...previous.sources, ...fixed], builderSha256: pin(join(directory, 'executor.private.mjs')).sha256,
       compileUnit: `aibiz-l02-export-audit-${id}.service`, controllerUnit: `aibiz-l02-export-audit-controller-${id}.service`,
       launcherImage: image(h.support), outerNamespaces: Object.fromEntries(['net', 'mnt', 'pid']
@@ -3926,6 +4113,7 @@ if (process.argv[1] && resolve(process.argv[1]) === self) {
         ...(values['comparison-view'] ? { comparisonView: true } : {}),
         ...(values['comparison-rule'] ? { comparisonRule: values['comparison-rule'] } : {}),
         ...(values['ordered-and-comparison'] ? { orderedAndComparison: true } : {}),
+        ...(values['ordered-reference-partition'] ? { orderedReferencePartition: true } : {}),
       });
     }
   } catch (error) { console.error(error.stack); process.exitCode = 1; }

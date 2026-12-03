@@ -1,6 +1,12 @@
 # L02 Materialized Export Auditor
 
-Result: **ORDERED_AND_R4_WORK_BOUND_BEFORE_FIRST_SIDE_PROOF**.
+Result: **ORDERED_REFERENCE_PARTITION_CANDIDATE_REVIEW_REQUIRED**.
+The r4 outcome below was committed/pushed as `a288902`. A separate,
+unstaged reference-preparation protocol now passes90 light checks,
+including all85 prior controls. V3 canonical/eligibility/domain bytes and
+all old bindings remain unchanged. No r5 run or new real digest is granted.
+
+Retained actual result: **ORDERED_AND_R4_WORK_BOUND_BEFORE_FIRST_SIDE_PROOF**.
 The reviewed ordered-AND candidate was committed/pushed as `39e2e9d` and
 executed once. Verify and exact84-prefix reuse passed; original84 pre hit
 `CANONICAL_WORK_BOUND` during `orderedAndDigest` fieldVisits before any
@@ -2773,3 +2779,173 @@ protocol review/grant. All v1/v2/view results and this consumed failed r4
 executor/root remain immutable. New v3 whole digests/complete residual set
 and full1401/static194/compile/native-target/XLSX/provider/browser/CSS/
 adoption/parent acceptance remain unmeasured or false.
+
+## Reference Partition Candidate
+
+Actual r4 documentation was completed, checked and committed/pushed first
+as `a288902ecfb702b9b40a0accee3e1399de80dc02`. Its failed root/executor/
+receipts,25,226 stable inputs, exact cleanup and release remain unchanged.
+The new source/test candidate was not staged, committed or pushed.
+Pre-change runner/test/report/record copies retain:
+
+```text
+6789fb115114784112797f5a01eb0f9404ffbd77043ff654abc210c98f1c8ed5
+067d3912aad08eea27d2fe56713376c56f66adffc6bf7813da930017b1a51a4a
+b7aaa959500b244956d82530724c7502c714a5e2b4c1be361f1e9993074f6883
+bad9660bf63ed4f8c7db45f2c19c648ad53dd2fd059d0910e1fb04594accb20c
+```
+
+The new execution protocol is `ordered-and-reference-partition-v1`,
+implementation
+`7dc41dd02533a30e3559fe1eea1099b1c637e9ee0247fe2d2443808db0dc4c71`.
+It binds the preparation, compact reader, phase runner, failure recorder,
+mode/context/store/read/dispatch/attempt paths and phase grammar. It does
+not change the admitted syntax, canonical stream or proof schema of v3.
+Independent comparison with the pre-change copy confirms unchanged:
+
+| Binding | SHA-256 |
+| --- | --- |
+| V1 | `18bef36de0fcff26bb0fd55c2cd6c8207a7c64fc84bf116f45c55668a9fe5798` |
+| V2 | `05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a` |
+| V2 View | `7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8` |
+| Ordered V3 | `a705c5272e316dde23f608a414144ec3e3c6abfc06741c78ee469fe096cd9359` |
+
+The smallest selected change is one additional `reference-00084` image
+after authenticated prefix reuse. It calls the unchanged full
+`readOrderedAndBasis`: every retained input is actually rehashed and
+charged, including the multi-megabyte old reference manifest. It then
+pins both original side facts/proofs, successful original producer/start
+and loaded-tool catalogs, current job shard and exact code/map inputs.
+One bounded result contains individually hashed pre/post materials, the
+full-basis pin, full validated pin catalog, exact current context and the
+active preparation start/sequence. Its successful actual report seals
+that result before either parser image starts.
+
+Fresh pre/post use this exact successful ancestor/result/start. Their
+compact reader checks current manifest/protocol/rule/job/context and
+rehashes every compact input pin: full basis *file*, original selected
+side/producers/starts/tools, current job shard and code/map pins. It does
+not recursively follow the full basis's retained input list and reread
+the irrelevant old large manifest body. This omission is authorized by
+the actual successful preparation result, not a free or deleted charge.
+The source/map/tool/job/proof bytes used by the parser remain directly
+checked, and the unchanged extractor still verifies exact raw facts and
+fresh v2 eligibility against the authenticated original proof.
+
+Each new side fact also carries the preparation result/producer/side/
+material-hash authorization. Pair/store/read require it in the exact
+sealed current phase context; stripping it or the manifest protocol
+refuses. All original v3 proof/rawControl/v2 decision/new-decision and
+actual producer/start/ancestor checks remain. Existing full reference
+validation at pair/store/read is retained, in its parser-free phase;
+full verified-input stability remains mandatory at finalization.
+Verify/bootstrap still performs its original full authentication too.
+The claim is separation from parser phases, not a claim that reference
+bytes are read only once over the whole execution.
+
+A changed compact result or original proof cannot substitute for the
+genuine producer pin; fake900 and missing non-immediate starts refuse.
+Current source/map/tool/job changes refuse before a new parse. Changes to
+unused retained reference bodies cannot influence a parser that does not
+read them; persistent drift still fails full pair/read or final ledger
+verification. Read-only host inputs, exact writable output, guards and
+real resource/deadline enforcement remain unchanged. No trust anchor is
+selected from an untrusted checkpoint.
+
+The v3 canonical functions, admission, domain bytes, original parser/
+scoping/raw hash and reference validation functions remain unchanged.
+The new protocol calls the same `extractOrderedAndSide`, using a fresh
+750,000 budget for the work actually done in that parser image. Preparation
+has its own750,000 cap for the real reference validation. Parser work
+includes actual compact receipt/input digest blocks, prerequisite metadata,
+unchanged eligibility, traversal and digest categories. Generic parser/
+hash/guard/store/read I/O is still separately bounded by real RSS/time;
+the added comparison counters are not total host work.
+
+New failures retain phase, used/limit, category totals, rejected category/
+amount and a bounded diagnostic pin while rethrowing the original error.
+The counter is not incremented/reset and no next phase is allowed.
+`comparison-failures/` is separate from the strict authenticated report
+directory; no successful proof/checkpoint is published on overflow.
+Original primary/output-recording failures remain distinguishable.
+
+The final pinned heap192/isolation-none/concurrency1 command already shown
+ran90 checks:90 passed,0 failures/skips,4,883.098135ms, exit0. All85 prior
+controls pass. The consumed-r4 target test now verifies its immutable
+executor instead of assuming that already consumed root is absent.
+The new r5 target remains absent.
+
+The maintained fixture executes real argv encoding/parseArgs/reduced-pin
+handoffs through eight authenticated reports, two body parses, pair/store/
+read and static-only finalization. Its2,097,152-byte reference fixture is
+actually read exactly once in preparation and zero times in pre/post;
+pair's retained full validation reads it again as expected. Preparation
+charges52,502 units, including40,937 reference-pin and2,908 side digest
+blocks; pre/post charge11,141/11,437. The same frozen r4 executor produces
+identical new whole digests/bytes/chains on the exact tiny fixture:
+`085e813c4f3c97cd07cf341a19a8938188ed9c54f66d9cd4d671c05497a873f4`,
+2,425 bytes, one chain per side, with original raw/v2 refusal retained.
+
+The independent old token tracer recomputes each of the six selected
+leaf hashes/bytes directly, then supplies all surrounding whole-tree
+tokens for an independently constructed marker/prefix oracle. That
+complete1,552-byte oracle hashes to the original selected tiny v3 digest
+`242a9f5f3017722fe05a318202c241eb4eaf96019291e9546a2a2690ae52488b`.
+This adds the previously missing independent leaf-byte control without
+changing canonical production functions or cloning a production AST.
+
+Compact/raw/v2/producers900/non-immediate/source/map/job/tool substitutions
+refuse with zero next-parser calls. Missing preparation authorization,
+protocol stripping, missing proofs/rawControl and legacy downgrade refuse.
+Complete/partial authenticated legacy prefixes retain exact payloads and
+no new digest. Reordered/duplicate phases and failed/interrupted histories
+remain refused. Retained unused-input drift fails full read/final ledger.
+Wrong root/mode/index guards pass without a real launch.
+
+Forced preparation overflow records used0/limit1 and rejected metadata
+charge465. Forced parser overflow records used2,948/limit2,948, all category
+totals, rejected one whole-digest block, and no checkpoint/next. Both
+histories remain integral `FAILED_TERMINAL`; diagnostics are392/741 bytes.
+Successful actual preparation/pre/post/pre-map/post-map/pair wrappers are
+26,592/13,705/17,013/3,587/4,968/33,379 bytes, each below512 KiB.
+
+Final process706561/startticks102157196 independently exited; heap192,
+RSS397,192/HWM403,920 KiB below458,752, no children, globals/resolver restored.
+All415 tool pins and104 evidence pins independently match. Light root:
+`l02-materialized-export-audit-light-c10591c4-f722-430d-885b-c184926044c5`;
+final receipt
+`18cfb208c9cc3a0a336bcf187ed8cac74a1a94ecdd0db922d4085644144abc71`.
+Private verifier
+`l02-ordered-reference-partition-candidate-20261204-62293c01/verification.private.json`,
+SHA-256 `bdc5613823c3e421dd2fa69b0efb3955c67534bf4e3bc3ac80f3f14a37559e37`.
+
+Earlier86/89 failure (Position-instance versus JSON-object test assertion
+and two dependent fixture failures) and89/90 failure (diagnostic placed
+in the strict phase-report directory) remain retained. The latter was
+fixed by moving diagnostics, not weakening history validation. All three
+process identities exited; all85 prior controls passed each run.
+
+Current runner/test:
+`4d724b2effb02f798209558593e946939867abb71cbcae1a4a9696ffe1f474f5` /
+`3a6f18129ce6cf8c20b063357ffe6ef89bbe0fc5a8abf67e26cd569e3b5d2315`.
+Syntax/JSON/scoped diff checks pass. This candidate stays unstaged and
+requires independent review. No actual r5 parse/native slot/new digest/
+new residual classification occurred.
+
+Review-only commands, not executed or granted:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --ordered-reference-partition --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r5
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r5
+```
+
+The fixed phase plan is verify -> reuse -> reference-00084 -> pre -> post ->
+pre-map -> post-map -> pair, then stop, with two body parses and no85 or
+resolution. All750,000-per-phase,512 KiB wrappers,48/16/4 MiB output/
+ledger/progress,160+576+32 MiB aggregate, heap256/RSS448, swap0 and
+570/580/590sec caps remain. No pagination/second alternative was added.
+Real preparation/side/serialization/observation/work/RSS/time/output fit
+and complete v3 residual set remain unmeasured; splitting the measured
+reference cost is not proof of full fit. Full1401/static194/compile/
+native-target/XLSX/provider/browser/CSS/runtime/adoption/parent acceptance
+remains false.
