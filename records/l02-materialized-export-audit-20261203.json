@@ -1,8 +1,68 @@
 {
   "schema": "l02-materialized-export-static-auditor-v1",
   "date": "2026-12-03",
-  "status": "CONTINUATION_R4_EXECUTION_COMPLETE_FINALIZER_OOM_UNCERTIFIED",
-  "currentCandidateStatus": "FINALIZER_EXPECTED_REFERENCE_LIFETIME_REVIEW_REQUIRED_UNEXECUTED",
+  "status": "CONTINUATION_R5_CERTIFIED120_FINALIZER96_PASS_STATIC_INCOMPLETE",
+  "retainedPreRunCandidateStatus": "FINALIZER_EXPECTED_REFERENCE_LIFETIME_REVIEW_REQUIRED_UNEXECUTED",
+  "actualContinuationR5": {
+    "date":"2026-12-04","status":"CERTIFIED120_FINALIZER96_PASS_STATIC_INCOMPLETE",
+    "sourceCommit":"aaf13d4f0771d8330f78011641ff77285c2abba3","sourcePushedBeforeExecution":true,
+    "reviewSha256":"ca8f9ad61ea2c7e591e76cdeb8dd416f3915d2b7f6a8d7bffbdf1c7e4d210000",
+    "privateRoot":"l02-materialized-export-audit-20261204-continuation-r5-segment-00001",
+    "verificationLabel":"l02-continuation-r5-verification-20261204-coordinator",
+    "executeCount":1,"executeExit":0,"finalizeCount":1,"finalizeExit":0,
+    "segment":1,"startBatch":11,"maxBatches":4,"completedBatches":[11,12,13,14],"successfulPhases":25,
+    "systemdRuntimeSeconds":20.374,"systemdCpuSeconds":1.077,
+    "controllerUtc":["2026-12-04T16:07:11.733Z","2026-12-04T16:07:31.941Z"],
+    "segmentComplete":true,"nativeSuccess":true,"certifiedResumableFacts":120,"certifiedCompleteBatches":15,
+    "nextBatch":15,"nextSegment":2,"unseenModules":1281,"public194OriginsPending":true,
+    "newRawEqualFacts":31,"newIfBlock94Facts":1,"actual94RawControlAccepted":false,
+    "actual94NormalizedDigest":"e03ce8d9c9aee4d22a1f982456102fc411a9876fc8aa704fcc20e42fbe65f187",
+    "actual94WrapperCounts":[1,6],"actual94MapSegments":8940,"batch11AddedWork":212420,
+    "finalizer":{
+      "heapMiB":96,"exit":0,"wallSeconds":8.84,"userSeconds":8.13,"systemSeconds":2.52,
+      "maximumRssKiB":345780,"swaps":0,"observer":"/usr/bin/time -v",
+      "exactPidStartNotCaptured":true,"lateProcObservationFoundNoMatch":true,
+      "commandCompletionObserved":true,"memoryCapNotRaised":true
+    },
+    "inputs":{
+      "records":26623,"complete":true,"stable":true,"runtimeRecords":1,"runtimeBytes":122893672,
+      "runtimeMs":63,"assetRecords":26622,"assetBytes":405133704,"assetGroups":13,"ledgerBytes":6615807,
+      "independentFullCurrentRehash":true,"reviewedFourCopiesSnapshotsReviewStable":true,
+      "genericInputRecords":0,"genericVerifiedSetComplete":false,"completeProofInContinuationLedger":true
+    },
+    "resources":{
+      "mainPeakKiB":380700,"aggregatePeakKiB":462280,"auditCgroupPeakBytes":351678464,
+      "controllerCgroupPeakBytes":33361920,"launcherHwmKiB":333968,"launcherPeakSeparate":true,
+      "cgroupOomOrMaxEvents":0,"swapMax":0,"outputFiles":137,"outputBytes":17133143,
+      "reservationBytes":16468669,"allWorkWrapperAndResourceBoundsHeld":true
+    },
+    "verification":{
+      "publicResumeFullReconstructionAndInputRehashPassed":true,
+      "independentReconstructionSha256":"9488c1ee121594cce83516550ff2172f25a780bf255cc019f24d5a866b500cfc",
+      "newFactReaders":32,"reportStartResultLinks":25,"batchReferences":4,
+      "exactUnitsUnloadedInactiveMainPidZero":2,"exactCgroupsAbsent":2,
+      "recordedPidStartIdentitiesExited":5,"waiterPid":3288023,"waiterAbsent":true,
+      "slot":"FREE","releaseBeforeDocumentationEdits":true
+    },
+    "pins":{
+      "manifest":"dd3ad02271cceb55db1a4bdcd46e0577129d1f0c1656cf74f114d7c0de507921",
+      "basis":"0c2a0bfffca2539d1078bcaecead79144fe43906694b1a699edfbb40dd91bdfd",
+      "fact94":"002a55268c776097446587e188400f263d264807cf2771a34aa26a19b17b37a6",
+      "batch11":"0f6c53c8831c690d0333e5bbddc26108d6b88814c3729c5e3ec0f28ed94440a1",
+      "batch12":"2e8bbe63e9a1c89284b7a05f1fdf91d37dff803a2031bd6b9f5dcc5221ebd157",
+      "batch13":"37481b1b443b71da2ac89519fcb3a25e4e8398b4c7b3d6e023256a41d156f65d",
+      "batch14":"14419f055f2ff608ec0aeba001246996343904cd74f7ecc8453a82020ae649c6",
+      "state":"8b17d29a2f6b155a6da27b76dfd4c3c93aa26060c58e06c8926d9c547c2c68ef",
+      "history":"c99d207eb2b300b697f8e187d71ba31ff637fe96b9ddb57ab6a97e908421496f",
+      "nativeCleanup":"7040efa0b16ea27094cc0321561df8873b3c8066df3593eabcdf52e4c674d91a",
+      "genericFinal":"477cf489060e2a3b4d6dd5107ba0308a8421fc5fe8461af20c749296c5279e55",
+      "continuationFinal":"7e65be517a561702798af171223d648969d01cb49227a3bbc21f1cbbdb752471",
+      "independentSuccessProof":"cb27557f72482328dabefec469482d43c7b6725cf707cce866aa8a9e0b0671bf"
+    },
+    "noBatch15Segment2OrResolveExecuted":true,"oldFailuresImmutable":true,"noCapIncreaseOrRetry":true,
+    "noDockerImageSharedServiceDatabaseCacheNetworkDeploymentAction":true,
+    "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false
+  },
   "finalizerMemoryRepairCandidate": {
     "date": "2026-12-04",
     "status": "UNSTAGED_SOURCE_REVIEW_REQUIRED_UNEXECUTED",

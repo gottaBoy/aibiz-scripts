@@ -1,6 +1,13 @@
 # L02 Materialized Export Auditor
 
-Current actual result: **CONTINUATION_R4_EXECUTION_COMPLETE_FINALIZER_OOM_UNCERTIFIED**.
+Current actual result: **CONTINUATION_R5_CERTIFIED120_FINALIZER96_PASS_STATIC_INCOMPLETE**.
+Reviewed source is pushed as `aaf13d4f0771d8330f78011641ff77285c2abba3`.
+Fresh r5 execution and unchanged heap96 finalization both exit0. All25 phases
+and four batches pass. Separate certification and independent actual public
+resume authenticate120 facts/15 batches, nextBatch15/nextSegment2.
+1281 modules and194 public origins remain pending; no parent closes.
+
+Retained actual result: **CONTINUATION_R4_EXECUTION_COMPLETE_FINALIZER_OOM_UNCERTIFIED**.
 Reviewed source is pushed as `4dbe5283cf9ec9a06aaa8f66bc7525cf90a3beaa`.
 All25 real phases and batches11..14 pass, producing120 facts/15 batches.
 Actual94 passes unchanged-v1 grammar equality while preserving raw refusal.
@@ -9,7 +16,7 @@ Native/generic cleanup and independent26,623-input stability pass, but the
 separate continuation-final is absent. The certified resumable frontier
 therefore stays88 facts/11 batches; this consumed r4 root cannot resume.
 
-Current candidate: **FINALIZER_EXPECTED_REFERENCE_LIFETIME_REVIEW_REQUIRED_UNEXECUTED**.
+Retained pre-run candidate: **FINALIZER_EXPECTED_REFERENCE_LIFETIME_REVIEW_REQUIRED_UNEXECUTED**.
 The source-only continuation-v5 repair finishes full reference sealing and
 admission in a short awaited helper before predecessor loading. Only the
 five complete expected-reference roles survive that helper. One metadata
@@ -1911,7 +1918,74 @@ heap256/default-semispace/RSS448/deadline/output fit is unmeasured. No real94
 admission, full/static/compile/runtime/provider/browser/adoption/parent
 acceptance or native retry is claimed.
 
-## Actual Continuation R4
+## Actual Continuation R5
+
+Independent memory-repair review
+`ca8f9ad61ea2c7e591e76cdeb8dd416f3915d2b7f6a8d7bffbdf1c7e4d210000`
+found no blocking source defect. The exact four reviewed files were
+committed/pushed as `aaf13d4f0771d8330f78011641ff77285c2abba3`, then frozen
+through the single fresh r5 trial and independent verification. The reviewed
+segment1/startBatch11/maxBatches4 commands use exact successful r2; no consumed
+r4 root is reused.
+
+Execution exits0,25 successful phases, systemd runtime20.374s/CPU1.077s;
+controller UTC2026-12-04T16:07:11.733Z..16:07:31.941Z. Guarded reuse and old
+public validation pass, canvg89 completes all five stages. Four exact batches
+11..14 bind32 new facts:31 raw-equal and one IF_BLOCK94 using unchanged strict-if
+v1.94's actual whole digest remains
+`e03ce8d9c9aee4d22a1f982456102fc411a9876fc8aa704fcc20e42fbe65f187`,
+with1/6 wrappers,8940 map segments and the original false rawControl retained.
+Batch11 uses212420 added work;12/13/14 use655/522/487. No other new job receives
+normalization. All work and actual512KiB wrapper bounds hold.
+
+The one after-exit finalizer uses the SAME `--max-old-space-size=96` and exits0.
+GNU time records8.84s wall,8.13s user,2.52s system, maximumRSS345780KiB, swaps0.
+This measures real finalizer success beyond the metadata fixture. It does not
+identify the precise old r4 failing allocation or erase its fatal log.
+
+The separate certificate reports segmentComplete/nativeSuccess true,120
+facts/15 batches and nextBatch15/nextSegment2. Independent coordinator
+verification invokes actual public continuationResume with compact expected
+reference: complete state/history/certificate reconstruction, exact old public
+validation and current full input rehash all pass. Its reconstruction hash
+matches the certificate. The certified resumable frontier advances88/11 to120/15.
+No batch15, segment2 or full resolve has run.
+
+All26,623 input bodies independently rehash stable: exact whole Node122893672
+bytes and26,622 assets/405133704bytes. Runtime63ms retains executable/start/
+namespaces and whole baseline hash. Generic input inventory truthfully remains
+0/verifiedSetCompletefalse; the complete separate continuation ledger supplies
+the stable input proof. Reviewed four files/copies/snapshots and review stay exact.
+
+Both exact units unloaded/inactive/MainPID0, both cgroups absent, all five
+recorded PID/start identities and waiter3288023 independently absent. Finalizer
+command completion is observed exit0; a late /proc sample finds no matching
+active finalizer, and exact finalizerPID/start is not invented. Native mainHWM
+380700KiB, aggregate462280KiB, audit cgroup peak351678464bytes/controller33361920,
+max/OOM/OOM-kill events0 and swapMax0. LauncherHWM333968KiB is separate.
+Output137files/17133143bytes, reservations16468669, ledger6615807.
+
+| Certified R5 Evidence | SHA-256 |
+| --- | --- |
+| Manifest | `dd3ad02271cceb55db1a4bdcd46e0577129d1f0c1656cf74f114d7c0de507921` |
+| Current94 fact | `002a55268c776097446587e188400f263d264807cf2771a34aa26a19b17b37a6` |
+| Certified state | `8b17d29a2f6b155a6da27b76dfd4c3c93aa26060c58e06c8926d9c547c2c68ef` |
+| Successful history chain | `c99d207eb2b300b697f8e187d71ba31ff637fe96b9ddb57ab6a97e908421496f` |
+| Native cleanup | `7040efa0b16ea27094cc0321561df8873b3c8066df3593eabcdf52e4c674d91a` |
+| Generic final | `477cf489060e2a3b4d6dd5107ba0308a8421fc5fe8461af20c749296c5279e55` |
+| Separate continuation final | `7e65be517a561702798af171223d648969d01cb49227a3bbc21f1cbbdb752471` |
+| Public reconstruction | `9488c1ee121594cce83516550ff2172f25a780bf255cc019f24d5a866b500cfc` |
+| Independent input/cleanup/public-resume proof | `cb27557f72482328dabefec469482d43c7b6725cf707cce866aa8a9e0b0671bf` |
+
+Private label`l02-continuation-r5-verification-20261204-coordinator`. Verified
+release precedes maintained documentation edits; slot FREE. No cap increase,
+retry, Docker/image/shared service/database/cache/network/deployment or parent
+closure occurs. Historical r3 refusal and r4 OOM remain unchanged. Next scope
+reviews selected metadata for a bounded current-to-current range from batch15.
+1281 unseen modules,194 public origins and full target/compile/served bytes/
+provider/browser/CSS/adoption/25-parent acceptance remain pending.
+
+## Retained Actual Continuation R4
 
 Independent implementation review
 `b1b74440940508e026863f7e91da04e50a48d31740d7fad101e3be4a25c1a6e0`
