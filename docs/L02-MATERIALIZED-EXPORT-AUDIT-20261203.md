@@ -1,6 +1,33 @@
 # L02 Materialized Export Auditor
 
-Result: **ORDINARY_R6_LOCAL_WHOLE_DIGEST_EQUALITY_STATIC_INCOMPLETE**.
+Current candidate: **STATIC_CONTINUATION_PREFIX_FIX_RECHECK_REQUIRED_UNEXECUTED**.
+The production-known85 prefix-resume pin collector is corrected narrowly.
+Exact original prefix batches omit only their deliberately absent staged
+pins; actual continuation batches require both validated result and manifest
+pins. All122 checks pass, including120 retained controls and a positive
+known85 two-run fixture through batch10 then11. The candidate remains
+unstaged; no real preparation/runtime hash/unseen parse/native run occurred.
+
+Retained correction: **STATIC_CONTINUATION_V2_CORRECTIONS_RECHECK_REQUIRED_UNEXECUTED**.
+Both continuation P2 failure-evidence/progress-admission findings are corrected.
+The explicit whole-runtime role retains the existing256 MiB streaming
+contract; finite contiguous batch ranges replace inherent single-batch runs.
+All120 small checks pass, including116 retained controls and an actual
+tiny two-run constructor/resume. The four-file candidate remains unstaged;
+independent recheck is required. No actual runtime hash, continuation
+preparation, unseen module/native audit/finalizer/controller ran.
+
+Retained pre-review candidate: **STATIC_CONTINUATION_REVIEW_REQUIRED_RUNTIME_INPUT_BOUND**.
+The separately bound raw-only continuation candidate and116 small checks
+are complete and unstaged. Metadata confirms85 accepted local jobs and
+1,316 unprocessed jobs, with the exact194-name inventory. Its real planner
+truthfully refuses the122,893,672-byte runtime input under its32 MiB
+validation-group bound before output-root creation. It is not ready for
+real execution; no validation work was discounted or cap increased.
+The measured r6 outcome was committed/pushed as
+`332b9de16465ea766c49917024b59899a20947ad` before this source work.
+
+Retained result: **ORDINARY_R6_LOCAL_WHOLE_DIGEST_EQUALITY_STATIC_INCOMPLETE**.
 The separately granted original84 diagnostic completed all eight phases;
 actual pre/post v4 whole digests match. Execute/finalize exited0/0 with
 separate generic and ordinary final certificates. Exact cleanup,25,197
@@ -1585,6 +1612,465 @@ new versioned comparison candidate. The current evidence cannot justify
 a full graph continuation or accepting84. Full1401/static194/compile/
 XLSX/CSS/provider/SystemJS/browser/runtime/adoption/parent acceptance
 remains false.
+
+## Prefix Resume Correction
+
+Local implementation observations only. Independent continuation-v2 recheck
+SHA256`9960bae3c17305df2a522ba34b7080145619b0bb99423b787f663a0b5011033b`
+resolved the two previous P2s and found the runtime/range design sound from
+source, but found one deterministic next-constructor refusal. Original
+prefix batches0..9 have no continuation result/manifest pins; the collector
+added20 undefined entries after successful batch10, then dereferenced
+`row.file`. The known0 two-run fixture missed this production branch.
+This was a safe refusal, not a demonstrated full-static bypass. The review,
+exact independent constructor/merge control, all earlier120-pass candidates
+and failed fixture/collector histories remain private and unchanged.
+
+The only runner behavior change is the resumed batch pin collector. It
+iterates every batch position, refusing sparse/malformed/reordered rows.
+Only a row exactly equal to its admitted original known-fact slice,
+batch index and`authenticatedPrefixOnly:true` skips the two nonexistent
+continuation pins. Original known receipts still enter the existing
+knownFacts/ledger paths. Every actual continuation batch must have the
+expected references/output, no prefix flag, and both exact-path/size/SHA
+result and manifest descriptors; both files are rehashed before collection.
+Missing, malformed, stale or unlinked staged pins refuse before planning/root.
+No generic optional-pin filtering was introduced.
+
+Source diff from the reviewed candidate adds this27-line helper, binds it
+into continuation implementation identity, and replaces one unconditional
+collector loop with its call. Raw extraction, r6/ordinary admission,
+reconstruction/cache optimizations, runtime, attempt/finalizer behavior,
+semantic bytes and all resource/work/range limits are unchanged.
+New continuation binding:
+`48fe15e75fefc944cdd7cd8e8e966b410fb01e04baea906827ae3147e07f4fd4`.
+The prior reviewed binding
+`57c54c3853fa351c933a136c51268da13c71b98596dbf68fb568f8bf10d13868`
+is retained as historical. All seven older bindings in the inventory below
+were independently recomputed and remain exact, including ordinary-v4.
+
+Two new maintained checks execute the old/current exact constructor and
+current collector bodies. The old known85 case produces TypeError before
+the planner; the corrected case reaches the deliberate bounded planner
+stop. Fifteen isolated collector negatives reject missing/malformed/stale
+result/manifest, later forged-prefix flag, wrong prefix index/reference,
+reordered/duplicate/sparse prefix, sparse staged row, unlinked900 result,
+current output and changed known receipt before a root can exist.
+
+The positive known85 fixture copies all85 actual r6 known receipt bytes
+exactly into a private fixture reference and keeps their original receipt
+pins too. Legacy0..83 retain their original raw/no-new-digest provenance;
+84 retains its ordinary-whole-proof role. Fixed historical reference
+admission is stubbed explicitly, so this is not a newly measured r6 proof.
+Production job/mapping metadata is reused without parsing real bodies.
+Twelve tiny fixture modules are prepared; the continuation phases parse
+only tiny85..95. Initial batch10 completes exact80..87, then the actual
+bounded constructor/reconstruct/resume path completes batch11/88..95.
+There is one unprocessed tiny97th job, so no full-static resolution or
+count-based acceptance follows.
+
+Actual attempt/store/read/start/report/result/state paths and finalizer
+body execute; native cleanup/helpers, fixed-reference admission, fixture
+root validation and tiny process identity remain bounded substitutions.
+Eleven authenticated self-resealed-state/final attacks reject before root.
+The resumed ledger has443 distinct rows and455 required-pin comparisons,
+zero duplicates/undefined rows, and consistent overlap. Checks retain
+original/copy known receipts, current staged fact/result/manifest and batch10,
+all prior report/start/result/tool catalogs, source snapshots, input ledger,
+basis/manifest, state/final/generic and owned-cleanup pins exactly once.
+Runtime/assets/frontier/private-skip and the old terminal-write/secondary
+failure controls all remain passing.
+
+Targeted3/3 and one final122/122 suite passed, exit0,9212.159956 ms.
+Final PID1650161/start104312747 and targeted1648416/start104308229
+independently exited; final RSS418,332/HWM425,760 KiB, heap192, no children,
+globals/resolver restored. All415 tool and145 evidence pins independently
+matched. No new failing test or collector attempt occurred in this task.
+Source/test SHA256 are respectively
+`62524b95e43851866f604b4d7c7c40e3f8b0002ad541be942e38f3d249cb654f` /
+`0bfebb5a951b6cec05d12ceb090fd5ce23fac9ae9c1e7d7caf19b7097dc17b5e`.
+Private label`l02-continuation-prefix-fix-20261204-8bbc5999`;
+verification SHA`b32954a416d1a8683dd16641a71e4998020c640a67e072016d87e741e5359ec0`,
+collector proof SHA`a07749bffc163c904a628e8c302e9e5973bab8e5cbf70015798a602ac8bd93f7`,
+known85 proof SHA`1a670a217c5f0fb6371c712fba6a370b8d3061f086747c746e058f71ccfa76aa`,
+final small receipt SHA`a68643cffde8e7c877097f40e70dad4557c59913b7385ef8b55dd6883d57dd8b`.
+Source/test stay frozen; only syntax/JSON/scoped diff checks follow for docs.
+
+Updated metadata SHA
+`1b88f3636df8263687e11fb8187ac5536659ce2e7a7c4bd7b9cc715143d8a005`
+binds the new implementation to the unchanged authenticated plan metadata:
+26,523 inputs, one exact baseline runtime,13 asset groups,27 first-boundary
+phases, ledger6,591,943 bytes and batch10 only. These remain estimates from
+the earlier metadata-only seal, not new preparation/whole-input rehash/fit.
+The same unexecuted review-only commands apply:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --static-continuation --continuation-segment 0 --continuation-start-batch 10 --continuation-max-batches 1 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r1
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r1
+```
+
+The exact output root remains absent; slot FREE, no stage/commit/push.
+Independent recheck must resolve this P2 before any separately granted
+SINGLE real batch10 boundary. Real runtime122MB hashing, native namespace/
+controller/finalizer behavior, unseen large-parser/XLSX/RSS/deadline/output
+fit and full194 origins remain unmeasured. Full1401/static194/compile/
+runtime/provider/browser/CSS/SystemJS/native-target/adoption/parent
+acceptance stays false; r6 local85 success and all earlier refusals remain.
+
+## Retained Continuation V2 Correction
+
+Local implementation observations, not current full-static acceptance.
+The independent design review SHA256
+`ce559aae7aa28810c69e7e09c9c335a0c445b3aeb16b21cc00bb15ae0c4ad426`
+found two P2 defects in the prior116-pass candidate: terminal state-write
+failure retained exit0/oktrue, and resume trusted self-resealed saved state
+without reconstructing the successful terminal result. Neither review
+demonstrated a full-static bypass. Its original controls/failed VM fixture,
+the old candidate and all prior histories remain private and unchanged.
+
+The new attempt publishes required terminal state before setting success.
+Every required or subsequent recording failure forces okfalse/exit1/no-next.
+The original Error object survives tool/image/compile/report recording
+failures; secondary causes are separate. A success-shaped compile receipt
+is now only`STATIC_AUDIT_SEGMENT_PENDING_FINALIZATION`; a failed required
+state action cannot produce one. A missing or partially written report
+cannot form a complete successful history. Durable earlier facts remain.
+
+Finalization and next-run admission now share reconstruction from the
+sealed basis and exact successful start/report/result chain. Admission
+replans the finite range from pinned jobs/ledger, validates the exact r6
+reference/runtime/public inventory and known heterogeneous facts, checks
+ordered actual batch/fact producers, and compares every saved state field
+with the rebuilt state. Terminal result, batch/frontier, next segment,
+generic native close/exit0/cleanup/input proof and separate final certificate
+must agree. Resume rejects before fresh-root creation or parsing. Prior
+histories are rebuilt; the outer complete merged ledger rehashes historical
+inputs once, and producer catalogs are cached per output while checking the
+current complete fact frontier. These caches are internal to one validation;
+the exported reader never accepts a caller-supplied producer cache.
+Internal reconstruction/resume skip options are likewise private; public
+entry points always validate facts and rehash inputs. A failed rehash
+attaches exact checked/required counts and failed pin to the primary Error,
+and the final failure certificate preserves this partial ledger evidence.
+
+The explicit runtime phase`reference-99999` follows verify and precedes all
+asset/module phases. It admits only the exact inherited Node descriptor,
+hashes all bytes using the existing64 KiB streaming pin with the baseline
+256 MiB bound, verifies current executable/PID/start and isolated namespace
+identity before/after, and records bytes/time/identity. Its actual successful
+producer/start/result is required by later phases. The exact122,893,672-byte
+Node SHA remains
+`0f8949d1028f6d61506b2d5bc57e7e6fe893d7b1997509b7847294fc9c616584`.
+It remains in the full ledger, guard and after-exit whole rehash. It is
+excluded only from32 MiB asset grouping; arbitrary tools cannot claim this
+role. Runtime hashing is the existing trust-root operation outside the added
+750000 comparison counter. Runtime proof metadata is charged normally.
+Parser/scoping/bootstrap/guard/history/store I/O remains separately bounded
+by actual deadlines/isolation/memory/output, rather than falsely counted as
+comparison work. Existing guards may perform additional whole hashes.
+
+Finite`startBatch/maxBatches` ranges must begin at the reconstructed frontier.
+One run validates runtime/assets once, then uses fresh8-record completion
+images and declared five-stage large images sequentially. Each run ends at
+the explicitly admitted complete batch boundary, or fails with no-next.
+There is no automatic next launch or success after a partial stage.
+Plans retain48 MiB output/16 MiB ledger and2 MiB terminal reservation,
+750000 added-work/phase,512 KiB compact UTF8+LF stage/fact limits and all
+existing memory/time caps. The reservation is not a measured fit guarantee.
+
+Authenticated receipt/index metadata, with a read trap forbidding real Node
+body reads, derives26,523 constructor inputs/516,180,799 declared bytes:
+one runtime and26,522 assets/393,287,127 bytes. The exact prepared set adds
+known fact receipts to the prior seal; its ledger is6,591,943 bytes.
+The first proposed batch10 has27 phases: verify, runtime,13 asset groups,
+reuse, five stages each for86 fflate and87 html2canvas, then completion of
+80..87 with only85..87 new. Payload ceiling6,815,744 bytes plus ledger and
+2,097,152 terminal reserve is an estimate before other actual output.
+A separately grantable11..14 range has25 phases/32 new jobs and estimated
+19,398,656 payload bytes. The final batch175 contains only1400. Larger
+worst-case ranges are refused before root creation rather than raising caps.
+No166-run architecture remains.
+
+Remaining declared large routes are86/87/89/153/348/1165; XLSX1165 has
+896,114/759,954 pre/post code and2,260,419 post-map bytes. No unseen body was
+parsed. Actual parser/RSS/deadline/fact-wrapper/full resolution fit remains
+unmeasured and can refuse. Metadata helper exit0 is observed; no historical
+PID/start image was collected for that helper. It did not hash real Node.
+
+Targeted old-fails/new-passes controls cover terminal state/output exhaustion,
+tool/compile/report secondary errors and original identity. Whole-runtime
+small fixtures cover exact bytes/hash/count/role, mid-read mutation,
+symlink, executable/start/namespace/RSS drift and forged runtime predecessor.
+The actual tiny constructor creates two ranges over17 modules:0..1 then
+final batch2, with actual store/read/starts/reports/result/state/final/resume
+and exact origins. Native helpers/cleanup, fixed-reference admission,
+fixture-root validation and tiny process identity use bounded substitutions;
+fact/phase/state/resume/proof paths execute. Self-resealed facts/state/final, wrong result/batch/frontier,
+gap/duplicate/reorder/unlinked900 and reference/runtime/job/public/source
+substitutions reject before root/parser. Failed/interrupted large stages,
+raw refusals and exact80..87 heterogeneous completion remain covered.
+
+Final command, once after source edits:
+`node --max-old-space-size=192 --test --test-isolation=none --test-concurrency=1 scripts/tests/audit-vue3-materialized-exports.test.mjs scripts/tests/plm-manual-reference.test.mjs`
+passed120/120, exit0,8714.685664 ms. PID1597858/start104188129 independently
+exited; RSS422,836/HWM433,400 KiB, no children, globals/resolver restored.
+All415 tool and142 evidence pins independently matched. The earlier
+3/4 targeted failure is retained: the fixture used a nested root with the
+production exclusive-root validator; only that fixture dependency changed.
+The private verifier first passed a rule object instead of its version;
+that collector error is retained and corrected without a suite rerun.
+The initial120-pass suite is retained; a final inspection then made the
+producer cache internal and added a forged-cache negative. A targeted1/2
+failure omitted its setup test; the corrected3/3 selection and this final
+120/120 suite cover the actual source change. Both failed fixture histories
+remain distinct from production failures.
+Final inspection also made resume skip controls private and retained partial
+input-failure counts. The targeted2/2 and final120/120 checks cover those
+source changes; all earlier120-pass receipts remain retained.
+No native slot was used; it remains FREE.
+
+| Binding | SHA256 |
+| --- | --- |
+| Corrected continuation v2 | `57c54c3853fa351c933a136c51268da13c71b98596dbf68fb568f8bf10d13868` |
+| Prior reviewed continuation v1, retained | `2f183d23d0b9e58b152a0c766db8a7b40ed9565fbd95e48a3f3701c81a40902e` |
+| Unchanged ordinary v4 | `0eb6f9898418e1643d3f49d4c085ad12074bda045a12d5e0840aa18ec4e2c7d7` |
+| Unchanged v1 | `18bef36de0fcff26bb0fd55c2cd6c8207a7c64fc84bf116f45c55668a9fe5798` |
+| Unchanged v2 | `05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a` |
+| Unchanged view | `7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8` |
+| Unchanged ordered v3 | `a705c5272e316dde23f608a414144ec3e3c6abfc06741c78ee469fe096cd9359` |
+| Unchanged partition | `7dc41dd02533a30e3559fe1eea1099b1c637e9ee0247fe2d2443808db0dc4c71` |
+| Unchanged reconstruction | `aca76ba7bcffa34bad895ffae82c39944c7f73419ba7cfd191b65e96ded0807a` |
+
+Private correction label`l02-continuation-correction-20261204-33b1b661`;
+verification SHA`c030bc052ea0c90df34b4a2ffe138ebad4c182321b5759f97a1915f376dcb9d0`,
+metadata SHA`208a614be132901da9ba706f19e5cf280f4179378cdd9add5bc7495488dd8073`,
+final small receipt SHA`2710ab8802d6f849c88c4c4e8d5b294ada8acfb449258342fab8e653347902f7`.
+Source SHA`f1efff479a701e5d821931383544098c16604d3d77915263c2f1676eb67c4195`;
+test SHA`b58ec7e8862486d5c7b86775ce88884b07bc51b888a52a3527dc75be195dba3b`.
+
+Review-only, unexecuted first boundary and after-exit finalization:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --static-continuation --continuation-segment 0 --continuation-start-batch 10 --continuation-max-batches 1 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r1
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r1
+```
+
+The target remains absent. Independent recheck and a separate SINGLE boundary
+grant precede any actual preparation/runtime hash/unseen parser/native
+controller/finalizer. Original r6 remains local85-fact success; raw/v2/v3
+refusals are immutable. Full1401/static194/native-target/XLSX/compile/
+runtime/provider/browser/CSS/SystemJS/adoption/parent acceptance stays false.
+
+## Retained Continuation V1 Candidate
+
+The measured r6 local comparison and dual-ledger finalization above are
+unchanged. Source`ebb4aa1b92787206f3c6751ae77b983e3edc449a` and outcome
+`332b9de16465ea766c49917024b59899a20947ad` are pushed. This separately
+authorized source task adds an unstaged candidate, not a real continuation.
+Private pre-change copies/pins are under
+`l02-static-continuation-candidate-20261204-1de72cc6`.
+
+Protocol`heterogeneous-static-continuation-v1`, implementation
+`2f183d23d0b9e58b152a0c766db8a7b40ed9565fbd95e48a3f3701c81a40902e`.
+The ordinary-v4 binding
+`0eb6f9898418e1643d3f49d4c085ad12074bda045a12d5e0840aa18ec4e2c7d7`
+and all six older bindings retain their exact inventory above. The
+ordinary spine/canonical/semantic source is unchanged. No original r5
+refusal or historical failed executor is promoted or erased.
+
+The candidate fixes reference admission to the exact successful r6
+executor/manifest/verified checkpoint, starts/reports/complete ancestry,
+legacy prefix, reference preparation, side/maps/pair/module proof and
+generic plus ordinary final certificates. It requires r6 diagnostic
+success, both completed ledgers and false static/compile flags. It then
+uses the source-pinned r6 reader to authenticate0..83 as exact raw-equal
+legacy payloads/no new semantic digest, and84 as its actual v4 proof.
+Payload and receipt identity hashing does not compute new AST/comparison
+digests for the legacy controls. Missing/stripped/false/wrong-index
+known84 evidence cannot use the raw legacy branch.
+
+The four intentionally updated maintained inputs in the historical r6
+ledger map only to their exact immutable pre-run copies, with the original
+byte/hash identities retained. They are not silently omitted. Current
+reviewed inputs are snapshotted in each proposed owned segment; all other
+source/tool/provider/facade/graph/map inputs remain exact external pins.
+No recursive filesystem or dependency inventory was used.
+
+Declared job shards identify exactly1,401 jobs and the original194 public
+names, whose JSON inventory SHA-256 is
+`deaf63eb7c5fa02b72d97eba1ab28c988926ad11010012c77f0097cfa09fc863`.
+The validated0..84 scope leaves1,316 unprocessed jobs85..1400. The
+metadata-only helper authenticated known receipts and declared routes;
+it did not parse an unseen real module or rehash every new full-graph
+input body. Its collected reference inventory has26,439 pins/
+515,338,458 declared bytes before adding known-fact receipt pins.
+The metadata helper's command exit0 is observed; no historical helper
+PID/starttime was collected or invented.
+
+The finite design proposes166 separately granted segments, one original
+eight-record batch per run. Segment0 completes batch10 references80..87
+only after exact retained80..84 and new85..87 facts exist. Later segments
+advance batch11 through175; only the last may execute ResolveExport.
+There is no automatic next-run launch, whole-graph replay, transform,
+materialization or bridge rebuild. Each flat segment directory is private
+evidence for the same sequential owned environment, not another shared
+service environment. Each actual segment would need its own review/grant.
+
+Each plan is verify -> bounded reference groups -> heterogeneous reuse ->
+declared large pre/post/pre-map/post-map/pair actions -> one small batch
+completion -> terminal, plus resolve only on the last segment. Every
+validation group binds an ordered range/count/byte total/digest into one
+sealed ledger, avoiding duplicated multi-megabyte pin lists in every
+phase. Actual files are still rehashed and charged. Fixed source/current
+manifest/basis, exact predecessor/start/result and module identities bind
+durable new facts and batch references across fresh phase images.
+
+Previously unseen jobs use only the unchanged raw facts, raw whole-hash,
+table/map, provider/facade and unsupported checks. No per-module retained
+v2/v3 evidence is fabricated, and known84 equivalence is never applied to
+another job. The first new mismatch/unsupported fact is retained durably
+and terminates the segment; failed or interrupted images never authorize
+a next phase or batch completion. JSON/nonliteral/CommonJS/provider-star
+boundaries remain explicit. Already successful segment states are the
+only proposed resume source; a failed segment is not automatically retried.
+
+Complete resolution reads the explicit heterogeneous descriptors, all
+required module facts and every ordered complete batch reference. It
+compares exact original expected names/origins using existing ResolveExport
+rules for aliases, default snapshots, namespaces, stars, diamonds, cycles
+and ambiguities. It does not drop the old ordered-mode guard or pass the
+known84 wrapper through a weaker raw reader. Resolution only publishes a
+pending candidate; the distinct continuation finalizer must first verify
+actual generic exact cleanup, native exit0/no primary/resource/cleanup
+failure, complete successful history and full input stability. A late
+native failure after a successful phase report cannot promote static proof.
+All compile/provider/browser/adoption flags remain false.
+
+The source retains the corrected failure boundary: generic cleanup,
+continuation ledger validation and final publication are protected.
+Primary errors survive recording failures. Successful current tool
+catalogs and producer/result pins are rechecked on reads/final stability.
+The existing frozen cleanup still validates its compact runtime manifest;
+the separate continuation certificate validates the complete external
+ledger. Generic cleanup alone is insufficient.
+
+The real metadata exposes a hard design boundary. The pinned executable:
+
+```text
+node bytes122893672
+SHA2560f8949d1028f6d61506b2d5bc57e7e6fe893d7b1997509b7847294fc9c616584
+```
+
+exceeds the proposed32 MiB single-input group. Planning returns
+`CONTINUATION_VALIDATION_INPUT_BOUND` before creating the exact fresh
+root. This is a measured metadata refusal, not a native attempt or a
+memory/semantic failure. No input was excluded from the runnable plan;
+no charge was deleted and no cap was raised. A further reviewed design
+for bounded runtime-input validation is required before execution.
+
+An explicitly non-runnable asset-only projection, excluding that runtime
+pin solely for sizing, has13 validation groups/segment and2,687 initial
+phase images across166 segments, before later-state growth. Segment0
+has26 projected images, with6,815,744 worst-case new payload bytes under
+existing512 KiB per fact/stage limits. Its projected ledger is6,572,780
+bytes before additional known/prior receipt pins. Remaining declared
+code/map bytes total10,093,406/17,106,636. These are conservative format
+estimates, not measured output/RSS/deadline fit or permission to omit
+the oversized input. Cumulative retained evidence can exceed one run's
+48 MiB cap; each separately granted run keeps its own unchanged cap.
+
+Declared large unseen routes, without parsing their bodies:
+
+| Index | Input | Pre / Post Bytes | Post Map Bytes |
+| --- | --- | ---: | ---: |
+| 86 | fflate browser | 89,198 / 77,205 | 208,431 |
+| 87 | html2canvas | 410,432 / 370,815 | 765,961 |
+| 89 | canvg | 180,371 / 171,610 | 409,597 |
+| 153 | emoji definitions | 80,119 / 77,266 | 141,040 |
+| 348 | sortablejs | 119,797 / 119,827 | 253,810 |
+| 1165 | XLSX | 896,114 / 759,954 | 2,260,419 |
+
+XLSX parser fit under heap256/RSS448 remains entirely unmeasured.
+Metadata-only receipt
+`a0e1c47f04623d25982862ea986f306bb05d5cd8097bbdd46e34b3094eb06a9b`
+records exact declared routes, inventory, known receipt sizes and refusal.
+
+Final tiny suite116/116 includes all106 prior controls, exit0 in
+8,167.354655ms. Exact process1456215/startticks103844200 independently
+exited; heap192, RSS422,132/HWM429,024 KiB below458,752, no children,
+globals/resolver restored. All415 tool and137 evidence pins match.
+Tests exercise actual continuation argv/attempt/store/read/batch/large
+routes on tiny data, full tiny resolution and actual finalizer body with
+local dependency stubs. The batch10 control combines real retained80..84
+receipts with three new tiny85..87 modules; it stops before full resolution.
+No real unseen module, native controller/finalizer or full audit ran.
+
+New controls include stripped/changed/refused known proof, wrong index,
+old false84 fallback, raw-equal/different and unhandled syntax,
+unknown provider stars, CommonJS/JSON, gaps/duplicates/reordering,
+producer900/source paths/tool-catalog drift, persistent input drift,
+work/deadline refusal and interrupted/no-next histories. Full tiny graphs
+check live aliases/default snapshots/namespaces/diamonds/cycles/ambiguity/
+missing expected names. Resolution remains pending until final inputs
+and actual exit checks. Some mutations stop at earlier immutable gates;
+not every deeper clause was independently injected.
+
+Limits remain explicit: the actual native constructor/resume path and
+full historical-reference admission are source-reviewed paths, not a
+tiny native launch; complete heterogeneous r6 reuse was checked read-only,
+while maintained fresh-graph tests use controlled declarations. Positive
+multi-run native resume, real output/deadline/RSS fit and runtime-input
+partitioning are not established. The source candidate therefore requires
+independent review and additional runtime-input design before any run grant.
+
+Earlier targeted fixture failures (missing filtered setup and generator
+rejection of unsupported provider/nonliteral fixtures) and the114/115
+stale r6-root-absent assertion remain retained. The consumed r6 check now
+verifies its exact immutable executor. Subsequent suites were repeated
+only after actual source/test changes: batch10 coverage, compact validation
+ranges and the native-exit finalization gate. All recorded process
+identities independently exited.
+
+Final light label
+`l02-materialized-export-audit-light-062b4a92-cb85-4b55-ba6b-e692649e3d9b`,
+receipt`d6f93b0f0386d7bb31810a2f30f805bc47ba9613eef934cc1d83c6a73a5de3ed`.
+Private verifier
+`l02-static-continuation-candidate-20261204-1de72cc6/verification-delivery.private.json`,
+SHA-256`3cdb46ecf7831209bfe59d8545079bc10dc3f437364b6df638826db5ba980d99`.
+
+| Continuation Tiny Receipt | SHA-256 |
+| --- | --- |
+| Plan/real inventory/refusal | `dc014f15e91a2c725684f9b6b5e836f2909bcb3eae67955f2ea6ceaa8d99da3b` |
+| Heterogeneous admission | `e3b738b5124aa1c7d019b7c28cc6f01dc2f07543cc4e49a5e0111d01a03346bf` |
+| Actual tiny phase pipeline | `a28d5d6f77f944cffe4d906685a3c240ecebd8abd9c5914cff56ad882bf8d132` |
+| Raw/unsupported refusals | `b244c06f9cfb32a3cf1de2ef8e1dd0c44a58bee34549f67a587071c1a0330c99` |
+| Substitution controls | `c6aeaf2804d131b0a19e1c85968d16624e6dc030340e151d2c36fc4e26996490` |
+| Bounds/history | `6af6a228e32dcfd969b83f0eeb9dc1c7508fc3e34665af08cc216d1c228ed903` |
+| Five-stage large fixture | `5b46c1f980cb293d30cdccdcc806810738b49f3d805f297596d9957273761c03` |
+| Batch80..87 | `911c233827e9e610fe9332f01c5f3e8f7094c14c0fab32ab306192a9fc64105a` |
+| Exact tiny origins | `68d4d3823ddf507ba0273feac2c1ae15d3c8a6ca578dbf70a7c0da1bf038e61c` |
+| Separate finalizer gates | `5005ae51fd5fc14591cb5d4d9aa73402348d1c6d81fc986ef8bfaf8f2b7c54d4` |
+
+Current runner/test:
+`783b8656f5a23bb481511f60c9069e5dc5a9f6b6a97e1cf26f59c0e7ec1bb4b7` /
+`aa85c6aeb681623139b3fcab52d9c925080f4253477675c74f71e0606757712b`.
+Only the four owned paths are unstaged; no new candidate commit/push.
+Review-only command shape, unexecuted and currently refused by the
+runtime-input planning gate before root creation:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --static-continuation --continuation-segment 0 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r1
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r1
+```
+
+No finalizer runs for an absent/refused root. A future resume command
+would require the exact next segment suffix and previous completed
+segment certificate, with separate authorization. All750,000 work,
+48/16/4 MiB output/ledger/progress,512 KiB fact/stage, controller160+
+audit576+launcher32=768 MiB, main heap256/RSS448, every process512 MiB,
+swap0/no auditor children and570/580/590sec caps remain unchanged.
+Full1401/static194/compile/native-target/XLSX/runtime/provider/browser/
+CSS/SystemJS/adoption/parent acceptance remains false.
 
 ## Measured Reference Partition R5
 
