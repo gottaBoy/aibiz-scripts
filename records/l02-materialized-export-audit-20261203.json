@@ -1,7 +1,7 @@
 {
   "schema": "l02-materialized-export-static-auditor-v1",
   "date": "2026-12-03",
-  "status": "CONTINUATION_R1_GUARDED_REUSE_FAILED_RUNTIME_ASSETS_VERIFIED",
+  "status": "CONTINUATION_GUARDED_HISTORY_CLOSURE_REVIEW_REQUIRED",
   "exclusiveFiles": [
     "scripts/audit-vue3-materialized-exports.mjs",
     "scripts/tests/audit-vue3-materialized-exports.test.mjs",
@@ -9,8 +9,8 @@
     "scripts/records/l02-materialized-export-audit-20261203.json"
   ],
   "source": {
-    "runnerSha256": "62524b95e43851866f604b4d7c7c40e3f8b0002ad541be942e38f3d249cb654f",
-    "testSha256": "0bfebb5a951b6cec05d12ceb090fd5ce23fac9ae9c1e7d7caf19b7097dc17b5e",
+    "runnerSha256": "e38e47f296e10d9d2d5be990a9dfbbc8e28d11a7a6e953091dce360e84adb4d3",
+    "testSha256": "330d94e9fbe3b39317ccfa018ebb8d8d5564a52d60176d0ec89da35fa65c907b",
     "frozenForwardingDeliveries": {
       "runner": "a921b77921d4de47344f5ff0645dee18d68e966597be8f9380eb837657ed8788",
       "test": "55e713d7bafc05034095d107baa9ea71475cbf37dfc4cb6fe6c3281da7165c59",
@@ -3748,6 +3748,104 @@
     "noRetryWideningOrGraphContinuation":true,"diagnosticLocalOnly":true,
     "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false,
     "full1401Static194NativeXlsxRuntimeProviderBrowserCssSystemJsAdoptionAccepted":false
+  },
+  "continuationGuardedHistoryClosureCandidate": {
+    "status":"UNSTAGED_REVIEW_REQUIRED_NO_NATIVE_RETRY",
+    "version":"heterogeneous-static-continuation-v2",
+    "implementationSha256":"d16e38bd80c87e668b64cc03911594d326f6085c1c0684e068324a0401a5680b",
+    "actualSourceCommit":"73a448adaa88e185f51e495057715c4bd35a273d",
+    "actualOutcomeCommit":"4a3ec76d6242d5e996e2de92185594ac36a01e59",
+    "originalR1FailedRootImmutable":true,
+    "measuredCause":{
+      "realInstallAuditGuardsSeparatelyImportedExactR6Executor":true,
+      "oldLedgerRecords":26523,"oldLedgerMissingR6Terminal":true,
+      "nestedHistoryReason":"PHASE_HISTORY_INVALID","nestedCode":"UNSEALED_AUDIT_READ",
+      "actualReaderCode":"IF_COMPARISON_AUTHENTICATED_CHAIN_REQUIRED",
+      "terminalBytes":753,"terminalSha256":"36f8a5397627c9898d3446c657ce106f7385a3ce08c3fb5aedf0b653b8b3b54a",
+      "summaryCertificateSha256":"0c660a98eb7b549123d62ba4f6b1d6eeb836ff24bc72d462601e6efbcce0317d"
+    },
+    "correction":{
+      "terminalExactPathAndValidatedHistoryEqualityRequired":true,
+      "onlyCertificateAuthorizedTerminalPinAddedToRetainedInputsLedger":true,
+      "newFrozenHistoryPreflightMatchesAuthenticatedHistory":true,
+      "boundedNestedCodeReasonMessageTerminalContextRetained":true,
+      "expectedReferenceHistoryCarriedInBasis":true,
+      "oldActualDefaultReuseAttemptRetainsNestedUnsealedCauseExit1NoNext":true,
+      "correctedActualDefaultAdmissionReuseKnown85Certificate":true,
+      "noReadKnownAdmitStubInGuardedPositive":true,
+      "oldGuardReaderSemanticsAndPrivateWitnessUnchanged":true,
+      "noDirectoryAllowlistSkipGuardOrUnguardedFallback":true,
+      "noNewLegacySemanticDigest":true,"ordinary84ScopeRetained":true,
+      "freshTargetAndAbsolutePathBoundIntoImplementation":true
+    },
+    "tests":{
+      "retainedPrior":122,"finalTests":125,"pass":125,"exit":0,"durationMs":19146.504386,
+      "command":"node --max-old-space-size=192 --max-semi-space-size=4 --test --test-isolation=none --test-concurrency=1 scripts/tests/audit-vue3-materialized-exports.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+      "pid":1771007,"startTicks":"104603448","exactIdentityExited":true,
+      "rssKiB":277612,"hwmKiB":284820,"heapMiB":192,"semiSpaceMiB":4,
+      "noChildrenGlobalsResolverRestored":true,
+      "toolsVerified":415,"evidenceVerified":148,
+      "actualArchivedKnown0To84WithRealGuards":true,
+      "actualDefaultAttemptOldFailureAndCorrectedCertificate":true,
+      "missingTerminalAncestorStartJobSourceMapOriginalReceiptToolCatalogReject":true,
+      "sourceCopyMapToolJobHashSubstitutionAndUnsealedExtraReadReject":true,
+      "tinyArchivedHistoryFunctionRejectsResealedTerminalSchemaTipFake900StartReportAndMissingAncestor":true,
+      "nativeGuardLaunchUntested":true,
+      "allArchivedBytesUnmodified":true,
+      "failedFullSuite":{"tests":125,"pass":124,"exit":1,
+        "reason":"later staged-parser HWM and after-hook RSS/HWM exceeded unchanged448MiB",
+        "historicalPidStartImageNotCollected":true,"failureLogRetained":true,
+        "noCapIncrease":true,"smallerYoungGenerationAllowsFinalSuite":true},
+      "failedTargeted":{"tests":3,"pass":1,"exit":1,"pid":1767969,"startTicks":"104595685",
+        "exactIdentityExited":true,
+        "cause":"archived ESM retained first fixture guard functions across cases",
+        "testOnlyStableDelegatesNowEnforceCurrentRealGuard":true},
+      "targetedCorrected3of3AndInitialConstrained125PassRetained":true
+    },
+    "readWorkScope":{
+      "guardedPositiveUniqueFiles":1208,"guardedPositiveRepeatedStreamedBytes":10807248246,
+      "oldMissingTerminalRepeatedStreamedBytes":111653995,
+      "notUniqueWholeExternalLedgerRehash":true,
+      "noNode122MBBodyReadsReadTrapEnforced":true,"noRealModuleBodyParse":true,
+      "frozenReaderAndGuardRepeatMetadataHashesNotDiscounted":true,
+      "nativeFreshImageRssDeadlineAndCompleteFitUnmeasured":true
+    },
+    "metadata":{
+      "inputRecords":26524,"declaredInputBytes":516181552,
+      "runtimeRecords":1,"assetRecords":26523,"assetGroups":13,
+      "ledgerBytes":6592172,"firstPhases":27,"startBatch":10,"maxBatches":1,
+      "newIndices":[85,86,87],"largeIndices":[86,87],
+      "addedBodyBytesOnly":753,"unchangedCapsAndPhaseWork":true,
+      "noPreparationOrWholeLedgerRuntimeRehash":true,
+      "freshRoot":"l02-materialized-export-audit-20261204-continuation-r2","rootAbsent":true,
+      "metadataSha256":"3dc117b9b11d5f349b5e0f3e5f512695d0f4f3d395b5b365ff845a8868290348",
+      "executeReviewOnly":"node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --static-continuation --continuation-segment 0 --continuation-start-batch 10 --continuation-max-batches 1 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r2",
+      "finalizeReviewOnlyAfterExit":"node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r2",
+      "executed":false
+    },
+    "evidence":{
+      "privateLabel":"l02-continuation-guard-closure-20261204-f16b082e",
+      "verificationSha256":"d325770387cb232808e64e73779b40e5ce7ea61479046fe0d409ad411dca524d",
+      "finalReceiptSha256":"6903da52cb848dd81e6b87c391678d0e37c9edee33d3c827e6c5a02d8b58951a",
+      "guardedProofSha256":"255cfde96e5b7756cf08496803585d178bca1c05b3a35873c9890d4f0ae30961",
+      "guardedNegativesSha256":"f743a2774b77006132100c4a7694a794cf5c2bbb0e507ccd86167204991a67f5",
+      "tinyHistoryAttacksSha256":"b104c3f50ad471190184074ad3528426726a964a63dd9fb8758cff000bbc77df",
+      "known85ResumeSha256":"909b476c2d45c9c267787ab84af719ac3b24e4351baeef7d719100b5eb47b38b"
+    },
+    "unchangedBindings":{
+      "v1":"18bef36de0fcff26bb0fd55c2cd6c8207a7c64fc84bf116f45c55668a9fe5798",
+      "v2":"05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a",
+      "view":"7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8",
+      "v3":"a705c5272e316dde23f608a414144ec3e3c6abfc06741c78ee469fe096cd9359",
+      "partition":"7dc41dd02533a30e3559fe1eea1099b1c637e9ee0247fe2d2443808db0dc4c71",
+      "reconstruction":"aca76ba7bcffa34bad895ffae82c39944c7f73419ba7cfd191b65e96ded0807a",
+      "ordinary":"0eb6f9898418e1643d3f49d4c085ad12074bda045a12d5e0840aa18ec4e2c7d7"
+    },
+    "candidateUnstagedNoCommitPush":true,"slot":"FREE",
+    "independentReviewBeforeSeparateSingleFreshBoundaryGrant":true,
+    "noNativeRetryUnseenParseRuntimeHashControllerFinalizer":true,
+    "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false,
+    "full1401Static194RuntimeProviderBrowserCssSystemJsNativeXlsxAdoptionAccepted":false
   },
   "actualContinuationR1": {
     "status":"GUARDED_REUSE_FAILED_RUNTIME_ASSETS_VERIFIED",

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import Module from 'node:module';
+import Module,{createRequire,syncBuiltinESMExports} from 'node:module';
+import childProcess from 'node:child_process';
 import { randomUUID, createHash } from 'node:crypto';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -10,7 +11,7 @@ import { BASIS, FROZEN, LIMITS, assertPin, pin, helpers, freshRoot, toolset, ext
   compareResolutions, pairFacts, verifyMap, writeIndex, readIndex, readBatch, checkpoint, readCheckpoint,
   extractBatch, finishFacts, rehashLedger, controllerArguments, violationEvidence,
   completeFinalization, verifyStyleContract, VERIFIED_SCHEMA, planPinPartitions, writePinPartitions,
-  readVerifiedPins, auditReadInspector, finalizeAuditInputs, advanceBatch, runLargeStage, LARGE_ROUTE,
+  readVerifiedPins, auditReadInspector, installAuditGuards, finalizeAuditInputs, advanceBatch, runLargeStage, LARGE_ROUTE,
   extractionRoute, semanticRevision, proveSemanticContract, inspectReuseSource, reuseVerifiedPrefix, REUSE_R2, recordToolSet,
   reserveRegularOutput, phaseReceiptPlan, recordPhaseAttempt, validatePhaseChain, inspectPhaseHistory,
   beginPhaseAttempt, executeAuditAttempt, serializeReceipt, storeModuleFact, readModuleFact, setOutputBudget,
@@ -2755,7 +2756,7 @@ test('static continuation metadata authenticates exact194 inventory runtime role
     if(variant==='duplicate')rows[86]=rows[85];if(variant==='reorder')[rows[85],rows[86]]=[rows[86],rows[85]];
     assert.throws(()=>planContinuation(rows,85,0,[]),/CONTINUATION_JOB_SEQUENCE/);
   }
-  const target=join(workspace,'.artifacts/l02-materialized-export-audit-20261204-continuation-r1');
+  const target=join(workspace,'.artifacts/l02-materialized-export-audit-20261204-continuation-r2');
   validateContinuationOptions(target,{staticContinuation:true,continuationSegment:0});
   assert.equal(fs.existsSync(target),false);
   assert.throws(()=>validateContinuationOptions(target,{staticContinuation:true,continuationSegment:1}),/EXACT_CONTINUATION_TARGET/);
@@ -3528,6 +3529,234 @@ test('continuation prefix fix known85 completes mixed batch10 then constructs an
       noNewLegacySemanticDigest:true,ordinary84RoleRetained:true,firstBatch10:true,secondBatch11:true,
       onlyTiny85to95Parsed:true,noNativeOrProductionRuntimeHash:true})));
   }finally{restore();}
+});
+let continuationGuardIO=null;
+async function continuationGuardFixture(manifest,pins,run){
+  const workerModule=createRequire(import.meta.url)('node:worker_threads');
+  const saved={readFileSync:fs.readFileSync,openSync:fs.openSync,readSync:fs.readSync,
+    extensions:{...Module._extensions},Worker:workerModule.Worker,resolver:Module._resolveFilename,
+    child:Object.fromEntries(['spawn','spawnSync','exec','execSync','execFile','execFileSync','fork'].map(k=>[k,childProcess[k]]))};
+  const globalsBefore=Object.getOwnPropertyNames(globalThis),denials=[],reads=new Map();
+  let result,error;
+  try{
+    installAuditGuards(manifest,pins);
+    const guardedRead=fs.readFileSync,guardedOpen=fs.openSync;
+    const trace=fn=>(file,...args)=>{
+      try{return fn(file,...args);}catch(caught){
+        if(denials.length<16)denials.push({file:String(file),code:caught.code,message:caught.message.slice(0,1024)});
+        throw caught;
+      }
+    };
+    // Separate ESM instances retain these functions. Route them to the current
+    // real installed guard so a prior fixture's pin set never becomes authority.
+    continuationGuardIO={read:trace(guardedRead),open:trace(guardedOpen)};
+    fs.readFileSync=(...args)=>continuationGuardIO?continuationGuardIO.read(...args):saved.readFileSync(...args);
+    fs.openSync=(...args)=>continuationGuardIO?continuationGuardIO.open(...args):saved.openSync(...args);
+    fs.readSync=(fd,...args)=>{
+      const file=fs.readlinkSync('/proc/self/fd/'+fd);
+      assert.notEqual(file,prior.node.file,'NO_REAL_RUNTIME_HASH_IN_GUARD_TEST');
+      const count=saved.readSync(fd,...args);reads.set(file,(reads.get(file)??0)+count);return count;
+    };
+    syncBuiltinESMExports();result=await run();
+  }catch(caught){error=caught;}
+  finally{
+    continuationGuardIO=null;
+    fs.readFileSync=saved.readFileSync;fs.openSync=saved.openSync;fs.readSync=saved.readSync;
+    Object.assign(Module._extensions,saved.extensions);Object.assign(childProcess,saved.child);
+    workerModule.Worker=saved.Worker;syncBuiltinESMExports();
+  }
+  assert.deepEqual(Object.getOwnPropertyNames(globalThis),globalsBefore);
+  assert.equal(Module._resolveFilename,saved.resolver);assert.equal(fs.readFileSync(childFile,'utf8').trim(),'');
+  return{result,error,denials,readFiles:reads.size,streamedReadBytes:[...reads.values()].reduce((s,n)=>s+n,0),
+    globalsResolverAndChildrenRestored:true};
+}
+let guardedHistorical;
+test('continuation guarded archived default reader reproduces old terminal denial then admits exact85 with real guards and publishes actual reuse certificate',async()=>{
+  await tools();
+  const failedRoot=join(workspace,'.artifacts/l02-materialized-export-audit-20261204-continuation-r1');
+  const failedManifest=JSON.parse(fs.readFileSync(join(failedRoot,'build-inputs.private.json')));
+  const basis=JSON.parse(fs.readFileSync(join(failedRoot,'checkpoints/continuation-basis.json'))).data;
+  const oldPins=fs.readFileSync(basis.ledger.file,'utf8').trim().split('\n').map(JSON.parse);
+  const history=JSON.parse(fs.readFileSync(join(CONTINUATION_REFERENCE.root,'audit-final.private.json'))).phaseHistory;
+  const terminal=history.terminal;auditReadInspector({...failedManifest,output:root},oldPins);
+  assert.equal(terminal.sha256,'36f8a5397627c9898d3446c657ce106f7385a3ce08c3fb5aedf0b653b8b3b54a');
+  assert(!oldPins.some(row=>row.file===terminal.file));assertPin(terminal);
+  const archivedManifest=JSON.parse(fs.readFileSync(join(CONTINUATION_REFERENCE.root,'build-inputs.private.json')));
+  const seal={spec:CONTINUATION_REFERENCE,verified:basis.verified,manifest:archivedManifest,history,
+    jobs:[...readIndex(CONTINUATION_REFERENCE.root,basis.verified.jobIndex)]};
+  const first=seal.jobs[0],old=await continuationGuardFixture({...failedManifest,output:root},oldPins,async()=>{
+    const frozen=await import(pathToFileURL(join(CONTINUATION_REFERENCE.root,'executor.private.mjs')).href+'?old-guarded-closure');
+    const nested=frozen.inspectPhaseHistory(CONTINUATION_REFERENCE.root,archivedManifest);
+    assert.equal(nested.failure.code,'UNSEALED_AUDIT_READ');
+    assert(nested.failure.message.endsWith(terminal.file));
+    let caught;try{frozen.readOrdinaryFact(CONTINUATION_REFERENCE.root,archivedManifest,basis.verified,first);}
+    catch(error){caught=error;}
+    assert.equal(caught.code,'IF_COMPARISON_AUTHENTICATED_CHAIN_REQUIRED');
+    return{nested,error:{code:caught.code,message:caught.message}};
+  });
+  assert.equal(old.error,undefined);assert(old.denials.some(row=>row.file===terminal.file));
+  const privateSource=fs.readFileSync(join(workspace,'scripts/audit-vue3-materialized-exports.mjs'),'utf8');
+  const historyStart=privateSource.indexOf('function continuationHistoricalHistory('),
+    historyEnd=privateSource.indexOf('\nexport async function continuationAdmission',historyStart);
+  const historyCheck=vm.runInNewContext('('+privateSource.slice(historyStart,historyEnd)+')',{
+    equal:(a,b)=>JSON.stringify(a)===JSON.stringify(b)});
+  const diagnostic=await continuationGuardFixture({...failedManifest,output:root},oldPins,async()=>{
+    const frozen=await import(pathToFileURL(join(CONTINUATION_REFERENCE.root,'executor.private.mjs')).href+'?new-history-diagnostic');
+    historyCheck(frozen,seal);
+  });
+  assert.equal(diagnostic.error.code,'CONTINUATION_HISTORICAL_HISTORY_REQUIRED');
+  assert.equal(diagnostic.error.continuationHistoricalFailure.code,'UNSEALED_AUDIT_READ');
+  assert(diagnostic.error.continuationHistoricalFailure.message.endsWith(terminal.file));
+  const failedTarget=join(root,'guarded-default-reuse-failed');fs.mkdirSync(failedTarget);
+  const failedPlan={phases:['verify','reuse'],actions:[],runtime:null,segment:0,nextSegment:1,nextBatch:11,startBatch:10,endBatch:10};
+  const failedCurrent={...failedManifest,output:failedTarget,builderSha256:'guarded-tiny-current',
+    continuation:continuationBinding(),continuationPlanSha256:hash(JSON.stringify(failedPlan)),files:[],sources:[]};
+  json(join(failedTarget,'build-inputs.private.json'),failedCurrent);
+  const failedLedger=pin(write(join(failedTarget,'inputs.jsonl'),oldPins.map(row=>JSON.stringify(row)+'\n').join('')));
+  checkpoint(failedTarget,failedCurrent,'continuation-basis',{...basis,plan:failedPlan,ledger:failedLedger,
+    referenceHistory:history},[failedLedger]);
+  const failedVerify=await executeContinuationAttempt(failedTarget,failedCurrent,'verify',{sequence:0,previous:null},null);
+  const oldAttempt=await continuationGuardFixture(failedCurrent,oldPins,async()=>{
+    const run=await executeContinuationAttempt(failedTarget,failedCurrent,'reuse',
+      {sequence:1,previous:failedVerify.receipt},null);
+    assert.equal(run.exitCode,1);assert.equal(run.next,null);
+    assert.equal(run.report.failure.code,'CONTINUATION_HISTORICAL_HISTORY_REQUIRED');
+    assert.equal(run.report.failure.historical.code,'UNSEALED_AUDIT_READ');
+    assert.equal(fs.existsSync(join(failedTarget,'checkpoints/reuse.json')),false);
+    return{run,history:inspectPhaseHistory(failedTarget,failedCurrent)};
+  });
+  assert.equal(oldAttempt.error,undefined);assert.equal(oldAttempt.result.history.reason,'FAILED_TERMINAL');
+  const target=join(root,'guarded-actual-reuse');fs.mkdirSync(target);
+  const ledgerFile=write(join(target,'inputs.jsonl'),[...oldPins,terminal].map(row=>JSON.stringify(row)+'\n').join(''));
+  const plan={phases:['verify','reuse'],actions:[],runtime:null,segment:0,nextSegment:1,nextBatch:11,
+    startBatch:10,endBatch:10};
+  const manifest={...failedManifest,output:target,builderSha256:'guarded-tiny-current',
+    continuation:continuationBinding(),continuationPlanSha256:hash(JSON.stringify(plan)),files:[],sources:[]};
+  json(join(target,'build-inputs.private.json'),manifest);
+  const knownFacts=basis.knownFacts;
+  const currentBasis={...basis,plan,referenceHistory:history,ledger:pin(ledgerFile),facts:knownFacts,batches:basis.batches};
+  checkpoint(target,manifest,'continuation-basis',currentBasis,[currentBasis.ledger]);
+  const verify=await executeContinuationAttempt(target,manifest,'verify',{sequence:0,previous:null},null);
+  const admitted=await continuationGuardFixture(manifest,[...oldPins,terminal],async()=>{
+    const run=await executeContinuationAttempt(target,manifest,'reuse',{sequence:1,previous:verify.receipt},null);
+    assert.equal(run.exitCode,0,JSON.stringify(run.report.failure));
+    const payload=JSON.parse(fs.readFileSync(run.report.result.file)).data;
+    assert.deepEqual(payload.facts,knownFacts);assert.equal(payload.facts.length,85);
+    assert.equal(payload.facts.at(-1).kind,'R6_ORDINARY84');
+    assert(payload.facts.slice(0,84).every(row=>row.kind==='R2_LEGACY_RAW'));
+    return{run,known85Certificate:run.report.result,accepted:85};
+  });
+  assert.equal(admitted.error,undefined,admitted.error?.stack);assert.equal(admitted.denials.length,0);
+  const sealInputs=continuationSeal();
+  assert.deepEqual(sealInputs.inputs.find(row=>row.file===terminal.file),terminal);
+  assert(sealInputs.retainedPins.some(row=>row.file===terminal.file));
+  guardedHistorical={seal,terminal,oldPins,manifest:failedManifest,newPins:[...oldPins,terminal],
+    sourceCopy:basis.replacements[0].immutableCopy};
+  const evidence={old,diagnostic:{...diagnostic,error:{code:diagnostic.error.code,
+    historical:diagnostic.error.continuationHistoricalFailure}},oldAttempt,admitted,
+    actualFrozenExecutorSha256:CONTINUATION_REFERENCE.pins['executor.private.mjs'],
+    addedPin:terminal,oldInputRecords:oldPins.length,newInputRecords:oldPins.length+1,
+    exactDefaultAdmission:true,actualDefaultAttemptReuse:true,noReadKnownStub:true,
+    separatelyImportedArchivedEsmWithRealInstallGuards:true,
+    full85SemanticProvenanceChecksPassed:true,noParserOrNativeRun:true,
+    readCountersAreRepeatedFrozenGuardAndReaderBytesNotUniqueInputSet:true,
+    globalLedgerRehash:false,productionNodeReadAttempts:0};
+  sampleReceipts.push(pin(json(join(root,'continuation-guarded-archive.private.json'),evidence)));
+});
+test('continuation guarded archive closure rejects missing source map job tool ancestors and terminal plus unsealed extra reads without broader access',async()=>{
+  const f=guardedHistorical;assert(f);
+  const first=f.seal.jobs[0],fact=JSON.parse(fs.readFileSync(f.seal.spec.root+'/module-facts/00000.json'));
+  const chainTip=f.seal.history.chain.tip,tip=JSON.parse(fs.readFileSync(chainTip.file));
+  const previous=JSON.parse(fs.readFileSync(tip.previous.file));
+  const rows=[
+    ['terminal',f.terminal],
+    ['non-immediate-ancestor',previous.previous],
+    ['actual-start',tip.start],
+    ['job',f.seal.verified.jobIndex.shards[0]],
+    ['source',first.data.code],
+    ['map',first.data.after.map],
+    ['original-receipt',fact.inputs[0]],
+    ['tool-catalog',JSON.parse(fs.readFileSync(join(f.seal.spec.root,'receipts/phase-000001-reuse.json'))).loadedToolFiles.manifest],
+  ];
+  const controls=[];
+  for(const[name,missing]of rows){
+    assert(missing?.file,name);
+    const selected=f.newPins.filter(row=>row.file!==missing.file);
+    const result=await continuationGuardFixture({...f.manifest,output:root},selected,async()=>{
+      const frozen=await import(pathToFileURL(join(f.seal.spec.root,'executor.private.mjs')).href+'?missing-'+name);
+      const h=frozen.inspectPhaseHistory(f.seal.spec.root,f.seal.manifest);
+      if(!h.integrity)return{refused:true,code:h.failure.code,message:h.failure.message};
+      try{frozen.readOrdinaryFact(f.seal.spec.root,f.seal.manifest,f.seal.verified,first);}
+      catch(error){return{refused:true,code:error.code,message:error.message};}
+      // Catalog/map bodies are not necessarily reconsumed by a legacy fact;
+      // the exact sealed inspector must still deny their independent read.
+      fs.readFileSync(missing.file);return{refused:false};
+    });
+    assert(result.error||result.result?.refused,name);
+    assert(result.denials.some(row=>row.file===missing.file),name);
+    controls.push({name,missing,result:{refused:true,error:result.error?{code:result.error.code,message:result.error.message}:null,
+      nested:result.result,denials:result.denials,readFiles:result.readFiles,streamedReadBytes:result.streamedReadBytes}});
+  }
+  const extra=pin(write(join(root,'unsealed-extra.json'),'{}\n'));
+  const denied=await continuationGuardFixture({...f.manifest,output:join(root,'different-output')},f.newPins,
+    async()=>fs.readFileSync(extra.file));
+  assert.equal(denied.error.code,'UNSEALED_AUDIT_READ');
+  const drift=f.newPins.map(row=>row.file===f.terminal.file?{...row,sha256:'0'.repeat(64)}:row);
+  const stale=await continuationGuardFixture({...f.manifest,output:root},drift,async()=>{
+    const frozen=await import(pathToFileURL(join(f.seal.spec.root,'executor.private.mjs')).href+'?stale-terminal');
+    return frozen.inspectPhaseHistory(f.seal.spec.root,f.seal.manifest);
+  });
+  assert.equal(stale.result.failure.code,'INPUT_PIN_DRIFT');
+  const substitutions=[];
+  for(const[name,expected]of [...rows.slice(3),['historical-source-copy',f.sourceCopy]]){
+    assert(expected?.file,name);
+    const changed=f.newPins.map(row=>row.file===expected.file?{...row,sha256:'0'.repeat(64)}:row);
+    assert(changed.some(row=>row.file===expected.file&&row.sha256==='0'.repeat(64)),name);
+    const refused=await continuationGuardFixture({...f.manifest,output:root},changed,
+      async()=>fs.readFileSync(expected.file));
+    assert.equal(refused.error.code,'INPUT_PIN_DRIFT',name);
+    substitutions.push({name,code:refused.error.code,file:expected.file});
+  }
+  sampleReceipts.push(pin(json(join(root,'continuation-guarded-negatives.private.json'),{controls,
+    extraUnsealed:{code:denied.error.code},staleTerminal:stale.result,substitutions,
+    noArchivedBytesMutated:true,noBroadDirectoryAllowlist:true,noNativeOrRuntimeHash:true})));
+});
+test('continuation guarded archived history rejects self-resealed terminal fake900 start and ancestor in isolated tiny copies',async()=>{
+  const source=join(CONTINUATION_REFERENCE.root,'executor.private.mjs');
+  assertPin({file:source,sha256:CONTINUATION_REFERENCE.pins['executor.private.mjs']});
+  const archived=await import(pathToFileURL(source).href+'?tiny-history-validation');
+  const controls=[];
+  for(const attack of ['none','terminal-tip','fake900','start','ancestor','terminal-schema']){
+    const base=join(root,'guarded-history-'+attack);fs.mkdirSync(base);
+    const manifest={builderSha256:'tiny-history',output:base,files:[],sources:[],node:prior.node,guard:prior.guard};
+    json(join(base,'build-inputs.private.json'),manifest);
+    const verify=recordPhaseAttempt(base,manifest,'verify',{sequence:0,previous:null},{ok:true,exitCode:0},'reuse');
+    const reuse=recordPhaseAttempt(base,manifest,'reuse',{sequence:1,previous:verify},{ok:true,exitCode:0},'extract-00000');
+    recordPhaseAttempt(base,manifest,'extract-00000',{sequence:2,previous:reuse},{ok:true,exitCode:0},null);
+    const terminalFile=join(base,'phase-terminal.private.json'),terminal=JSON.parse(fs.readFileSync(terminalFile));
+    if(attack==='terminal-tip')terminal.tip=verify;
+    if(attack==='terminal-schema')terminal.schema='unlinked-local-json';
+    if(attack==='fake900'){
+      const row=JSON.parse(fs.readFileSync(terminal.tip.file));row.sequence=900;
+      fs.writeFileSync(terminal.tip.file,JSON.stringify(row)+'\n');terminal.tip=pin(terminal.tip.file);
+    }
+    if(attack==='start'){
+      const row=JSON.parse(fs.readFileSync(terminal.start.file));row.sequence=900;
+      fs.writeFileSync(terminal.start.file,JSON.stringify(row)+'\n');terminal.start=pin(terminal.start.file);
+    }
+    if(attack==='ancestor')fs.unlinkSync(verify.file);
+    fs.writeFileSync(terminalFile,JSON.stringify(terminal)+'\n');
+    const pins=[pin(join(base,'build-inputs.private.json')),pin(terminalFile)];
+    for(const dir of ['receipts','phase-starts'])for(const name of fs.readdirSync(join(base,dir)))pins.push(pin(join(base,dir,name)));
+    const result=await continuationGuardFixture({...manifest,output:join(root,'separate-guard-output')},pins,
+      async()=>archived.inspectPhaseHistory(base,manifest));
+    assert.equal(result.error,undefined);assert.equal(result.denials.length,0);
+    if(attack==='none')assert(result.result.integrity&&result.result.complete&&result.result.successfulTerminal);
+    else assert.equal(result.result.reason,'PHASE_HISTORY_INVALID',attack);
+    controls.push({attack,history:result.result,guarded:true,allSelfResealedCurrentPins:true});
+  }
+  sampleReceipts.push(pin(json(join(root,'continuation-guarded-history-attacks.private.json'),{
+    controls,actualFrozenHistoryFunction:true,noArchivedBytesMutated:true,noNativeParserOrRuntimeHash:true})));
 });
 let v3References;
 async function tinyV3References() {

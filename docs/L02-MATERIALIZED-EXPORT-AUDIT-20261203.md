@@ -1,6 +1,15 @@
 # L02 Materialized Export Auditor
 
-Actual result: **CONTINUATION_R1_GUARDED_REUSE_FAILED_RUNTIME_ASSETS_VERIFIED**.
+Current candidate: **CONTINUATION_GUARDED_HISTORY_CLOSURE_REVIEW_REQUIRED**.
+The measured r1 failure is committed/pushed as
+`4a3ec76d6242d5e996e2de92185594ac36a01e59`. A source-only guarded
+reproduction identifies its exact missing terminal pin and the unstaged
+candidate adds only that certificate-authorized input plus bounded nested
+history diagnostics. Actual default guarded admission/reuse passes85 known
+facts;125 small checks pass. Fresh r2/native execution requires independent
+review and a separate grant. No real retry occurred.
+
+Retained actual result: **CONTINUATION_R1_GUARDED_REUSE_FAILED_RUNTIME_ASSETS_VERIFIED**.
 The single authorized batch10 attempt stopped at reuse sequence15 with
 `IF_COMPARISON_AUTHENTICATED_CHAIN_REQUIRED`, after whole-runtime and all13
 asset groups succeeded. No new module was parsed or fact published, and no
@@ -1622,7 +1631,107 @@ a full graph continuation or accepting84. Full1401/static194/compile/
 XLSX/CSS/provider/SystemJS/browser/runtime/adoption/parent acceptance
 remains false.
 
-## Actual Continuation R1
+## Guarded Historical Closure
+
+The actual failed-r1 root and all original receipts remain immutable.
+Source-only reproduction used its exact26,523-input ledger, real
+`installAuditGuards` and a separately imported exact r6 executor. Frozen
+history returns`PHASE_HISTORY_INVALID` with nested`UNSEALED_AUDIT_READ`
+for r6`phase-terminal.private.json`; its reader then raises the actual
+`IF_COMPARISON_AUTHENTICATED_CHAIN_REQUIRED`. This confirms the failure
+was input closure, rather than new module syntax or resource validation.
+
+The pinned r6 audit-final certificate
+`0c660a98eb7b549123d62ba4f6b1d6eeb836ff24bc72d462601e6efbcce0317d`
+already authenticates terminal bytes753/SHA
+`36f8a5397627c9898d3446c657ce106f7385a3ce08c3fb5aedf0b653b8b3b54a`.
+The new seal checks exact terminal path and equality to the independently
+validated complete history, then adds that descriptor to retained pins
+and the complete external ledger. No directory allowlist or unlinked
+certificate is accepted. With only that pin added, all original0..83 and
+r6-84 reader paths complete under guards with no additional denied input.
+The proof preserves exact payloads, old no-new-digest provenance and84's
+ordinary-v4 role; no new semantic digest is computed.
+
+New continuation history preflight invokes the same frozen history reader
+under guards and compares the authenticated expected history. It retains
+bounded root/reason/nested code/message/terminal context on failure.
+The actual default reuse attempt records this context, exit1/no-next/no
+result with old pins; corrected pins publish the exact85-reference
+certificate through default admission, without a readKnown/admit stub.
+Expected history is carried in the new basis. Old guard/reader/semantic
+source and private-witness rules are unchanged; no bypass or fallback.
+The fresh target is r2 and its absolute path is included in the new binding:
+`d16e38bd80c87e668b64cc03911594d326f6085c1c0684e068324a0401a5680b`.
+All seven older bindings below remain exact, including ordinary-v4.
+
+Guarded controls remove terminal, non-immediate report ancestor, actual
+start, job shard, code, map, original receipt and tool catalog pins.
+Consumed paths reject through the frozen reader; independently sealed
+catalog/map reads also reject where legacy fact reading does not consume
+them again. Changed source/job/map/tool/source-copy hashes and extra
+unsealed reads remain refused. Tiny self-resealed history copies reject
+wrong terminal tip/schema, fake900 report/start and missing ancestor using
+the actual archived history function. Archived bytes were never mutated.
+The test restores fs/ESM/Module/child-process guard wiring in one process.
+Native guard launch itself remains untested.
+
+The guarded default positive traversed1,208 unique files but streamed
+10,807,248,246 bytes across repeated frozen guard/reader hashes. This is
+not a unique input-set/full500MB-ledger rehash and no Node122MB body was
+read; a read trap enforces that distinction. The existing frozen functions
+revisit large metadata/catalogs. The candidate does not cache away or
+discount those validations. Actual fresh-image reuse deadline/RSS fit
+remains unmeasured despite successful bounded local metadata read.
+
+Final125/125 retains122 prior controls, exit0/19146.504386ms, command:
+
+```sh
+node --max-old-space-size=192 --max-semi-space-size=4 --test --test-isolation=none --test-concurrency=1 scripts/tests/audit-vue3-materialized-exports.test.mjs scripts/tests/plm-manual-reference.test.mjs
+```
+
+Exact PID1771007/start104603448 exited; RSS277,612/HWM284,820 KiB,
+no children/globals/resolver drift;415 tool and148 evidence pins verified.
+The earlier full125 suite was124-pass/exit1 because later staged-parser
+and final-hook HWM checks exceeded the unchanged RSS448 limit. Its log
+and failure remain; no historical image for that failed process was
+collected. A smaller young generation (`--max-semi-space-size=4`) reduces
+allocation under the same heap192/RSS448 limits; it raises no cap.
+The first constrained125-pass result is retained. Later additional
+failure controls exposed a test ESM instance retaining old fixture guard
+functions (targeted1/3); stable test I/O delegates now always enforce the
+currently installed real guard. Corrected targeted3/3 and this final125
+cover that test-only change. All failed histories remain distinct.
+
+Metadata-only seal now has26,524 inputs/516,181,552 declared bytes,
+one runtime plus26,523 assets,13 groups/27 phases and ledger6,592,172
+bytes. It adds only753 terminal bytes; remaining body/work/output caps
+are unchanged. No current real preparation, unseen parse, whole external
+rehash, Node hash, controller or finalizer ran. Proposed root r2 is absent.
+Actual r1 measured runtime62ms/asset validation and failed reuse remain
+the only native evidence; none is relabeled as a successful segment.
+
+Private label`l02-continuation-guard-closure-20261204-f16b082e`.
+Source SHA`e38e47f296e10d9d2d5be990a9dfbbc8e28d11a7a6e953091dce360e84adb4d3`,
+test SHA`330d94e9fbe3b39317ccfa018ebb8d8d5564a52d60176d0ec89da35fa65c907b`;
+verification SHA`d325770387cb232808e64e73779b40e5ce7ea61479046fe0d409ad411dca524d`,
+metadata SHA`3dc117b9b11d5f349b5e0f3e5f512695d0f4f3d395b5b365ff845a8868290348`,
+guarded proof SHA`255cfde96e5b7756cf08496803585d178bca1c05b3a35873c9890d4f0ae30961`,
+final receipt SHA`6903da52cb848dd81e6b87c391678d0e37c9edee33d3c827e6c5a02d8b58951a`.
+
+Review-only commands, unexecuted:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --static-continuation --continuation-segment 0 --continuation-start-batch 10 --continuation-max-batches 1 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r2
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r2
+```
+
+The four-file candidate is unstaged, no new commit/push. Independent review
+must precede a separately scoped SINGLE fresh batch10 grant. Slot FREE.
+Full1401/static194/compile/runtime/provider/browser/CSS/SystemJS/XLSX/
+native-target/adoption/parent acceptance remains false.
+
+## Retained Actual Continuation R1
 
 Source`73a448adaa88e185f51e495057715c4bd35a273d` was scoped committed/pushed
 with the exact reviewed four hashes before the single execute. All three

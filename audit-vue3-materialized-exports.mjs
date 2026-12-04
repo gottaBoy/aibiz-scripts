@@ -2986,14 +2986,15 @@ export const CONTINUATION_REFERENCE = Object.freeze({
   },
   copies: join(workspace, '.artifacts/l02-comparison-r6-verification-20261204-1de72cc6'),
 });
-const continuationRoot = join(workspace, '.artifacts/l02-materialized-export-audit-20261204-continuation-r1');
+const continuationRoot = join(workspace, '.artifacts/l02-materialized-export-audit-20261204-continuation-r2');
 export function continuationBinding() {
   return { version: 'heterogeneous-static-continuation-v2', known84Rule: ordinaryAndBinding(),
     rawUnseen: true, batchSize: 8, validationGroupBytes: 32 * 1024 ** 2, work: 750000,
-    implementationSha256: hash(JSON.stringify({ reference: CONTINUATION_REFERENCE,
+    implementationSha256: hash(JSON.stringify({ reference: CONTINUATION_REFERENCE, target: continuationRoot,
       functions: [continuationBindingDescription, continuationMergePins, planContinuation, continuationRuntimeIdentity,
         validateContinuationRuntime, continuationRuntimePredecessor, continuationReconstruct, continuationReconstructChecked,
-        continuationStateRecord, continuationResume, continuationResumeChecked, continuationSeal, continuationAdmission,
+        continuationStateRecord, continuationResume, continuationResumeChecked, continuationSeal,
+        continuationHistoricalHistory, continuationAdmission,
         continuationBasis, continuationState, continuationFactKey, continuationRawCheck, continuationTools, continuationInputs,
         continuationJob, continuationContext, continuationStageEvidence,
         continuationReadFact, continuationReadFactChecked, continuationStoreRaw, continuationExtract, continuationLarge, continuationResolve,
@@ -3142,6 +3143,9 @@ export function continuationSeal(spec = CONTINUATION_REFERENCE) {
     equal(manifest.ordinaryAndRule, ordinaryAndBinding()) &&
     verified.jobIndex.count === spec.modules && verified.expectedNames.length === spec.publicNames,
   'CONTINUATION_REFERENCE_FINAL');
+  need(generic.phaseHistory.terminal?.file === join(spec.root, 'phase-terminal.private.json') &&
+    equal(generic.phaseHistory.terminal, history.terminal), 'CONTINUATION_REFERENCE_TERMINAL');
+  add(generic.phaseHistory.terminal);
   const chain = phaseChainWithBasis(spec.root, { builder: spec.pins['executor.private.mjs'],
     manifest: spec.pins['build-inputs.private.json'] }, history.chain.tip, false);
   for (const entry of chain.entries) {
@@ -3179,9 +3183,22 @@ export function continuationSeal(spec = CONTINUATION_REFERENCE) {
   return { spec, verified, manifest, history, inputs: [...inputPins.values()], replacements,
     jobs, publicInventorySha256: hash(JSON.stringify(verified.expectedNames)), retainedPins: [...retained.values()] };
 }
+function continuationHistoricalHistory(frozen, seal) {
+  const actual = frozen.inspectPhaseHistory(seal.spec.root, seal.manifest);
+  if (!(actual.integrity && actual.complete && actual.successfulTerminal && equal(actual, seal.history))) {
+    const error = new Error('CONTINUATION_HISTORICAL_HISTORY_REQUIRED');
+    error.code = 'CONTINUATION_HISTORICAL_HISTORY_REQUIRED';
+    error.continuationHistoricalFailure = { root: seal.spec.root, reason: actual.reason,
+      code: actual.failure?.code ?? 'CONTINUATION_HISTORY_SUBSTITUTION',
+      message: String(actual.failure?.message ?? 'Archived history differs from its authenticated certificate').slice(0, 1024),
+      expectedTerminal: seal.history?.terminal ?? null, complete: false };
+    throw error;
+  }
+}
 export async function continuationAdmission(seal, readKnown = null) {
   const { spec, verified, manifest } = seal;
   const frozen = readKnown ? null : await import(pathToFileURL(join(spec.root, 'executor.private.mjs')));
+  if (frozen) continuationHistoricalHistory(frozen, seal);
   const facts = [];
   for (let index = 0; index < spec.known; index++) {
     const envelope = seal.jobs[index];
@@ -3551,7 +3568,8 @@ export async function executeContinuationAttempt(output, manifest, phase, attemp
   const capture = (error, stage) => {
     report.ok = false; report.exitCode = 1; next = null;
     const detail = { stage, code: error.code ?? 'CONTINUATION_FAILURE', message: error.message,
-      ...(error.workFailure ? { workFailure: error.workFailure } : {}) };
+      ...(error.workFailure ? { workFailure: error.workFailure } : {}),
+      ...(error.continuationHistoricalFailure ? { historical: error.continuationHistoricalFailure } : {}) };
     if (!primary) { primary = error; report.failure = detail; }
     else (report.recordingFailures ??= []).push(detail);
   };
@@ -3588,7 +3606,8 @@ export async function executeContinuationAttempt(output, manifest, phase, attemp
       }
     } else if (phase === 'reuse') {
       const seal = { ...basis, spec: basis.referenceSpec, jobs: [...readIndex(basis.referenceRoot, basis.verified.jobIndex)],
-        manifest: json(join(basis.referenceRoot, 'build-inputs.private.json')) };
+        manifest: json(join(basis.referenceRoot, 'build-inputs.private.json')),
+        history: basis.referenceHistory };
       data = { facts: admit ? await admit(seal) : await continuationAdmission(seal), knownOnly: true };
       need(equal(data.facts, basis.knownFacts), 'CONTINUATION_ADMISSION_DRIFT');
     } else {
@@ -3880,7 +3899,8 @@ export async function prepareContinuation(output, input, options) {
   receipt(join(output, 'build-inputs.private.json'), manifest);
   receipt(join(output, 'deadline.private.json'), { deadlineAt: Date.now() + LIMITS.phaseMs });
   checkpoint(output, manifest, 'continuation-basis', { referenceRoot: seal.spec.root, knownRoot: seal.spec.root, referenceSpec: seal.spec,
-    verified: seal.verified, referencePins: seal.retainedPins, known: seal.spec.known, knownFacts,
+    verified: seal.verified, referencePins: seal.retainedPins, referenceHistory: seal.history,
+    known: seal.spec.known, knownFacts,
     facts, batches, priorOutputs, priorResume, replacements: seal.replacements, ledger: ledgerPin, plan,
     publicInventorySha256: seal.publicInventorySha256 }, [ledgerPin], LIMITS.manifest);
   return manifest;
