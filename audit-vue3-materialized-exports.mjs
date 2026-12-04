@@ -3015,10 +3015,10 @@ export const CONTINUATION_IF94 = Object.freeze({
   rawPre: '1d705cb14ba7aee29921fa7bea41817caa3dac5f232373640d57d537078f14bc',
   rawPost: '25362f3b508509a369dab6ab7867daf12e16f1a56f84fc0e581104d91abb6a07',
 });
-const continuationRoot = join(workspace, '.artifacts/l02-materialized-export-audit-20261204-continuation-r4');
+const continuationRoot = join(workspace, '.artifacts/l02-materialized-export-audit-20261204-continuation-r5');
 let continuationPredecessorReader = null;
 export function continuationBinding() {
-  return { version: 'heterogeneous-static-continuation-v4', known84Rule: ordinaryAndBinding(),
+  return { version: 'heterogeneous-static-continuation-v5', known84Rule: ordinaryAndBinding(),
     ifBlock94: continuationIf94Binding(),
     rawUnseen: true, batchSize: 8, validationGroupBytes: 32 * 1024 ** 2, work: 750000,
     implementationSha256: hash(JSON.stringify({ reference: CONTINUATION_REFERENCE, target: continuationRoot,
@@ -3026,7 +3026,8 @@ export function continuationBinding() {
       functions: [continuationBindingDescription, continuationMergePins, planContinuation, continuationRuntimeIdentity,
         validateContinuationRuntime, continuationRuntimePredecessor, continuationReconstruct, continuationReconstructChecked,
         continuationStateRecord, continuationResume, continuationResumeChecked, continuationSeal,
-        continuationHistoricalHistory, continuationAdmission, continuationOwnReadPins, continuationPredecessorClosure,
+        continuationHistoricalHistory, continuationAdmission, continuationExpectedReference,
+        continuationOwnReadPins, continuationPredecessorClosure,
         continuationGuardAuthority, continuationPredecessorGuards, loadContinuationPredecessor, continuationPredecessorResume,
         continuationPredecessorSummary, continuationReadPredecessorFact, continuationPredecessorGate,
         continuationIf94Binding, continuationIf94Scope, continuationIf94Pins, continuationIf94Budget, continuationIf94ValidationWork,
@@ -3520,6 +3521,12 @@ export async function continuationAdmission(seal, readKnown = null) {
       payloadSha256: hash(JSON.stringify(saved.facts)), kind: index === spec.known - 1 ? 'R6_ORDINARY84' : 'R2_LEGACY_RAW' });
   }
   return facts;
+}
+export async function continuationExpectedReference() {
+  const seal = continuationSeal(), knownFacts = await continuationAdmission(seal);
+  // Finish this frame before predecessor loading/reconstruction retains more metadata.
+  return { spec: seal.spec, verified: seal.verified, knownFacts,
+    publicInventorySha256: seal.publicInventorySha256, manifest: { node: seal.manifest.node } };
 }
 function continuationBasis(output, manifest) {
   const actual = json(join(output, 'build-inputs.private.json'));
@@ -4101,10 +4108,10 @@ export async function finalizeContinuation(output) {
     stage = 'continuation-state-reconstruction';
     let reconstructed = null;
     if (history.successfulTerminal) {
-      const seal = continuationSeal(), knownFacts = await continuationAdmission(seal);
+      const expected = await continuationExpectedReference();
       if (json(join(output, 'checkpoints/continuation-basis.json')).data.predecessor)
         await loadContinuationPredecessor();
-      reconstructed = continuationReconstruct(output, manifest, { expected: { ...seal, knownFacts } });
+      reconstructed = continuationReconstruct(output, manifest, { expected });
     }
     const basis = continuationBasis(output, manifest), state = reconstructed?.state ?? null;
     const success = nativeSuccess && Boolean(reconstructed);

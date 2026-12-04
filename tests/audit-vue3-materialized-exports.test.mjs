@@ -34,7 +34,7 @@ import { BASIS, FROZEN, LIMITS, assertPin, pin, helpers, freshRoot, toolset, ext
   prepareOrdinaryReference, ordinaryStage, readOrdinaryFact, storeOrdinaryFact, executeOrdinaryAttempt,
   ordinaryInputStability, ordinaryGuardInputs, parseOrdinaryArguments, validateOrdinaryOptions,
   finalizeOrdinary, CONTINUATION_REFERENCE, continuationBinding, planContinuation, continuationSeal,
-  continuationAdmission, continuationReadFact, continuationResolve, executeContinuationAttempt,
+  continuationAdmission, continuationExpectedReference, continuationReadFact, continuationResolve, executeContinuationAttempt,
   continuationRehash, finalizeContinuation, validateContinuationOptions, parseContinuationArguments,
   validateContinuationRuntime, continuationReconstruct, continuationResume, prepareContinuation,
   CONTINUATION_PREDECESSOR, continuationPredecessorClosure, loadContinuationPredecessor,
@@ -2764,7 +2764,7 @@ test('static continuation metadata authenticates exact194 inventory runtime role
     if(variant==='duplicate')rows[86]=rows[85];if(variant==='reorder')[rows[85],rows[86]]=[rows[86],rows[85]];
     assert.throws(()=>planContinuation(rows,85,0,[]),/CONTINUATION_JOB_SEQUENCE/);
   }
-  const target=join(workspace,'.artifacts/l02-materialized-export-audit-20261204-continuation-r4');
+  const target=join(workspace,'.artifacts/l02-materialized-export-audit-20261204-continuation-r5');
   validateContinuationOptions(target,{staticContinuation:true,continuationSegment:0});
   assert.equal(fs.existsSync(target),false);
   assert.throws(()=>validateContinuationOptions(target,{staticContinuation:true,continuationSegment:1}),/EXACT_CONTINUATION_TARGET/);
@@ -3042,10 +3042,41 @@ test('static continuation complete resolver preserves cycles diamonds ambiguity 
   assert.equal(result.candidateComplete,false);
   sampleReceipts.push(pin(json(join(root,'continuation-resolution.private.json'),{records,missingExpected:result})));
 });
+test('continuation finalizer expected reference releases full seal only after complete admission and preserves required object identities',async()=>{
+  const node={file:'/fixture/node',bytes:7,sha256:'0'.repeat(64)},spec={root:'/fixture/reference',known:1},
+    verified={jobIndex:{count:1},expectedNames:['value']},knownFacts=[{index:0,id:'value'}],events=[];
+  const seal={spec,verified,manifest:{node,files:[{file:'/fixture/tool'}]},jobs:[{index:0}],
+    inputs:[{file:'/fixture/input'}],history:{complete:true},replacements:[{}],retainedPins:[{}],
+    publicInventorySha256:hash('fixture inventory')};
+  const make=fault=>vm.runInNewContext('('+continuationExpectedReference.toString()+')',{
+    continuationSeal(){events.push('seal');if(fault==='seal')throw sentinel;return seal;},
+    async continuationAdmission(actual){
+      events.push('admission');assert.equal(actual,seal);
+      assert.equal(actual.inputs,seal.inputs);assert.equal(actual.jobs,seal.jobs);
+      assert.equal(actual.manifest.files,seal.manifest.files);
+      await Promise.resolve();if(fault==='admission')throw sentinel;
+      events.push('admitted');return knownFacts;
+    }});
+  const sentinel=Object.assign(new Error('preserve full admission error'),{code:'FIXTURE_ADMISSION'});
+  const expected=await make()();
+  assert.deepEqual(events,['seal','admission','admitted']);
+  assert.deepEqual(Object.keys(expected).sort(),['knownFacts','manifest','publicInventorySha256','spec','verified']);
+  assert.deepEqual(Object.keys(expected.manifest),['node']);
+  assert.equal(expected.spec,spec);assert.equal(expected.verified,verified);assert.equal(expected.knownFacts,knownFacts);
+  assert.equal(expected.manifest.node,node);assert.notEqual(expected.manifest,seal.manifest);
+  assert.equal(expected.publicInventorySha256,seal.publicInventorySha256);
+  for(const fault of ['seal','admission'])await assert.rejects(make(fault),error=>error===sentinel);
+  sampleReceipts.push(pin(json(join(root,'continuation-expected-reference.private.json'),{
+    expected,omitted:Object.keys(seal).filter(key=>!(key in expected)),
+    fullAdmissionBeforeProjection:true,requiredIdentityPreserved:true,noProductionReferenceRead:true})));
+});
 test('static continuation finalizer requires generic cleanup complete history resolution and full inputs while retaining primary failures with stubs',async()=>{
   const records=[],functionSource=finalizeContinuation.toString(),output='/fixture/continuation';
-  for(const fault of ['none','generic','inputs','history','incomplete-proof','nonfinal','native-failure','recording']){
-    const protocol={fixture:true},sentinel=Object.assign(new Error(fault),{code:'FIXTURE_'+fault}),receipts=[];
+  for(const fault of ['none','generic','inputs','history','terminal-failure','seal','admission','predecessor','reconstruction',
+    'incomplete-proof','nonfinal','native-failure','recording']){
+    const protocol={fixture:true},sentinel=Object.assign(new Error(fault),{code:'FIXTURE_'+fault}),receipts=[],events=[];
+    const seal={spec:{root:'/fixture/reference'},verified:{jobIndex:{count:2}},manifest:{node:{file:'/fixture/node'}},
+      publicInventorySha256:'fixed',jobs:[],inputs:[]},knownFacts=[];
     const proofPin={file:'/fixture/proof',bytes:10,sha256:'0'.repeat(64)};
     const state={protocol,segment:0,result:proofPin};
     const env={
@@ -3056,15 +3087,22 @@ test('static continuation finalizer requires generic cleanup complete history re
       continuationRehash:()=>{if(fault==='inputs'){
         sentinel.continuationInputFailure={requiredRecords:3,checkedRecords:1,stable:false,complete:false};throw sentinel;
       }return{stable:true,complete:true,records:3};},
-      inspectPhaseHistory:()=>({integrity:true,complete:fault!=='history',successfulTerminal:true,
+      inspectPhaseHistory:()=>({integrity:true,complete:fault!=='history',successfulTerminal:fault!=='terminal-failure',
         chain:{tip:{file:'/fixture/tip'},terminalPhase:'resolve'}}),
       continuationBasis:()=>({plan:{segment:0,finalSegment:fault!=='nonfinal',nextSegment:1},
         verified:{jobIndex:{count:2}},publicInventorySha256:'fixed'}),
-      continuationReconstruct:()=>({state,statePin:{file:'/fixture/state'},terminalResult:proofPin,
-        reconstructionSha256:'fixture'}),
-      continuationSeal:()=>({fixture:true}),continuationAdmission:async()=>[],
+      continuationReconstruct:(base,manifest,{expected})=>{
+        events.push('reconstruction');if(fault==='reconstruction')throw sentinel;
+        assert.equal(expected.spec,seal.spec);assert.equal(expected.verified,seal.verified);
+        assert.equal(expected.knownFacts,knownFacts);assert.equal(expected.manifest.node,seal.manifest.node);
+        assert.equal(expected.inputs,undefined);assert.equal(expected.jobs,undefined);
+        return{state,statePin:{file:'/fixture/state'},terminalResult:proofPin,reconstructionSha256:'fixture'};},
+      continuationSeal:()=>{events.push('seal');if(fault==='seal')throw sentinel;return seal;},
+      continuationAdmission:async actual=>{
+        events.push('admission');assert.equal(actual,seal);if(fault==='admission')throw sentinel;return knownFacts;},
+      loadContinuationPredecessor:async()=>{events.push('predecessor');if(fault==='predecessor')throw sentinel;},
       fs:{existsSync:file=>file.endsWith('segment-state.private.json')},assertPin:p=>p,
-      json:file=>file.endsWith('checkpoints/continuation-basis.json')?{data:{}}:
+      json:file=>file.endsWith('checkpoints/continuation-basis.json')?{data:{predecessor:{root:'/fixture/old'}}}:
         file==='/fixture/tip'?{result:proofPin}:file==='/fixture/proof'?
         {data:{candidateComplete:true,requiredModules:fault==='incomplete-proof'?1:2,publicInventorySha256:'fixed'}}:
         file==='/fixture/generic-cleanup'?{allOwnedUnitsProcessesExited:true,
@@ -3074,17 +3112,26 @@ test('static continuation finalizer requires generic cleanup complete history re
       receipt:(file,data,bound)=>{if(fault==='recording')throw new Error('recording');
         receipts.push({file,data,bytes:Buffer.byteLength(serializeReceipt(data,bound))});},
     };
+    env.continuationExpectedReference=vm.runInNewContext('('+continuationExpectedReference.toString()+')',env);
     const fn=vm.runInNewContext('('+functionSource+')',env);let result,thrown;
     try{result=await fn(output);}catch(error){thrown=error;}
-    if(['generic','inputs','recording'].includes(fault))assert.equal(thrown,sentinel);
+    if(['generic','inputs','seal','admission','predecessor','reconstruction','recording'].includes(fault))
+      assert.equal(thrown,sentinel);
     if(fault==='history')assert(thrown);
     if(fault==='none')assert.equal(result.staticProofComplete,true);
-    if(['incomplete-proof','nonfinal','native-failure'].includes(fault))assert.equal(result.staticProofComplete,false);
+    if(['incomplete-proof','nonfinal','native-failure','terminal-failure'].includes(fault))
+      assert.equal(result.staticProofComplete,false);
+    if(fault==='terminal-failure'){assert.equal(result.segmentComplete,false);assert.deepEqual(events,[]);}
+    if(fault==='none')assert.deepEqual(events,['seal','admission','predecessor','reconstruction']);
+    if(['seal','admission','predecessor','reconstruction'].includes(fault)){
+      assert(!receipts.some(row=>row.file.endsWith('/continuation-final.private.json')));
+      assert.equal(receipts.at(-1).data.stage,'continuation-state-reconstruction');
+    }
     if(fault==='native-failure'){assert.equal(result.segmentComplete,false);assert.equal(result.nextSegment,null);}
     for(const receipt of receipts){assert(receipt.bytes<=LIMITS.facts);assert.equal(receipt.data.compileAccepted,false);}
     if(fault==='recording')assert(thrown.continuationRecordingFailure);
     if(fault==='inputs')assert.equal(receipts.at(-1).data.inputs.checkedRecords,1);
-    records.push({fault,result,thrown:thrown?{code:thrown.code,message:thrown.message}:null,receipts,
+    records.push({fault,result,thrown:thrown?{code:thrown.code,message:thrown.message}:null,receipts,events,
       exactPrimaryPreserved:thrown===sentinel});
   }
   sampleReceipts.push(pin(json(join(root,'continuation-finalizer.private.json'),{records,nativeInvocation:false})));
@@ -3230,7 +3277,9 @@ test('continuation correction actual constructor and reconstructed two-run resum
       continuationBinding,finalize:async()=>generic,assertPin,json:file=>JSON.parse(fs.readFileSync(file)),
       continuationRehash,inspectPhaseHistory,continuationBasis:()=>({
         ...JSON.parse(fs.readFileSync(join(base,'checkpoints/continuation-basis.json'))).data}),
-      continuationSeal:()=>seal,continuationAdmission:async()=>[],continuationReconstruct,fs,pin,join,LIMITS,receipt:json,Object});
+      continuationExpectedReference:vm.runInNewContext('('+continuationExpectedReference.toString()+')',{
+        continuationSeal:()=>seal,continuationAdmission:async()=>[]}),
+      continuationReconstruct,fs,pin,join,LIMITS,receipt:json,Object});
     const final=await finalizeFn(base);
     assert(final.segmentComplete);assert.equal(final.compileAccepted,false);
     return{records,final,checked:continuationResume(base,{...seal,knownFacts:[]})};
@@ -3245,7 +3294,8 @@ test('continuation correction actual constructor and reconstructed two-run resum
     bases.push(firstRoot);first=await complete(firstRoot,firstManifest);
     assert.equal(first.final.nextBatch,2);assert.equal(first.checked.state.facts.length,16);
     assert.deepEqual(first.checked.state.batches.map(r=>r.batch),[0,1]);
-    const expected={...seal,knownFacts:[]},attacks=[],stateFile=join(firstRoot,'segment-state.private.json'),
+    const expected=await vm.runInNewContext('('+continuationExpectedReference.toString()+')',{
+      continuationSeal:()=>seal,continuationAdmission:async()=>[]})(),attacks=[],stateFile=join(firstRoot,'segment-state.private.json'),
       finalFile=join(firstRoot,'continuation-final.private.json');
     const stateBytes=fs.readFileSync(stateFile),finalBytes=fs.readFileSync(finalFile);
     for(const mutation of ['result','fact','duplicate','gap','reorder','batch','frontier','900']){
@@ -3924,15 +3974,28 @@ test('exact-version predecessor adapter reconstructs tiny old88 then current120 
     assert.equal(closed.pins.filter(row=>row.file===oldSource).length,1);
     assert.equal(closed.pins.filter(row=>row.file===join(oldRoot,'phase-terminal.private.json')).length,1);
     await context.loadContinuationPredecessor();
-    const admitted=context.continuationPredecessorResume(seal);
+    const compact=await context.continuationExpectedReference();
+    assert.deepEqual(Object.keys(compact.manifest),['node']);
+    const admitted=context.continuationPredecessorResume(compact);
     assert.deepEqual(admitted.state.facts,oldState.facts);
+    const expectedAttacks=[];
+    for(const mutation of ['spec','verified','inventory','node','knownFacts']){
+      const changed=structuredClone(compact);
+      if(mutation==='spec')changed.spec.root='/foreign/reference';
+      if(mutation==='verified')changed.verified.jobIndex.count++;
+      if(mutation==='inventory')changed.publicInventorySha256='0'.repeat(64);
+      if(mutation==='node')changed.manifest.node.sha256='0'.repeat(64);
+      if(mutation==='knownFacts')changed.knownFacts[0].payloadSha256='0'.repeat(64);
+      assert.throws(()=>context.continuationPredecessorResume(changed),/CONTINUATION_RESUME_REFERENCE/);
+      expectedAttacks.push(mutation);
+    }
     const currentRoot=join(root,'adapter-current-segment1'),manifest=await context.prepareContinuation(currentRoot,join(workspace,BASIS.root),
       {staticContinuation:true,continuationSegment:1,continuationPrevious:oldRoot,continuationStartBatch:11,continuationMaxBatches:4});
     const rows=await phases(context,currentRoot,manifest);
     assert.equal(rows.filter(row=>row.report.phase.startsWith('extract-')).length,4);
     const cleanup=genericCleanup(currentRoot,manifest);context.finalize=async()=>cleanup.generic;
     const final=await context.finalizeContinuation(currentRoot);assert(final.segmentComplete);
-    const current=context.continuationResume(currentRoot,seal);
+    const current=context.continuationResume(currentRoot,compact);
     assert.equal(current.state.facts.length,120);assert.equal(current.state.batches.length,15);
     assert.equal(current.state.facts[94].kind,'IF_BLOCK94');
     assert.equal(current.state.nextBatch,15);assert.equal(current.state.facts[85].output,oldRoot);
@@ -3948,7 +4011,7 @@ test('exact-version predecessor adapter reconstructs tiny old88 then current120 
       {staticContinuation:true,continuationSegment:2,continuationPrevious:currentRoot,continuationStartBatch:15,continuationMaxBatches:1});
     await phases(context,current2Root,manifest2);const cleanup2=genericCleanup(current2Root,manifest2);
     context.finalize=async()=>cleanup2.generic;assert((await context.finalizeContinuation(current2Root)).segmentComplete);
-    const current2=context.continuationResume(current2Root,seal);
+    const current2=context.continuationResume(current2Root,compact);
     assert.equal(current2.state.facts.length,128);assert.equal(current2.state.nextBatch,16);
     assert.equal(current2.state.facts[94].kind,'IF_BLOCK94');
     const specBytes=structuredClone(spec),attacks=[];
@@ -3967,7 +4030,7 @@ test('exact-version predecessor adapter reconstructs tiny old88 then current120 
     }
     versionAdapterFixture={context,spec,seal,knownFacts,current,manifest,currentRoot,oldRoot,closed,old,
       tiny,node,oldManifest,oldState,if94Spec};
-    sampleReceipts.push(pin(json(join(root,'continuation-exact-version.private.json'),{oldRoot,spec,
+    sampleReceipts.push(pin(json(join(root,'continuation-exact-version.private.json'),{oldRoot,spec,expectedAttacks,
       oldState:pin(join(oldRoot,'segment-state.private.json')),currentFinal:final,currentFrontier:120,current2Frontier:128,
       currentState:current.statePin,current2State:current2.statePin,unionRecords:union.length,attacks,
       oldPublicReaderFullInputsChecked:true,guardedImportAndCall:true,

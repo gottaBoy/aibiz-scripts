@@ -9,7 +9,15 @@ Native/generic cleanup and independent26,623-input stability pass, but the
 separate continuation-final is absent. The certified resumable frontier
 therefore stays88 facts/11 batches; this consumed r4 root cannot resume.
 
-Current candidate: **INDEX94_IF_BLOCK_INTEGRATION_REVIEW_REQUIRED_UNEXECUTED**.
+Current candidate: **FINALIZER_EXPECTED_REFERENCE_LIFETIME_REVIEW_REQUIRED_UNEXECUTED**.
+The source-only continuation-v5 repair finishes full reference sealing and
+admission in a short awaited helper before predecessor loading. Only the
+five complete expected-reference roles survive that helper. One metadata
+fixture passes at the unchanged96MiB old-space limit, and132 focused checks
+pass. Native finalizer fit is not established; r4 cannot be retried or
+promoted, and independent source review plus a separate fresh-run grant remain.
+
+Retained pre-r4 candidate: **INDEX94_IF_BLOCK_INTEGRATION_REVIEW_REQUIRED_UNEXECUTED**.
 The unstaged continuation-v4 candidate admits only the exact pinned94 job
 through unchanged strict-if-consequent-block-v1; all other unseen jobs stay
 raw-only. Tiny authenticated flow/negative controls and131 final focused
@@ -1672,7 +1680,122 @@ a full graph continuation or accepting84. Full1401/static194/compile/
 XLSX/CSS/provider/SystemJS/browser/runtime/adoption/parent acceptance
 remains false.
 
-## Exact Index94 Integration Candidate
+## Finalizer Reference Lifetime Candidate
+
+The actual r4 failure below remains exit134 with no separate
+continuation-final or failure receipt. Its fatal log supplies no JavaScript
+frame. Source inspection proves that the previous finalizer retains the
+whole reference seal across predecessor import and reconstruction; this is
+a plausible contributor, not a proven location of the abort.
+
+Independent immutable analysis
+`8782bb5173f3e5480742d6614205754bfd802003eb6bc96d4cc41900790dc3ac`
+confirms both exact current and archived r2 reconstruction consume only
+the full `spec`, full `verified`, full `knownFacts`,
+`publicInventorySha256`, and `manifest.node`. Both manifest-node and
+plan-runtime equalities remain. Recursive current/old public resume
+forwards that same context.
+
+`continuationExpectedReference()` calls unchanged `continuationSeal()` and
+awaits unchanged full `continuationAdmission()` before returning those
+five roles, with only `node` in the new manifest projection. The helper
+frame finishes before predecessor loading. Jobs, input descriptors, full
+reference manifest, history, replacements and retained-pin arrays no longer
+remain reachable through the expected context. There is no caller-supplied
+skip, cached success summary, deleted validation or expected-field hashing
+substitute. Actual full spec/verified/known-fact values remain compared.
+
+Current generic cleanup, full current input validation, full seal/admission,
+exact old public reconstruction and whole-input rehash, current recursive
+reconstruction, tool/source/runtime/history/state/result/fact/map checks
+remain. The detached, recursively frozen predecessor authority and its
+descriptor roles are byte-identical. IF_BLOCK94 scope/spec/unchanged v1,
+RAW_NEW refusal policy and all seven semantic/ordinary bindings listed in
+the retained integration section remain exact.
+
+The candidate protocol is `heterogeneous-static-continuation-v5`, binding
+`9e4caabec205d7464ed87651113ee3343d2f8b402cdef89d173e96d510ee22c0`.
+Runner SHA
+`01775574639ee8035369ff322e7a6987962bf20756cfcb2737138320b456061c`;
+test SHA
+`42efa2ef56baad2567072804fc1f1756749ff17a696e5f3e1a095d3416b00ee3`.
+The fresh r5 target is absent. The consumed r4 source/protocol is distinct:
+edited source cannot finalize it or treat its generic certificate as a
+continuation certificate.
+
+One metadata-only pressure process used the actual new helper and unchanged
+authority function bodies, with explicitly controlled seal/admission and
+predecessor/reconstruction dependencies. Its seal-shaped fixture uses the
+actual r6 manifest (7,817,930 JSON bytes,15,970 files/4,990 sources), all1,401
+declared job envelopes and r4's26,623 ledger descriptors as input metadata.
+It does not invoke the production seal, admission, old/current public resume,
+finalizer or any referenced input/Node body. The selected r4/r2 basis,
+ledger and manifest metadata supply realistic distinct paths/string volume,
+not thousands of fabricated service environments.
+
+The fixture's serialized full expected context is19,847,603 bytes; the
+complete projected context is240,746 bytes, excluding19,606,857 serialized
+bytes. These are fixture JSON sizes, not a heap-savings measurement.
+Ordinary GC collected all six weakly observed excluded containers: the seal,
+inputs, jobs, full manifest, manifest files and manifest sources. The frozen
+26,524-pin authority remains live while14 full current/old metadata equality
+checks and subsequent ledger-metadata allocation finish.
+
+Pressure command: `node --max-old-space-size=96` with default semispace,
+no GC flags and no children/Worker. It exits0 in278.698ms,
+PID3221463/start108020691 independently absent, final RSS192260/
+HWM192284 KiB, final sampled heapUsed34,282,920 bytes. Structural fixture
+work is532721/750000, including106130 actual freeze checks;188 selected
+metadata reads total46,193,534 bytes across183 distinct files. These are
+metadata pin/schema checks, not validation of their26,623 target bodies.
+Process fs/ESM/Module/resolver/child/Worker/global state restores and no-child
+checks pass; pressure outputs remain below2MiB. The fixture demonstrates
+shorter lifetimes at the old-space limit, not actual native finalizer fit.
+
+Six targeted checks pass. The single final focused suite after source/test
+freeze exercises132/pass132/fail0, exit0/13684.27242ms, heap192/semispace4,
+PID3222465/start108023405 independently absent, RSS249932/HWM258172 KiB.
+All131 prior selected controls remain, plus the actual-helper identity/
+lifetime regression. Expanded controls reject wrong spec/verified/inventory/
+node/knownFacts at the exact old public entry and retain current-to-current,
+tiny exact94, frozen-authority, full tiny-input stability and error behavior.
+Seal/admission/predecessor/reconstruction failures preserve the exact primary
+error and failure stage; failed histories publish no successful certificate.
+The two unchanged expensive r6 guard controls were omitted by the same
+pinned pattern, not newly run; Node's selected count reports skipped0.
+Their prior proofs remain255cfde... andf743a277....
+
+Private evidence label `l02-finalizer-memory-repair-20261204-018417d7`:
+
+| Evidence | SHA256 |
+| --- | --- |
+| Pressure result | `cc39c3529562867838bffcc6440de2370a726d4bdc98d817bab1e25f43fc4e1f` |
+| Final light receipt | `398774ca135df29a8555d3203047f0a0b8304dcecfa364eaa90c2946ee59ad59` |
+| Final focused log | `ec3beabe6b80079ff452f7f4e027ef663cc6a0a62428182bc67824b2d719bd5d` |
+| Nonparser verification | `693536df643f7a9decbb381bf7a303538f829e010c8f00cf0206e58159cc1eaa` |
+
+The verifier independently rehashes415 actual tools,157 final evidence pins
+and183 pressure metadata pins, verifies both test identities and the pressure
+identity absent, and checks the preserved validation bodies/seven bindings.
+No real94 parser proof or unseen parse, production full resume, target-body
+rehash, preparation/execution/finalization or native retry ran.
+
+Review-only fresh commands, requiring independent source review and a
+separate grant for the same bounded11..14 range (indices88..119, only89large):
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --static-continuation --continuation-segment 1 --continuation-previous /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r2 --continuation-start-batch 11 --continuation-max-batches 4 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r5-segment-00001
+# Only after exact owned execution exit:
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r5-segment-00001
+```
+
+All resource/output/deadline/work limits stay unchanged. Source readiness
+here means a four-file unstaged candidate for independent review. Actual
+r4 produced120/1401 facts/15 batches with1281 unseen; certified resumable
+progress remains r2's88/11.194 origins/25 parents stay open. No compile,
+runtime/provider/browser/adoption or parent acceptance is claimed.
+
+## Retained Exact Index94 Integration Candidate
 
 The completed private94 proof is retained under label
 `l02-svgpathdata94-final-contract-20261204-018417d7`, report SHA
