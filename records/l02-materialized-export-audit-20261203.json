@@ -1,7 +1,7 @@
 {
   "schema": "l02-materialized-export-static-auditor-v1",
   "date": "2026-12-03",
-  "status": "STATIC_CONTINUATION_PREFIX_FIX_RECHECK_REQUIRED_UNEXECUTED",
+  "status": "CONTINUATION_R1_GUARDED_REUSE_FAILED_RUNTIME_ASSETS_VERIFIED",
   "exclusiveFiles": [
     "scripts/audit-vue3-materialized-exports.mjs",
     "scripts/tests/audit-vue3-materialized-exports.test.mjs",
@@ -3748,6 +3748,109 @@
     "noRetryWideningOrGraphContinuation":true,"diagnosticLocalOnly":true,
     "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false,
     "full1401Static194NativeXlsxRuntimeProviderBrowserCssSystemJsAdoptionAccepted":false
+  },
+  "actualContinuationR1": {
+    "status":"GUARDED_REUSE_FAILED_RUNTIME_ASSETS_VERIFIED",
+    "sourceCommit":"73a448adaa88e185f51e495057715c4bd35a273d",
+    "privateRoot":"l02-materialized-export-audit-20261204-continuation-r1",
+    "protocolSha256":"48fe15e75fefc944cdd7cd8e8e966b410fb01e04baea906827ae3147e07f4fd4",
+    "reviewedFourAndThreeReviewHashesExactBeforeExecution":true,
+    "scopedSourceCommitAndPushSucceeded":true,
+    "executeCount":1,"executeExit":1,"finalizeCount":1,"finalizeExit":0,
+    "systemdRuntimeSeconds":4.387,"systemdCpuSeconds":0.471,
+    "failure":{"phase":"reuse","sequence":15,"stage":"required-action",
+      "code":"IF_COMPARISON_AUTHENTICATED_CHAIN_REQUIRED",
+      "message":"IF_COMPARISON_AUTHENTICATED_CHAIN_REQUIRED: ",
+      "ok":false,"exitCode":1,"nextPhase":null,"result":null},
+    "failureIsGuardedHistoricalReuseNotMemoryRuntimeOrNewModuleRejection":true,
+    "history":{"reports":16,"starts":16,"integrity":true,"complete":true,"successfulTerminal":false,
+      "reason":"FAILED_TERMINAL","terminalPhase":"reuse","terminalSequence":15,"nextPhase":null,
+      "chainSha256":"3c2358ab25e90613b612a82011032dadc5f7c6f2ce7560c312477ddf8a6c7d64"},
+    "finitePlan":{"startBatch":10,"maxBatches":1,"expectedPhases":27,
+      "expectedIndices":[80,81,82,83,84,85,86,87],"newIndices":[85,86,87],
+      "largeIndices":[86,87],"inventoryJobs":1401,"inventoryPublicNames":194,
+      "publicInventorySha256":"deaf63eb7c5fa02b72d97eba1ab28c988926ad11010012c77f0097cfa09fc863"},
+    "progress":{"preparedKnownFacts":85,"preparedPrefixBatches":10,"original84PayloadsByteEquivalent":true,
+      "legacyNoNewAstDigest":true,"ordinary84OriginalR6ScopeRetained":true,
+      "currentReuseCompleted":false,"newModuleParses":0,"newFacts":0,
+      "batch10Complete":false,"segmentStatePublished":false,
+      "noNew85to87CodeMapTableOrRawDigestEvidence":true,"noSegment1OrFurtherRun":true},
+    "runtime":{
+      "role":"EXACT_BASELINE_NODE_WHOLE_SHA256","wholeHash":true,"stable":true,
+      "bytes":122893672,"sha256":"0f8949d1028f6d61506b2d5bc57e7e6fe893d7b1997509b7847294fc9c616584",
+      "elapsedMs":62,"phaseMs":65,"namespacePid":2,"startTicks":"104422180",
+      "beforeRssHwmKiB":105800,"afterRssHwmKiB":106528,
+      "executableStartAndIsolatedNamespacesStable":true,"proofMetadataWork":16,
+      "wholeBaselineHashOutsideAddedComparisonCounter":true
+    },
+    "assets":{"groups":13,"records":26522,"bytesHashed":393287127,
+      "allGroupsSucceeded":true,"maximumAddedWork":546541,"limitPerPhase":750000,
+      "workByGroup":[543544,546541,482143,433785,383877,518052,499975,527467,544652,440144,485279,525841,330327],
+      "allWorkCategoriesRetainedPrivately":true},
+    "resources":{
+      "controllerSamples":205,"mainSampledRssHwmKiB":201432,"mainReportHwmKiB":201432,
+      "aggregatePeakKiB":281944,"auditCgroupPeakBytes":164433920,"controllerCgroupPeakBytes":31264768,
+      "auditMemoryMaxBytes":603979776,"controllerMemoryMaxBytes":167772160,
+      "swapMax":0,"allRecordedMaxOomOomKillEventsZero":true,"resourceViolation":null,
+      "rawControllerHwmKiB":70848,"linkedControllerHwmKiB":78008,
+      "initialPreExecLauncherHwmKiB":335080,"notA32MiBLauncherRssFitClaim":true,
+      "regularFiles":74,"regularBytes":15346343,"reservationBytes":15125051,
+      "externalLedgerBytes":6591943,"progressBytes":26451,"memoryLogBytes":91255,
+      "allPublishedStageWrappersActualUtf8LfWithin512KiB":true,
+      "nativeCompilerOrNewModuleParserRan":false,"capsNotRaised":true
+    },
+    "inputStability":{
+      "externalComplete":true,"externalStable":true,"externalRecords":26523,
+      "runtimeRecords":1,"runtimeWholePostExitHashBytes":122893672,
+      "assetRecords":26522,"assetBytes":393287127,
+      "ledgerSha256":"efc2a378c5268656e0fd754e51a9aac3099ff502473e71addee5509c55a588f5",
+      "genericPrimaryRecords":0,"genericPrimaryVerifiedSetComplete":false,
+      "genericPrimaryNotSubstituteForFullExternalLedger":true,
+      "preRunFourReviewsAndReviewedSnapshotsStable":true,
+      "independentFullExternalRehashMatchedFinal":true
+    },
+    "finalization":{
+      "genericCleanupPass":true,"separateContinuationFinalWritten":true,
+      "continuationFinalFailureExists":false,"nativeSuccess":false,"segmentComplete":false,
+      "nextBatch":null,"state":null,"terminalResult":null,
+      "failedExecutionTruthfullyFinalizedNotAccepted":true,
+      "allOwnedUnitsProcessesExited":true,"originalCleanupFailure":null,
+      "unitSuffix":"3fce8a60c4ad43b9a0b1e095f749cd23",
+      "exactUnitsUnloadedInactiveMainPid0":2,"exactCgroupsAbsent":2,
+      "exactExitedPidStartIdentities":[
+        {"pid":1696770,"startTicks":"104422178"},{"pid":1696771,"startTicks":"104422179"},
+        {"pid":1696772,"startTicks":"104422180"},{"pid":1696761,"startTicks":"104422171"},
+        {"pid":1696706,"startTicks":"104421752"}
+      ],
+      "waiterPid":1696768,"waiterCloseObserved":true,"waiterExit":1,"waiterIndependentlyAbsent":true,
+      "slotRelease":"msg_3ca4b3557b19","releaseBeforeDocumentation":true
+    },
+    "evidence":{
+      "privateLabel":"l02-continuation-r1-verification-20261204-f16b082e",
+      "preflightSha256":"98549a89b1c9522db2083ee7069ce36d83e28d7013c8b77b839600c330de4fb0",
+      "runtimeCheckpoint":"6a7df403b2046550c2bdc483e7520e6e2b8e744d013500b1d44da8e6aac6e06d",
+      "failedReuseReport":"afeda38b82900ff44beb0f228255e442fb942b6fe8a4b55260efb01129208a35",
+      "exactCleanup":"ae24df011395486548fae266760d1f5b94dba7c0e6729f1b655a6d1da2f1b61e",
+      "genericFinal":"2432ae6b9c4025638e05a62467f207c051bbc42ad98bc5a2902c2d273effb4cd",
+      "continuationFinal":"632e2379115e6e57978e7adec1c519fb5511024c24e99fb29728f1fd5f9e34ec",
+      "independentCleanupInputs":"125f83afb2a154e2148767e5bf09113ec96643304fe383eb5dc2f6ad3bd9e40b",
+      "detailedMeasurements":"0eef11b479fe4d704570ecb68d41614c7414164b59bca6b7d716c72a5fc32d7c"
+    },
+    "privateCollectorFailureRetained":{
+      "exit":1,"type":"TypeError","cause":"processImages object treated as iterable",
+      "onlyPrivateCollectorCorrected":true,"noExecuteOrFinalizerRetry":true,
+      "historicalCollectorPidStartNotCollected":true
+    },
+    "followUpSourceOnly":{
+      "coordinatorMetadataFoundR6TerminalPinAbsentFromLedger":true,
+      "exactGuardedCausalReproductionNotYetMeasured":true,
+      "failedRootImmutableCannotResumeAsCompleted":true,
+      "noWeakerWitnessOrSemanticFallbackAuthorized":true
+    },
+    "sourceTestFrozenUntilDocsCommit":true,"noFullSuiteRepeatedForDocs":true,
+    "noRetryFixSemanticCapWideningOrGraphContinuation":true,
+    "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false,
+    "full1401Static194RuntimeProviderBrowserCssSystemJsNativeXlsxAdoptionAccepted":false
   },
   "staticContinuationPrefixResumeFix": {
     "status":"UNSTAGED_PREFIX_P2_RECHECK_REQUIRED_NO_REAL_EXECUTION",

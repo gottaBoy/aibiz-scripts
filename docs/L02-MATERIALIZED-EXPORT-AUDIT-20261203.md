@@ -1,6 +1,15 @@
 # L02 Materialized Export Auditor
 
-Current candidate: **STATIC_CONTINUATION_PREFIX_FIX_RECHECK_REQUIRED_UNEXECUTED**.
+Actual result: **CONTINUATION_R1_GUARDED_REUSE_FAILED_RUNTIME_ASSETS_VERIFIED**.
+The single authorized batch10 attempt stopped at reuse sequence15 with
+`IF_COMPARISON_AUTHENTICATED_CHAIN_REQUIRED`, after whole-runtime and all13
+asset groups succeeded. No new module was parsed or fact published, and no
+batch10/state completed. Execute/finalize exited1/0; generic cleanup and
+complete26,523-input stability passed, while separate continuation-final
+truthfully retains segmentCompletefalse. Verified slot release
+`msg_3ca4b3557b19` preceded documentation. No retry or segment1 ran.
+
+Retained reviewed candidate: **STATIC_CONTINUATION_PREFIX_FIX_RECHECK_REQUIRED_UNEXECUTED**.
 The production-known85 prefix-resume pin collector is corrected narrowly.
 Exact original prefix batches omit only their deliberately absent staged
 pins; actual continuation batches require both validated result and manifest
@@ -1613,7 +1622,114 @@ a full graph continuation or accepting84. Full1401/static194/compile/
 XLSX/CSS/provider/SystemJS/browser/runtime/adoption/parent acceptance
 remains false.
 
-## Prefix Resume Correction
+## Actual Continuation R1
+
+Source`73a448adaa88e185f51e495057715c4bd35a273d` was scoped committed/pushed
+with the exact reviewed four hashes before the single execute. All three
+independent reviews were pinned and copied privately. The actual root is
+`l02-materialized-export-audit-20261204-continuation-r1`; it is consumed
+failed evidence and cannot resume as a completed boundary.
+
+Execute exited1 after systemd runtime4.387 seconds/CPU0.471 seconds.
+Verify, current whole-runtime and13 asset groups passed; reuse failed after
+131 ms with`IF_COMPARISON_AUTHENTICATED_CHAIN_REQUIRED` at required-action.
+Its report is okfalse/exit1/nextnull and has no result checkpoint. The
+integral complete16-report/start chain is`FAILED_TERMINAL`, terminal sequence15,
+chain SHA`3c2358ab25e90613b612a82011032dadc5f7c6f2ce7560c312477ddf8a6c7d64`.
+The remaining declared large86/87 and batch10 actions never started.
+This is a guarded historical-reuse failure, not a memory/runtime validation
+failure, unseen-module rejection or new raw mismatch.
+
+Preparation authenticated85 existing descriptors and ten original prefix
+batches. Independent read-only checks retain84 original-r2 payloads exactly,
+`LEGACY_RAW_EQUAL_ONLY`/no new AST digest, and84's original-r6 ordinary-v4
+whole equality with raw/v2/v3 refusals separate. The native reuse certificate
+did not complete. There are0 new85..87 parses/facts, no batch10 completion,
+no segment-state, and no newly measured AST/map/table equality for those jobs.
+The original1401-job/194-name inventory hash remains
+`deaf63eb7c5fa02b72d97eba1ab28c988926ad11010012c77f0097cfa09fc863`.
+
+The actual runtime trust-root operation hashed every122,893,672 bytes in62 ms,
+whole SHA
+`0f8949d1028f6d61506b2d5bc57e7e6fe893d7b1997509b7847294fc9c616584`.
+Before/after executable, namespace PID2/start104422180 and all isolated
+net/mount/PID namespace identities match. RSS/HWM105,800 ->106,528 KiB.
+Runtime proof metadata charges16 blocks; the baseline whole runtime hash
+remains outside the added comparison counter. All26,522 asset pins/
+393,287,127 bytes were checked in13 groups; each group retains full metadata
+and input-hash work, maximum546,541 below750,000. The counter does not
+measure generic parser/scoping/bootstrap/guard/history/store I/O.
+
+| Phase | ms | Exit | Added Work | HWM KiB | Wrapper Bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Verify | 3 | 0 | 0 | 105,648 | 849 |
+| Runtime | 65 | 0 | 16 | 106,592 | 1,596 |
+| Asset00 | 213 | 0 | 543,544 | 197,900 | 643 |
+| Asset01 | 279 | 0 | 546,541 | 200,460 | 643 |
+| Asset02 | 241 | 0 | 482,143 | 201,432 | 643 |
+| Asset03 | 38 | 0 | 433,785 | 126,312 | 637 |
+| Asset04 | 108 | 0 | 383,877 | 161,320 | 642 |
+| Asset05 | 47 | 0 | 518,052 | 140,040 | 640 |
+| Asset06 | 66 | 0 | 499,975 | 145,980 | 641 |
+| Asset07 | 86 | 0 | 527,467 | 145,320 | 641 |
+| Asset08 | 284 | 0 | 544,652 | 196,452 | 644 |
+| Asset09 | 199 | 0 | 440,144 | 193,036 | 644 |
+| Asset10 | 76 | 0 | 485,279 | 164,676 | 643 |
+| Asset11 | 53 | 0 | 525,841 | 155,240 | 643 |
+| Asset12 | 69 | 0 | 330,327 | 166,140 | 643 |
+| Reuse | 131 | 1 | no result | 187,336 | none |
+
+The205 controller samples observed main RSS/HWM201,432 KiB and aggregate
+281,944 KiB. Audit/controller cgroup peaks164,433,920/31,264,768 bytes,
+swap max0 and all recorded max/OOM/OOM-kill events0. Raw/linked controller
+HWM70,848/78,008 KiB; initial pre-exec launcher HWM335,080 KiB is a separate
+preparation observation, not a32 MiB launcher-RSS fit claim. No resource
+violation was recorded. Output74 regular files/15,346,343 bytes;
+reservations15,125,051, external ledger6,591,943, progress26,451,
+memory log91,255 bytes. Published stage wrappers fit actual UTF8+LF512 KiB.
+No native compiler or new-module parser ran.
+
+After exact owned controller/audit images exited, the one authorized
+finalizer exited0. Generic cleanup passed; separate continuation-final
+retains nativeSuccessfalse, segmentCompletefalse, nextBatch/state/result
+null and false static/compile acceptance. No continuation-final-failure
+exists because failed execution was finalized truthfully. The generic
+primary ledger has0 records/verifiedSetCompletefalse; it does not represent
+the external input proof. Separate continuation validation and independent
+full rehash agree on26,523 complete stable inputs, one whole runtime and
+26,522 assets. All pre-run four, reviews and reviewed snapshots stayed exact.
+
+Both exact units suffix`3fce8a60c4ad43b9a0b1e095f749cd23` are unloaded,
+inactive/MainPID0; both cgroups absent. Five PID/start identities independently
+exited:1696770/104422178,1696771/104422179,1696772/104422180,
+1696761/104422171,1696706/104421752. Waiter1696768 closed exit1 and is absent.
+The first private pre-finalizer verifier treated processImages as an array;
+that collector TypeError and exact driver are retained. Only the private
+collector changed to object values; no execute/finalizer was retried.
+
+| Actual Evidence | SHA256 |
+| --- | --- |
+| External input ledger | `efc2a378c5268656e0fd754e51a9aac3099ff502473e71addee5509c55a588f5` |
+| Runtime checkpoint | `6a7df403b2046550c2bdc483e7520e6e2b8e744d013500b1d44da8e6aac6e06d` |
+| Failed reuse report | `afeda38b82900ff44beb0f228255e442fb942b6fe8a4b55260efb01129208a35` |
+| Generic exact cleanup | `ae24df011395486548fae266760d1f5b94dba7c0e6729f1b655a6d1da2f1b61e` |
+| Generic audit-final | `2432ae6b9c4025638e05a62467f207c051bbc42ad98bc5a2902c2d273effb4cd` |
+| Separate continuation-final | `632e2379115e6e57978e7adec1c519fb5511024c24e99fb29728f1fd5f9e34ec` |
+| Independent cleanup/inputs | `125f83afb2a154e2148767e5bf09113ec96643304fe383eb5dc2f6ad3bd9e40b` |
+| Detailed observations | `0eef11b479fe4d704570ecb68d41614c7414164b59bca6b7d716c72a5fc32d7c` |
+
+Private verification label`l02-continuation-r1-verification-20261204-f16b082e`.
+Source/test remain frozen and docs receive syntax/JSON/scoped diff checks
+without a suite rerun. Next source-only work must reproduce the guarded
+historical reader failure and authenticate its exact input closure; no
+weaker witness or semantic fallback is justified. A coordinator metadata
+inspection found the archived r6 terminal pin absent from the r1 ledger;
+its guarded causal reproduction remains a separate source task.
+No further actual run, retry or segment1 is granted. Original-r6 local85
+success remains; full1401/static194/compile/native-target/XLSX/runtime/
+provider/browser/CSS/SystemJS/adoption/parent acceptance remains false.
+
+## Retained Prefix Resume Correction
 
 Local implementation observations only. Independent continuation-v2 recheck
 SHA256`9960bae3c17305df2a522ba34b7080145619b0bb99423b787f663a0b5011033b`
