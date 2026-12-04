@@ -1,6 +1,14 @@
 # L02 Materialized Export Auditor
 
-Actual result: **CONTINUATION_R2_BATCH10_COMPLETE_STATIC_INCOMPLETE**.
+Current candidate: **IMMUTABLE_PREDECESSOR_AUTHORITY_RECHECK_REQUIRED_UNEXECUTED**.
+The cached predecessor reader now uses a detached, recursively frozen
+authority snapshot. Returned metadata cannot alter its expected descriptors
+or output scope. Four targeted and128 final light checks pass; the original
+independent P2 review remains retained for recheck. No production full resume,
+preparation, runtime/body rehash or native run occurred. Actual r2 remains
+valid88-fact/11-batch progress; R57 and all historical evidence are untouched.
+
+Retained actual result: **CONTINUATION_R2_BATCH10_COMPLETE_STATIC_INCOMPLETE**.
 The single fresh r2 boundary completed all27 phases, exact guardedknown85
 reuse and three new raw-only equal facts85..87. Execute/finalize exited0/0;
 independent reconstruction confirms88 facts/11 batches and complete stable
@@ -1639,7 +1647,231 @@ a full graph continuation or accepting84. Full1401/static194/compile/
 XLSX/CSS/provider/SystemJS/browser/runtime/adoption/parent acceptance
 remains false.
 
-## Actual Continuation R2
+## Immutable Predecessor Authority
+
+Independent adapter review
+`104798b18518422bf33560a7041ff521ebdb8387d88fca0a870cedd864b2499e`
+found a P2 after the own-input/version correction: the loader returned
+mutable descriptor objects still captured by the cached old reader's
+inspector. A later loader call returned fresh metadata without replacing
+that cached inspector. A tiny exact-loader control demonstrated changed
+guard authority, not false final acceptance; old public and current final
+full input checks remained additional protection.
+
+`continuationGuardAuthority` now clones every inspector role together:
+pins, manifest.files, sources, node, guard and the fixed current output
+scope. Bounded recursive freezing covers arrays and nested descriptors.
+Both cached-loader import and temporary synchronous predecessor guards use
+this private snapshot. Public metadata stays detached and mutable. No
+cryptographic check, old source/version equality, old public reconstruction
+or full input validation was removed. The helper itself is included in the
+continuation implementation binding.
+
+Two new maintained controls exercise the exact old/corrected loader bodies
+and actual inspector with tiny controlled closure/reader dependencies.
+The old hash-mutation control admits changed private bytes even after a
+second load. All14 corrected scenarios refuse changed or unlisted bytes,
+including descriptor file/bytes/hash, pin/role array changes, every manifest
+role, output scope, nested identity and supplied-closure substitution.
+Positive original reads and stable cached-reader identity also pass.
+Import and synchronous-operation errors preserve their original error and
+restore fs/ESM/Module/child/Worker APIs, global keys and resolver.
+
+Targeted4/4 passed, exit0/2154.565776ms, heap192/semispace4,
+PID2014455/start105187822, RSS150632/HWM163912 KiB. Its final receipt is
+`76c463345f63e2f1a0559b014dcdc7016c92cf4c027687ee07eadfb2fc1c6205`.
+The final focused command shown in the retained adapter section ran once
+after the source correction:128 exercised/128 passed, exit0,
+12496.030374ms, no failures/cancellations. The runner reports skipped0
+because its skip-pattern omits the two unchanged expensive r6 controls from
+the exercised count. Those two were not rerun; their retained proof hashes
+remain `255cfde96e5b7756cf08496803585d178bca1c05b3a35873c9890d4f0ae30961`
+and `f743a2774b77006132100c4a7694a794cf5c2bbb0e507ccd86167204991a67f5`.
+Final PID2811925/start107156955 exited, RSS229624/HWM230800 KiB,
+below448 MiB. Both exact recorded process identities are independently
+absent; both receipts report no children and restored globals/resolver.
+The independent local verifier rehashed all415 final tool and152 evidence
+pins, plus364 targeted tool and5 evidence pins.
+
+Private correction label:
+`l02-continuation-authority-fix-20261204-4d22b5a5`.
+Final light label:
+`l02-materialized-export-audit-light-f8ceda55-e7c9-4baf-8d20-94249bc7735b`.
+
+| Correction Evidence | SHA-256 |
+| --- | --- |
+| Runner | `493ce13230ab1bbbe56446ca4a43ed018dfd88061b71014be47129f12a654aa4` |
+| Test | `c13c487cebdec438697fc01eeba112d72b37adc55dd638d624d19d1b7410f9e6` |
+| Continuation v3 binding | `2e48dfe95254b2055ef8ddcb80863438edcfb2fa5cabd33ddbe586669350890c` |
+| Immutable-authority control | `622ac652403fbe85e6343c940462605ab375263ebf4dcfc3bd24486f48be4843` |
+| Error-restoration control | `7e62418b3ef1b3ecda75b6a41c02bf9aba46d00bcb73481a497c42c5131b6daf` |
+| Final light receipt | `7f43d1da2865c6b4860493bb186405f776357b3c53bf340843bb3dbab9af86dd` |
+| Final log | `1c390298a3857ce21b5f64c9f9932aa6f830e68a8a433299c284fa21984269ef` |
+| Independent local verification | `3660a41393022ede774bff88523e8ce20507f4f0b133a035cd414ec4d2f2bf43` |
+
+All seven old bindings below remain exact, including ordinary-v4
+`0eb6f9898418e1643d3f49d4c085ad12074bda045a12d5e0840aa18ec4e2c7d7`.
+The prior v3 candidate binding52cd4e7e... and its review/test evidence remain
+historical pre-correction evidence, not current-source validation.
+
+The implementation worker's provider reported `providerSafetyStopped`,
+then HTTP403 session-blocked, after the partial source/tests and targeted
+result existed. The blocked session was not retried or restarted. After
+the user's continuation, the coordinator inspected those bytes, completed
+ordinary local defensive validation and updated this record. No native
+run occurred during the stopped turns or this correction. Earlier failed
+fixture/control logs and the independent pre-correction finding remain.
+
+The four-file candidate stays unstaged with no commit/push. Independent
+source recheck precedes any separately scoped next execution. Slot FREE,
+next output root absent. Actual progress remains88/1401 facts,11 batches,
+1313 unseen and the194-public-origin resolution open. No parent closure
+or compilation/runtime/provider/browser/adoption acceptance is claimed.
+
+## Retained Pre-Correction Adapter
+
+Independent review
+`bc87cfe3376777553a1cf7efaad4806a713f797ba30bc6ffd5e13ff43bda7dfa`
+found a next-run closure P2: the prior output's own terminal and executor
+were absent from the merged external ledger. This does not invalidate r2
+facts or prove an immediate segment1 extraction failure; same-source native
+aliases could read them, while a separately imported guarded history reader
+refuses the omitted terminal. A collector edit also changes current builder/
+protocol identity. The old reader's strict same-version equality remains
+intentional; it is not removed to admit historical wrappers.
+
+The separately bound `heterogeneous-static-continuation-v3` candidate pins
+exact r2 root, executor, manifest, basis, terminal, final/state/generic/native
+cleanup and terminal batch. Its accepted frontier must be88 facts/11 batches,
+nextBatch11/segment1, original old protocol
+`d16e38bd80c87e668b64cc03911594d326f6085c1c0684e068324a0401a5680b`.
+No caller selects another version. The predecessor spec and its pin table
+are frozen. The new implementation binding is
+`52cd4e7e92316892670cbc476eef86ba1c06b1badc177e7fb1f4e99683c48227`.
+Old ordinary-v4 and all six semantic/view/reconstruction bindings remain
+exact; no AST, normalization, raw or known84 admission rule changed.
+
+Own read closure now requires the exact terminal path and equality across
+admitted history, final history and generic history, then rehashes its full
+descriptor. The executor path is exactly priorRoot/executor and its full
+SHA must equal the prior manifest builder. Those two pins join the already
+authenticated prior manifest/basis/ledger/snapshots/state/final/cleanup,
+actual reports/starts/results/catalogs and fact/batch pins. The merged set
+deduplicates only consistent overlaps. Sparse prefix/staged rows keep their
+existing strict requirements; no optional-pin filter or directory grant.
+Both own inputs flow through asset validation, current guard and final
+full-ledger stability, including later current-to-current segments.
+
+The adapter imports the pinned immutable executor as a separate ESM instance
+under exact read guards. Its own source/self equality therefore stays true.
+It calls the old public resume with full reconstruction and full old input
+stability under installed guards during constructor admission, current
+reuse, and recursive final validation. It never passes old facts through
+the current raw reader:85..87 retain original descriptor/source/protocol
+and are checked with the old public fact reader. New88+ facts keep current
+raw-only context. Known0..83 and84 retain their original r2/r6 classes.
+No fact is copied/resealed as a new-version fact.
+
+A compact compatibility summary binds the actual returned old final/state/
+terminal/result/reconstruction, whole old inputs, frontier and ordered
+fact/batch serialization hashes. It is not a self-signed trust root: the
+old public entry executes before it can be produced, and the actual current
+reuse result/start/producer must contain it before later phases or final
+reconstruction. Constructor, recursive baselines and finalization compare
+the exact returned summary. Current private recursion skips remain private
+and are not passed to the old public API. Later current-to-current resume
+still checks the current builder/binding and propagates the same exact
+predecessor boundary.
+
+Old public full validation deliberately repeats old body/guard/history I/O
+at those lifecycle points; the added750000 comparison counter does not
+claim to meter that work. Metadata loading also follows/rechecks declared
+old certificates and indexes. No body validation is discounted or replaced
+with the stored summary. Production old full resume would rehash the entire
+old ledger including Node; that operation is a future execution gate and
+was **not** performed in this source task. Native heap256/default-semispace/
+RSS448/deadline/output fit of the new adapter remains unmeasured.
+
+Three new maintained controls use exact function bodies and strict guards.
+A tiny valid old-version fixture retains byte-identical archived executor
+source and its original protocol/self checks, copies85 real known receipt
+bytes with their classes, and creates only tiny raw85..87. Its old public
+resume checks its complete small ledger. Current constructor/attempt/store/
+read/finalizer-stub/reconstruct/resume then completes four tiny batches to120,
+and genuine current-to-current resume reaches128. These are fixture
+frontiers, not new actual module facts. Fixed r6 reference admission, current
+native witness/helper/runtime identity/cleanup are bounded fixture
+dependencies; archived public version checks and full tiny-input stability
+execute unchanged. Production fixed-root admission is tested only through
+selected authenticated certificate/history metadata.
+
+Negative controls cover wrong version/root/executor/binding/final/state/
+terminal/result/frontier, missing own closure, input drift in runtime/source/
+post-map, stripped84 proof/rawControl, altered current raw proof, removed
+compatibility receipt, and terminal/history path disagreements. They fail
+before a new fixture root or prevent successful resume. Existing125 controls,
+including fake900/history/prefix/failed-state/raw-unsupported/native-exit
+gates, remain maintained. The selected actual r2 history reproduces
+UNSEALED_AUDIT_READ without its own terminal and passes after adding its
+certificate-authorized terminal plus executor, without opening the production
+input ledger or calling full production old resume.
+
+Final suite exercised126/126, exit0/12014.666455ms, under heap192/
+semispace4; two unchanged multi-gigabyte r6 guard controls were deliberately
+omitted and reuse their separately pinned earlier125-pass evidence
+(`255cfde96e5b7756cf08496803585d178bca1c05b3a35873c9890d4f0ae30961`,
+`f743a2774b77006132100c4a7694a794cf5c2bbb0e507ccd86167204991a67f5`). The retained125 controls were not
+deleted or relabeled as newly rerun. Final PID1941968/start105013709 exited,
+RSS251,348/HWM257,744 KiB; no children, globals/resolver restored,415 tool
+and150 evidence pins independently checked. Command:
+
+```sh
+node --max-old-space-size=192 --max-semi-space-size=4 --test --test-isolation=none --test-concurrency=1 --test-skip-pattern='continuation guarded archived default reader|continuation guarded archive closure rejects' scripts/tests/audit-vue3-materialized-exports.test.mjs scripts/tests/plm-manual-reference.test.mjs
+```
+
+Earlier targeted failures remain private: function-extraction boundaries,
+VM import.meta/dependency/cross-realm wiring, missing tiny post-map ledger
+input and finalizer basis fixture. The first final suite was124/126 because
+two old fault fixtures lacked new dependency shape; corrected targeted5/5
+preceded this final suite. Seventeen observed test PID/start identities
+independently exited. No failed control was erased and no native retry ran.
+
+Selected actual next metadata follows only declared report/start/result/
+source/catalog/fact/batch certificates:99 own-r2 pins/11,845,824 declared
+bytes, including executor430,143 and terminal737. The projected union is
+26,623 inputs/528,027,376 declared bytes, ledger6,615,807; one runtime and
+26,622 assets. The last asset group becomes32,741,710 bytes, still below
+32 MiB;13 groups remain. Next batches11..14 contain exactly88..119,32 new
+jobs, one canvg89 five-stage route(pre180,371/post171,610/map409,597).
+Current runtime,13 groups,reuse-with-compatibility,five large stages and
+four batch images total25. No extra compatibility image is hidden.
+Worst new payload19,398,656 plus ledger and2,097,152 terminal reserve totals
+28,111,615 bytes; executor/snapshots/manifest/basis/reports/progress and other
+actual output are additional. It is an estimate, not a sealed plan/digest
+or actual fit claim. No production global ledger was read or rehashed.
+
+Private label`l02-continuation-version-adapter-20261204-8cf3720a`.
+Source SHA`8159b8f7da8ed7fcd349c4ce7c3a3a77735c7eeb9b61213b2bcec6d1c12158e9`,
+test SHA`4ac45622867ec4348843b9681772b9c43d87a8c9ed9a0ae95bb6c27587a9ef81`;
+verification SHA`31aa6715b4d6f5d37cbdf8c57020437d87eabca2a0774d75798d9efa0c11302c`,
+metadata SHA`96ee6f0c473456e6e3eafd09dec66ab660a75fe45a2e8d731e252dde57ffa480`,
+tiny exact-version proof SHA`3dde20eab4a5a0f7fcb65023a9e654e1c211aa3a823006ff7ce031f532281228`,
+selected predecessor metadata SHA`8fe73697e267482f1771fa9de38f4a0e81fb128d059e8c82acda0faf8ce86729`.
+
+Review-only, unexecuted next-boundary commands:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --static-continuation --continuation-segment 1 --continuation-previous /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r2 --continuation-start-batch 11 --continuation-max-batches 4 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r3-segment-00001
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r3-segment-00001
+```
+
+The target remains absent; candidate unstaged/no commit/push, slot FREE.
+Independent review precedes a separately scoped single next-boundary grant.
+Actual88 facts/11 batches stay valid;1313 unseen and exact194 origins remain
+unprocessed. Full1401/static194/compile/runtime/provider/browser/CSS/
+SystemJS/native-target/XLSX/adoption/parent acceptance stays false.
+
+## Retained Actual Continuation R2
 
 Reviewed source`4c2471ebd11c37788f90123c56efe06f19485249` was scoped
 committed/pushed before the one authorized fresh r2 execute. Pre-run four
