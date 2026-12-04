@@ -1,6 +1,14 @@
 # L02 Materialized Export Auditor
 
-Result: **ORDERED_REFERENCE_R5_COMPLETE_V3_DIGESTS_DIFFER_REFUSED**.
+Current candidate: **V3_STREAM_RECONSTRUCTION_REVIEW_REQUIRED_UNEXECUTED**.
+The diagnostic-only implementation and95 light checks are complete and
+unstaged. It reuses authenticated v2 pages and requires both reconstructed
+whole hashes to match actual r5 before comparing or locating another field.
+No new acceptance rule, real whole-stream reconstruction, full module parse
+or native slot was granted. Actual r5 documentation was committed/pushed as
+`526701cc598aa79ffc89ebe74cd002c52978e055`.
+
+Retained result: **ORDERED_REFERENCE_R5_COMPLETE_V3_DIGESTS_DIFFER_REFUSED**.
 All eight actual r5 phases completed within unchanged bounds. Both v3
 proofs apply, but their complete digests differ; execute/finalize
 exited1/0 with `DIAGNOSTIC_FACTS_REFUSED`. Exact cleanup,
@@ -3099,3 +3107,174 @@ and complete v3 residual set remain unmeasured; splitting the measured
 reference cost is not proof of full fit. Full1401/static194/compile/
 native-target/XLSX/provider/browser/CSS/runtime/adoption/parent acceptance
 remains false.
+
+## V3 Stream Reconstruction Candidate
+
+This separately bound diagnostic implements the requested reuse route,
+version `authenticated-v2-to-v3-stream-v1`, implementation
+`aca76ba7bcffa34bad895ffae82c39944c7f73419ba7cfd191b65e96ded0807a`.
+It changes token evidence only. No JavaScript, generated output, semantic
+eligibility, acceptance rule, old proof or legacy payload is rewritten.
+The following implementation bindings independently remain unchanged:
+
+| Binding | SHA-256 |
+| --- | --- |
+| If V1 | `18bef36de0fcff26bb0fd55c2cd6c8207a7c64fc84bf116f45c55668a9fe5798` |
+| Outer-label V2 | `05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a` |
+| V2 view | `7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8` |
+| Ordered V3 | `a705c5272e316dde23f608a414144ec3e3c6abfc06741c78ee469fe096cd9359` |
+| Reference partition | `7dc41dd02533a30e3559fe1eea1099b1c637e9ee0247fe2d2443808db0dc4c71` |
+
+The actual-r5 source/outcome commits are respectively
+`3c5a0f8841abfa5177e617b7481f357a13359ef6` and
+`526701cc598aa79ffc89ebe74cd002c52978e055`. Private pre-change copies retain
+runner/test/report/record pins:
+
+```text
+4d724b2effb02f798209558593e946939867abb71cbcae1a4a9696ffe1f474f5
+3a6f18129ce6cf8c20b063357ffe6ef89bbe0fc5a8abf67e26cd569e3b5d2315
+e63d22b18c44be3b25d98db8a95774ed92d2e5c6c1430fd62d7b6fa752576dfb
+30e2ebe441cdab595695c65a8d63846ecc0b015e73ac9258070d2659dfe4fcde
+```
+
+The new basis authenticates exact original84 jobs, raw/v2/v3 proofs and
+refused decisions, actual preparation/side/map/pair/module payloads,
+executor/manifests, successful starts/results/immediate ancestors, sealed
+loaded tools, provider/facade/source/map identities, terminal history and
+cleanup. The current verify result pins the compact basis; subsequent
+stages authenticate its actual producer and their exact current context.
+There is no missing-proof or legacy downgrade. Old0..83 retain their
+byte-equivalent raw-equal-only scope and receive no new digest.
+
+Selected fixed reference pins, in addition to the r5 side/map/pair pins
+recorded above:
+
+| Reference | SHA-256 |
+| --- | --- |
+| R5 manifest | `50d3440e5036be494df4de6d197f6a2f004d12d8f795f996e9283cc3627ba898` |
+| R5 verified | `dbb5a9c27cefcc779873f7342768f362e5b7de91d37de08715f18bf45d166aea` |
+| V2-view executor | `d0e7c90d2fce659ff03754eee5455eb2101f09c4b64722129a24d0a50a017f55` |
+| V2-view manifest | `b4b611fe90e28cd84b0638855f62b83a8ecfd66f280836dd72db555ccff92eb8` |
+| V2-view verified | `89529e6b68738eab1dd58544996e5e0318c1253d4c21b88755a4e749afd16cf6` |
+| V2-view basis | `afc420929f4f6760dc5a5105b405ef18622d472a51f91b00c9a6111c80599ddf` |
+| Old pre assembly | `ce990c0fe0f41460cd8c77fa6ec93dae8bd872d5821acca63b07fcc8bde05f29` |
+| Old post assembly | `a26d3d9e9f3d3d239f70bb701adcceb823b213e33f53697063fa04da321cd152` |
+| Original code | `a49b3c75357a3711b56fc7075310db75555ff31753e1b086fbb54ce01603fd90` |
+| Generated code | `e41e29bda94ce3fd7ea58436174e2502e6cd1f13b3400b77ede9bd73556921fe` |
+| Generated map | `f2c1a231f59578b75185fd09fcf97ef2270bcac2628b00d8b9fe1ef8c8ccab59` |
+
+Both old page catalogs must have correct order, links, producers, cursor
+continuity and a complete root end. Each side's19 old pages is streamed,
+compressed pins and canonical fragments checked, and its complete measured
+v2 digest rehashed. Bounded token preparation reads at most64 KiB of source
+per side and parses only the authenticated86/100-character chain excerpts
+through the same sealed parser. Actual paths, source locations, five-node
+spines and all six ordered leaf hashes/lengths must match the r5 proofs.
+The maintained actual-reference test performed only those two bounded
+excerpt parses; it performed zero real full-body parses.
+
+The original chain token is1,466 bytes on each side, with pre SHA-256
+`bc259b7da3e23bc2d56908c992c2878aa45b589667fb19b10e2e5f1df4a25430`
+and post `fefc179475a076adfaa780977a9cf7ef22951d8ac3b597e141dc09437ca04656`.
+The new marker plus complete ordered leaves is1,240 bytes on both sides,
+SHA-256 `1b92299fdfa955cab80742cfc8aad3ec5ed372e3d42d2efa88d08fc1a5a76324`.
+These are measured tiny tokens, not a measured complete reconstruction.
+
+The reconstruction replaces the exact version prefix and exactly one
+matching old-chain token, carrying bounded cross-chunk suffixes. Missing,
+duplicate, overlapping, foreign-content or mismatched spans refuse. It
+rehashes the entire resulting stream and requires both actual r5 hashes,
+4,838,183 bytes and804,890 canonical updates before comparison. It retains
+completed certificates and offset mappings, never mutable hash state or
+an incomplete proof. No new complete v3 stream or canonical-page copy is
+stored. Comparison rehashes old compressed pins and deterministically
+replays the certified overlay, then stops at the first differing byte.
+
+New offsets map through the prefix/replacement length changes to old v2
+pages. A first difference inside the prefix, replacement or root end
+conservatively refuses source-locator classification. Otherwise each fresh
+side image restores only the selected saved old-page cursor, replays that
+page and checks its fragment hash/end cursor, exact byte, source-path
+rebasing, node kind and original source location. Full stream coverage
+remains distinct from a complete difference set. A future locator performs
+one full body parse per side inside the separately granted isolated image;
+none ran for this candidate.
+
+The final one-process heap192/isolation-none/concurrency1 command passed
+95/95 checks, including all90 prior checks, in5,803.309343ms, exit0.
+Independent original-to-v3 tiny token construction agrees with production
+whole digest bytes/hashes. A maintained pipeline reconstructs old2,096-byte
+streams into1,874 bytes/297 updates and locates a deliberate NumericLiteral
+1-to-2 change at new offset298/old294, including post source rebasing
+through `.consequent.body[0]`. Tiny pre/post hashes:
+`57ad5dfc8287544c2668eec36b83dc6613b70230246a5659e38521243e6dee4d` /
+`16f7acf2439ceccb040bdbb939cd0dbc1961ac2917a83429c813b322ab7855bf`.
+
+Tests cover1/7/31/127/65,536-byte chunks, prefix/marker boundaries,
+same-key/other-content and duplicate/missing/overlapping spans; before/
+inside/after/root-end offsets; producer900/non-immediate ancestors;
+source/map/page/rule/proof/order/cardinality substitutions; skipped,
+duplicate or reordered pages; compact wrapper/retained/work limits; and
+truthful failed/interrupted/no-next histories. A whole-hash mismatch
+refuses before classification or a full-body locator parse.
+
+Actual-reference metadata authentication charged390,742 units, including
+382,550 input digest blocks and8,192 receipt reserve. Compact basis was
+351,753 bytes; a356,612-byte serialization fixture fit512 KiB, with its
+producer descriptor explicitly fixture-only. This is metadata and bounded
+excerpt evidence, not an actual native preparation. Tiny stage maximum
+work was18,940 and wrapper15,082 bytes; retained charges were
+1,210,235/1,219,167 bytes with zero new canonical-page copies. Categories
+record reference/compact/checkpoint/token/fragment/whole digest blocks,
+replacement scanning, inflation, overlay, cursor/view/locator work and
+receipt reserve. These counters do not measure total parser/scoping/raw-
+hash/guard/history/store/read or host I/O.
+
+Final light process1007758/startticks102864413 independently exited;
+RSS421,836/HWM426,648 KiB stayed below458,752 KiB, with no children and
+globals/resolver restored. All415 loaded-tool and109 evidence pins
+independently match. Seven successful development revisions remain private;
+earlier prototypes and all historical failures remain retained. Final light
+root is `l02-materialized-export-audit-light-aac7092f-b816-404e-b1ff-3a56e1626081`,
+final receipt `46ab972c9c46437a8c3e2232c6ce101757eb57d2f5198e15626d56021020deb3`.
+Private verifier
+`l02-v3-reconstruction-candidate-20261204-023471e1/verification-candidate.private.json`,
+SHA-256 `ad926bcdffee3d91970d2e021ffc7eee23f63e80c4d67c045a600e7e1089dd98`.
+
+| Critical Light Receipt | SHA-256 |
+| --- | --- |
+| Independent byte reconstruction | `1448c13f7fe628d1739e4baf2f27e8de02338d6f11ddf099e320272e0d4497fc` |
+| Maintained phase pipeline | `9dd327839edbb4b4b0e8d20fe3c5d60538d401dbf254755a1a4351be0eccf096` |
+| Provenance and bound refusals | `59cd69833e3fbb9b69b5957c6bfa4b76442315175ac212d3e4245f11ce115160` |
+| Actual-reference metadata only | `b58c2e173ae2042eb5d064cefa9dcd56e1910fd406df6c6c8bf7dca87e555400` |
+| Input-target refusals | `7b6b6c9f2c4293b4d9120c11160de74d644e0eca73baf09592a81d2f8ad185cd` |
+
+Current runner/test:
+`b32ae5b8893b29856a1967e2b4383174252a8236344d33f1e552dd76ac9a2310` /
+`d46ee07b0f2994e59ebc88eab018b59dee72f0fe3d53330e79ca11e960f07ab8`.
+This candidate remains unstaged for independent source review. The fixed
+fresh root is absent. Review-only commands, not executed or granted:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --v3-stream-view --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-v3-view-r1
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-v3-view-r1
+```
+
+The exact nine-image plan is verify -> page-pre-00 -> page-post-00 ->
+page-assemble-pre -> page-assemble-post -> page-compare -> page-locate-pre ->
+page-locate-post -> page-proof, then terminal. It has two tiny excerpt
+parses and two selected-page locator body parses; assembly/comparison/proof
+are parser-free. It consumes38 authenticated old pages, retains zero new
+canonical pages, enforces64 total pages and counts old retained material
+plus current metadata/tokens/reserves against6 MiB per side. No job85,
+new module fact, resolver or graph continuation is allowed.
+
+Caps remain750,000 work/phase,512 KiB compact UTF8+LF wrappers,
+256 KiB pages/depth256/path4096,48/16/4 MiB output/ledger/progress,
+controller160+audit576+launcher32=768 MiB, main heap256/RSS448 MiB,
+every process512 MiB, swap0/no auditor children and570/580/590sec.
+Actual full reconstruction, selected real-page fit, end-to-end work/RSS/
+time/output fit and the next residual field remain unmeasured. The native
+slot remains FREE. No semantic extension is justified by this candidate;
+full1401/static194/compile/native-target/XLSX/provider/browser/CSS/SystemJS/
+runtime/adoption/parent acceptance remains false.

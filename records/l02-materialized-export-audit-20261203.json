@@ -1,7 +1,7 @@
 {
   "schema": "l02-materialized-export-static-auditor-v1",
   "date": "2026-12-03",
-  "status": "ORDERED_REFERENCE_R5_COMPLETE_V3_DIGESTS_DIFFER_REFUSED",
+  "status": "V3_STREAM_RECONSTRUCTION_REVIEW_REQUIRED_UNEXECUTED",
   "exclusiveFiles": [
     "scripts/audit-vue3-materialized-exports.mjs",
     "scripts/tests/audit-vue3-materialized-exports.test.mjs",
@@ -9,8 +9,8 @@
     "scripts/records/l02-materialized-export-audit-20261203.json"
   ],
   "source": {
-    "runnerSha256": "4d724b2effb02f798209558593e946939867abb71cbcae1a4a9696ffe1f474f5",
-    "testSha256": "3a6f18129ce6cf8c20b063357ffe6ef89bbe0fc5a8abf67e26cd569e3b5d2315",
+    "runnerSha256": "b32ae5b8893b29856a1967e2b4383174252a8236344d33f1e552dd76ac9a2310",
+    "testSha256": "d46ee07b0f2994e59ebc88eab018b59dee72f0fe3d53330e79ca11e960f07ab8",
     "frozenForwardingDeliveries": {
       "runner": "a921b77921d4de47344f5ff0645dee18d68e966597be8f9380eb837657ed8788",
       "test": "55e713d7bafc05034095d107baa9ea71475cbf37dfc4cb6fe6c3281da7165c59",
@@ -3088,6 +3088,158 @@
     "nextBoundary":"Separately reviewed authenticated v3 stream reconstruction reproducing both measured whole digests before any exact next-field locator",
     "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false,
     "full1401Static194NativeXlsxProviderBrowserCssRuntimeAdoptionAccepted":false
+  },
+  "v3StreamReconstructionCandidate": {
+    "status":"UNSTAGED_SOURCE_REVIEW_REQUIRED_NO_REAL_RUN_GRANTED",
+    "date":"2026-12-04",
+    "version":"authenticated-v2-to-v3-stream-v1",
+    "implementationSha256":"aca76ba7bcffa34bad895ffae82c39944c7f73419ba7cfd191b65e96ded0807a",
+    "actualR5SourceCommit":"3c5a0f8841abfa5177e617b7481f357a13359ef6",
+    "actualR5OutcomeCommit":"526701cc598aa79ffc89ebe74cd002c52978e055",
+    "preChangeCopiesPrivateLabel":"l02-v3-reconstruction-candidate-20261204-023471e1/pre-change.private.json",
+    "preChangeFourSha256":[
+      "4d724b2effb02f798209558593e946939867abb71cbcae1a4a9696ffe1f474f5",
+      "3a6f18129ce6cf8c20b063357ffe6ef89bbe0fc5a8abf67e26cd569e3b5d2315",
+      "e63d22b18c44be3b25d98db8a95774ed92d2e5c6c1430fd62d7b6fa752576dfb",
+      "30e2ebe441cdab595695c65a8d63846ecc0b015e73ac9258070d2659dfe4fcde"
+    ],
+    "unchangedBindings":{
+      "v1":"18bef36de0fcff26bb0fd55c2cd6c8207a7c64fc84bf116f45c55668a9fe5798",
+      "v2":"05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a",
+      "view":"7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8",
+      "v3":"a705c5272e316dde23f608a414144ec3e3c6abfc06741c78ee469fe096cd9359",
+      "partition":"7dc41dd02533a30e3559fe1eea1099b1c637e9ee0247fe2d2443808db0dc4c71"
+    },
+    "fixedReferenceRoots":[
+      "l02-materialized-export-audit-20261203-job84-comparison-r5",
+      "l02-materialized-export-audit-20261203-job84-v2-view-r1"
+    ],
+    "selectedReferencePins":{
+      "r5Manifest":"50d3440e5036be494df4de6d197f6a2f004d12d8f795f996e9283cc3627ba898",
+      "r5Verified":"dbb5a9c27cefcc779873f7342768f362e5b7de91d37de08715f18bf45d166aea",
+      "r5Pair":"26296caaa5f0f60fb3774386698ae9f531042b796f1980127328d3e04fcaf833",
+      "v2ViewExecutor":"d0e7c90d2fce659ff03754eee5455eb2101f09c4b64722129a24d0a50a017f55",
+      "v2ViewManifest":"b4b611fe90e28cd84b0638855f62b83a8ecfd66f280836dd72db555ccff92eb8",
+      "v2ViewVerified":"89529e6b68738eab1dd58544996e5e0318c1253d4c21b88755a4e749afd16cf6",
+      "v2ViewBasis":"afc420929f4f6760dc5a5105b405ef18622d472a51f91b00c9a6111c80599ddf",
+      "oldPreAssembly":"ce990c0fe0f41460cd8c77fa6ec93dae8bd872d5821acca63b07fcc8bde05f29",
+      "oldPostAssembly":"a26d3d9e9f3d3d239f70bb701adcceb823b213e33f53697063fa04da321cd152",
+      "originalCode":"a49b3c75357a3711b56fc7075310db75555ff31753e1b086fbb54ce01603fd90",
+      "generatedCode":"e41e29bda94ce3fd7ea58436174e2502e6cd1f13b3400b77ede9bd73556921fe",
+      "generatedMap":"f2c1a231f59578b75185fd09fcf97ef2270bcac2628b00d8b9fe1ef8c8ccab59"
+    },
+    "requiredActualV3Digests":{
+      "pre":"56fb18acfb2a9b38ef3aa4e1b1734a182aa36dfc8b9389f13200ebe425bb9abd",
+      "post":"2dfaa5fa0c7e96f0a92ab7f174b7372e19247935635aa8de86442873203733a6"
+    },
+    "requiredActualV3Bytes":4838183,"requiredActualV3Updates":804890,
+    "authentication":{
+      "exact84JobRawV2V3SourceMapToolProviderFacadeAndRefusedDecisionBound":true,
+      "actualPreparationSideMapPairModuleStartProducerResultImmediateAncestorBound":true,
+      "oldPageOrderLinksProducersCursorsRootEndAssemblyAndCleanupBound":true,
+      "currentVerifyResultPinsBasisAndEveryCurrentStageContext":true,
+      "noMissingProofOrLegacyDowngrade":true,
+      "legacy0To83ByteEquivalentNoNewDigest":true,
+      "oldSemanticBindingsAndAllHistoricalRefusalsImmutable":true
+    },
+    "reconstruction":{
+      "route":"Authenticated old-v2 page overlay with exact prefix and unique chain-token replacement",
+      "oldPagesPerSide":[19,19],"newCanonicalPageCopies":0,
+      "oldCompressedPinsAndCanonicalFragmentHashesThenWholeV2DigestChecked":true,
+      "wholeV3HashBytesUpdatesMustMatchActualR5BeforeComparison":true,
+      "exactlyOneNonoverlappingTokenSpanRequired":true,
+      "boundedCrossChunkSuffixAndOffsetMapping":true,
+      "onlyCompletedHashCertificatesRetainedNoMutableHashState":true,
+      "comparisonRehashesCompressedPinsAndReplaysCertifiedDeterministicOverlay":true,
+      "sourceLocatorRefusesPrefixReplacementOrRootEndFirstDifference":true,
+      "selectedOldPageDirectCursorReplayFragmentEndByteAndSourceRebasingChecked":true,
+      "sourceNodeKindAndLocationIndependentlyChecked":true,
+      "completeCanonicalCoverageRequired":true,"completeDifferenceSet":false,
+      "jsSourceGeneratedOutputAndEligibilityModified":false,
+      "newAcceptanceRule":false
+    },
+    "actualBoundedTokenEvidence":{
+      "sourcePrefixByteBound":65536,"excerptCharacters":[86,100],
+      "oldTokenBytes":[1466,1466],
+      "oldTokenSha256":[
+        "bc259b7da3e23bc2d56908c992c2878aa45b589667fb19b10e2e5f1df4a25430",
+        "fefc179475a076adfaa780977a9cf7ef22951d8ac3b597e141dc09437ca04656"
+      ],
+      "newTokenBytes":1240,
+      "newTokenSha256":"1b92299fdfa955cab80742cfc8aad3ec5ed372e3d42d2efa88d08fc1a5a76324",
+      "sixLeavesHashesLengthsSpinePathsLocationsMatchActualR5Proof":true,
+      "boundedExcerptParses":2,"realFullBodyParses":0,
+      "actualWholeV3ReconstructionPerformed":false,"nextActualResidualClassified":false
+    },
+    "lightValidation":{
+      "command":"/home/my/.nvm/versions/node/v24.21.0/bin/node --max-old-space-size=192 --test --test-isolation=none --test-concurrency=1 scripts/tests/audit-vue3-materialized-exports.test.mjs scripts/tests/plm-manual-reference.test.mjs",
+      "pass":95,"fail":0,"skip":0,"all90PriorChecksRetained":true,
+      "exit":0,"durationMs":5803.309343,
+      "independentOriginalToV3BytesAndHashesMatchProductionTinyWholeDigest":true,
+      "chunkBytes":[1,7,31,127,65536],
+      "markerPrefixBoundariesDuplicateMissingOverlapAndSameKeyOtherContentCovered":true,
+      "offsetBeforeInsideAfterRootEndAndSourcePathRebasingCovered":true,
+      "producer900NonImmediateAncestorSourceMapRuleProofOrderCardinalityDriftRefused":true,
+      "skippedDuplicateReorderedPageAndBoundRefusalsCovered":true,
+      "wholeHashMismatchRefusesBeforeClassificationOrFullBodyLocator":true,
+      "failedInterruptedNoNextHistoriesRetained":true,
+      "tinyOldBytes":2096,"tinyNewBytes":1874,"tinyNewUpdates":297,
+      "tinyNewHashes":[
+        "57ad5dfc8287544c2668eec36b83dc6613b70230246a5659e38521243e6dee4d",
+        "16f7acf2439ceccb040bdbb939cd0dbc1961ac2917a83429c813b322ab7855bf"
+      ],
+      "tinyFirstNewOffset":298,"tinyFirstOldOffset":294,"tinyChangedLiteral":[1,2],
+      "tinyMaximumStageWork":18940,"tinyMaximumWrapperBytes":15082,
+      "tinyRetainedChargeBytes":[1210235,1219167],
+      "actualReferenceMetadataOnlyWork":390742,
+      "actualReferenceMetadataCategories":{"authenticatedInputDigestByteBlocks":382550,"basisReceiptDigestReservedByteBlocks":8192},
+      "actualReferenceCompactBasisBytes":351753,
+      "actualReferenceSerializationFixtureWrapperBytes":356612,
+      "serializationProducerDescriptorFixtureOnly":true,
+      "pid":1007758,"startTicks":"102864413","rssKiB":421836,"hwmKiB":426648,
+      "rssHwmLimitKiB":458752,"heapMiB":192,"singleProcessNoChildren":true,
+      "exactProcessExitIndependentlyConfirmed":true,"globalsResolverRestored":true,
+      "loadedToolPinsVerified":415,"evidencePinsVerified":109,
+      "sevenPassingDevelopmentRevisionsAndAllEarlierFailuresRetained":true,
+      "privateLightLabel":"l02-materialized-export-audit-light-aac7092f-b816-404e-b1ff-3a56e1626081",
+      "finalReceiptSha256":"46ab972c9c46437a8c3e2232c6ce101757eb57d2f5198e15626d56021020deb3",
+      "verificationPrivateLabel":"l02-v3-reconstruction-candidate-20261204-023471e1/verification-candidate.private.json",
+      "verificationSha256":"ad926bcdffee3d91970d2e021ffc7eee23f63e80c4d67c045a600e7e1089dd98",
+      "criticalReceipts":{
+        "v3-reconstruction-byte-proof.private.json":"1448c13f7fe628d1739e4baf2f27e8de02338d6f11ddf099e320272e0d4497fc",
+        "v3-stream-pipeline-proof.private.json":"9dd327839edbb4b4b0e8d20fe3c5d60538d401dbf254755a1a4351be0eccf096",
+        "v3-stream-refusal-proof.private.json":"59cd69833e3fbb9b69b5957c6bfa4b76442315175ac212d3e4245f11ce115160",
+        "v3-actual-reference-metadata-proof.private.json":"b58c2e173ae2042eb5d064cefa9dcd56e1910fd406df6c6c8bf7dca87e555400",
+        "v3-stream-input-refusal-proof.private.json":"7b6b6c9f2c4293b4d9120c11160de74d644e0eca73baf09592a81d2f8ad185cd"
+      }
+    },
+    "futurePlan":{
+      "freshRoot":"l02-materialized-export-audit-20261203-job84-v3-view-r1",
+      "reviewOnlyExecute":"node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --v3-stream-view --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-v3-view-r1",
+      "reviewOnlyFinalizeAfterExit":"node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-v3-view-r1",
+      "phases":["verify","page-pre-00","page-post-00","page-assemble-pre","page-assemble-post","page-compare","page-locate-pre","page-locate-post","page-proof"],
+      "images":9,"tinyExcerptParses":2,"selectedPageLocatorBodyParses":2,
+      "assemblyComparisonProofParserFree":true,
+      "oldPages":38,"newCanonicalPages":0,"totalPageCap":64,
+      "oldAndNewRetainedMetadataTokensReservesWithinSideCapRequired":true,
+      "perSideRetainedBytes":6291456,"pageBytes":262144,"depth":256,"pathBytes":4096,
+      "workPerPhase":750000,"compactUtf8LfWrapperBytes":524288,
+      "regularOutputLedgerProgressMiB":[48,16,4],
+      "controllerAuditLauncherAggregateMiB":[160,576,32,768],
+      "mainHeapRssEveryProcessMiB":[256,448,512],"swapBytes":0,"auditChildren":0,
+      "deadlinesSeconds":[570,580,590],
+      "noJob85ModuleFactResolveOrGraphContinuation":true,
+      "nativeSlot":"FREE_NOT_ACQUIRED","rootAbsent":true,"executed":false
+    },
+    "limits":{
+      "countersNotTotalParserScopingRawHashGuardHistoryStoreReadHostIo":true,
+      "realWholeReconstructionSelectedPageWorkMemoryTimeOutputFitUnmeasured":true,
+      "prefixReplacementRootEndFirstDifferenceLocatorUnsupported":true,
+      "firstFieldOnlyNotCompleteResidualSet":true,
+      "sourceReviewAndSeparateSingleRunGrantRequired":true
+    },
+    "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false,
+    "full1401Static194NativeXlsxProviderBrowserCssSystemJsRuntimeAdoptionAccepted":false
   },
   "futureLaunch": {
     "implemented": true,

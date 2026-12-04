@@ -143,6 +143,42 @@ export const ORDERED_AND_RULE = Object.freeze({
   version: 'strict-if-ordered-numeric-member-and-v3', schema: 'strict-module-ordered-and-v1',
   domain: 'ordered-strict-numeric-this-member-and-v1', observations: 128, leaves: 128,
 });
+export const V3_STREAM_REFERENCE = Object.freeze({
+  index: 84,
+  root: join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r5'),
+  viewRoot: join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-v2-view-r1'),
+  hashes: { pre: '56fb18acfb2a9b38ef3aa4e1b1734a182aa36dfc8b9389f13200ebe425bb9abd',
+    post: '2dfaa5fa0c7e96f0a92ab7f174b7372e19247935635aa8de86442873203733a6' },
+  bytes: 4838183,
+  pins: {
+    'executor.private.mjs': '4d724b2effb02f798209558593e946939867abb71cbcae1a4a9696ffe1f474f5',
+    'build-inputs.private.json': '50d3440e5036be494df4de6d197f6a2f004d12d8f795f996e9283cc3627ba898',
+    'checkpoints/verified.json': 'dbb5a9c27cefcc779873f7342768f362e5b7de91d37de08715f18bf45d166aea',
+    'checkpoints/reference-00084.json': 'd1f3807ccc48154a85eb67dafa4ed3672025f9a3091feb82274e58ed337cd0dc',
+    'checkpoints/large-00084-pre.json': '2aa46f33f59631c3e78cd6850d79d607fcd407ce922c6e4023129e4bfeb9767d',
+    'checkpoints/large-00084-post.json': '9b5ed983505ceee5d5780495da92bb723257df1e25f2a7eb4486d7e4a63402cb',
+    'checkpoints/large-00084-pre-map.json': '7ae1a43a4baabd1d4c0a2b38a11f55ce5587e765e9d2ad9af483faee50b72422',
+    'checkpoints/large-00084-post-map.json': '84f672163a16e7974065c80d452a2881812f2fe152f1d5b65020d478c4269be7',
+    'checkpoints/large-00084-pair.json': '26296caaa5f0f60fb3774386698ae9f531042b796f1980127328d3e04fcaf833',
+    'module-facts/00084.json': 'e944dd4a33d28de602a45dfee356fb8486b3ca62a35096a17ff3edb1514365ac',
+    'phase-terminal.private.json': '174c73549da18b24d9a68ecbd99408949d62a9fbd2ba15c50f5c6c8eb2f3fbec',
+    'final.private.json': 'e71e7fd4dbd976d73c0f49a57d789689699c4df13199b41d96db564828257279',
+    'audit-final.private.json': 'bd3fc69c32c84801383276ec1bb121127eb5a5eb1a17bf20a7cb438d32b12f0d',
+  },
+  viewPins: {
+    'executor.private.mjs': 'd0e7c90d2fce659ff03754eee5455eb2101f09c4b64722129a24d0a50a017f55',
+    'build-inputs.private.json': 'b4b611fe90e28cd84b0638855f62b83a8ecfd66f280836dd72db555ccff92eb8',
+    'checkpoints/verified.json': '89529e6b68738eab1dd58544996e5e0318c1253d4c21b88755a4e749afd16cf6',
+    'checkpoints/comparison-view-basis.json': 'afc420929f4f6760dc5a5105b405ef18622d472a51f91b00c9a6111c80599ddf',
+    'checkpoints/page-assemble-pre.json': 'ce990c0fe0f41460cd8c77fa6ec93dae8bd872d5821acca63b07fcc8bde05f29',
+    'checkpoints/page-assemble-post.json': 'a26d3d9e9f3d3d239f70bb701adcceb823b213e33f53697063fa04da321cd152',
+    'checkpoints/page-proof.json': 'c1276e9e5dc05dc4a815afd3270129caf48189c881c7e745c4148df5bf53eaa1',
+    'phase-terminal.private.json': '129d8c43a3904cc9431606841fa6d851af8cf3904b5ffc74e4d9c3c9a48fadc0',
+    'audit-final.private.json': '686d3199409cb6a77adfb5cf0c5a6776c872781a44d2bc5b0c8cd14460117f70',
+  },
+});
+export const V3_STREAM_PHASES = Object.freeze(['verify', 'page-pre-00', 'page-post-00', 'page-assemble-pre',
+  'page-assemble-post', 'page-compare', 'page-locate-pre', 'page-locate-post', 'page-proof']);
 export const COMPARISON_VIEW_REFERENCE = Object.freeze({
   root: join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r3'), index: 84,
   rule: { version: 'strict-if-consequent-outer-label-v2',
@@ -1691,6 +1727,534 @@ export function validateOrderedReferenceOptions(output, options) {
     output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r5')),
   'EXACT_ORDERED_REFERENCE_OUTPUT_TARGET');
 }
+export function v3StreamBinding() {
+  return { version: 'authenticated-v2-to-v3-stream-v1', rule: orderedAndRuleBinding(),
+    view: comparisonViewBinding(), partition: orderedReferenceProtocolBinding(),
+    implementationSha256: hash(JSON.stringify({
+      version: 'authenticated-v2-to-v3-stream-v1',
+      phases: V3_STREAM_PHASES, phaseValidation: validateV3StreamPhase.toString(),
+      reference: V3_STREAM_REFERENCE, authentication: authenticateV3StreamBasis.toString(),
+      tokens: prepareV3Tokens.toString(), reconstruction: reconstructV3Stream.toString(),
+      offsets: mapV3Offset.toString(), stage: runV3StreamStage.toString(),
+      reading: readV3Stage.toString(), context: v3StreamContext.toString(),
+      oldCatalog: v3OldCatalog.toString(), overlay: overlayV3Buffers.toString(),
+      comparison: compareV3Overlays.toString(), tokenReading: readV3Tokens.toString(), retained: v3TraceCharge.toString(),
+      options: validateV3StreamOptions.toString(), recording: recordPhaseAttempt.toString(),
+      verification: verifyRetained.toString(), main: phaseMain.toString(),
+      arguments: parseAuditArguments.toString(), preparation: prepare.toString(),
+    })) };
+}
+export function authenticateV3StreamBasis(envelope, collect = () => {}, spec = V3_STREAM_REFERENCE) {
+  const inputs = new Map(), compact = new Map(), work = canonicalWork();
+  function retain(expected, essential = false) {
+    const prior = inputs.get(expected.file);
+    if (prior) need(prior.sha256 === expected.sha256 &&
+      (expected.bytes === undefined || prior.bytes === expected.bytes), 'V3_REFERENCE_CONFLICT');
+    const actual = prior ?? assertPin(expected); inputs.set(actual.file, actual); collect(actual);
+    if (!prior) work.charge('authenticatedInputDigestByteBlocks', Math.ceil(actual.bytes / 64));
+    if (essential) compact.set(actual.file, actual);
+    return actual;
+  }
+  function pinnedRoot(root, pins) {
+    for (const [name, sha256] of Object.entries(pins)) retain({ file: join(root, name), sha256 });
+    const manifest = json(join(root, 'build-inputs.private.json')), basis = {
+      builder: pins['executor.private.mjs'], manifest: pins['build-inputs.private.json'] };
+    need(manifest.builderSha256 === basis.builder, 'V3_REFERENCE_BUILDER');
+    const terminal = json(join(root, 'phase-terminal.private.json'));
+    const chain = phaseChainWithBasis(root, basis, terminal.tip, true);
+    chain.entries.forEach(entry => { retain(entry.pin); retain(entry.start); });
+    const finalized = json(join(root, 'audit-final.private.json'));
+    const history = inspectPhaseHistory(root, manifest);
+    need(equal(terminal.binding, basis) && equal(terminal.tip, chain.summary.tip) &&
+      equal(finalized.phaseHistory.chain, chain.summary) && finalized.inputStability.stable &&
+      history.integrity && history.complete && equal(history.chain, chain.summary) &&
+      finalized.allOwnedUnitsProcessesExited && finalized.staticProofComplete === false &&
+      finalized.compileAccepted === false, 'V3_REFERENCE_HISTORY_OR_CLEANUP');
+    retain(finalized.cleanup);
+    const tools = new Set(), seals = new Map(manifest.files.map(row => [row.file, row.sha256]));
+    for (const entry of chain.entries) {
+      const report = json(entry.pin.file), descriptor = report.loadedToolFiles;
+      if (descriptor?.manifest && !tools.has(descriptor.manifest.file)) {
+        const actual = retain(descriptor.manifest, true), rows = json(actual.file);
+        need(rows.length === descriptor.count && rows.every(row => seals.get(row.file) === row.sha256),
+          'V3_REFERENCE_TOOLS');
+        rows.forEach(row => retain(row)); tools.add(actual.file);
+      }
+    }
+    return { manifest, basis, chain };
+  }
+  need(envelope.index === spec.index && envelope.sha256 === hash(JSON.stringify(envelope.data)), 'V3_REFERENCE_JOB');
+  const current = pinnedRoot(spec.root, spec.pins), old = pinnedRoot(spec.viewRoot, spec.viewPins);
+  need(equal(current.manifest.orderedAndRule, orderedAndRuleBinding()) &&
+    equal(current.manifest.orderedReferenceProtocol, orderedReferenceProtocolBinding()) &&
+    equal(old.manifest.comparisonView, comparisonViewBinding()) &&
+    current.chain.summary.count === 8 && current.chain.summary.terminalPhase === `large-${String(spec.index).padStart(5, '0')}-pair` &&
+    current.chain.summary.terminalFailure?.code === 'DIAGNOSTIC_FACTS_REFUSED' &&
+    old.chain.summary.terminalPhase === 'page-proof' && old.chain.summary.terminalOk &&
+    old.chain.summary.terminalExitCode === 0, 'V3_REFERENCE_DECISIONS');
+  const verified = json(join(spec.root, 'checkpoints/verified.json'));
+  const batch = Math.floor(spec.index / verified.data.jobIndex.batchSize), shard = verified.data.jobIndex.shards[batch];
+  retain(shard, true);
+  const job = readBatch(spec.root, verified.data.jobIndex, batch).find(row => row.index === spec.index);
+  need(job && job.sha256 === envelope.sha256 && equal(job.data, envelope.data), 'V3_REFERENCE_JOB');
+  const oldVerified = json(join(spec.viewRoot, 'checkpoints/verified.json'));
+  const oldBatch = Math.floor(spec.index / oldVerified.data.jobIndex.batchSize);
+  retain(oldVerified.data.jobIndex.shards[oldBatch], true);
+  const oldJob = readBatch(spec.viewRoot, oldVerified.data.jobIndex, oldBatch).find(row => row.index === spec.index);
+  need(equal(oldVerified.binding, old.basis) && oldJob?.sha256 === envelope.sha256 &&
+    equal(oldJob.data, envelope.data) && equal(oldVerified.data.providers, verified.data.providers),
+  'V3_OLD_VERIFIED_JOB');
+  for (const row of [job.data.original, job.data.code, job.data.map, job.data.after.output, job.data.after.map].filter(Boolean))
+    retain(row, true);
+  const moduleFile = join(spec.root, 'module-facts', String(spec.index).padStart(5, '0') + '.json');
+  const module = json(moduleFile), facts = module.facts, prefix = `large-${String(spec.index).padStart(5, '0')}-`;
+  validateOrderedAndPair(facts, current.manifest.orderedAndRule);
+  need(!facts.accepted && facts.orderedAndDecision.mode === 'REFUSED' && !facts.orderedAndDecision.equalDigest &&
+    facts.rawControl.accepted === false && facts.comparisonDecision.mode === 'REFUSED' &&
+    module.factsSha256 === hash(JSON.stringify(facts)), 'V3_REFERENCE_REFUSAL_REQUIRED');
+  const preparationPhase = `reference-${String(spec.index).padStart(5, '0')}`;
+  const preparationPin = retain(pin(join(spec.root, 'checkpoints', preparationPhase + '.json')), true);
+  const preparation = json(preparationPin.file).data, preparationEntry = current.chain.entries[2];
+  need(preparationEntry.phase === preparationPhase && preparationEntry.ok &&
+    equal(json(preparationEntry.pin.file).result, preparationPin) &&
+    equal(preparation.producer, { phase: preparationPhase, sequence: 2, start: preparationEntry.start }) &&
+    preparation.jobSha256 === envelope.sha256 && equal(preparation.protocol, current.manifest.orderedReferenceProtocol),
+  'V3_REFERENCE_PREPARATION');
+  const prior = [];
+  for (const [index, side] of largeSides.entries()) {
+    const phase = prefix + side, file = join(spec.root, 'checkpoints', phase + '.json');
+    const actual = retain(pin(file, LIMITS.facts), true), row = json(file), entry = current.chain.entries[index + 3];
+    const report = json(entry.pin.file);
+    need(entry.phase === phase && entry.sequence === index + 3 &&
+      (side === 'pair' ? !entry.ok && entry.exitCode === 1 : entry.ok && entry.exitCode === 0) &&
+      equal(report.result, actual) && equal(row.binding, current.basis) &&
+      equal(row.data.previous, prior) && row.data.side === side &&
+      equal(row.data.producer, { phase, sequence: entry.sequence, start: entry.start }) &&
+      row.data.context.jobIndex === spec.index && row.data.context.jobSha256 === envelope.sha256 &&
+      row.data.payloadSha256 === hash(JSON.stringify(row.data.payload)), 'V3_REFERENCE_PRODUCER');
+    const payload = side === 'pair' ? facts : side === 'pre' ? facts.pre : side === 'post' ? facts.post : facts.maps[side.slice(0, -4)];
+    need(equal(payload, row.data.payload), 'V3_REFERENCE_PAYLOAD');
+    prior.push(actual);
+  }
+  need(equal(module.inputs, prior) && module.provenance.staged, 'V3_REFERENCE_MODULE');
+  need(equal(module.context, json(prior.at(-1).file).data.context), 'V3_REFERENCE_MODULE_CONTEXT');
+  const oldBasisPin = retain(pin(join(spec.viewRoot, 'checkpoints/comparison-view-basis.json')), true);
+  need(equal(json(old.chain.entries[0].pin.file).result, oldBasisPin), 'V3_OLD_VERIFY_RESULT');
+  const oldBasis = json(oldBasisPin.file).data;
+  const sides = {};
+  for (const side of ['pre', 'post']) {
+    const fact = facts[side], proof = validateOrderedAndProof(fact);
+    need(proof.applicable && proof.digest === spec.hashes[side] && proof.bytes === spec.bytes &&
+      proof.chainCount === 1 && equal(fact.ifComparison, oldBasis.sides[side].ifComparison) &&
+      fact.astHash === oldBasis.rawHashes[side], 'V3_REFERENCE_SIDE');
+    const material = preparation.sides[side];
+    need(material.sha256 === hash(JSON.stringify(material.material)) &&
+      equal(fact.referencePreparation, { protocol: preparation.protocol, receipt: preparationPin,
+        producer: preparation.producer, side, materialSha256: material.sha256 }) &&
+      equal(fact.retainedV2, material.material.evidence) &&
+      equal(fact.ifComparison, material.material.fact.ifComparison), 'V3_REFERENCE_SIDE_PREPARATION');
+    const phase = 'page-assemble-' + side, assemblyPin = retain(pin(join(spec.viewRoot, 'checkpoints', phase + '.json')), true);
+    const assembly = json(assemblyPin.file), producer = old.chain.entries.find(entry => entry.phase === phase);
+    need(producer?.ok && equal(json(producer.pin.file).result, assemblyPin) &&
+      assembly.data.result.sha256 === fact.ifComparison.digest, 'V3_OLD_ASSEMBLY');
+    const pages = [], pageTools = new Map(); let cursor = null, previous = null, retained = 0;
+    for (const [index, expected] of assembly.data.catalog.entries()) {
+      const actual = retain(expected), row = json(actual.file), data = row.data;
+      const entry = old.chain.entries.find(entry => entry.phase === `page-${side}-${String(index).padStart(2, '0')}`);
+      need(actual.file === join(spec.viewRoot, 'checkpoints', `page-${side}-${String(index).padStart(2, '0')}.json`) &&
+        entry?.ok && entry.exitCode === 0 && equal(json(entry.pin.file).result, actual) &&
+        equal(row.binding, old.basis) && data.side === side && data.index === index && data.parseCount === 1 &&
+        equal(data.previous, previous) && (cursor ? equal(data.start, cursor) : data.start.bytes === 0 && data.start.tokens === 0) &&
+        data.end.bytes === data.start.bytes + data.bytes && data.bytes > 0 && data.bytes <= CANONICAL_PAGES.pageBytes &&
+        data.end.tokens === data.start.tokens + data.completedTokens &&
+        data.context.jobSha256 === envelope.sha256 && equal(data.context.comparisonView, old.manifest.comparisonView) &&
+        data.context.verified === spec.viewPins['checkpoints/verified.json'] &&
+        data.encoding === 'deflate-raw-v1' && data.chunk.file === join(spec.viewRoot, 'canonical', side, String(index).padStart(2, '0') + '.deflate'),
+      'V3_OLD_PAGE_CHAIN');
+      const chunk = retain(data.chunk);
+      const loaded = json(entry.pin.file).loadedToolFiles?.manifest;
+      if (loaded) pageTools.set(loaded.file, loaded);
+      retained += actual.bytes + chunk.bytes + entry.pin.bytes + entry.start.bytes;
+      pages.push({ pin: actual, chunk, report: entry.pin, start: entry.start,
+        startByte: data.start.bytes, endByte: data.end.bytes });
+      cursor = data.end; previous = actual;
+      need(!cursor.finished || index === assembly.data.catalog.length - 1, 'V3_OLD_EARLY_END');
+    }
+    need(cursor?.finished && cursor.bytes === assembly.data.result.bytes && pages.length <= CANONICAL_PAGES.pages,
+      'V3_OLD_COMPLETE_ROOT');
+    retained += [...pageTools.values()].reduce((sum, row) => sum + row.bytes, 0);
+    sides[side] = { fact, code: side === 'pre' ? job.data.code : job.data.after.output, pages,
+      oldResult: assembly.data.result, oldRetainedBytes: retained, expectedHash: proof.digest, expectedBytes: proof.bytes };
+  }
+  need(sides.pre.pages.length + sides.post.pages.length <= CANONICAL_PAGES.pages, 'V3_OLD_TOTAL_PAGE_BOUND');
+  work.charge('basisReceiptDigestReservedByteBlocks', LIMITS.facts / 64);
+  return { schema: 'authenticated-v3-stream-reference-v1', protocol: v3StreamBinding(), jobIndex: spec.index,
+    jobSha256: envelope.sha256, sides, originalDecision: facts.orderedAndDecision,
+    rawControl: facts.rawControl, v2Decision: facts.comparisonDecision, currentHistory: current.chain.summary,
+    oldHistory: old.chain.summary, inputs: [...inputs.values()], compactInputs: [...compact.values()],
+    work: { used: work.used, limit: work.max, categories: { ...work.categories } },
+    diagnostic: true, staticProofComplete: false, compileAccepted: false };
+}
+export function prepareV3Tokens(t, side, work = canonicalWork()) {
+  const fact = side.fact, proof = validateOrderedAndProof(fact), chain = proof.chains[0];
+  need(proof.chainCount === 1 && chain.actualPath.length <= AST_FORENSIC.depth, 'V3_SINGLE_CHAIN_REQUIRED');
+  const source = assertPin(side.code, LIMITS.perCode), fd = nativeOpen(source.file, 'r'), buffer = Buffer.alloc(65536);
+  let bytes; try { bytes = fs.readSync(fd, buffer, 0, buffer.length, 0); } finally { fs.closeSync(fd); }
+  work.charge('sourcePrefixByteBlocks', Math.ceil(bytes / 64));
+  const prefix = buffer.subarray(0, bytes).toString('utf8'), start = chain.location.start.index, end = chain.location.end.index;
+  need(start >= 0 && end > start && end <= prefix.length && end - start <= 65536, 'V3_BOUNDED_EXCERPT');
+  const snippet = prefix.slice(start, end), code = 'const diagnostic=(' + snippet + ');';
+  const ast = t.babel.parseSync(code, { configFile: false, babelrc: false, sourceType: 'module' });
+  const node = ast.program.body[0]?.declarations?.[0]?.init, candidate = orderedAndSpine(node, [], work);
+  need(candidate.eligible && candidate.leaves.length === chain.leaves.length, 'V3_TINY_CHAIN_ELIGIBILITY');
+  function location(value) {
+    return { line: chain.location.start.line + value.line - node.loc.start.line,
+      column: value.line === node.loc.start.line ? chain.location.start.column + value.column - node.loc.start.column : value.column,
+      index: start + value.index - node.loc.start.index };
+  }
+  const canonical = value => {
+    const initial = initialCanonicalCursor(value, work);
+    const page = emitCanonicalPage(value, initial, work, { ...CANONICAL_PAGES, pageBytes: 65536 });
+    need(page.end.finished, 'V3_TINY_TOKEN_BOUND'); return page;
+  };
+  const oldPage = canonical(node), oldToken = oldPage.fragment, leaves = []; let newUpdates = 2;
+  for (const [index, leaf] of candidate.leaves.entries()) {
+    const expected = chain.leaves[index], page = canonical(leaf.node), token = page.fragment;
+    work.charge('leafTokenDigestByteBlocks', Math.ceil(token.length / 64));
+    need(equal([...chain.actualPath, ...leaf.actualPath], expected.actualPath) &&
+      equal({ start: location(leaf.location.start), end: location(leaf.location.end) }, expected.location) &&
+      token.length === expected.canonicalBytes && hash(token) === expected.sha256, 'V3_TINY_LEAF_PROOF');
+    leaves.push(token); newUpdates += page.completedTokens;
+  }
+  need(equal(candidate.spine.map(row => ({ actualPath: [...chain.actualPath, ...row.actualPath],
+    location: { start: location(row.location.start), end: location(row.location.end) } })), chain.spine), 'V3_TINY_SPINE_PROOF');
+  const newToken = Buffer.concat([Buffer.from('@' + ORDERED_AND_RULE.domain + '['), ...leaves, Buffer.from(']')]);
+  need(oldToken.length <= 65536 && newToken.length <= 65536, 'V3_TOKEN_BYTE_BOUND');
+  work.charge('tokenDigestByteBlocks', Math.ceil((oldToken.length + newToken.length) / 64));
+  return { oldToken, newToken, source, snippet, actualPath: chain.actualPath, comparisonPath: chain.comparisonPath,
+    location: chain.location, proofSha256: proof.proofSha256, parseCount: 1,
+    oldSha256: hash(oldToken), newSha256: hash(newToken), oldUpdates: oldPage.completedTokens, newUpdates,
+    leafHashes: chain.leaves.map(row => row.sha256) };
+}
+export function reconstructV3Stream(chunks, tokens, expectedOld, expectedNew, emit = () => {}, work = canonicalWork()) {
+  const oldPrefix = Buffer.from(IF_LABEL_RULE.version + '\0'), newPrefix = Buffer.from(ORDERED_AND_RULE.version + '\0');
+  const oldToken = tokens.oldToken, newToken = tokens.newToken;
+  need(Buffer.isBuffer(oldToken) && Buffer.isBuffer(newToken) && oldToken.length > 0 &&
+    oldToken.length <= 65536 && newToken.length <= 65536, 'V3_TOKEN_BYTE_BOUND');
+  const borders = new Uint32Array(oldToken.length);
+  for (let i = 1, k = 0; i < oldToken.length; i++) {
+    work.charge('tokenBorderVisits');
+    while (k && oldToken[i] !== oldToken[k]) { work.charge('tokenBorderVisits'); k = borders[k - 1]; }
+    if (oldToken[i] === oldToken[k]) k++;
+    borders[i] = k;
+  }
+  need(borders.at(-1) === 0, 'V3_OVERLAPPING_TOKEN_UNSUPPORTED');
+  const oldDigest = createHash('sha256'), newDigest = createHash('sha256');
+  let oldBytes = 0, newBytes = 0, prefix = Buffer.alloc(0), pending = Buffer.alloc(0), consumed = 0, count = 0, replacement = null;
+  function output(buffer) {
+    if (!buffer.length) return;
+    work.charge('newWholeDigestByteBlocks', Math.ceil((newBytes + buffer.length) / 64) - Math.ceil(newBytes / 64));
+    newDigest.update(buffer); newBytes += buffer.length; emit(buffer);
+  }
+  function scan(buffer, final = false) {
+    work.charge('replacementScanByteBlocks', Math.ceil(buffer.length / 64));
+    let index;
+    while ((index = buffer.indexOf(oldToken)) !== -1) {
+      need(++count === 1, 'V3_DUPLICATE_CHAIN_TOKEN');
+      output(buffer.subarray(0, index)); consumed += index;
+      replacement = { oldStart: consumed, oldEnd: consumed + oldToken.length, newStart: newBytes,
+        newEnd: newBytes + newToken.length };
+      output(newToken); consumed += oldToken.length; buffer = buffer.subarray(index + oldToken.length);
+    }
+    const keep = final ? 0 : Math.min(oldToken.length - 1, buffer.length), n = buffer.length - keep;
+    output(buffer.subarray(0, n)); consumed += n; pending = Buffer.from(buffer.subarray(n));
+  }
+  for (let buffer of chunks) {
+    need(Buffer.isBuffer(buffer) && buffer.length <= CANONICAL_PAGES.pageBytes, 'V3_INPUT_CHUNK_BOUND');
+    work.charge('oldWholeDigestByteBlocks', Math.ceil((oldBytes + buffer.length) / 64) - Math.ceil(oldBytes / 64));
+    oldDigest.update(buffer); oldBytes += buffer.length;
+    if (prefix.length < oldPrefix.length) {
+      const n = Math.min(oldPrefix.length - prefix.length, buffer.length);
+      prefix = Buffer.concat([prefix, buffer.subarray(0, n)]); buffer = buffer.subarray(n);
+      if (prefix.length === oldPrefix.length) {
+        need(prefix.equals(oldPrefix), 'V3_OLD_PREFIX'); consumed = oldPrefix.length; output(newPrefix);
+      }
+    }
+    if (buffer.length) scan(Buffer.concat([pending, buffer]));
+  }
+  need(prefix.equals(oldPrefix), 'V3_OLD_PREFIX'); scan(pending, true);
+  const oldHash = oldDigest.digest('hex'), newHash = newDigest.digest('hex');
+  need(count === 1 && consumed === oldBytes, 'V3_MISSING_CHAIN_TOKEN');
+  need(oldHash === expectedOld.sha256 && oldBytes === expectedOld.bytes, 'V3_OLD_WHOLE_DIGEST');
+  need(newHash === expectedNew.sha256 && newBytes === expectedNew.bytes, 'V3_NEW_WHOLE_DIGEST');
+  return { old: { sha256: oldHash, bytes: oldBytes }, result: { sha256: newHash, bytes: newBytes },
+    mapping: { oldPrefixBytes: oldPrefix.length, newPrefixBytes: newPrefix.length, replacement, oldBytes, newBytes },
+    replacements: count, completeCanonicalCoverage: true, completeDifferenceSet: false };
+}
+export function mapV3Offset(mapping, offset) {
+  need(Number.isSafeInteger(offset) && offset >= 0 && offset <= mapping.newBytes, 'V3_OFFSET_BOUND');
+  const r = mapping.replacement;
+  if (offset === mapping.newBytes) return { kind: 'root-end', oldOffset: mapping.oldBytes };
+  if (offset < mapping.newPrefixBytes) return { kind: 'prefix', relativeOffset: offset };
+  if (offset >= r.newStart && offset < r.newEnd) return { kind: 'replacement', relativeOffset: offset - r.newStart };
+  return { kind: 'unchanged', oldOffset: offset - (mapping.newPrefixBytes - mapping.oldPrefixBytes) -
+    (offset >= r.newEnd ? (r.newEnd - r.newStart) - (r.oldEnd - r.oldStart) : 0) };
+}
+function v3StreamContext(output, manifest, verified, index = manifest.diagnosticIndex) {
+  const actual = json(join(output, 'build-inputs.private.json'));
+  need(equal(actual.v3StreamView, v3StreamBinding()) && equal(manifest.v3StreamView, actual.v3StreamView),
+    'V3_STREAM_MODE_BINDING');
+  const envelope = readBatch(output, verified.jobIndex,
+    Math.floor(index / verified.jobIndex.batchSize)).find(row => row.index === index);
+  need(envelope, 'V3_STREAM_JOB');
+  return { ...extractionContext(output, manifest, verified, envelope), v3StreamView: manifest.v3StreamView };
+}
+function readV3Stage(output, context, name, work) {
+  const actual = pin(join(output, 'checkpoints', name + '.json'), LIMITS.facts), row = json(actual.file);
+  const producer = row.data.producer;
+  need(producer?.phase === name && Number.isSafeInteger(producer.sequence), 'V3_STAGE_PRODUCER');
+  const anchored = anchoredViewReport(output, context, name, producer.sequence, actual);
+  need(equal(producer.start, anchored.start), 'V3_STAGE_PRODUCER_START');
+  need(equal(row.binding, context.binding) && (name === 'v3-view-basis' || equal(row.data.context, context)),
+    'V3_STAGE_CONTEXT');
+  work.charge('v3CheckpointDigestByteBlocks', Math.ceil(actual.bytes / 64));
+  return { pin: actual, data: row.data };
+}
+function v3OldCatalog(side, work) {
+  return { pages: side.pages.map(expected => {
+    const actual = assertPin(expected.pin, LIMITS.facts), row = json(actual.file);
+    need(equal(row.data.chunk, expected.chunk), 'V3_OLD_CHUNK_SUBSTITUTION');
+    assertPin(expected.chunk, CANONICAL_PAGES.pageBytes);
+    work.charge('oldPageMetadataDigestByteBlocks', Math.ceil(actual.bytes / 64));
+    work.charge('oldCompressedChunkDigestByteBlocks', Math.ceil(expected.chunk.bytes / 64));
+    return { pin: actual, data: row.data };
+  }), cursor: { bytes: side.oldResult.bytes } };
+}
+function readV3Tokens(descriptors, work) {
+  return Object.fromEntries(['oldToken', 'newToken'].map(name => {
+    const actual = assertPin(descriptors[name], 65536);
+    work.charge('retainedTokenDigestByteBlocks', Math.ceil(actual.bytes / 64));
+    return [name, nativeRead(actual.file)];
+  }));
+}
+export function* overlayV3Buffers(chunks, tokens, mapping, work = canonicalWork()) {
+  const oldPrefix = Buffer.from(IF_LABEL_RULE.version + '\0'), newPrefix = Buffer.from(ORDERED_AND_RULE.version + '\0');
+  const r = mapping.replacement;
+  need(Buffer.isBuffer(tokens.oldToken) && Buffer.isBuffer(tokens.newToken) && tokens.oldToken.length > 0 &&
+    tokens.oldToken.length <= 65536 && tokens.newToken.length <= 65536 &&
+    [mapping.oldBytes, mapping.newBytes, r.oldStart, r.oldEnd, r.newStart, r.newEnd]
+      .every(n => Number.isSafeInteger(n) && n >= 0) &&
+    r.oldEnd <= mapping.oldBytes && r.newEnd <= mapping.newBytes &&
+    mapping.oldPrefixBytes === oldPrefix.length && mapping.newPrefixBytes === newPrefix.length &&
+    r.oldStart >= oldPrefix.length && r.oldEnd === r.oldStart + tokens.oldToken.length &&
+    r.newStart === r.oldStart + newPrefix.length - oldPrefix.length &&
+    r.newEnd === r.newStart + tokens.newToken.length &&
+    mapping.newBytes === mapping.oldBytes + newPrefix.length - oldPrefix.length + tokens.newToken.length - tokens.oldToken.length,
+  'V3_OVERLAY_MAPPING');
+  let offset = 0, prefix = Buffer.alloc(0), selected = Buffer.alloc(0), prefixDone = false, replacementDone = false;
+  for (const buffer of chunks) {
+    need(Buffer.isBuffer(buffer) && buffer.length <= CANONICAL_PAGES.pageBytes, 'V3_INPUT_CHUNK_BOUND');
+    work.charge('overlayByteBlocks', Math.ceil(buffer.length / 64));
+    let cursor = 0;
+    while (cursor < buffer.length) {
+      if (offset < oldPrefix.length) {
+        const n = Math.min(oldPrefix.length - offset, buffer.length - cursor);
+        prefix = Buffer.concat([prefix, buffer.subarray(cursor, cursor + n)]); cursor += n; offset += n;
+        if (offset === oldPrefix.length) {
+          need(prefix.equals(oldPrefix), 'V3_OVERLAY_PREFIX'); prefixDone = true; yield newPrefix;
+        }
+      } else if (offset < r.oldStart) {
+        const n = Math.min(r.oldStart - offset, buffer.length - cursor);
+        const part = buffer.subarray(cursor, cursor + n); cursor += n; offset += n; yield part;
+      } else if (offset < r.oldEnd) {
+        const n = Math.min(r.oldEnd - offset, buffer.length - cursor);
+        selected = Buffer.concat([selected, buffer.subarray(cursor, cursor + n)]); cursor += n; offset += n;
+        need(selected.length <= 65536, 'V3_TOKEN_BYTE_BOUND');
+        if (offset === r.oldEnd) {
+          need(selected.equals(tokens.oldToken), 'V3_OVERLAY_TOKEN'); replacementDone = true; yield tokens.newToken;
+        }
+      } else {
+        const part = buffer.subarray(cursor); offset += part.length; cursor = buffer.length; yield part;
+      }
+    }
+  }
+  need(prefixDone && replacementDone && offset === mapping.oldBytes, 'V3_OVERLAY_COMPLETE');
+}
+function compareV3Overlays(iterators, hashes, work) {
+  const a = iterators.pre, b = iterators.post;
+  let left = a.next(), right = b.next(), ai = 0, bi = 0, offset = 0, first = null;
+  try {
+    while (!left.done || !right.done) {
+      if (left.done || right.done) {
+        first = { offset, preByte: left.done ? null : left.value[ai], postByte: right.done ? null : right.value[bi] }; break;
+      }
+      const n = Math.min(left.value.length - ai, right.value.length - bi);
+      work.charge('overlayComparisonByteBlocks', Math.ceil(n / 64));
+      const av = left.value.subarray(ai, ai + n), bv = right.value.subarray(bi, bi + n);
+      if (!av.equals(bv)) {
+        for (let i = 0; i < n; i++) {
+          work.charge('overlayFirstDifferenceByteVisits');
+          if (av[i] !== bv[i]) { first = { offset: offset + i, preByte: av[i], postByte: bv[i] }; break; }
+        }
+        break;
+      }
+      offset += n; ai += n; bi += n;
+      if (ai === left.value.length) { left = a.next(); ai = 0; }
+      if (bi === right.value.length) { right = b.next(); bi = 0; }
+    }
+  } finally { a.return(); b.return(); }
+  need(first, 'V3_OVERLAY_IDENTICAL_STREAMS');
+  return { hashes, first, wholeHashesFromSuccessfulReconstruction: true,
+    comparisonStopsAtFirstDifference: true, completeCanonicalCoverage: true, completeDifferenceSet: false };
+}
+function v3TraceCharge(output, side, oldBytes, basisBytes, wrapperBytes) {
+  let trace = 0, common = 0;
+  for (const name of ['oldToken', 'newToken']) {
+    const file = join(output, 'v3-tokens', `${side}-${name}.bin`);
+    if (fs.existsSync(file)) trace += fs.statSync(file).size;
+  }
+  for (const entry of activeComparisonPhase?.entries ?? []) {
+    common += entry.pin.bytes + entry.start.bytes;
+    const report = json(entry.pin.file);
+    if (report.result) common += report.result.bytes;
+  }
+  return canonicalRetainedBytes(oldBytes, trace, wrapperBytes, basisBytes, common);
+}
+export function runV3StreamStage(output, manifest, verified, phase, t, observe = () => {}, sequence = 0,
+  maximum = CANONICAL_PAGES.work) {
+  const work = partitionComparisonWork(phase, maximum), previous = activeComparisonPhase;
+  const start = pin(phaseStartPath(output, sequence, phase)), started = json(start.file);
+  activeComparisonPhase = createComparisonWitness(output, manifest, phase,
+    { sequence, previous: started.previous }, start);
+  try {
+    const full = readCheckpoint(output, manifest, 'v3-view-basis', LIMITS.facts), basis = full.data;
+    anchoredComparisonProducer(output, manifest, 'verify', basis.producer, full.pin);
+    const context = v3StreamContext(output, manifest, verified, basis.jobIndex);
+    need(equal(basis.protocol, manifest.v3StreamView) && basis.jobSha256 === context.jobSha256,
+      'V3_STREAM_BASIS');
+    work.charge('basisMetadataDigestByteBlocks', Math.ceil(full.pin.bytes / 64));
+    work.charge('basisCompactInputDigestByteBlocks',
+      basis.compactInputs.reduce((sum, row) => sum + Math.ceil(row.bytes / 64), 0));
+    const inputs = [full.pin], data = { context, phase, producer: {
+      phase, sequence, start: activeComparisonPhase.start } };
+    let next = null;
+    if (phase === 'page-pre-00' || phase === 'page-post-00') {
+      const side = phase === 'page-pre-00' ? 'pre' : 'post';
+      const tokens = prepareV3Tokens(t, basis.sides[side], work);
+      const parts = {};
+      for (const [name, bytes] of [['oldToken', tokens.oldToken], ['newToken', tokens.newToken]]) {
+        const file = join(output, 'v3-tokens', `${side}-${name}.bin`);
+        work.charge('tokenFileDigestByteBlocks', Math.ceil(bytes.length / 64));
+        write(file, bytes); parts[name] = pin(file, 65536);
+      }
+      Object.assign(data, { side, tokens: { ...tokens, ...parts }, parseCount: 1 });
+      next = side === 'pre' ? 'page-post-00' : 'page-assemble-pre';
+    } else if (phase === 'page-assemble-pre' || phase === 'page-assemble-post') {
+      const side = phase.endsWith('-pre') ? 'pre' : 'post';
+      const tokenStage = readV3Stage(output, context, `page-${side}-00`, work);
+      inputs.push(tokenStage.pin);
+      const tokens = readV3Tokens(tokenStage.data.tokens, work);
+      const catalog = v3OldCatalog(basis.sides[side], work);
+      const rebuilt = reconstructV3Stream(canonicalBuffers(catalog, work), tokens, basis.sides[side].oldResult,
+        { sha256: basis.sides[side].expectedHash, bytes: basis.sides[side].expectedBytes }, () => {}, work);
+      const updates = basis.sides[side].oldResult.tokens - tokenStage.data.tokens.oldUpdates + tokenStage.data.tokens.newUpdates;
+      need(updates === basis.sides[side].fact.orderedAndComparison.canonicalUpdates, 'V3_UPDATE_COUNT');
+      rebuilt.result.canonicalUpdates = updates;
+      Object.assign(data, rebuilt, { side, tokens: tokenStage.pin,
+        retainedCharge: v3TraceCharge(output, side, basis.sides[side].oldRetainedBytes, full.pin.bytes, LIMITS.facts) });
+      next = side === 'pre' ? 'page-assemble-post' : 'page-compare';
+    } else if (phase === 'page-compare') {
+      const pre = readV3Stage(output, context, 'page-assemble-pre', work);
+      const post = readV3Stage(output, context, 'page-assemble-post', work);
+      for (const [side, saved] of [['pre', pre], ['post', post]])
+        need(saved.data.result.sha256 === basis.sides[side].expectedHash &&
+          saved.data.old.sha256 === basis.sides[side].oldResult.sha256 && saved.data.replacements === 1,
+        'V3_RECONSTRUCTION_REQUIRED');
+      const iterators = {};
+      for (const [side, rebuilt] of [['pre', pre], ['post', post]]) {
+        const tokenStage = readV3Stage(output, context, `page-${side}-00`, work);
+        need(equal(rebuilt.data.tokens, tokenStage.pin), 'V3_OVERLAY_TOKEN_PRODUCER');
+        const tokens = readV3Tokens(tokenStage.data.tokens, work);
+        const catalog = v3OldCatalog(basis.sides[side], work);
+        // The complete reconstruction certified raw fragments; current compressed pins protect this replay.
+        iterators[side] = overlayV3Buffers(canonicalBuffers(catalog, work, false), tokens, rebuilt.data.mapping, work);
+        inputs.push(tokenStage.pin);
+      }
+      const result = compareV3Overlays(iterators, { pre: pre.data.result, post: post.data.result }, work);
+      const mapped = { pre: mapV3Offset(pre.data.mapping, result.first.offset),
+        post: mapV3Offset(post.data.mapping, result.first.offset) };
+      need(mapped.pre.kind === 'unchanged' && mapped.post.kind === 'unchanged', 'V3_REPLACEMENT_LOCATOR_UNSUPPORTED');
+      Object.assign(data, { result, mapped, reconstructions: { pre: pre.pin, post: post.pin } });
+      inputs.push(pre.pin, post.pin); next = 'page-locate-pre';
+    } else if (phase === 'page-locate-pre' || phase === 'page-locate-post') {
+      const side = phase.endsWith('-pre') ? 'pre' : 'post', compared = readV3Stage(output, context, 'page-compare', work);
+      const oldOffset = compared.data.mapped[side].oldOffset, descriptor = basis.sides[side].pages
+        .find(row => oldOffset >= row.startByte && oldOffset < row.endByte);
+      need(descriptor, 'V3_OLD_LOCATOR_PAGE');
+      const saved = json(assertPin(descriptor.pin, LIMITS.facts).file).data;
+      const { mapping, outputs } = extractionInputs(output, verified);
+      const envelope = readBatch(output, verified.jobIndex,
+        Math.floor(basis.jobIndex / verified.jobIndex.batchSize)).find(row => row.index === basis.jobIndex);
+      const parsed = normalizedForensicAst(t, envelope.data, side, mapping, outputs, providers(verified.providers), work);
+      const view = createComparisonView(parsed.ast.program, basis.sides[side].fact, parsed.codePin, work);
+      const replay = emitComparisonPage(view, saved.start, work, { ...CANONICAL_PAGES, pageBytes: saved.bytes },
+        oldOffset - saved.start.bytes);
+      work.charge('selectedPageReplayDigestByteBlocks', Math.ceil(replay.bytes / 64));
+      need(replay.bytes === saved.bytes && hash(replay.fragment) === saved.canonicalSha256 &&
+        equal(replay.end, saved.end) && replay.event, 'V3_SELECTED_OLD_PAGE_REPLAY');
+      const event = replay.event, actual = canonicalNode(parsed.ast.program, event.locationSourcePath, work);
+      const owner = actual.value?.type && actual.value.loc ? actual.value : actual.owner;
+      need(owner.type === event.nodeKind && equal({ start: owner.loc.start, end: owner.loc.end }, event.location),
+        'V3_LOCATOR_SOURCE_LOCATION');
+      const byte = Buffer.from(event.token)[oldOffset - event.tokenStart];
+      need(byte === compared.data.result.first[side + 'Byte'], 'V3_LOCATOR_BYTE');
+      Object.assign(data, { side, event, oldOffset, newOffset: compared.data.result.first.offset,
+        mappedToken: { oldStart: event.tokenStart,
+          newStart: compared.data.result.first.offset - (oldOffset - event.tokenStart), bytes: event.tokenBytes },
+        selectedOldPage: descriptor, parseCount: parsed.parseCount, comparison: compared.pin,
+        source: { pin: parsed.codePin, startUtf16: event.location.start.index,
+          snippet: parsed.code.slice(event.location.start.index, event.location.start.index + 256) } });
+      inputs.push(compared.pin, descriptor.pin); next = side === 'pre' ? 'page-locate-post' : 'page-proof';
+    } else {
+      need(phase === 'page-proof', 'V3_STREAM_PHASE');
+      const compared = readV3Stage(output, context, 'page-compare', work);
+      const pre = readV3Stage(output, context, 'page-locate-pre', work), post = readV3Stage(output, context, 'page-locate-post', work);
+      need(pre.data.newOffset === compared.data.result.first.offset && post.data.newOffset === pre.data.newOffset &&
+        equal(pre.data.comparison, compared.pin) && equal(post.data.comparison, compared.pin), 'V3_FIRST_FIELD_PROOF');
+      for (const [side, located] of [['pre', pre], ['post', post]])
+        need(located.data.oldOffset === compared.data.mapped[side].oldOffset &&
+          Buffer.from(located.data.event.token)[located.data.oldOffset - located.data.event.tokenStart] ===
+            compared.data.result.first[side + 'Byte'], 'V3_FIRST_FIELD_BYTE');
+      data.proof = { actualWholeHashes: compared.data.result.hashes, firstByte: compared.data.result.first,
+        before: pre.data, after: post.data, originalDecision: basis.originalDecision,
+        completeCanonicalCoverage: true, completeDifferenceSet: false,
+        classification: 'V3_RECONSTRUCTED_FIRST_FIELD_LOCATED', staticProofComplete: false, compileAccepted: false };
+      inputs.push(compared.pin, pre.pin, post.pin);
+    }
+    work.charge('v3ReceiptDigestReservedByteBlocks', LIMITS.facts / 64);
+    data.work = { used: work.used, limit: work.max, categories: { ...work.categories } };
+    data.next = next;
+    for (const side of ['pre', 'post'])
+      v3TraceCharge(output, side, basis.sides[side].oldRetainedBytes, full.pin.bytes, LIMITS.facts);
+    const receiptPin = checkpoint(output, manifest, phase, data, inputs, LIMITS.facts);
+    observe({ event: 'finish', phase, receipt: receiptPin, work: work.used });
+    return { receipt: receiptPin, next, data };
+  } catch (error) { retainPartitionFailure(output, phase, error, work); throw error; }
+  finally { activeComparisonPhase = previous; }
+}
+export function validateV3StreamOptions(output, options) {
+  need(!options.v3StreamView || (!options.astPaged && !options.astForensic && !options.astRefinement &&
+    !options.comparisonRule && !options.comparisonView && !options.orderedAndComparison && !options.orderedReferencePartition &&
+    options.diagnosticIndex === V3_STREAM_REFERENCE.index &&
+    output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-v3-view-r1')),
+  'EXACT_V3_STREAM_OUTPUT_TARGET');
+}
+export function validateV3StreamPhase(phase, sequence, next = undefined, ok = false) {
+  const index = V3_STREAM_PHASES.indexOf(phase);
+  need(index >= 0 && index === sequence, 'V3_DIAGNOSTIC_PHASE_ORDER');
+  if (next !== undefined) need(next === (ok ? V3_STREAM_PHASES[index + 1] ?? null : null),
+    'V3_DIAGNOSTIC_NEXT_PHASE');
+}
 
 function image(support, pid = process.pid) {
   return support.parseStatus(read(`/proc/${pid}/status`), read(`/proc/${pid}/stat`),
@@ -1879,6 +2443,13 @@ export async function verifyRetained(output, manifest, h) {
     const witness = comparisonWitness(output, manifest, false);
     checkpoint(output, manifest, 'ordered-and-basis', { rule: manifest.orderedAndRule, retained,
       producer: { phase: witness.phase, sequence: witness.sequence, start: witness.start } }, retained.inputs, LIMITS.facts);
+  }
+  if (manifest.v3StreamView) {
+    need(equal(manifest.v3StreamView, v3StreamBinding()), 'V3_STREAM_MODE_BINDING');
+    const basis = authenticateV3StreamBasis({ index: V3_STREAM_REFERENCE.index,
+      data: jobs[V3_STREAM_REFERENCE.index], sha256: hash(JSON.stringify(jobs[V3_STREAM_REFERENCE.index])) }, row => add(row));
+    basis.producer = { phase: 'verify', sequence: 0, start: pin(phaseStartPath(output, 0, 'verify')) };
+    checkpoint(output, manifest, 'v3-view-basis', basis, basis.compactInputs, LIMITS.facts);
   }
   const jobIndex = writeIndex(output, 'module-jobs', jobs);
   const mappingIndex = writeIndex(output, 'target-mapping', [...mapping].map(([id, target]) => ({ id, target })));
@@ -3656,6 +4227,11 @@ export function beginPhaseAttempt(output, manifest, phase, attempt, details = {}
     phaseReceiptPlan(output, manifest, phase, attempt.sequence, attempt.previous), details);
 }
 export function recordPhaseAttempt(output, manifest, phase, attempt, report, next = null) {
+  if (manifest.v3StreamView) validateV3StreamPhase(phase, attempt.sequence, next, report.ok);
+  if (manifest.v3StreamView && phase === 'verify' && report.ok) {
+    need(equal(json(join(output, 'build-inputs.private.json')).v3StreamView, v3StreamBinding()), 'V3_STREAM_MODE_BINDING');
+    report = { ...report, diagnostic: true, result: pin(join(output, 'checkpoints/v3-view-basis.json'), LIMITS.facts) };
+  }
   const plan = phaseReceiptPlan(output, manifest, phase, attempt.sequence, attempt.previous);
   const exitCode = report.exitCode ?? (report.ok ? 0 : 1);
   need((report.ok === true && exitCode === 0) || !next, 'FAILED_PHASE_NEXT');
@@ -3734,7 +4310,8 @@ export function parseAuditArguments(args = process.argv.slice(2)) {
     'reuse-audit': { type: 'string' }, 'diagnostic-index': { type: 'string' }, 'ast-forensic': { type: 'boolean' },
     'ast-refinement': { type: 'boolean' }, 'ast-paged': { type: 'boolean' }, 'comparison-view': { type: 'boolean' },
     'comparison-rule': { type: 'string' }, 'ordered-and-comparison': { type: 'boolean' },
-    'ordered-reference-partition': { type: 'boolean' }, 'phase-sequence': { type: 'string' },
+    'ordered-reference-partition': { type: 'boolean' }, 'v3-stream-view': { type: 'boolean' },
+    'phase-sequence': { type: 'string' },
     'previous-phase': { type: 'string' }, 'previous-sha': { type: 'string' } } }).values;
 }
 export function phaseAttemptFromArguments(values) {
@@ -3903,6 +4480,7 @@ export async function executeAuditAttempt(output, manifest, phase, attempt, veri
 }
 export async function phaseMain(output, phase, attempt = { sequence: 0, previous: null }) {
   const h = await helpers(), manifest = loadManifest(output), current = image(h.support);
+  if (manifest.v3StreamView) validateV3StreamPhase(phase, attempt.sequence);
   setOutputBudget(output);
   need(process.execArgv.includes('--max-old-space-size=256'), 'MAIN_HEAP_CONTRACT');
   const deadline = json(join(output, 'deadline.private.json')).deadlineAt;
@@ -3916,7 +4494,8 @@ export async function phaseMain(output, phase, attempt = { sequence: 0, previous
       !['page-assemble-pre', 'page-assemble-post', 'page-compare', 'page-proof'].includes(phase)) t = toolset(manifest);
   }
   const result = await executeAuditAttempt(output, manifest, phase, attempt, verified, t,
-    { deadline, observe: detail => progress(output, h.support, phase, detail) });
+    { deadline, observe: detail => progress(output, h.support, phase, detail),
+      ...(manifest.v3StreamView ? { pagedStage: runV3StreamStage } : {}) });
   if (result.report.image) need(current.startTicks === result.report.image.startTicks, 'MAIN_IDENTITY_DRIFT');
   process.exitCode = result.exitCode;
   if (!result.receipt && result.report.failure) console.error(result.report.failure.message);
@@ -4040,6 +4619,7 @@ export async function prepare(output, input, options = {}) {
     'EXACT_COMPARISON_VIEW_OUTPUT_TARGET');
     validateOrderedAndOptions(output, options);
     validateOrderedReferenceOptions(output, options);
+    validateV3StreamOptions(output, options);
     need(!options.comparisonRule || ([IF_BLOCK_RULE.version, IF_LABEL_RULE.version].includes(options.comparisonRule) &&
       options.diagnosticIndex === AST_FORENSIC.index && !options.astPaged && !options.astForensic &&
       !options.astRefinement && output === join(workspace, options.comparisonRule === IF_LABEL_RULE.version ?
@@ -4069,6 +4649,7 @@ export async function prepare(output, input, options = {}) {
         comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version) } : {}),
       ...(options.orderedReferencePartition ? { orderedReferenceProtocol: orderedReferenceProtocolBinding(),
         orderedAndRule: orderedAndRuleBinding(), comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version) } : {}),
+      ...(options.v3StreamView ? { v3StreamView: v3StreamBinding(), astPaged: true } : {}),
       sources: [...previous.sources, ...fixed], builderSha256: pin(join(directory, 'executor.private.mjs')).sha256,
       compileUnit: `aibiz-l02-export-audit-${id}.service`, controllerUnit: `aibiz-l02-export-audit-controller-${id}.service`,
       launcherImage: image(h.support), outerNamespaces: Object.fromEntries(['net', 'mnt', 'pid']
@@ -4114,6 +4695,7 @@ if (process.argv[1] && resolve(process.argv[1]) === self) {
         ...(values['comparison-rule'] ? { comparisonRule: values['comparison-rule'] } : {}),
         ...(values['ordered-and-comparison'] ? { orderedAndComparison: true } : {}),
         ...(values['ordered-reference-partition'] ? { orderedReferencePartition: true } : {}),
+        ...(values['v3-stream-view'] ? { v3StreamView: true } : {}),
       });
     }
   } catch (error) { console.error(error.stack); process.exitCode = 1; }
