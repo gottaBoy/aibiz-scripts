@@ -1,6 +1,14 @@
 # L02 Materialized Export Auditor
 
-Current candidate: **IMMUTABLE_PREDECESSOR_AUTHORITY_RECHECK_REQUIRED_UNEXECUTED**.
+Current result: **CONTINUATION_R3_SVGPATHDATA94_REFUSED_FRONTIER_UNCHANGED**.
+The reviewed adapter is committed/pushed as `3edec627bc704f3138b387f68279bd909a9e9e51`.
+One segment1/startBatch11/maxBatches4 execution reaches21 successful phases
+then refuses94 at extract-00011. Local88..93 raw checks pass, but no complete
+batch11 or new resumable state exists. Execute/finalize exit1/0, all26,623
+inputs remain stable, and exact cleanup passes. The authenticated frontier
+remains88 facts/11 batches; no retry or later batch ran.
+
+Retained pre-run candidate: **IMMUTABLE_PREDECESSOR_AUTHORITY_RECHECK_REQUIRED_UNEXECUTED**.
 The cached predecessor reader now uses a detached, recursively frozen
 authority snapshot. Returned metadata cannot alter its expected descriptors
 or output scope. Four targeted and128 final light checks pass; the original
@@ -1647,7 +1655,99 @@ a full graph continuation or accepting84. Full1401/static194/compile/
 XLSX/CSS/provider/SystemJS/browser/runtime/adoption/parent acceptance
 remains false.
 
-## Immutable Predecessor Authority
+## Actual Continuation R3
+
+Independent recheck
+`775dc68af368c791029ce8db44d9da2932fe15a817a2029692d3087fe0fa21f1`
+resolved the cached-authority P2 with no unresolved source finding. The
+four exact reviewed files were committed/pushed as
+`3edec627bc704f3138b387f68279bd909a9e9e51`, then frozen through the single
+execution, after-exit finalization and independent cleanup/input verification.
+No test repeat or maintained edit occurred before the run.
+
+The exact segment1/startBatch11/maxBatches4 commands in the retained adapter
+section ran once each, using r2 as predecessor. The fresh r3-segment00001
+root is consumed and unresumable. Execute1/finalize0, systemd runtime18.847s/
+CPU1.123s. Controller UTC2026-12-04T13:28:18.546Z..13:28:37.224Z.
+Of25 planned phases,21 succeed and sequence21/extract-00011 truthfully
+fails with `CONTINUATION_FACTS_REFUSED: 94`. Batches12..14 and resolve do
+not run. The failed terminal is complete/authenticated with no next phase.
+
+Constructor and real guarded reuse successfully execute the exact old r2
+public validation; current reuse11,566ms/report HWM392128KiB contains the
+expected predecessor summary and original85 known descriptors. Both old
+own terminal/executor occur exactly once in the current merged input ledger.
+The prepared basis retains88 facts/11 prior batches, without promoting them
+to new-version facts. New canvg89 completes all five raw stages.
+
+| Actual Local Fact | Result | Raw AST SHA-256 |
+| --- | --- | --- |
+| 88 DOMPurify | Equal | `ba0f12707441997f5715b0192a73f4f72af6c999f5274abbf0cd52311efd81ab` |
+| 89 canvg | Equal | `892636d2cd8e8b62b1993bc2358430faf28d93eb2bd0f7349a12e3c1265ec5b2` |
+| 90 Babel asyncToGenerator | Equal | `6a89003ae3e8994f5854a8194e0add2653488aa1577997dfe401150566240f34` |
+| 91 Babel defineProperty | Equal | `eeb54fc4e0b21fc59d55e53c7c35264a14b257526769594a0c7eac2cf2b00e84` |
+| 92 Babel toPropertyKey | Equal | `175301a8253272cb5a6f6af95bde37ce11cb8290099bbdec456abeee75b09531` |
+| 93 Babel toPrimitive | Equal | `1905acf981dd6b69674f8546c75b8c834b1f641fff1a20f34fe9dc24c46de94a` |
+| 94 svg-pathdata6.0.3 | Refused | pre `1d705cb14ba7aee29921fa7bea41817caa3dac5f232373640d57d537078f14bc`, post `25362f3b508509a369dab6ab7867daf12e16f1a56f84fc0e581104d91abb6a07` |
+
+The six equal local payloads have empty findings and no comparison
+normalization.94 records `NON_SPECIFIER_AST_DIFFERENCE`; it has no imports,
+and its actual post map validates8940 segments and the export source
+location. This does not classify the structural cause or establish semantic
+equivalence. Original94 source/code/map/payload pins remain immutable.
+No normalization rule from84 was applied to94.
+
+All26,623 complete external inputs independently rehash stable: one whole
+122893672-byte Node and26,622 assets/405133704bytes. The measured runtime
+stage takes64ms with exact whole hash, executable/starttime/namespaces.
+The primary generic ledger truthfully has0 records/verifiedSetCompletefalse;
+the complete continuation ledger and separate final carry the full input
+proof, not that empty generic count.
+
+Main sampled/report HWM394044KiB, sampled aggregate478344KiB, audit cgroup
+peak362643456bytes, controller peak32391168bytes. Recorded cgroup max/OOM/
+OOM-kill events are0, swapMax0 and resource/cleanup failures null. Launcher
+HWM328224KiB is a separate observation; it is not claimed below32MiB.
+Regular output102files/16324184bytes, reservations15709752, ledger6615807.
+Actual stage wrappers fit512KiB and all added comparison work fits750000
+per phase; those counters are not total generic old input/guard/history I/O.
+
+Both exact units are unloaded/inactive/MainPID0, both exact cgroups absent,
+and five distinct PID/start identities plus waiter2854698 are independently
+absent. Native cleanup and generic final pass, while separate continuation
+final correctly retains segmentCompletefalse/nativeSuccessfalse, null state/
+nextBatch/nextSegment and the original failure. No segment-state certificate
+or complete batch11 is published. Verified slot release is recorded privately
+before these documentation edits; slot FREE. No fix/retry, cap increase,
+shared service/Docker/image/database/cache/network/deployment action.
+
+Private verification label:
+`l02-continuation-r3-verification-20261204-coordinator`.
+
+| Actual Evidence | SHA-256 |
+| --- | --- |
+| Manifest | `609bd7e1e348b4ffcc6231c8419d5b9d7992137ef4977687fb74bad2028f6b6c` |
+| Merged input ledger | `06fd9ce6c024f0ccf53ed0268bc291eda98ce870abe079fa2216c6ef7c4348ab` |
+| Basis | `794924eea2ffeb8b7bfc415bda1e792aa2f384a23aed58b416bf02af4b70b240` |
+| Successful guarded reuse | `0e5351016175e921b4b04f88ccc5d8061b843e9467a6c060a879392f8e90801c` |
+| Failed batch11 | `025f1f149ee0d181c10577d431bdde0fdea362956f87068fbd80af0b1fbd4684` |
+| Refused94 raw fact | `76c0007e7ad7c32a816ef9302596e4f0d7db2d4ee55609d01b4e850aca5d2e05` |
+| Authenticated history chain | `f5ff794bc4cd0cb65e1527345c0ef1b34c4f7384215d2bc4ca32cbf399dff309` |
+| Native cleanup | `0794a40c0c4943dff52606a916105c4e538b776c0300ed1460e243dc87006a4a` |
+| Generic final | `84f499cb7b9736898d49c57331a5b0b009c332b4551c15b25d0050c37fa1ce86` |
+| Separate continuation final | `c6cdc1f6509d834b58df4915917d5d72b6f4de439c8e11be98ba76506f99066a` |
+| Independent full input/cleanup check | `0d1c695d51c7fdf223b62286e7dd7bdcc55c35be1d95fb1c630b1438b32491e9` |
+
+The resumable accepted frontier remains88/1401 facts and11 batches.
+Six additional passing local payloads in the failed batch are evidence,
+not a completed frontier. Of1313 jobs beyond that frontier, six locally
+pass, one refuses and1306 remain unseen; the exact194-origin resolution
+is still pending. Next work is bounded source-only classification of94
+against its pinned actual bytes, preserving this refusal before proposing
+any correction or diagnostic. No further run is authorized by this result.
+All parent/static-full/compile/runtime/provider/browser/adoption flags false.
+
+## Retained Immutable Authority Candidate
 
 Independent adapter review
 `104798b18518422bf33560a7041ff521ebdb8387d88fca0a870cedd864b2499e`
