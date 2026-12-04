@@ -1,6 +1,15 @@
 # L02 Materialized Export Auditor
 
-Current candidate: **ORDINARY_FINALIZER_EVIDENCE_FIX_RECHECK_REQUIRED**.
+Result: **ORDINARY_R6_LOCAL_WHOLE_DIGEST_EQUALITY_STATIC_INCOMPLETE**.
+The separately granted original84 diagnostic completed all eight phases;
+actual pre/post v4 whole digests match. Execute/finalize exited0/0 with
+separate generic and ordinary final certificates. Exact cleanup,25,197
+primary and429 supplemental stable inputs and84 byte-equivalent reused
+payloads independently passed. Slot release`msg_1d3ab4c70c54` preceded
+documentation. This accepts only the local job84 comparison; full/static/
+compile/runtime/provider/browser/parent acceptance remains false.
+
+Retained pre-run candidate: **ORDINARY_FINALIZER_EVIDENCE_FIX_RECHECK_REQUIRED**.
 The review's P2 missing-final-failure-evidence path is corrected in the
 unstaged candidate. Generic finalization, verified reread, supplemental
 validation and ordinary success publication now share one failure boundary;
@@ -3706,6 +3715,9 @@ provider/browser/CSS/SystemJS/runtime/adoption/parent acceptance follows.
 
 ## Ordinary Finalizer Correction
 
+This section retains the source-correction scope. Independent recheck
+subsequently resolved P2 before the separately granted r6 run below.
+
 Independent ordinary-AND review
 `l02-ordinary-and-review-20261204-018417d7/report.private.md`,
 SHA-256 `bf2ddc068440f3b015176b6e06d86b6308b64474086cf1f1f9f891fa5893b852`,
@@ -3831,3 +3843,159 @@ stub success does not establish any actual full-module digest/equality.
 Independent recheck precedes a separate single run grant. All full1401/
 static194/compile/runtime/provider/browser/CSS/adoption/parent flags stay
 false.
+
+## Measured Ordinary R6
+
+The ordinary review and finalizer recheck preceded this separate single
+run. Recheck SHA-256
+`4dadaf034a77223b4250c4b567e9b2b7d8b86d76e40ce55b2723c66990f9107f`
+resolved P2 with no remaining source blocker. Native-path, deeper
+early-gate, malformed optional-evidence JSON and actual-fit review limits
+remain distinct from measured run evidence. All four reviewed hashes
+and seven bindings matched. Only the four reviewed paths were staged/
+committed/pushed as`ebb4aa1b92787206f3c6751ae77b983e3edc449a`.
+
+Private pre-run runner/test/report/record pins:
+
+```text
+e4bb096d58480feb76a77bdf9fd035e4f6f76d9c48fc74ffb086196b7de6275b
+dc84f989a851e4dd305e889fa1be503d60afd6f6ec685df7149bb0c6b828f71f
+0f6da3a945f91038d5e6a3214747d2b795fdd43b2a398ca55a0c0ceb82ed059d
+8b90498a851778d74b4f13ab0c70026ab7ed8e12530925c19971bb56073cf3c2
+```
+
+The exact`--ordinary-and-comparison` execute/finalize commands above ran
+once each; finalization followed independently observed controller/audit
+exit. The r6 root is consumed. Execute0/finalize0, systemd runtime15.553s/
+CPU3.169s. Raw controller2026-12-04T03:10:56.032Z..03:11:10.308Z;
+linked cleanup03:11:10.308Z..11.476Z. After-exit cleanup
+03:11:39.292Z..40.523Z. No maintained byte changed during execution,
+cleanup or independent stability checks; no test was repeated before run.
+
+| Actual Whole Comparison | Pre | Post |
+| --- | --- | --- |
+| New V4 digest | `4576d92717b6a1baeac0beff733c00edf0f0685ad87c0b0cf519929b99d9a11c` | `4576d92717b6a1baeac0beff733c00edf0f0685ad87c0b0cf519929b99d9a11c` |
+| Canonical bytes / updates | 4,838,395 / 804,928 | 4,838,395 / 804,928 |
+| Applicable / original findings | true / empty | true / empty |
+| Changed spines / changed leaves | 2 / 9 | 0 / 0 |
+| Unchanged spines | 689 | 691 |
+| Unsupported / refusals | empty / empty | empty / empty |
+| V2 wrappers | 5 | 10 |
+| Added side work | 643,969 | 646,596 |
+
+Decision`ORDINARY_AND_WHOLE_DIGEST_EQUALITY`: local accepted/equalDigest/
+tablesEqual/mapEqual true. Complete whole digests establish this declared
+canonical comparison, not matching counts or selected leaves. Original
+rawControl remains false with pre/post hashes
+`aafddb74812b4cb2b2d10249a0d7f45126ee8417fba12e56e3c51530ae0423ad` /
+`612f93d88c8245611c74284c6256c35e81a9f5ea8b83a60fc1aca5673b99ede4`
+and`NON_SPECIFIER_AST_DIFFERENCE`. V2 and V3/r5 digests/decisions remain
+the original unequal/refused controls. No historical refusal was relabeled.
+
+The two pre transformations are the previously explained identity and
+assignment-bearing spines. Their exact actual/normalized root paths are:
+
+```text
+body[34].body.body[42].expression.expressions[15].arguments[2].properties[0].value.body.body[0].argument
+body[92].body.body[7].declarations[0].init.body.body[100].body.body[3].consequent.body[2].consequent.body[1].body.body[2].body.body[1].consequent.body[1].expression.expressions[0]
+```
+
+Original extents86:13584/index27834..86:13670/index27920 and
+236:22884/index221871..236:22933/index221920. The proof retains all
+original/normalized spine nodes, leaf occurrence paths, source locations,
+hashes and byte lengths. Identity has six leaves199/200/200/199/199/199;
+assignment has202/829/287, with the exact prior independently justified
+leaf hashes. Post uses ordinary left-associated bytes unchanged and
+records no synthetic transformation proof. Every surrounding field stays
+represented in the measured full digest.
+
+New side proof hashes are
+`95afcb7613f144eab5d34e8978d716e16953e050fe60a3e653783ffb62d2a07b` /
+`97ce61c3818dead39bf01ba8f49020772289050cf9e8e1d3541583e7a3c10ab1`.
+Both fresh side images parsed once, with two original raw traversals and
+no recomputed whole v2/v3 pass. Reference preparation authenticated429
+pins totaling23,720,595 bytes; parser-side compact11 pins total2,392,805.
+Its full original-r5 failed history remains bound, including original
+side/maps/pair/module/source/tool/provider/facade/job evidence.
+
+Tables agree exactly:3 imports,129 locals,17 explicit exports,0 stars,
+5 references. Pre has no source map; post map
+`f2c1a231f59578b75185fd09fcf97ef2270bcac2628b00d8b9fe1ef8c8ccab59`
+validates154,998 segments and both export origins to pinned original
+source, with no unmapped export locations. This does not verify external
+provider implementations. Source/code pins are unchanged.
+
+| Phase | UTC Start..Finish | Exit | Added Work | HWM KiB | Wrapper Bytes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Verify | 03:10:56.228..03:11:00.996 | 0 | original verifier | 349,872 | 187,937 |
+| Reuse | 03:11:01.393..02.991 | 0 | original reuse | 342,480 | 462,673 |
+| Reference | 03:11:03.297..03.438 | 0 | 379,046 | 197,384 | 281,284 |
+| Pre | 03:11:03.823..05.103 | 0 | 643,969 | 401,512 | 109,509 |
+| Post | 03:11:05.511..06.760 | 0 | 646,596 | 393,552 | 115,290 |
+| Pre-map | 03:11:07.170..07.442 | 0 | 45,303 | 274,076 | 3,794 |
+| Post-map | 03:11:07.828..08.344 | 0 | 45,363 | 282,052 | 5,635 |
+| Pair | 03:11:08.664..09.069 | 0 | 466,287 | 295,516 | 227,247 |
+
+All work categories are retained. Reference charges370,854 input blocks
+plus8,192 reserve. Sides charge4,396 reference-receipt and37,393 compact
+blocks each; whole digest75,600 blocks each; spine visits2,343/fields3,304
+each; canonical fields318,887 and array entries34,878 each. Pre emits7
+normalized nodes and46 leaf blocks. Pair charges the complete370,854
+reference blocks before publication, plus compact/stage/receipt work.
+These are added comparison counters, not total parser/scoping/rawhash/
+guard/history/store/bootstrap or host I/O.
+
+The648 controller samples observed main RSS/HWM401,512 KiB
+(phase-report HWM401,488), aggregate510,800 KiB; audit cgroup
+peak424,808,448 bytes, controller61,812,736. Raw/linked controller
+HWM100,252/136,184 and launcher73,276 KiB are separate observations,
+not a claim of a32 MiB launcher RSS limit. Audit/controller swap max0,
+all recorded max/OOM/OOM-kill events0, no primary/resource/original
+cleanup failure. No auditor child or native compiler. Regular output
+1,281 files/40,669,334 bytes, reservations33,824,938; primary ledger
+6,276,128, supplemental101,065, progress13,153, memory log293,761,
+module84 wrapper225,312 bytes. All fact/stage wrappers fit actual
+UTF8+LF512 KiB; all unchanged output/work/resource/deadline caps held.
+All363 actually loaded tool pins independently match.
+
+Generic audit-final and separate ordinary-final both passed, with no
+ordinary-final-failure. Independent full rehash confirms primary25,197
+inputs/verifiedSetComplete and supplemental429/complete; union25,260
+distinct pins with consistent overlaps. All pre-run four and both review
+bytes remained exact. All84 original payloads are byte-equivalent,
+authenticated`LEGACY_RAW_EQUAL_ONLY` with no new digest. Only85 local
+facts exist; no full batch80..87 or1401/194 completion is claimed.
+
+History is integral complete diagnostic`AUTHENTICATED_TERMINAL`,
+eight reports, sequence7/pair/exit0/next=null; chain
+`01cd3c4f752bb44f2080af7616781d07ad555ebbf3c6d7e53cc5cdf7f17ab549`.
+Exact unit suffix`964f6db6741b4a7aa1c60e83af14ed56`: both units unloaded,
+inactive/MainPID0, both cgroups absent. Five distinct PID/startticks
+exited:1322520/103523405,1322526/103523407,1322527/103523407,
+1322501/103523394,1322494/103523380. Waiter1322514 closed exit0 and
+is independently absent. Verified slot release`msg_1d3ab4c70c54` preceded
+all maintained documentation edits.
+
+| Actual Receipt | SHA-256 |
+| --- | --- |
+| Reference | `e59998419438c811aced82610c27596c828c27a471f4a18d55c18bd96109fcd0` |
+| Pre side | `9eb9a917e6dee0e1c47d48ea27541333776bd88505371a92b8a8afa4cf3336c0` |
+| Post side | `1ad461071e80c206fb62729953e109bf14f0905090ebdaaafdb16904509b8c36` |
+| Pair | `10707245b2256f8974090c38490f86a911f72447cd7d4780fe8bb580680a9064` |
+| Module84 | `ddc9d6c07bbef0b0b1251b6c966c4e81c708315051ecbd6e61445768456bf75f` |
+| Primary ledger | `90b1bd9ec1e921abc3d1de278d83eda4e87c62d1f40f1c9c0e08a6b09217d3f7` |
+| Supplemental ledger | `fa9bf39a5061ce82034195f9ce289b0633ac15efeaef942c8d9642d165b8fdf3` |
+| Exact cleanup | `3aa4d9206d3a6d336b0e95c5e4a72927c7bfdb459ee37146c5695c7704e7836b` |
+| Generic audit-final | `0c660a98eb7b549123d62ba4f6b1d6eeb836ff24bc72d462601e6efbcce0317d` |
+| Ordinary final | `2566cf0499eef4bda818ff3cb09ff433eea97f3b0400057c524ef910a26cbbfd` |
+| Independent cleanup/both-input check | `d60c653758679224a4fc1c54443c5a6a436827a57cad6dd79c0c8ea8548efdca` |
+| Detailed measurements | `f699525a83debe4667c23465b32a9a12b90919e4aa9b0d40330ccde873230716` |
+
+Private verification label`l02-comparison-r6-verification-20261204-1de72cc6`.
+Source/test remain frozen; documentation receives syntax/JSON/scoped diff
+checks without another full suite. This result supports reviewing a
+separate static-audit continuation design for unprocessed85..1400, exact
+batch completion and194 original public names/origins. It grants no such
+run and establishes no unseen module fit. Full1401/static194/native-target/
+XLSX/compile/runtime/provider/browser/CSS/SystemJS/adoption/parent acceptance
+remains false.
