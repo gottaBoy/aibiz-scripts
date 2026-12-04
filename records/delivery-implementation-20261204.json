@@ -1,0 +1,290 @@
+{
+  "contract": "aibiz-delivery-native-digest-implementation-v1",
+  "checkpointDate": "2026-12-04",
+  "executedAtUtc": "2026-12-04T16:42:42.162Z",
+  "finishedAtUtc": "2026-12-04T16:42:46.603Z",
+  "executionDateUtc": "2026-12-04",
+  "status": "source-defect-fixed-controlled-jvm-tested-native-unaccepted",
+  "topLevelItemsClosed": [],
+  "nativeMarketplaceAcceptance": false,
+  "report": "scripts/docs/DELIVERY-IMPLEMENTATION-20261204.md",
+  "reportSha256": "4bb154600799ab171e0fb716e5dd37186f8aecba32e021679c25b810f7a989b7",
+  "inheritedStaticCertification": {
+    "scope": "dispatch checkpoint only, not advanced or freshly certified by this worker",
+    "modules": 120,
+    "totalModules": 1401,
+    "batches": 15,
+    "fullBuildRuntimeSourceClosure": false
+  },
+  "sourceDefect": {
+    "path": "ibiz-service-hub/libs/ibiz-plugin-extension/src/main/java/net/ibizsys/central/plugin/extension/sysutil/HubSysExtensionUtilRuntimeBase.java",
+    "method": "onApplySystemVersion",
+    "repositoryHeadAtPreparation": "1617e3ad40f9a5b762c5a19106c9a8ad3b66b012",
+    "originalSha256": "d986fd0f24d246294d8461e76792df9436c9648b418aa3c701e6f5047ba9d6cc",
+    "candidateSha256": "c545bc6b985c702a7f430a6d86fb261c5e17c4ceaa81664e62c22374bd46122d",
+    "insertions": 20,
+    "deletions": 1,
+    "behavior": [
+      "snapshot cached OSS archive to a new private temporary ZIP",
+      "compare native MD5 digest against the exact snapshot before extraction and deploy update",
+      "reject absent or mismatched digests before update/source/version publication",
+      "accept uppercase matching MD5",
+      "extract the same verified snapshot",
+      "delete only the temporary ZIP in finally"
+    ],
+    "digestIsOriginAuthenticityOrAuthority": false,
+    "sameVersionApplyFixed": false,
+    "transactionalRollbackImplemented": false,
+    "otherPsCorePrdVerApplyPathChanged": false
+  },
+  "testBinding": {
+    "path": "ibiz-service-hub/libs/ibiz-plugin-extension/src/test/java/net/ibizsys/central/plugin/extension/sysutil/HubSysExtensionVersionDigestTest.java",
+    "sha256": "3f3ee07a8fc773f906888493a776447afae1660bb06cf803df1b173ad88d4af7",
+    "framework": "JUnit4",
+    "scope": "actual protected method and real ZIP/model parser with controlled Cloud/OSS/deploy/publication clients",
+    "publicActionWrapperExecuted": false,
+    "realHttpOrAuthorityExecuted": false,
+    "realNativePersistenceExecuted": false,
+    "discoveredNames": [
+      "absentOrMalformedDigestCannotReachMutationOrPublication",
+      "matchingBuiltDigestAppliesAndPreservesRetainedInputs",
+      "matchingDigestDoesNotBypassNativeModelParsing",
+      "missingLocalOssInputCannotChangeTheDeployPointer",
+      "sourcePublishFailureStillPropagatesAndDoesNotClaimRollback",
+      "uppercaseNativeMd5RemainsCompatibleAndPublishFalseIsRespected",
+      "validButDifferentModelZipCannotChangeTheDeployPointer"
+    ]
+  },
+  "controlledValidation": {
+    "candidateCompileExit": 0,
+    "candidateJUnit": { "exit": 0, "run": 7, "passed": 7, "failed": 0, "ignored": 0 },
+    "originalCompileExit": 0,
+    "originalJUnit": {
+      "exit": 1,
+      "run": 7,
+      "passed": 5,
+      "expectedFailed": 2,
+      "ignored": 0,
+      "expectedFailures": [
+        "absentOrMalformedDigestCannotReachMutationOrPublication",
+        "validButDifferentModelZipCannotChangeTheDeployPointer"
+      ],
+      "absentOrMalformedOriginalRunStopsAtFirstNullDigest": true
+    },
+    "candidateLoadedMainClassSha256": "ef0b10ae25d5e6e0e5ec75b109fd584c89bbbb0d8b48b0623b177864fe68eab4",
+    "originalLoadedMainClassSha256": "5b329bf18b7fbd822e4282194d54857d530a1f7f9178533dec85d7c2124dc4b1",
+    "sameLoadedTestClassSha256": "3526b6dd1ae4a0c38c3f8b450ce5ba2fa0abcc1cebbe05df6e08886c28d4474f",
+    "actualClassOriginAndResourceHashesChecked": true,
+    "separateClassDirectoriesAndProcesses": true,
+    "classDirectoryReadOnlyEnforced": false,
+    "compileInventoryAndLoadedResourceHashesMatch": true,
+    "sourceFailurePublicationObservation": {
+      "errorPropagates": true,
+      "pointerAlreadyNext": true,
+      "finalVersionSignalSent": false,
+      "recoveryProven": false
+    },
+    "preservationWitnessScope": "tiny controlled fixture only, not real data/relationship/permission acceptance",
+    "preservationWitnesses": [
+      "retained local OSS ZIP bytes",
+      "previous version object",
+      "deploy system ID and original OSS/digest fields",
+      "branch/settings/permission witness strings",
+      "existing data-source name"
+    ],
+    "publishFalseStillUpdatesAndPublishesSource": true,
+    "expectedParserError": "matching digest with empty ZIP lacks PSSYSTEM.json and is rejected before mutation"
+  },
+  "isolationAndResources": {
+    "localExistingJdk": "17.0.20+8",
+    "javaSha256": "0cd543f9949605b5eccb1d2b98c2b8637bb0953f0b5087208393b4b7ded73c1a",
+    "javacSha256": "ce9c03b06d4ab7ad92fd426087b0309c8b33d1e99a810c8dcb31d8ecde3754a3",
+    "existingDeclaredJars": 488,
+    "toolchainFilesAndLinks": 452,
+    "inputBindingsRechecked": 950,
+    "allBoundInputsStable": true,
+    "hostRootReadOnly": true,
+    "onlyExactOwnedOutputWritable": true,
+    "distinctPidMountNetworkNamespaces": true,
+    "namespaceInterfaces": ["lo"],
+    "namespaceInterfaceSource": "/proc/net/dev",
+    "ipv4Routes": 0,
+    "noNewPrivs": 1,
+    "seccomp": 2,
+    "guardSha256": "e4b2281ed0eeeaebc71e456b5f33b1170366d6270f25663244f9caf97bc95024",
+    "sequentialJvmCommands": 4,
+    "heapMiB": 192,
+    "metaspaceMiB": 96,
+    "codeCacheMiB": 32,
+    "activeProcessors": 1,
+    "serialGc": true,
+    "threadStackKiB": 512,
+    "perCommandTimeoutSeconds": 90,
+    "unitLifetimeLimitSeconds": 240,
+    "tasksMax": 96,
+    "coreLimit": 0,
+    "memoryMaxMiB": 576,
+    "memorySwapMax": 0,
+    "aggregateBudgetMiB": 768,
+    "perProcessRssBudgetMiB": 448,
+    "commandMaxRssKiB": [243972, 155232, 242668, 150276],
+    "observedKernelCgroupPeakBytes": 329789440,
+    "sampledAggregatePeakBytes": 474066944,
+    "swapObserved": 0,
+    "memoryEvents": { "max": 0, "oom": 0, "oom_kill": 0, "oom_group_kill": 0 },
+    "budgetBreach": false
+  },
+  "cleanupAndRelease": {
+    "r1JavaCommandsExecuted": 0,
+    "r1Failure": "private runner incorrectly observed host-bound sysfs interface list",
+    "r1WasNetworkOrSourceFailure": false,
+    "r1SourceLogsInputsFailureAndReleasePreserved": true,
+    "r1ReleaseSha256": "47e105e94dacf0d4d73cc137fe9e9b3d837016104e4247a478e567482e79fef7",
+    "r2RecordedProcessIdentities": 11,
+    "r2AllRecordedPidStartExeIdentitiesExited": true,
+    "r2ExactUnitAndCgroupAbsent": true,
+    "onlyOwnedTmpHomeClassesRemoved": true,
+    "temporarySnapshotZipLeaks": 0,
+    "productionModelDirectorySelfCleanupProven": false,
+    "sourceLogsCommandsClassHashesRetainedPrivately": true,
+    "slotReleaseMessage": "msg_04b16dda7d57",
+    "r2ReleaseSha256": "a576ed663d0563260ecde843a66f03faa6cc99da21192e9b695ecd01d6db1066"
+  },
+  "privateEvidence": {
+    "root": ".artifacts/all25-delivery-20261204-464012b4/",
+    "r2InputsSha256": "21c66dd145405b7ef5e878fda899d3d664eba4a7d4906d6df7594b5bda248384",
+    "r2InnerResultSha256": "55adf7990bd31fea6e5405b9d9b2764bd84b943fcc223e0b73d6d5754b16b267",
+    "r2IsolationSha256": "759ae6d42276957fc465f440503dee7008b7999f26766a5e4c09ee73bc22741b",
+    "r2CleanupSha256": "98e53b8403cc941bfa1c4ae018a49d481b2e081443f50af6498b8f67fa22770a",
+    "candidateJUnitStdoutSha256": "c11432e0984a9b06965bde2e6595fe94f8049e5923ea0542dfabc75a996ddfdc",
+    "originalJUnitStdoutSha256": "a42adefae778cc61cd76955eeb8bca11b2c58768f4957744c26283c95661ae3a"
+  },
+  "lightChecks": {
+    "nodeHeapMiB": 192,
+    "nodeSemispaceMiB": 4,
+    "testIsolation": "none",
+    "childProcessesOrServices": false,
+    "manualReference": { "run": 10, "passed": 10, "failed": 0, "skipped": 0, "maxRssKiB": 57632 },
+    "existingCloseoutClassifierOnly": { "run": 1, "passed": 1, "failed": 0, "skipped": 0, "maxRssKiB": 53952 },
+    "scopedDiffCheck": "passed",
+    "privateRunnerSyntax": "passed"
+  },
+  "parents": [
+    {
+      "id": "D01", "status": "PARTIAL",
+      "lastProof": "DELIVERY-CLOSEOUT-20261123.md: 12-component inventory and bounded compilation",
+      "newProof": "one current class and fixture compiled offline against existing dependencies",
+      "remaining": ["all 12 components recursively sourced", "toolchain/dependency/generator closure", "complete component builds"],
+      "gateKind": ["missing-source-closure", "missing-real-run"]
+    },
+    {
+      "id": "D02", "status": "PARTIAL",
+      "lastProof": "ALL-TASKS-20261111.md: historical narrow source/artifact/image/mount/served witnesses",
+      "newProof": "candidate loaded class bytes bound; not deployed",
+      "remaining": ["complete source-artifact-image-mount-served chain", "nonempty current service bytes"],
+      "gateKind": ["missing-real-run"]
+    },
+    {
+      "id": "D03", "status": "PARTIAL",
+      "lastProof": "DELIVERY-CLOSEOUT-20261123.md and task checkpoint: bounded input and mount witnesses",
+      "newProof": "950 selected source/toolchain/dependency bindings stable",
+      "remaining": ["all active mounts", "startup override order", "caches/dynamic inputs", "build equivalence"],
+      "gateKind": ["missing-source-closure", "missing-real-run"]
+    },
+    {
+      "id": "K01", "status": "PARTIAL",
+      "lastProof": "DELIVERY-CLOSEOUT-20261123.md: 20 checkouts, one object-only and two unknown of 23 catalogs",
+      "newProof": "none for upstream authenticity or license closure",
+      "remaining": ["all installed revisions", "official source authenticity", "transitive sources/licenses", "host frontend closure"],
+      "gateKind": ["missing-source-closure", "missing-source-or-license-decision"]
+    },
+    {
+      "id": "K02", "status": "PARTIAL",
+      "lastProof": "K02-K03-OFFLINE-CLOSEOUT-20261130.md: real official ZIP parsing and independent file installation",
+      "newProof": "Hub apply digest defect fixed with seven controlled JVM tests",
+      "remaining": ["offline native registration/source/version/merge/install", "native resources/authority", "reload and served/business readback"],
+      "gateKind": ["source-defect-fixed-not-deployed", "missing-real-run", "missing-native-actor-and-target-binding"]
+    },
+    {
+      "id": "K03", "status": "OPEN",
+      "lastProof": "file-CAS update/rollback/SIGKILL recovery and unexecuted native source audit",
+      "newProof": "bad digests rejected before pointer write; post-pointer publication failure remains explicit",
+      "remaining": ["native recovery contract", "real update/failure/recovery", "data/relationship/permission preservation", "same-version and cache behavior"],
+      "gateKind": ["missing-recovery-decision", "missing-real-run"]
+    },
+    {
+      "id": "O01", "status": "OPEN",
+      "lastProof": "DELIVERY-CLOSEOUT-20261123.md: three official classes with 688 cached prebuilt dependencies on same host",
+      "newProof": "same-host bounded offline source test, not clean-target reconstruction",
+      "remaining": ["clean target", "all 12 components and recursive toolchain/dependency inputs", "offline rebuild/start/smoke"],
+      "gateKind": ["missing-source-closure", "missing-real-run", "missing-clean-target"]
+    },
+    {
+      "id": "O02", "status": "PARTIAL",
+      "lastProof": "ALL-TASKS-20261111.md: historical backups and narrow three-table Unicode clone/restore",
+      "newProof": "none for stack restore",
+      "remaining": ["whole-stack data/model/config/authority/relationship backup", "isolated complete restore", "migration/rollback consistency"],
+      "gateKind": ["missing-real-run", "missing-owned-restore-target-and-plan"]
+    },
+    {
+      "id": "O03", "status": "OPEN",
+      "lastProof": "ALL-TASKS-20261111.md: bounded overlays with retained apply/rollback/reapply and failure history",
+      "newProof": "undeployed source candidate only",
+      "remaining": ["complete shared release inputs", "exclusive resource window", "full recovery/rollback/redeploy", "real multi-role bilingual regression"],
+      "gateKind": ["missing-release-and-recovery-decision", "missing-real-run"]
+    }
+  ],
+  "futureNativeContract": {
+    "changedSourceInvocation": "ISysCloudExtensionUtilRuntime.applySystemVersion(ownedDeploySystemId, nextBuiltVersionId, false)",
+    "priorVersionInvocation": "ISysCloudExtensionUtilRuntime.applySystemVersion(ownedDeploySystemId, retainedPreviousBuiltVersionId, false)",
+    "publishFalseIsDryRun": false,
+    "priorApplyIsTransactionalRollback": false,
+    "publicHttpMappingToChangedMethodProven": false,
+    "existingOtherRouteTemplate": "POST /devops/dynamodelapi/{id}/{model}/{key}/{method}",
+    "otherMethodsRequireIndependentDispatchValidation": ["PSCOREPRDFUNC INSTALL", "PSCOREPRDFUNC RELOAD", "PSCOREPRDVER APPLY"],
+    "otherPsCorePrdVerApplyDoesNotInheritCandidateFix": true,
+    "prerequisites": [
+      "coordinator-reviewed exact owned runtime and authenticated caller route",
+      "previous/next system/source/version/OSS IDs and native MD5 plus SHA-256",
+      "retained deploy pointer/data_sources/settings and every merge status/order",
+      "source-image-mount-served exact current bytes",
+      "real actor authority with unauthorized and cross-root negative controls",
+      "business data/relationship/permission baseline and complete restore contract",
+      "offline resource-scoped exclusive window and observed reload gates",
+      "system-source configuration/callback failure recovery sequence",
+      "real reload/business/permission readback and exact owned cleanup"
+    ]
+  },
+  "unexecuted": {
+    "nativeOssOrMarketplaceWrites": true,
+    "nativeInstallUpdateReloadRecovery": true,
+    "realHttpOrActorAcceptance": true,
+    "dockerLifecycleImagePull": true,
+    "sharedServiceDatabaseCacheBrokerChanges": true,
+    "wholeStackRestore": true,
+    "cleanTargetFullBuild": true,
+    "mavenReactorAndFullScripts": true,
+    "browserBilingualMobileAcceptance": true
+  },
+  "independentReview": {
+    "sha256": "5842e217964617f5876c94beba65f5736d73fe151f7826bfa7ebf07373cbd23c",
+    "newProductionDefectFound": false,
+    "executionTimezoneAndClassDirectoryEvidenceCorrected": true,
+    "sourceOrJvmRerunRequiredForCorrections": false,
+    "preservedLimits": [
+      "existing systemModelFile extraction condition",
+      "cleanup failure can mask an earlier exception",
+      "English error mapping unproven",
+      "alternate PSCorePrdVer APPLY excluded",
+      "post-pointer publication failure is not rollback"
+    ]
+  },
+  "delivery": {
+    "sourceCommit": "7976a5d33f612ffa19d048dd2bf871a9579860a0",
+    "sourceCommitted": true,
+    "sourcePushed": true,
+    "postRunGitArchiveMatchesTestedBytes": true,
+    "sharedRuntimeDeployed": false,
+    "unrelatedDirtyFilesPreserved": true
+  }
+}
