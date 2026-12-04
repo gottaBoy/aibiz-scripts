@@ -1,6 +1,14 @@
 # L02 Materialized Export Auditor
 
-Current candidate: **CONTINUATION_GUARDED_HISTORY_CLOSURE_REVIEW_REQUIRED**.
+Actual result: **CONTINUATION_R2_BATCH10_COMPLETE_STATIC_INCOMPLETE**.
+The single fresh r2 boundary completed all27 phases, exact guardedknown85
+reuse and three new raw-only equal facts85..87. Execute/finalize exited0/0;
+independent reconstruction confirms88 facts/11 batches and complete stable
+26,524 external inputs. Exact cleanup and separate continuation-final
+passed. Slot release`msg_ea82a8a50a48` preceded documentation. No batch11,
+segment1, full resolve or further actual run occurred.
+
+Retained reviewed candidate: **CONTINUATION_GUARDED_HISTORY_CLOSURE_REVIEW_REQUIRED**.
 The measured r1 failure is committed/pushed as
 `4a3ec76d6242d5e996e2de92185594ac36a01e59`. A source-only guarded
 reproduction identifies its exact missing terminal pin and the unstaged
@@ -1631,7 +1639,121 @@ a full graph continuation or accepting84. Full1401/static194/compile/
 XLSX/CSS/provider/SystemJS/browser/runtime/adoption/parent acceptance
 remains false.
 
-## Guarded Historical Closure
+## Actual Continuation R2
+
+Reviewed source`4c2471ebd11c37788f90123c56efe06f19485249` was scoped
+committed/pushed before the one authorized fresh r2 execute. Pre-run four
+bytes, exact review
+`e453b5619b722aa2886f7fa3ee6b05d0ffd822cd524d2107e1206ea97828c6d8`
+and snapshots remained stable through execution/cleanup. Source/test stayed
+frozen. Native flags remain heap256/default semispace, unlike the light
+fixture's semispace4. Failed-r1 and every earlier refusal remain immutable.
+
+Execute/finalize0/0, systemd runtime16.260 seconds/CPU0.842 seconds. All27
+actual starts/reports form complete successful terminal history at sequence26,
+`extract-00010`, nextnull; chain SHA
+`1a97334fbbd482ef90a81b022d19392655891641769d42933a4b8175c2983276`.
+Runtime and13 asset groups passed. Guarded default known85 reuse completed
+in7,126 ms/HWM352,116 KiB with exact0..83 original payload/no-new-AST-digest
+and84 actual-r6 ordinary-v4 proof; no unguarded fallback or borrowed rule.
+
+New85 is Babel runtime typeof,86 fflate and87 html2canvas. All three use
+raw-only comparison, equal full pre/post raw AST digests, exact module
+tables and validated maps, empty findings and no ordinary/If proofs.
+Pre maps absent, post source-map segments75/19,745/55,126 validated,
+unmapped export locations0. Table counts(import/local/explicit/star/ref):
+85=0/1/1/0/0,86=0/133/49/0/0,87=0/583/1/0/0.
+Provider implementations/runtime behavior are not verified by these tables.
+
+| Index | Complete Equal Raw AST SHA256 | New Fact Wrapper Bytes |
+| --- | --- | ---: |
+| 85 | `91ee0731d12d99ae9657e3a261905761b07ca756c19ce6e999ab3f9ac55c33be` | 4,903 |
+| 86 | `89ebd0569045edd679140cda425fc90513c77ead188119374e6d40474de8cd23` | 42,112 |
+| 87 | `573e02451480e2658bb0e177dd5d54d3a0747f0fcdea2da96718f73ac2ec6708` | 94,749 |
+
+Exact batch10 references are80..83 original legacy,84 original r6 ordinary,
+85..87 current raw facts. Its completed state has88 contiguous facts and
+11 batches, independently reconstructed from actual successful producers,
+starts/results and compared to the sealed final state. Reconstruction SHA
+`1a78f1105831f26b6990a5defcafb2758df6513ff25fe206a00237ca1cc940a5`.
+The final certificate advertises nextBatch11/nextSegment1 as metadata only.
+No next constructor/run, batch11 or full ResolveExport occurred. Remaining
+jobs88..1400 total1,313; the original194-name inventory is unchanged.
+
+Whole runtime122,893,672 bytes hashed in62 ms with exact SHA
+`0f8949d1028f6d61506b2d5bc57e7e6fe893d7b1997509b7847294fc9c616584`;
+executable/namespace PID2/start104706403 and namespaces stable, before/
+after RSS116,204/116,220 and HWM120,172 KiB. The baseline runtime operation
+remains outside the added counter; metadata charges16. Assets26,523/
+393,287,880 bytes pass13 groups, maximum work546,541. Reuse work0 is an
+added-counter observation, not a claim that7.126 seconds of frozen-reader/
+guard/history I/O did no work. Generic parser/scoping/rawhash/guard/store
+costs remain constrained by actual memory/deadlines/output.
+
+| Phase | ms | Work | HWM KiB | Wrapper Bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Reuse85 | 7,126 | 0 | 352,116 | 52,979 |
+| 86 pre | 282 | 206 | 302,408 | 13,734 |
+| 86 post | 283 | 421 | 333,368 | 14,048 |
+| 86 pre-map | 94 | 437 | 193,768 | 1,187 |
+| 86 post-map | 147 | 664 | 236,968 | 14,764 |
+| 86 pair | 90 | 1,317 | 173,892 | 44,282 |
+| 87 pre | 394 | 712 | 372,460 | 46,136 |
+| 87 post | 401 | 1,433 | 365,532 | 46,441 |
+| 87 pre-map | 86 | 1,449 | 189,512 | 1,189 |
+| 87 post-map | 212 | 1,485 | 298,692 | 2,542 |
+| 87 pair | 102 | 2,960 | 168,028 | 96,939 |
+| Batch10 | 210 | 58 | 206,520 | 13,176 |
+
+All asset/phase categories and times remain private. The795 controller
+samples observed main RSS/HWM372,460 KiB (phase report372,448) and aggregate
+456,028 KiB. Audit/controller cgroup peaks342,839,296/32,915,456 bytes;
+swap max0 and max/OOM/OOM-kill events0. Raw/linked controller HWM73,616/
+80,660 KiB. Initial pre-exec launcher HWM334,484 KiB is separate preparation
+evidence, not a32 MiB launcher-RSS claim. No primary/resource/cleanup error.
+Output114 regular files/16,479,364 bytes; reservations15,933,523;
+ledger6,592,172, progress45,155, memory log361,974 bytes. Every actual
+compact UTF8+LF stage/fact wrapper fits512 KiB. No native compiler/child.
+
+Generic exact cleanup and separate continuation-final both passed.
+Continuation nativeSuccess/segmentCompletetrue, staticProoffalse; generic
+primary ledger remains0/verifiedSetCompletefalse and is not the external
+proof. Separate final and independent full rehash agree on26,524 stable
+complete inputs, including753-byte archived terminal, runtime and assets.
+All original known payloads, source/map/job/tool/provider/facade bindings,
+pre-run four, review and current snapshots are retained. The private
+verifier initially used `prep.bindings` instead of `prep.binding`; exact
+driver/error are retained, collector-only correction, no native retry.
+
+Both exact units suffix`a1acb8b608624ec28e329c4f6c4495bc` are unloaded,
+inactive/MainPID0; both cgroups absent. Five PID/start identities exited:
+1814971/104706400,1814972/104706402,1814973/104706403,
+1814961/104706392,1814773/104705979. Waiter1814969 closed exit0 and is absent.
+Verified slot release`msg_ea82a8a50a48` preceded every documentation edit.
+
+| Actual Receipt | SHA256 |
+| --- | --- |
+| Known85 reuse | `80d669a6532eb725c5a7ca6b2a86650df86f85d101e56ed0c4743f69fdbe39cb` |
+| Batch10 | `b24e5017132eec3129390a057710a3f353220b333d0ee003a984bd77e225f869` |
+| State | `b6ed87923021fac21e1c87e8bcaaf43482c62e51fe9120a4179642abb683f06f` |
+| External ledger | `d4070aa84edb04bdce01c056990f522a8078b6512ffc97d1f5f05a541b84d3b4` |
+| Generic cleanup | `2c233b721bae0669adf1e01f850795e0ce361d31fa080e4e9bba648584949690` |
+| Generic audit-final | `54aa0437206921f713576826dd9bceca915d06801ca6e6b428894ffd40f86ed0` |
+| Separate continuation-final | `f9aca892ee2eb0f190f66f016e63378b84689e9768a0732a5986b76cef90f3e9` |
+| Independent cleanup/inputs | `d84f47e77105206d2bbe92b5f30faccf5e7e97638e349b1536c502a7dd6e4eb8` |
+| Detailed observations | `e231fde106dab43623999dbf841a143fc09f435b2d1a0fab1d6b16b025a8e891` |
+
+Private label`l02-continuation-r2-verification-20261204-4935f9ec`.
+Source/test remain frozen; documentation checks do not rerun the suite.
+Next bounded proposal is independently review an explicit resumed range
+beginning batch11, sized from measured reuse/output/time and the declared
+canvg89 large route, without launching it here. Real next-constructor/native
+resume and remaining XLSX/full-resolution fit remain unmeasured. Partial
+88/1401 facts and11/176 batches do not establish full194 public origins.
+Full1401/static194/compile/native-target/XLSX/runtime/provider/browser/CSS/
+SystemJS/adoption/parent acceptance remains false.
+
+## Retained Guarded Historical Closure
 
 The actual failed-r1 root and all original receipts remain immutable.
 Source-only reproduction used its exact26,523-input ledger, real
