@@ -3002,19 +3002,35 @@ export const CONTINUATION_PREDECESSOR = Object.freeze({
     'checkpoints/extract-00010.json': 'b24e5017132eec3129390a057710a3f353220b333d0ee003a984bd77e225f869',
   }),
 });
-const continuationRoot = join(workspace, '.artifacts/l02-materialized-export-audit-20261204-continuation-r3');
+export const CONTINUATION_IF94 = Object.freeze({
+  index: 94, kind: 'module',
+  id: join(workspace, 'ibiz-app-hub/node_modules/.pnpm/svg-pathdata@6.0.3/node_modules/svg-pathdata/lib/SVGPathData.module.js'),
+  jobSha256: 'b599c6451e42e0ffc0635c621f1fc921e2e99ef36d38a0edb87f44089317da5c',
+  pre: Object.freeze({ bytes: 19080, sha256: 'f9b4a47d1c8c767f8fe715238867c482eb71f7426a814798f45db6761a37812c' }),
+  post: Object.freeze({
+    file: join(workspace, '.artifacts/l02-shared-components-linked-candidate-20261203-r5/materialized/packages/709f4f5f86f2d434dc861198/lib/SVGPathData.module.js'),
+    bytes: 27275, sha256: 'aaba8a5eb312c8a8dd942ba589b074616ecc2828f59d27525996586a37fdf4ed',
+  }),
+  map: Object.freeze({ bytes: 71666, sha256: 'a2a8db144c3b112b74b8822dd6815e596693119bfcfc35e8cfe5f591d41d6a9d' }),
+  rawPre: '1d705cb14ba7aee29921fa7bea41817caa3dac5f232373640d57d537078f14bc',
+  rawPost: '25362f3b508509a369dab6ab7867daf12e16f1a56f84fc0e581104d91abb6a07',
+});
+const continuationRoot = join(workspace, '.artifacts/l02-materialized-export-audit-20261204-continuation-r4');
 let continuationPredecessorReader = null;
 export function continuationBinding() {
-  return { version: 'heterogeneous-static-continuation-v3', known84Rule: ordinaryAndBinding(),
+  return { version: 'heterogeneous-static-continuation-v4', known84Rule: ordinaryAndBinding(),
+    ifBlock94: continuationIf94Binding(),
     rawUnseen: true, batchSize: 8, validationGroupBytes: 32 * 1024 ** 2, work: 750000,
     implementationSha256: hash(JSON.stringify({ reference: CONTINUATION_REFERENCE, target: continuationRoot,
-      predecessor: CONTINUATION_PREDECESSOR,
+      predecessor: CONTINUATION_PREDECESSOR, if94: CONTINUATION_IF94,
       functions: [continuationBindingDescription, continuationMergePins, planContinuation, continuationRuntimeIdentity,
         validateContinuationRuntime, continuationRuntimePredecessor, continuationReconstruct, continuationReconstructChecked,
         continuationStateRecord, continuationResume, continuationResumeChecked, continuationSeal,
         continuationHistoricalHistory, continuationAdmission, continuationOwnReadPins, continuationPredecessorClosure,
         continuationGuardAuthority, continuationPredecessorGuards, loadContinuationPredecessor, continuationPredecessorResume,
         continuationPredecessorSummary, continuationReadPredecessorFact, continuationPredecessorGate,
+        continuationIf94Binding, continuationIf94Scope, continuationIf94Pins, continuationIf94Budget, continuationIf94ValidationWork,
+        continuationIf94Validate, continuationIf94Pair, continuationStoreCurrent,
         continuationBasis, continuationState, continuationFactKey, continuationRawCheck, continuationTools, continuationInputs,
         continuationJob, continuationContext, continuationStageEvidence,
         continuationReadFact, continuationReadFactChecked, continuationStoreRaw, continuationExtract, continuationLarge, continuationResolve,
@@ -3023,7 +3039,123 @@ export function continuationBinding() {
         parseContinuationArguments, validateContinuationOptions].map(fn => fn.toString()) })) };
 }
 function continuationBindingDescription() {
-  return 'Exact r2/r6 reuse; raw-only unseen facts; finite contiguous batch ranges; current whole-runtime trust root; producer-reconstructed resume';
+  return 'Exact r2/r6 reuse; exact job94 unchanged-v1 comparison; other unseen facts raw-only; bounded ranges and reconstructed resume';
+}
+export function continuationIf94Binding() {
+  return { mode: 'IF_BLOCK94', version: 'exact-svgpathdata94-if-block-v1',
+    rule: ifBlockRuleBinding(IF_BLOCK_RULE.version), specSha256: hash(JSON.stringify(CONTINUATION_IF94)) };
+}
+function continuationIf94Scope(envelope, work = null) {
+  const spec = CONTINUATION_IF94, job = envelope.data;
+  if (work) work.charge('if94JobMetadataBlocks', Math.ceil(Buffer.byteLength(JSON.stringify(job)) / 64));
+  const samePin = (row, file, expected) => row?.file === file && row.bytes === expected.bytes && row.sha256 === expected.sha256;
+  need(envelope.index === spec.index && envelope.key === spec.id && job?.id === spec.id && job.kind === spec.kind &&
+    envelope.sha256 === spec.jobSha256 && hash(JSON.stringify(job)) === spec.jobSha256 &&
+    samePin(job.original, spec.id, spec.pre) && samePin(job.code, spec.id, spec.pre) && job.map === null &&
+    equal(job.edges, []) && job.after?.index === spec.index && job.after.key === spec.id && job.after.kind === spec.kind &&
+    samePin(job.after.original, spec.id, spec.pre) && samePin(job.after.output, spec.post.file, spec.post) &&
+    samePin(job.after.map, spec.post.file + '.map', spec.map), 'CONTINUATION_IF94_EXACT_JOB');
+  return job;
+}
+function continuationIf94Pins(job, work) {
+  for (const row of [job.original, job.code, job.map, job.after.output, job.after.map].filter(Boolean))
+    work.charge('if94PinnedInputDigestBlocks', Math.ceil(row.bytes / 64));
+  assertJobPins(job);
+}
+function continuationIf94Budget(work) {
+  const metrics = { work: 0, observerCallbacks: 0, eligibilityVisits: 0,
+    valueVisits: 0, keyVisits: 0, largeScalarBlocks: 0, canonicalUpdates: 0 };
+  let updatesCharged = 0;
+  const finish = () => {
+    work.charge('if94CanonicalUpdates', metrics.canonicalUpdates - updatesCharged);
+    updatesCharged = metrics.canonicalUpdates;
+  };
+  return { metrics, finish, charge(key, amount = 1) {
+    finish(); work.charge('if94-' + key, amount);
+    metrics[key] += amount; metrics.work += amount;
+    need(metrics.work <= IF_BLOCK_RULE.work, 'IF_COMPARISON_WORK_BOUND');
+  } };
+}
+function continuationIf94ValidationWork(facts, work) {
+  function visit(value, depth = 0) {
+    work.charge('if94ValidationValueVisits'); need(depth <= AST_FORENSIC.depth, 'CONTINUATION_IF94_PROOF_DEPTH');
+    if (Array.isArray(value)) { for (const child of value) visit(child, depth + 1); }
+    else if (value && typeof value === 'object') for (const key of Object.keys(value)) {
+      work.charge('if94ValidationKeyVisits'); visit(value[key], depth + 1);
+    } else if (typeof value === 'string') work.charge('if94ValidationScalarBlocks', Math.ceil(Buffer.byteLength(value) / 64));
+  }
+  visit(facts);
+  for (const side of ['pre', 'post']) {
+    const proof = facts[side]?.ifComparison;
+    if (!proof?.wrappers || !proof.observations) continue;
+    const paths = proof.wrappers.reduce((sum, row) => sum + (row.actualPath?.length ?? 0), 0);
+    work.charge('if94ValidatorPathBound', proof.wrappers.length * (proof.observations.length + paths + 8));
+    work.charge('if94ProofHashBlocks', Math.ceil(Buffer.byteLength(JSON.stringify(proof)) / 64));
+  }
+}
+function continuationIf94Validate(envelope, facts, work = canonicalWork()) {
+  const job = continuationIf94Scope(envelope, work), spec = CONTINUATION_IF94, comparison = continuationIf94Binding();
+  continuationIf94Pins(job, work);
+  continuationIf94ValidationWork(facts, work);
+  need(equal(facts.ifBlock94, comparison) && !facts.ordinaryAndDecision &&
+    !facts.pre.ordinaryAndComparison && !facts.post.ordinaryAndComparison &&
+    facts.id === job.id && facts.originalIdentity === job.original.file && facts.kind === job.kind &&
+    facts.actualPreCode === job.code.file && facts.actualPostCode === job.after.output.file &&
+    facts.pre.id === job.id && facts.post.id === job.id &&
+    facts.pre.actualFile === job.code.file && facts.post.actualFile === job.after.output.file &&
+    facts.pre.astHash === spec.rawPre && facts.post.astHash === spec.rawPost &&
+    facts.pre.ifComparison?.applicable === true && facts.post.ifComparison?.applicable === true,
+  'CONTINUATION_IF94_PROOF_REQUIRED');
+  need(facts.maps?.pre?.present === false && equal(facts.maps.pre.sources, []) &&
+    equal(facts.maps.pre.unmappedLocations, []) && equal(facts.maps.pre.locations, []) && facts.maps.post?.present === true &&
+    equal(facts.maps.post.pin, job.after.map) && equal(facts.maps.post.code, job.after.output) &&
+    equal(facts.maps.post.sources, [{ file: job.original.file, sha256: job.original.sha256 }]) &&
+    equal(facts.maps.post.unmappedLocations, []) &&
+    Number.isSafeInteger(facts.maps.post.segmentsValidated) && facts.maps.post.segmentsValidated > 0 &&
+    facts.maps.post.segmentsValidated <= 500000 &&
+    Array.isArray(facts.maps.post.locations) && Array.isArray(facts.post.locations) &&
+    facts.maps.post.locations.length === facts.post.locations.length &&
+    facts.maps.post.locations.every((row, index) => equal(row.generated, facts.post.locations[index]) &&
+      row.file === job.original.file && row.contentsSha256 === job.original.sha256 &&
+      Number.isSafeInteger(row.line) && row.line > 0 && Number.isSafeInteger(row.column) && row.column >= 0),
+  'CONTINUATION_IF94_MAP_REQUIRED');
+  for (const key of ['imports', 'locals', 'explicit', 'stars', 'references'])
+    need(Array.isArray(facts.pre[key]) && equal(facts.pre[key], facts.post[key]), 'CONTINUATION_IF94_TABLE_DIFFERENCE');
+  need(equal(facts.pre.imports, []) && equal(facts.pre.stars, []) && equal(facts.pre.references, []),
+    'CONTINUATION_IF94_UNEXPECTED_EDGE');
+  const expected = compareIfGrammarPair(job, facts.pre, facts.post, facts.maps.pre, facts.maps.post, comparison.rule);
+  need(expected.accepted && expected.comparisonDecision.mode === 'GRAMMAR_DIGEST_EQUALITY' &&
+    facts.accepted === true && equal(facts.rawControl, expected.rawControl) &&
+    facts.rawControl.accepted === false && equal(facts.comparisonDecision, expected.comparisonDecision) &&
+    equal(facts.rawControl.postFindings, [{ code: 'NON_SPECIFIER_AST_DIFFERENCE', detail: job.id }]),
+  'CONTINUATION_IF94_DECISION');
+  return facts;
+}
+function continuationIf94Pair(t, envelope, inputs, providerSet, work) {
+  const job = continuationIf94Scope(envelope, work), original = t.babel, parse = original.parseSync;
+  continuationIf94Pins(job, work);
+  const sides = {};
+  for (const side of ['pre', 'post']) {
+    let ast = null, parseCalls = 0;
+    const babel = { types: original.types, traverse: original.traverse,
+      parseSync(...args) { need(++parseCalls === 1, 'IF_COMPARISON_SECOND_PARSE');
+        ast = Reflect.apply(parse, original, args); return ast; } };
+    const facts = extractSide({ ...t, babel }, job, side, inputs.mapping, inputs.outputs, providerSet);
+    need(ast && parseCalls === 1, 'CONTINUATION_IF94_PARSE_REQUIRED');
+    const budget = continuationIf94Budget(work);
+    facts.ifComparison = ifBlockComparisonDigest(babel, ast, facts.astHash, facts.actualFile, null, budget,
+      ifBlockRuleBinding(IF_BLOCK_RULE.version));
+    budget.finish();
+    work.charge('if94ProofCreationHashBlocks', Math.ceil(Buffer.byteLength(JSON.stringify(facts.ifComparison)) / 64));
+    sides[side] = facts;
+  }
+  continuationIf94ValidationWork({ pre: sides.pre, post: sides.post }, work);
+  const facts = compareIfGrammarPair(job, sides.pre, sides.post,
+    verifyMap(t, job.code, job.map, inputs.known, sides.pre.locations),
+    verifyMap(t, job.after.output, job.after.map, inputs.known, sides.post.locations),
+    ifBlockRuleBinding(IF_BLOCK_RULE.version));
+  facts.ifBlock94 = continuationIf94Binding();
+  return facts;
 }
 function continuationMergePins(rows) {
   const pins = new Map();
@@ -3486,6 +3618,7 @@ function continuationReconstructChecked(output, manifest, {
   const end = Math.min(basis.verified.jobIndex.count, (basis.plan.endBatch + 1) * 8);
   need(basis.facts.length === end && basis.facts.every((row, index) => row?.index === index) &&
     basis.batches.length === basis.plan.endBatch + 1, 'CONTINUATION_RESUME_FRONTIER');
+  const comparisonWork = canonicalWork();
   for (let batch = 0; batch < basis.batches.length; batch++) {
     const row = basis.batches[batch], jobs = readBatch(basis.referenceRoot, basis.verified.jobIndex, batch);
     need(row?.batch === batch && equal(row.references.map(continuationFactKey),
@@ -3499,7 +3632,7 @@ function continuationReconstructChecked(output, manifest, {
       'CONTINUATION_RESUME_BATCH');
     }
     if (validateFacts) for (const job of jobs)
-      need(continuationReadFactChecked(output, manifest, basis, job, basis.facts[job.index], producerCache).accepted,
+      need(continuationReadFactChecked(output, manifest, basis, job, basis.facts[job.index], producerCache, comparisonWork).accepted,
         'CONTINUATION_RESUME_REFUSAL');
   }
   const tip = json(history.chain.tip.file), state = continuationStateRecord(manifest, basis, basis, tip.result);
@@ -3541,7 +3674,7 @@ function continuationResumeChecked(output, expected = null, options = {}) {
 function continuationFactKey(row) {
   return { index: row.index, id: row.id, kind: row.kind, jobSha256: row.jobSha256,
     receipt: row.receipt, payloadSha256: row.payloadSha256, output: row.output,
-    resultFile: row.result?.file ?? row.resultFile };
+    resultFile: row.result?.file ?? row.resultFile, comparison: row.comparison ?? null };
 }
 function continuationJob(basis, index) {
   const envelope = readBatch(basis.referenceRoot, basis.verified.jobIndex,
@@ -3556,9 +3689,13 @@ function continuationInputs(basis) {
   for (const replacement of basis.replacements) known.set(replacement.original.file, replacement.original);
   return { mapping, known, outputs: new Map(jobs.map(row => [row.data.after.output.file, row.data.id])) };
 }
-function continuationContext(output, manifest, envelope) {
+function continuationContext(output, manifest, envelope, kind = 'RAW_NEW') {
+  need(['RAW_NEW', 'IF_BLOCK94'].includes(kind), 'CONTINUATION_FACT_MODE');
+  if (kind === 'IF_BLOCK94') continuationIf94Scope(envelope);
+  else need(envelope.index !== CONTINUATION_IF94.index, 'CONTINUATION_IF94_MODE_REQUIRED');
   return { binding: binding(output, manifest), protocol: manifest.continuation,
-    jobIndex: envelope.index, jobSha256: envelope.sha256 };
+    jobIndex: envelope.index, jobSha256: envelope.sha256, mode: kind === 'IF_BLOCK94' ? 'IF_BLOCK94' : 'RAW_ONLY',
+    ...(kind === 'IF_BLOCK94' ? { comparison: continuationIf94Binding() } : {}) };
 }
 function continuationStageEvidence(output, manifest, producer, result, writing = false, cache = null) {
   const basis = binding(output, manifest);
@@ -3590,10 +3727,10 @@ function continuationTools(report) {
     rows.every(row => isAbsolute(row.file) && /^[a-f0-9]{64}$/.test(row.sha256) &&
       Number.isSafeInteger(row.bytes) && row.bytes >= 0), 'CONTINUATION_TOOL_CATALOG');
 }
-export function continuationReadFact(output, manifest, basis, envelope, descriptor) {
-  return continuationReadFactChecked(output, manifest, basis, envelope, descriptor);
+export function continuationReadFact(output, manifest, basis, envelope, descriptor, work = canonicalWork()) {
+  return continuationReadFactChecked(output, manifest, basis, envelope, descriptor, null, work);
 }
-function continuationReadFactChecked(output, manifest, basis, envelope, descriptor, cache = null) {
+function continuationReadFactChecked(output, manifest, basis, envelope, descriptor, cache = null, work = canonicalWork()) {
   need(descriptor && descriptor.index === envelope.index && descriptor.jobSha256 === envelope.sha256 &&
     descriptor.id === envelope.data.id, 'CONTINUATION_FACT_IDENTITY');
   if (descriptor.output === CONTINUATION_PREDECESSOR.root)
@@ -3606,34 +3743,57 @@ function continuationReadFactChecked(output, manifest, basis, envelope, descript
     need(row.factsSha256 === descriptor.payloadSha256 && hash(JSON.stringify(row.facts)) === descriptor.payloadSha256 &&
       row.facts.accepted, 'CONTINUATION_KNOWN_PAYLOAD'); return row.facts;
   }
-  need(descriptor.kind === 'RAW_NEW' && envelope.index >= basis.known &&
-    !row.payload.ordinaryAndDecision && !row.payload.pre.ifComparison && !row.payload.post.ifComparison &&
-    !row.payload.pre.ordinaryAndComparison && !row.payload.post.ordinaryAndComparison &&
+  need(['RAW_NEW', 'IF_BLOCK94'].includes(descriptor.kind) && envelope.index >= basis.known &&
     hash(JSON.stringify(row.payload)) === descriptor.payloadSha256 &&
-    equal(row.context, continuationContext(descriptor.output, descriptor.manifest, envelope)),
-    'CONTINUATION_RAW_ONLY');
+    equal(row.context, continuationContext(descriptor.output, descriptor.manifest, envelope, descriptor.kind)),
+    'CONTINUATION_CURRENT_FACT_BINDING');
+  if (descriptor.kind === 'RAW_NEW') need(!descriptor.comparison && !row.payload.ifBlock94 &&
+    !row.payload.rawControl && !row.payload.comparisonDecision &&
+    !row.payload.ordinaryAndDecision && !row.payload.pre.ifComparison && !row.payload.post.ifComparison &&
+    !row.payload.pre.ordinaryAndComparison && !row.payload.post.ordinaryAndComparison, 'CONTINUATION_RAW_ONLY');
+  else need(equal(descriptor.comparison, continuationIf94Binding()), 'CONTINUATION_IF94_MODE_REQUIRED');
   need(descriptor.output === output || basis.priorOutputs.includes(descriptor.output), 'CONTINUATION_UNADMITTED_OUTPUT');
   need(descriptor.receipt.file === join(descriptor.output, 'new-facts', String(envelope.index).padStart(5, '0') + '.json') &&
     descriptor.manifestPin.file === join(descriptor.output, 'build-inputs.private.json'), 'CONTINUATION_FACT_PATH');
-  const sourceManifest = descriptor.output === output ? manifest : json(assertPin(descriptor.manifestPin).file);
+  const sourceManifest = json(assertPin(descriptor.manifestPin).file);
+  need(descriptor.output !== output || equal(sourceManifest, manifest), 'CONTINUATION_CURRENT_MANIFEST');
   need(equal(sourceManifest.continuation, continuationBinding()) &&
-    sourceManifest.builderSha256 === manifest.builderSha256, 'CONTINUATION_FOREIGN_PROTOCOL');
+    sourceManifest.builderSha256 === manifest.builderSha256 &&
+    equal(descriptor.manifest, { builderSha256: sourceManifest.builderSha256, continuation: sourceManifest.continuation }),
+  'CONTINUATION_FOREIGN_PROTOCOL');
   continuationStageEvidence(descriptor.output, sourceManifest, row.producer, descriptor.result, false, cache);
   const result = json(assertPin(descriptor.result, LIMITS.facts).file);
-  need(result.data.facts.some(item => equal(continuationFactKey(item), continuationFactKey(descriptor))),
+  need(equal(result.binding, binding(descriptor.output, sourceManifest)) &&
+    equal(result.data.producer, row.producer) &&
+    result.data.facts.some(item => equal(continuationFactKey(item), continuationFactKey(descriptor))),
     'CONTINUATION_FACT_RESULT');
   need(row.payload.id === envelope.data.id && row.payload.pre.actualFile === envelope.data.code.file &&
     row.payload.post.actualFile === envelope.data.after.output.file, 'CONTINUATION_SOURCE_SUBSTITUTION');
-  continuationRawCheck(row.payload);
+  if (descriptor.kind === 'IF_BLOCK94') {
+    need(row.producer.phase === `extract-${String(Math.floor(CONTINUATION_IF94.index / 8)).padStart(5, '0')}`,
+      'CONTINUATION_IF94_PRODUCER_PHASE');
+    continuationIf94Validate(envelope, row.payload, work);
+  } else continuationRawCheck(row.payload);
   return row.payload;
 }
 function continuationStoreRaw(output, manifest, envelope, facts, producer, resultFile) {
-  need(!facts.ordinaryAndDecision && !facts.pre.ifComparison && !facts.post.ifComparison &&
+  need(envelope.index !== CONTINUATION_IF94.index && !facts.ifBlock94 && !facts.rawControl && !facts.comparisonDecision &&
+    !facts.ordinaryAndDecision && !facts.pre.ifComparison && !facts.post.ifComparison &&
     !facts.pre.ordinaryAndComparison && !facts.post.ordinaryAndComparison, 'CONTINUATION_RAW_ONLY');
+  return continuationStoreCurrent(output, manifest, envelope, facts, producer, resultFile, 'RAW_NEW');
+}
+function continuationStoreCurrent(output, manifest, envelope, facts, producer, resultFile, kind, work = canonicalWork()) {
+  continuationStageEvidence(output, manifest, producer, null, true);
+  need(resultFile === producer.phase &&
+    (producer.phase === `extract-${String(Math.floor(envelope.index / 8)).padStart(5, '0')}` ||
+      kind === 'RAW_NEW' && producer.phase === `large-${String(envelope.index).padStart(5, '0')}-pair`),
+  'CONTINUATION_FACT_PRODUCER_PHASE');
+  if (kind === 'IF_BLOCK94') continuationIf94Validate(envelope, facts, work);
   const file = join(output, 'new-facts', String(envelope.index).padStart(5, '0') + '.json');
-  receipt(file, { context: continuationContext(output, manifest, envelope), producer, payload: facts },
+  receipt(file, { context: continuationContext(output, manifest, envelope, kind), producer, payload: facts },
     LIMITS.facts, 'COMPACT_FACT_BYTE_BOUND');
-  return { index: envelope.index, id: envelope.data.id, jobSha256: envelope.sha256, kind: 'RAW_NEW',
+  return { index: envelope.index, id: envelope.data.id, jobSha256: envelope.sha256, kind,
+    ...(kind === 'IF_BLOCK94' ? { comparison: continuationIf94Binding() } : {}),
     receipt: pin(file, LIMITS.facts), payloadSha256: hash(JSON.stringify(facts)), output,
     manifest: { builderSha256: manifest.builderSha256, continuation: manifest.continuation },
     manifestPin: pin(join(output, 'build-inputs.private.json')), resultFile };
@@ -3649,6 +3809,13 @@ function continuationExtract(output, manifest, basis, action, producer, t, work 
     work.charge('batchJobVisits');
     if (descriptors[envelope.index]) continue;
     need(!extractionRoute(envelope.data).large, 'CONTINUATION_LARGE_STAGE_REQUIRED');
+    if (envelope.index === CONTINUATION_IF94.index) {
+      const facts = continuationIf94Pair(t, envelope, inputs, providers(basis.verified.providers), work);
+      work.charge('if94FactDigestBlocks', Math.ceil(Buffer.byteLength(JSON.stringify(facts)) / 64));
+      const descriptor = continuationStoreCurrent(output, manifest, envelope, facts, producer, producer.phase, 'IF_BLOCK94', work);
+      descriptors[envelope.index] = descriptor; newRows.push(descriptor);
+      continue;
+    }
     let facts;
     try { facts = pairFacts(t, envelope.data, inputs.mapping, inputs.outputs, providers(basis.verified.providers), inputs.known); }
     catch (error) {
@@ -3715,7 +3882,7 @@ export function continuationResolve(output, manifest, basis, work = canonicalWor
     } else need((batch + 1) * 8 <= basis.known, 'CONTINUATION_PREFIX_BATCH');
   }
   for (const envelope of readIndex(basis.referenceRoot, basis.verified.jobIndex)) {
-    const descriptor = basis.facts[envelope.index], facts = continuationReadFact(output, manifest, basis, envelope, descriptor);
+    const descriptor = basis.facts[envelope.index], facts = continuationReadFact(output, manifest, basis, envelope, descriptor, work);
     work.charge('factReadDigestBlocks', Math.ceil(descriptor.receipt.bytes / 64));
     need(facts.accepted, 'CONTINUATION_REFUSED_GRAPH');
     const compact = fact => Object.fromEntries(['id', 'imports', 'locals', 'explicit', 'stars', 'references', 'findings']
@@ -3808,7 +3975,7 @@ export async function executeContinuationAttempt(output, manifest, phase, attemp
     data.work = { used: work.used, limit: work.max, categories: { ...work.categories } };
     need(Date.now() < deadline, 'AUDIT_DEADLINE');
     if (data.facts) for (const descriptor of data.facts)
-      if (descriptor.kind === 'RAW_NEW') descriptor.result = {
+      if (['RAW_NEW', 'IF_BLOCK94'].includes(descriptor.kind)) descriptor.result = {
         file: join(output, 'checkpoints', phase + '.json') };
     result = checkpoint(output, manifest, phase, data, [], LIMITS.facts);
     // Result pins are linked by the successful producer, avoiding a circular self hash in facts.
@@ -3853,7 +4020,7 @@ function continuationState(output, manifest, data, pending = null) {
   const chain = cursor ? phaseChainWithBasis(output, binding(output, manifest), cursor, true).entries : [];
   const apply = (saved, result, phase) => {
     if (saved.facts) for (const descriptor of saved.facts) {
-      if (descriptor.kind === 'RAW_NEW') {
+      if (['RAW_NEW', 'IF_BLOCK94'].includes(descriptor.kind)) {
         need(descriptor.result.file === result.file, 'CONTINUATION_FACT_RESULT');
         const checked = { ...descriptor, result }; facts[checked.index] = checked;
       }

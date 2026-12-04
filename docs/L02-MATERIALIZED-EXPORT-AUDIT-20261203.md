@@ -1,6 +1,14 @@
 # L02 Materialized Export Auditor
 
-Current result: **CONTINUATION_R3_SVGPATHDATA94_REFUSED_FRONTIER_UNCHANGED**.
+Current candidate: **INDEX94_IF_BLOCK_INTEGRATION_REVIEW_REQUIRED_UNEXECUTED**.
+The unstaged continuation-v4 candidate admits only the exact pinned94 job
+through unchanged strict-if-consequent-block-v1; all other unseen jobs stay
+raw-only. Tiny authenticated flow/negative controls and131 final focused
+checks pass. No real94 proof rerun, preparation, old production resume,
+runtime/global-ledger rehash or native execution occurred. Independent
+implementation review and a separate execution scope remain required.
+
+Retained actual result: **CONTINUATION_R3_SVGPATHDATA94_REFUSED_FRONTIER_UNCHANGED**.
 The reviewed adapter is committed/pushed as `3edec627bc704f3138b387f68279bd909a9e9e51`.
 One segment1/startBatch11/maxBatches4 execution reaches21 successful phases
 then refuses94 at extract-00011. Local88..93 raw checks pass, but no complete
@@ -1654,6 +1662,122 @@ new versioned comparison candidate. The current evidence cannot justify
 a full graph continuation or accepting84. Full1401/static194/compile/
 XLSX/CSS/provider/SystemJS/browser/runtime/adoption/parent acceptance
 remains false.
+
+## Exact Index94 Integration Candidate
+
+The completed private94 proof is retained under label
+`l02-svgpathdata94-final-contract-20261204-018417d7`, report SHA
+`8e97408feb048f2587b877c01105d74849691ef7eac932e028205b54a8bb1e52`,
+result`3c6edac60e15522914fb6de0a61bdf540c24c36e8cfe76808f7e126412c47e53`
+and nonparser verification
+`325e1f29db94184665068e23f752f3ca445d76408ab52dc2ab4d9fdbe7fd6d4c`.
+Exactly two known94 parses reproduced both complete raw hashes. Unchanged
+v1 measured1/6 eligible wrappers, five insertions plus one retained, equal
+302,962-byte complete normalized streams SHA
+`e03ce8d9c9aee4d22a1f982456102fc411a9876fc8aa704fcc20e42fbe65f187`,
+zero whole-tree residuals,8940 map segments and equal binding/export tables.
+The proof keeps rawControlfalse and the original raw difference.
+
+Both preceding private attempts remain exit1: unsealed lazy template7.22.15,
+then an overbroad empty-template assertion that rejected already-sealed
+7.24.0 files. Neither is current successful evidence. The successful
+contract requires exact sorted equality with the unchanged355-tool catalog,
+all355 body rehashes and its exact eight7.24.0 template files, no7.22.15.
+Independent read-only review
+`edc8d978e06567c2481201f077f206ae2ab0c9a75bc2edef35fa2bcd61dc5ea0`
+rehashes385 selected files and3773 source spans without parsing again.
+Its limits remain: historical process completion is retained observation;
+map validation covers decoded original positions and supplied export
+starts, not semantic mapping of every AST node.
+
+`CONTINUATION_IF94` fixes index/id/kind, exact full job-envelope SHA
+`b599c6451e42e0ffc0635c621f1fc921e2e99ef36d38a0edb87f44089317da5c`,
+original/code/post/map paths, bytes and SHA, original ordinal and edges[].
+Same-index or package-name matching is insufficient. Actual current input
+pins are rehashed before parsing/validation. The adapter computes new raw
+facts, actual v1 eligibility/full digest and maps/tables; it never copies a
+private acceptance receipt or uses the expected normalized digest as a gate.
+
+The new `IF_BLOCK94` descriptor, payload marker and context bind the rule/spec
+and current source/protocol. Writers require the active actual producer;
+readers require actual successful history/start/result membership, exact
+manifest/fact paths and pins, full proof validity, map provenance, table
+equality and preserved raw refusal. The kind survives batch keys, result
+linking, reconstructed state, current-to-current resume and resolution.
+Neighboring RAW_NEW facts cannot borrow comparison proof. Successful r2
+88-fact/11-batch admission and old85..87 public readers are unchanged; the
+failed r3 and its six local passes cannot become a resume baseline.
+
+The plain Babel facade exposes only original parse/traverse/types, retaining
+parser receiver behavior and avoiding lazy export enumeration. All actual
+tool recording/guards remain active. V1 budget charges use the current
+per-phase750000 scope, with canonical updates flushed into it, plus input
+pin hashes, proof creation/validation, path bounds and metadata. Resolve
+shares that scope; reconstruction has a bounded proof-validation scope.
+This does not claim to meter all generic parser/bootstrap/rule-binding/
+history/guard I/O. No resource limit was raised.
+
+The candidate protocol is `heterogeneous-static-continuation-v4`, binding
+`0fafc87a0f7d4c9e3aaa2350ad024ce7d317a71ffb9f1fbba9c35979cecf4c6c`.
+All seven semantic/ordinary bindings remain exact:
+
+| Binding | SHA256 |
+| --- | --- |
+| Ordinary-v4 | `0eb6f9898418e1643d3f49d4c085ad12074bda045a12d5e0840aa18ec4e2c7d7` |
+| Strict-if v1 | `18bef36de0fcff26bb0fd55c2cd6c8207a7c64fc84bf116f45c55668a9fe5798` |
+| Strict-if v2 | `05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a` |
+| V2 view | `7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8` |
+| Ordered v3 | `a705c5272e316dde23f608a414144ec3e3c6abfc06741c78ee469fe096cd9359` |
+| Partition | `7dc41dd02533a30e3559fe1eea1099b1c637e9ee0247fe2d2443808db0dc4c71` |
+| Reconstruction | `aca76ba7bcffa34bad895ffae82c39944c7f73419ba7cfd191b65e96ded0807a` |
+
+Tests replace only the fixed94 spec in isolated VM dependencies, using tiny
+nested-if bytes; the real frozen spec is never changed. Controls cover
+wrong exact job/source/map/path/index/ordinal, stripped mode/raw/proof,
+altered digest/applicability/eligibility/table/metrics/rule, input drift,
+work exhaustion, neighboring raw borrowing, copied fact/fake900/start/
+report/result/manifest substitutions, actual batch/state/resume and a
+96-module tiny full resolution across two bounded current segments.
+Historical reference admission/native identity/helper/witness/cleanup
+dependencies are explicitly fixtures; no real native environment is claimed.
+
+Final focused suite:131 exercised/131 pass, exit0/13702.685545ms, heap192/
+semispace4, PID3100899/start107732241 independently absent, RSS248420/
+HWM249816 KiB, no children and restored globals/resolver. The same two
+unchanged expensive r6 controls were omitted by the pinned skip-pattern;
+their prior proofs remain255cfde... andf743a277..., not newly rerun.
+The verifier rehashes415 tools/156 evidence pins and records all seven
+observed test identities absent. Earlier targeted map/range/cross-realm
+fixture failures and final97/131 VM-dependency/output-budget failures
+remain retained; after fixes, targeted6/6 and final131/131 passed.
+A later explicit report-byte attack was added and the final131/131 suite
+above reran on those final test bytes. No expensive known94 proof reran.
+
+Private implementation label:
+`l02-svgpathdata94-integration-20261204-018417d7`.
+Runner SHA`88c96b7aa8569cd6bf1a7609d29eed107c7f2bd6e50057e689e88ad0bc8e2469`,
+test SHA`bcfd1353704efe47d282a6ea924b5d2ce0c084d4c2223056b1870a3ef3f7e4b9`,
+final receipt`a880ce88ee16f360c6cc964ea0953b5b5bc6054e69250c33a0153b72c8b98040`,
+verification`e2524f7355aea42609130efd3b2a7e5886b4675600a49bc723b9e2759e692532`.
+
+Selected metadata confirms the proposed range11..14 is88..119,32 new jobs,
+only89canvg large, with the historical13 asset groups projecting25 images.
+This is not a prepared/sealed plan, global-input rehash or actual fit result.
+Review-only commands, not executed or granted here:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --static-continuation --continuation-segment 1 --continuation-previous /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r2 --continuation-start-batch 11 --continuation-max-batches 4 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r4-segment-00001
+# Only after exact owned execution exit:
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r4-segment-00001
+```
+
+The four-file candidate remains unstaged/no commit/push. R57/R58/task
+checkpoints and unrelated dirty files are untouched. Actual certified
+progress is still88/1401 facts/11 batches, six further local raw passes,
+one original94 refusal,1306 unseen,194 origins/25 parents open. Native
+heap256/default-semispace/RSS448/deadline/output fit is unmeasured. No real94
+admission, full/static/compile/runtime/provider/browser/adoption/parent
+acceptance or native retry is claimed.
 
 ## Actual Continuation R3
 

@@ -37,7 +37,8 @@ import { BASIS, FROZEN, LIMITS, assertPin, pin, helpers, freshRoot, toolset, ext
   continuationAdmission, continuationReadFact, continuationResolve, executeContinuationAttempt,
   continuationRehash, finalizeContinuation, validateContinuationOptions, parseContinuationArguments,
   validateContinuationRuntime, continuationReconstruct, continuationResume, prepareContinuation,
-  CONTINUATION_PREDECESSOR, continuationPredecessorClosure, loadContinuationPredecessor
+  CONTINUATION_PREDECESSOR, continuationPredecessorClosure, loadContinuationPredecessor,
+  CONTINUATION_IF94, continuationIf94Binding
 } from '../audit-vue3-materialized-exports.mjs';
 
 assert.ok(process.execArgv.includes('--test-isolation=none'), 'ONE_PROCESS_REQUIRED');
@@ -2726,12 +2727,12 @@ function continuationPrefixDependencies(source = fs.readFileSync(join(workspace,
       '\nexport function continuationPredecessorClosure')+')',context);
   return context;
 }
-async function runTinyContinuation(f, altered = {}) {
+async function runTinyContinuation(f, altered = {}, api = currentAuditor) {
   const records=[];let phase='verify',sequence=0,previous=null;
   while(phase){
     const args=phaseArguments(f.base,{...f.manifest,node:prior.node},phase,{sequence,previous});
     const attempt=phaseAttemptFromArguments(parseContinuationArguments(args.slice(3)));
-    const result=await executeContinuationAttempt(f.base,f.manifest,phase,attempt,t,{admit:async()=>[],...altered});
+    const result=await api.executeContinuationAttempt(f.base,f.manifest,phase,attempt,t,{admit:async()=>[],...altered});
     records.push(result);previous=result.receipt;sequence++;phase=result.next;
   }
   return records;
@@ -2763,7 +2764,7 @@ test('static continuation metadata authenticates exact194 inventory runtime role
     if(variant==='duplicate')rows[86]=rows[85];if(variant==='reorder')[rows[85],rows[86]]=[rows[86],rows[85]];
     assert.throws(()=>planContinuation(rows,85,0,[]),/CONTINUATION_JOB_SEQUENCE/);
   }
-  const target=join(workspace,'.artifacts/l02-materialized-export-audit-20261204-continuation-r3');
+  const target=join(workspace,'.artifacts/l02-materialized-export-audit-20261204-continuation-r4');
   validateContinuationOptions(target,{staticContinuation:true,continuationSegment:0});
   assert.equal(fs.existsSync(target),false);
   assert.throws(()=>validateContinuationOptions(target,{staticContinuation:true,continuationSegment:1}),/EXACT_CONTINUATION_TARGET/);
@@ -3409,6 +3410,23 @@ test('continuation prefix fix exact old constructor fails known85 collection whi
     correctedReachedPlanner:true,merged:after.events[0].pins,controls,
     alreadyAuthenticatedResumeStubOnlyToIsolateCollector:true,noNativeOrRealPreparation:true})));
 });
+async function tinyIf94Replacement(jobs,tiny,name){
+  const base=join(root,name),file=write(join(base,'source.js'),strictIfSource+'\nexport const value=94;');
+  const destination=join(base,'materialized.js'),mapping=new Map([[file,destination]]);
+  const generated=await h.linked.rewriteResolved(t.babel,fs.readFileSync(file,'utf8'),file,destination,[],mapping,prior.external);
+  write(destination,generated.code);json(destination+'.map',generated.map);
+  const source={id:file,kind:'module',original:pin(file),code:pin(file),map:null,edges:[],
+    after:{output:pin(destination),map:pin(destination+'.map')}};
+  const job={...source,after:{...source.after,index:94,key:source.id,kind:'module',original:source.original}};
+  jobs[94]=job;tiny.jobs[9]=job;
+  tiny.mapping.set(job.id,job.after.output.file);
+  for(const row of [job.original,job.code,job.after.output,job.after.map])tiny.known.set(row.file,row);
+  const raw=pairFacts(t,job,mapping,new Map([[destination,file]]),providerMaps(prior.external),new Map([[file,pin(file)]]));
+  assert.equal(raw.accepted,false);
+  return{...CONTINUATION_IF94,id:job.id,jobSha256:hash(JSON.stringify(job)),
+    pre:{bytes:job.code.bytes,sha256:job.code.sha256},post:{...job.after.output},
+    map:{bytes:job.after.map.bytes,sha256:job.after.map.sha256},rawPre:raw.pre.astHash,rawPost:raw.post.astHash};
+}
 test('continuation prefix fix known85 completes mixed batch10 then constructs and completes batch11 with actual resume and exact merged input union',async()=>{
   await tools();
   const originalJobs=aReadMetadataJobs().slice(0,85),originalVerified=JSON.parse(fs.readFileSync(
@@ -3429,7 +3447,9 @@ test('continuation prefix fix known85 completes mixed batch10 then constructs an
     return{index:envelope.index,id:envelope.data.id,jobSha256:envelope.sha256,receipt,
       payloadSha256:row.factsSha256,kind:envelope.index===84?'R6_ORDINARY84':'R2_LEGACY_RAW'};
   });
-  const jobs=[...originalJobs.map(row=>row.data),...tiny.jobs],jobIndex=writeIndex(base,'jobs',jobs);
+  const jobs=[...originalJobs.map(row=>row.data),...tiny.jobs];
+  const if94Spec=await tinyIf94Replacement(jobs,tiny,'known85-if94');
+  const jobIndex=writeIndex(base,'jobs',jobs);
   assert.equal(jobs.length,97);
   const oldMapping=[...readIndex(CONTINUATION_REFERENCE.root,originalVerified.mappingIndex)].map(row=>[row.data.id,row.data.target]);
   const mappingIndex=writeIndex(base,'mappings',[...new Map([...oldMapping,...tiny.mapping])].map(([id,target])=>({id,target})));
@@ -3443,38 +3463,24 @@ test('continuation prefix fix known85 completes mixed batch10 then constructs an
   const inputs=[...new Map(inputRows.map(row=>[row.file,row])).values()];
   const seal={spec:{root:base,known:85,modules:97,publicNames:tiny.expected.length},manifest,verified,inputs,
     jobs:[...readIndex(base,jobIndex)],replacements:[],retainedPins:[],publicInventorySha256:hash(JSON.stringify(tiny.expected))};
-  const linkedPlan=pin(write(join(base,'linked-plan.json'),'{}\n')),construct=vm.runInNewContext('('+prepareContinuation.toString()+')',{
-    ...continuationPrefixDependencies(),workspace,BASIS,join,pin,continuationSeal:()=>seal,
-    continuationAdmission:async()=>knownFacts,continuationResume,
-    validateContinuationOptions(output,options){assert(output.startsWith(root+'/'));assert(options.continuationStartBatch>=10);},
-    planContinuation,freshRoot:output=>{assert(!fs.existsSync(output));fs.mkdirSync(output,{mode:0o700});return output;},
-    helpers:async()=>({linked:{BASIS:{plan:relative(workspace,linkedPlan.file),planSha256:linkedPlan.sha256}}}),
-    setOutputBudget,fs,nativeRead:fs.readFileSync.bind(fs),self:join(workspace,'scripts/audit-vue3-materialized-exports.mjs'),
-    write,assertPin,read:file=>fs.readFileSync(file,'utf8'),json:file=>JSON.parse(fs.readFileSync(file)),
-    binding:(output,m)=>({builder:m.builderSha256,manifest:pin(join(output,'build-inputs.private.json')).sha256}),
-    phaseChainWithBasis:(output,m,tip)=>({entries:(()=>{
-      const entries=[];let cursor=tip;while(cursor){const row=JSON.parse(fs.readFileSync(assertPin(cursor).file));
-        entries.unshift({pin:cursor,start:row.start});cursor=row.previous;}return entries;})()}),
-    hash,randomUUID,image:()=>({pid:process.pid,startTicks:'fixture-launcher'}),LIMITS,receipt:json,checkpoint,continuationBinding,Date});
+  seal.linkedPlan=pin(write(join(base,'linked-plan.json'),'{}\n'));
+  const api=continuationAdapterContext(CONTINUATION_PREDECESSOR,seal,knownFacts);
+  api.CONTINUATION_IF94=if94Spec;
+  const construct=api.prepareContinuation;
   const expected={...seal,knownFacts},runtime=(m,p)=>validateContinuationRuntime(m,p,{identity:()=>({
     pid:41,exe:node.file,startTicks:'410',rssKiB:100,hwmKiB:100,
     namespaces:{net:'fixture-net',mnt:'fixture-mnt',pid:'fixture-pid'}})});
   const complete=async(output,m)=>{
-    const records=await runTinyContinuation({base:output,manifest:m},{admit:async()=>knownFacts,runtime});
+    const records=await runTinyContinuation({base:output,manifest:m},{admit:async()=>knownFacts,runtime},api);
     assert(records.every(row=>row.exitCode===0),JSON.stringify(records.map(row=>row.report.failure)));
     const history=inspectPhaseHistory(output,m),owned=pin(json(join(output,'owned-cleanup.fixture.json'),{
       allOwnedUnitsProcessesExited:true,originalExecution:{closeObserved:true,code:0},
       primaryFailure:null,resourceViolation:null,originalCleanupFailure:null}));
     const generic={allOwnedUnitsProcessesExited:true,cleanup:owned,inputStability:{stable:true},phaseHistory:history,
       staticProofComplete:false,compileAccepted:false};json(join(output,'audit-final.private.json'),generic);
-    const finalizer=vm.runInNewContext('('+finalizeContinuation.toString()+')',{
-      loadManifest:()=>m,need:(v,c)=>{if(!v)throw Object.assign(new Error(c),{code:c});},
-      equal:(a,b)=>JSON.stringify(a)===JSON.stringify(b),continuationBinding,finalize:async()=>generic,
-      assertPin,json:file=>JSON.parse(fs.readFileSync(file)),continuationRehash,inspectPhaseHistory,
-      continuationBasis:()=>JSON.parse(fs.readFileSync(join(output,'checkpoints/continuation-basis.json'))).data,
-      continuationSeal:()=>seal,continuationAdmission:async()=>knownFacts,continuationReconstruct,fs,pin,join,LIMITS,receipt:json,Object});
-    const final=await finalizer(output);assert(final.segmentComplete);assert.equal(final.staticProofComplete,false);
-    return{records,final,checked:continuationResume(output,expected)};
+    api.finalize=async()=>generic;
+    const final=await api.finalizeContinuation(output);assert(final.segmentComplete);assert.equal(final.staticProofComplete,false);
+    return{records,final,checked:api.continuationResume(output,expected)};
   };
   const firstRoot=join(root,'continuation-known85-one'),restore=setOutputBudget(firstRoot);restore();
   try{
@@ -3513,6 +3519,7 @@ test('continuation prefix fix known85 completes mixed batch10 then constructs an
     const secondRoot=join(root,'continuation-known85-two'),secondManifest=await construct(secondRoot,join(workspace,BASIS.root),
       {staticContinuation:true,continuationSegment:1,continuationPrevious:firstRoot,continuationStartBatch:11,continuationMaxBatches:1});
     const second=await complete(secondRoot,secondManifest);
+    assert.equal(second.checked.state.facts[94].kind,'IF_BLOCK94');
     assert.equal(second.checked.state.facts.length,96);assert.equal(second.checked.state.nextBatch,12);
     assert.equal(second.checked.state.batches.length,12);
     assert.deepEqual(second.checked.state.batches[11].references.map(row=>row.index),[88,89,90,91,92,93,94,95]);
@@ -3530,7 +3537,7 @@ test('continuation prefix fix known85 completes mixed batch10 then constructs an
     for(const row of first.checked.state.facts.slice(85))required.push(row.receipt,row.result,row.manifestPin);
     const completeBatch=first.checked.state.batches[10];required.push(completeBatch.result,completeBatch.manifestPin);
     for(const row of required)assert.deepEqual(ledgerMap.get(row.file),row,row.file);
-    assert.deepEqual(second.checked.state.facts.slice(0,85),knownFacts);
+    assert.deepEqual(JSON.parse(JSON.stringify(second.checked.state.facts.slice(0,85))),knownFacts);
     for(const row of knownFacts)assertPin(row.receipt);
     sampleReceipts.push(pin(json(join(root,'continuation-known85-resume.private.json'),{first,second,attacks,
       ledgerUnion:{records:ledgerRows.length,requiredChecks:required.length,duplicates:0,undefinedRows:0},
@@ -3807,6 +3814,7 @@ function continuationAdapterContext(spec,seal,knownFacts){
     }};
   vm.createContext(context);
   const code=source.slice(start,end).replaceAll('export ','').replaceAll('import.meta.url',JSON.stringify(import.meta.url))+'\n'+
+    sourceFunction('function assertJobPins(', '\nexport function extractSide')+'\n'+
     sourceFunction('function partitionComparisonWork(', '\nexport function prepareOrderedReference');
   new vm.Script(code,{importModuleDynamically:vm.constants.USE_MAIN_CONTEXT_DEFAULT_LOADER}).runInContext(context);
   // These bounded historical-reference dependencies are distinct from the old
@@ -3836,7 +3844,9 @@ test('exact-version predecessor adapter reconstructs tiny old88 then current120 
     return{index:envelope.index,id:envelope.data.id,jobSha256:envelope.sha256,receipt,
       payloadSha256:row.factsSha256,kind:envelope.index===84?'R6_ORDINARY84':'R2_LEGACY_RAW'};
   });
-  const jobs=[...original.map(row=>row.data),...tiny.jobs],jobIndex=writeIndex(reference,'jobs',jobs);
+  const jobs=[...original.map(row=>row.data),...tiny.jobs];
+  const if94Spec=await tinyIf94Replacement(jobs,tiny,'adapter-if94');
+  const jobIndex=writeIndex(reference,'jobs',jobs);
   assert.equal(jobs.length,136);
   const node=pin(write(join(reference,'tiny-runtime'),'complete small runtime fixture\n'));
   const referenceManifest={node,guard:pin(write(join(reference,'tiny-guard'),'tiny guard fixture\n')),sources:[]};
@@ -3898,6 +3908,7 @@ test('exact-version predecessor adapter reconstructs tiny old88 then current120 
     replacements:[],retainedPins:[],publicInventorySha256:basis.publicInventorySha256,
     linkedPlan:pin(write(join(reference,'linked-plan.json'),'{}\n'))};
   const context=continuationAdapterContext(spec,seal,knownFacts),restore=setOutputBudget(root);restore();
+  context.CONTINUATION_IF94=if94Spec;
   const oldOnly=inputs.concat(oldRecords.flatMap(row=>[row.receipt,row.report.result,
     JSON.parse(fs.readFileSync(row.receipt.file)).start]));
   const historyWithMissing=await continuationGuardFixture({...oldManifest,output:root},[...oldOnly,pin(oldSource),
@@ -3923,6 +3934,7 @@ test('exact-version predecessor adapter reconstructs tiny old88 then current120 
     const final=await context.finalizeContinuation(currentRoot);assert(final.segmentComplete);
     const current=context.continuationResume(currentRoot,seal);
     assert.equal(current.state.facts.length,120);assert.equal(current.state.batches.length,15);
+    assert.equal(current.state.facts[94].kind,'IF_BLOCK94');
     assert.equal(current.state.nextBatch,15);assert.equal(current.state.facts[85].output,oldRoot);
     const newFact=context.continuationReadFact(currentRoot,manifest,current.basis,envelopes[88],current.state.facts[88]);
     assert(newFact.accepted&&!newFact.ordinaryAndDecision);
@@ -3938,6 +3950,7 @@ test('exact-version predecessor adapter reconstructs tiny old88 then current120 
     context.finalize=async()=>cleanup2.generic;assert((await context.finalizeContinuation(current2Root)).segmentComplete);
     const current2=context.continuationResume(current2Root,seal);
     assert.equal(current2.state.facts.length,128);assert.equal(current2.state.nextBatch,16);
+    assert.equal(current2.state.facts[94].kind,'IF_BLOCK94');
     const specBytes=structuredClone(spec),attacks=[];
     for(const attack of ['root','executor','binding','final','state','terminal','frontier','batch','result']){
       if(attack==='root')spec.root='/unadmitted';
@@ -3953,7 +3966,7 @@ test('exact-version predecessor adapter reconstructs tiny old88 then current120 
       Object.assign(spec,structuredClone(specBytes));
     }
     versionAdapterFixture={context,spec,seal,knownFacts,current,manifest,currentRoot,oldRoot,closed,old,
-      tiny,node,oldManifest,oldState};
+      tiny,node,oldManifest,oldState,if94Spec};
     sampleReceipts.push(pin(json(join(root,'continuation-exact-version.private.json'),{oldRoot,spec,
       oldState:pin(join(oldRoot,'segment-state.private.json')),currentFinal:final,currentFrontier:120,current2Frontier:128,
       currentState:current.statePin,current2State:current2.statePin,unionRecords:union.length,attacks,
@@ -4025,6 +4038,146 @@ test('exact-version predecessor adapter refuses stripped compatibility history i
   sampleReceipts.push(pin(json(join(root,'continuation-version-negatives.private.json'),{controls,
     exactOwnPins:pins,unknownPinOrVersionRejected:true,missingCompatibilityProofRefused:true,
     newRawFactCannotBorrowOrdinaryProof:true,allTinyInputsRestored:true,noNativeOrProductionGlobalRehash:true})));
+});
+test('index94 exact scope and unchanged-v1 validation reject substituted jobs stripped proofs and altered grammar metadata',async()=>{
+  const f=versionAdapterFixture;assert(f);
+  const api=f.context,envelope=f.seal.jobs[94],descriptor=f.current.state.facts[94];
+  const saved=JSON.parse(fs.readFileSync(descriptor.receipt.file)),facts=saved.payload;
+  assert.equal(descriptor.kind,'IF_BLOCK94');assert.equal(saved.context.mode,'IF_BLOCK94');
+  assert.equal(facts.rawControl.accepted,false);assert(facts.accepted);
+  assert.equal(facts.pre.ifComparison.rule.implementationSha256,ifBlockRuleBinding().implementationSha256);
+  const work=canonicalWork();api.continuationIf94Validate(envelope,facts,work);assert(work.used>0);
+  assert.throws(()=>api.continuationIf94Validate(envelope,facts,canonicalWork(1)),/CANONICAL_WORK_BOUND/);
+  const sourceBytes=fs.readFileSync(envelope.data.code.file);
+  fs.appendFileSync(envelope.data.code.file,'\n');
+  try{assert.throws(()=>api.continuationIf94Validate(envelope,facts),/INPUT_PIN_DRIFT/);}
+  finally{fs.writeFileSync(envelope.data.code.file,sourceBytes);}
+  const scopeControls=[];
+  for(const name of ['index','key','id','kind','job','source','post-path','map','ordinal','edges']){
+    const row=structuredClone(envelope);
+    if(name==='index')row.index=95;if(name==='key')row.key+='.wrong';
+    if(name==='id')row.data.id+='.wrong';if(name==='kind')row.data.kind='bridge';
+    if(name==='job')row.sha256='0'.repeat(64);
+    if(name==='source')row.data.code.sha256='0'.repeat(64);
+    if(name==='post-path')row.data.after.output.file+='.wrong';
+    if(name==='map')row.data.after.map.sha256='0'.repeat(64);
+    if(name==='ordinal')row.data.after.index=95;if(name==='edges')row.data.edges=[{source:'unlinked'}];
+    assert.throws(()=>api.continuationIf94Scope(row),/CONTINUATION_IF94_EXACT_JOB/);scopeControls.push(name);
+  }
+  const proofControls=[];
+  for(const name of ['mode','raw-control','proof','digest','applicability','eligibility','metrics','rule','table','map','map-locations','raw-hash']){
+    const row=structuredClone(facts);
+    if(name==='mode')delete row.ifBlock94;
+    if(name==='raw-control')delete row.rawControl;
+    if(name==='proof')delete row.post.ifComparison;
+    if(name==='digest')row.post.ifComparison.digest='0'.repeat(64);
+    if(name==='applicability')row.post.ifComparison.applicable=false;
+    if(name==='eligibility')row.post.ifComparison.wrappers[0].checks.ownBindings=[{name:'changed'}];
+    if(name==='metrics')row.post.ifComparison.metrics.work++;
+    if(name==='rule')row.post.ifComparison.rule=ifBlockRuleBinding(IF_LABEL_RULE.version);
+    if(name==='table')row.post.locals.push({name:'changed',kind:'var',declarationType:'VariableDeclaration'});
+    if(name==='map')row.maps.post.sources[0].sha256='0'.repeat(64);
+    if(name==='map-locations')delete row.maps.post.locations;
+    if(name==='raw-hash')row.post.astHash='0'.repeat(64);
+    if(row.post.ifComparison){
+      const{proofSha256,...data}=row.post.ifComparison;row.post.ifComparison.proofSha256=hash(JSON.stringify(data));
+    }
+    assert.throws(()=>api.continuationIf94Validate(envelope,row),undefined,name);proofControls.push(name);
+  }
+  assert(Object.isFrozen(CONTINUATION_IF94)&&Object.isFrozen(CONTINUATION_IF94.post));
+  assert.equal(CONTINUATION_IF94.jobSha256,'b599c6451e42e0ffc0635c621f1fc921e2e99ef36d38a0edb87f44089317da5c');
+  sampleReceipts.push(pin(json(join(root,'index94-validation.private.json'),{descriptor,
+    rawControl:facts.rawControl,rule:facts.ifBlock94,scopeControls,proofControls,validationWork:work.used,
+    productionSpecUnmodified:true,isolatedTinyVmSpecOnly:true,noReal94Parse:true})));
+});
+test('index94 current fact reads require actual producer start result mode path and source bindings while raw neighbors cannot borrow proof',async()=>{
+  const f=versionAdapterFixture;assert(f);const api=f.context,envelope=f.seal.jobs[94];
+  const descriptor=f.current.state.facts[94],file=descriptor.receipt.file,bytes=fs.readFileSync(file),controls=[];
+  const producer=JSON.parse(bytes).producer;
+  const reportFile=join(f.currentRoot,'receipts',`phase-${String(producer.sequence).padStart(6,'0')}-${producer.phase}.json`);
+  const reportBytes=fs.readFileSync(reportFile);
+  assert(api.continuationReadFact(f.currentRoot,f.manifest,f.current.basis,envelope,descriptor).accepted);
+  for(const name of ['mode','context','fake900','start','report','result','manifest','path','raw-kind','neighbor']){
+    const row=JSON.parse(bytes),changed=structuredClone(descriptor);
+    let input=envelope;
+    if(name==='mode')delete changed.comparison;
+    if(name==='context')delete row.context.comparison;
+    if(name==='fake900')row.producer.sequence=900;
+    if(name==='start')row.producer.start.sha256='0'.repeat(64);
+    if(name==='report')fs.appendFileSync(reportFile,'\n');
+    if(name==='result')changed.result={...changed.result,file:join(root,'unlinked-result.json')};
+    if(name==='manifest')changed.manifestPin.sha256='0'.repeat(64);
+    if(name==='path')changed.receipt.file=write(join(root,'copied-index94.json'),bytes);
+    if(name==='raw-kind')changed.kind='RAW_NEW';
+    if(name==='neighbor'){
+      input=f.seal.jobs[95];changed.index=95;changed.id=input.data.id;changed.jobSha256=input.sha256;
+    }
+    if(['context','fake900','start'].includes(name)){
+      fs.writeFileSync(file,JSON.stringify(row)+'\n');changed.receipt=pin(file);
+      changed.payloadSha256=hash(JSON.stringify(row.payload));
+    }
+    try{assert.throws(()=>api.continuationReadFact(f.currentRoot,f.manifest,f.current.basis,input,changed),undefined,name);}
+    finally{fs.writeFileSync(file,bytes);fs.writeFileSync(reportFile,reportBytes);}
+    controls.push(name);
+  }
+  const neighbor=f.current.state.facts[95],neighborBytes=fs.readFileSync(neighbor.receipt.file),borrowed=JSON.parse(neighborBytes);
+  borrowed.payload.pre.ifComparison=JSON.parse(bytes).payload.pre.ifComparison;
+  fs.writeFileSync(neighbor.receipt.file,JSON.stringify(borrowed)+'\n');
+  const altered={...neighbor,receipt:pin(neighbor.receipt.file),payloadSha256:hash(JSON.stringify(borrowed.payload))};
+  try{assert.throws(()=>api.continuationReadFact(f.currentRoot,f.manifest,f.current.basis,f.seal.jobs[95],altered),/CONTINUATION_RAW_ONLY/);}
+  finally{fs.writeFileSync(neighbor.receipt.file,neighborBytes);}
+  assert.equal(api.continuationResume(f.currentRoot,f.seal).state.facts[94].kind,'IF_BLOCK94');
+  sampleReceipts.push(pin(json(join(root,'index94-producer.private.json'),{controls,neighborRawProofBorrowRefused:true,
+    actualCurrentChainAndState:true,privateCopiedFactRefused:true,allTinyInputsRestored:true,noProductionResume:true})));
+});
+test('index94 new protocol tiny complete graph resolves after actual constructor store read state and resume without a native environment',async()=>{
+  await tools();
+  const restore=setOutputBudget(root);restore();
+  try{
+  const definitions=Object.fromEntries(Array.from({length:96},(_,i)=>['leaf'+i+'.js','export const v'+i+'='+i+';']));
+  const tiny=await fixture('index94-complete-tiny',definitions,'leaf0.js'),jobs=[...tiny.jobs];
+  const if94Spec=await tinyIf94Replacement(jobs,{...tiny,jobs:tiny.jobs.slice(85)},'index94-complete-wrapper');
+  const reference=join(root,'index94-complete-reference');fs.mkdirSync(reference);
+  const jobIndex=writeIndex(reference,'jobs',jobs),mappingIndex=writeIndex(reference,'mappings',
+    [...tiny.mapping].map(([id,target])=>({id,target})));
+  const node=pin(write(join(reference,'runtime'),'tiny whole runtime fixture\n'));
+  const manifest={node,guard:pin(write(join(reference,'guard'),'guard fixture\n')),sources:[]};
+  json(join(reference,'build-inputs.private.json'),manifest);
+  const inputs=[...new Map([...tiny.known.values(),node,...jobIndex.shards,...mappingIndex.shards,
+    ...jobs.flatMap(job=>[job.original,job.code,job.map,job.after.output,job.after.map].filter(Boolean))]
+    .map(row=>[row.file,row])).values()];
+  const verified={schema:VERIFIED_SCHEMA,jobIndex,mappingIndex,providers:prior.external,entry:tiny.entry,expectedNames:tiny.expected};
+  const seal={spec:{root:reference,known:0},manifest,verified,inputs,jobs:[...readIndex(reference,jobIndex)],
+    retainedPins:[],replacements:[],publicInventorySha256:hash(JSON.stringify(tiny.expected)),
+    linkedPlan:pin(write(join(reference,'plan'),'{}\n'))};
+  const api=continuationAdapterContext(CONTINUATION_PREDECESSOR,seal,[]);
+  api.CONTINUATION_IF94=if94Spec;
+  const runtime=(m,p)=>validateContinuationRuntime(m,p,{identity:()=>({pid:29,exe:node.file,startTicks:'290',
+    rssKiB:100,hwmKiB:100,namespaces:{net:'inside-net',mnt:'inside-mnt',pid:'inside-pid'}})});
+  const firstTarget=join(root,'index94-complete-prefix'),firstManifest=await api.prepareContinuation(firstTarget,join(workspace,BASIS.root),
+    {staticContinuation:true,continuationSegment:0,continuationStartBatch:0,continuationMaxBatches:6});
+  const firstRuns=await runTinyContinuation({base:firstTarget,manifest:firstManifest},{admit:async()=>[],runtime},api);
+  assert(firstRuns.every(row=>row.exitCode===0));
+  const owned=pin(json(join(firstTarget,'final.private.json'),{allOwnedUnitsProcessesExited:true,
+    originalExecution:{closeObserved:true,code:0},primaryFailure:null,resourceViolation:null,originalCleanupFailure:null}));
+  const generic={allOwnedUnitsProcessesExited:true,cleanup:owned,inputStability:{stable:true},
+    phaseHistory:inspectPhaseHistory(firstTarget,firstManifest),compileAccepted:false,staticProofComplete:false};
+  json(join(firstTarget,'audit-final.private.json'),generic);api.finalize=async()=>generic;
+  assert((await api.finalizeContinuation(firstTarget)).segmentComplete);
+  const target=join(root,'index94-complete-current'),current=await api.prepareContinuation(target,join(workspace,BASIS.root),
+    {staticContinuation:true,continuationSegment:1,continuationPrevious:firstTarget,continuationStartBatch:6,continuationMaxBatches:6});
+  const runs=await runTinyContinuation({base:target,manifest:current},{admit:async()=>[],runtime},api);
+  assert(runs.every(row=>row.exitCode===0),JSON.stringify(runs.map(row=>row.report.failure)));
+  const proof=JSON.parse(fs.readFileSync(runs.at(-1).report.result.file)).data;
+  assert(proof.candidateComplete&&proof.requiredModules===96);
+  const state=JSON.parse(fs.readFileSync(join(target,'segment-state.private.json')));
+  assert.equal(state.facts[94].kind,'IF_BLOCK94');
+  assert(api.continuationReadFact(target,current,JSON.parse(fs.readFileSync(join(target,'checkpoints/continuation-basis.json'))).data,
+    seal.jobs[94],state.facts[94]).accepted);
+  sampleReceipts.push(pin(json(join(root,'index94-complete.private.json'),{terminal:runs.at(-1).receipt,
+    result:runs.at(-1).report.result,modules:96,if94:state.facts[94],resolveComplete:true,
+    nativeCleanupRuntimeIdentityAndHistoricalReferenceStubbed:true,actualProductionCountsUnchanged:true})));
+  }finally{restore();}
 });
 test('exact-version production predecessor selected metadata requires its own terminal and executor without reading the production ledger or runtime body',async()=>{
   const spec=CONTINUATION_PREDECESSOR,expectedPins=[];
