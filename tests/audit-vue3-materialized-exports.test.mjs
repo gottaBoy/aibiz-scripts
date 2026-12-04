@@ -27,7 +27,11 @@ import { BASIS, FROZEN, LIMITS, assertPin, pin, helpers, freshRoot, toolset, ext
   orderedReferenceProtocolBinding, prepareOrderedReference, runPreparedOrderedStage, validateOrderedReferenceOptions,
   V3_STREAM_REFERENCE, v3StreamBinding, authenticateV3StreamBasis, prepareV3Tokens,
   reconstructV3Stream, overlayV3Buffers, mapV3Offset, runV3StreamStage, validateV3StreamOptions,
-  V3_STREAM_PHASES, validateV3StreamPhase
+  V3_STREAM_PHASES, validateV3StreamPhase, ORDINARY_AND_RULE, ordinaryAndBinding, ordinaryAndDigest,
+  validateOrdinaryProof, extractOrdinarySide, compareOrdinaryPair, authenticateOrdinaryReference,
+  prepareOrdinaryReference, ordinaryStage, readOrdinaryFact, storeOrdinaryFact, executeOrdinaryAttempt,
+  ordinaryInputStability, ordinaryGuardInputs, parseOrdinaryArguments, validateOrdinaryOptions,
+  finalizeOrdinary
 } from '../audit-vue3-materialized-exports.mjs';
 
 assert.ok(process.execArgv.includes('--test-isolation=none'), 'ONE_PROCESS_REQUIRED');
@@ -1977,6 +1981,707 @@ test('partition protocol preserves full and partial authenticated legacy payload
   fs.writeFileSync(file, bytes);
   sampleReceipts.push(pin(json(join(root, 'partition-legacy-proof.private.json'), records)));
 });
+const assignmentAnd = '0<c.wb&&((d=4<c.wb?d>>2:d>>1)>9-c.wb&&(d=9-c.wb))';
+function newOrdinaryPair(data, tools = t) {
+  const old = newOrderedPair(data, tools), job = data.jobs[0];
+  const sides = ['pre', 'post'].map(side => extractOrdinarySide(tools, job, side, data.mapping, data.outputs,
+    providerMaps(prior.external), { fact: old.pair[side], code: side === 'pre' ? job.code : job.after.output,
+      evidence: { fixtureOnly: true, proofSha256: old.pair[side].orderedAndComparison.proofSha256 } }));
+  return { old, pair: compareOrdinaryPair(job, ...sides, old.pair.maps.pre, old.pair.maps.post) };
+}
+function opaqueOracle(data, result, side) {
+  const captured = captureFixtureAst(data, side);
+  const trace = writeStructuralTrace(join(root, 'ordinary-whole-oracle-' + randomUUID()), side,
+    captured.ast, captured.facts.astHash);
+  return { bytes: Buffer.concat([Buffer.from(ORDINARY_AND_RULE.version + '\0'), completeTraceBytes(trace)]), trace };
+}
+let ordinaryReference, ordinarySuccess;
+async function ordinaryTinyReference() {
+  if (ordinaryReference) return ordinaryReference;
+  const data = await forensicFixture('ordinary-reference-source',
+    `function selected(c,initial){let d=initial;return (${assignmentAnd});}`);
+  const program = pin(join(workspace, 'scripts/audit-vue3-materialized-exports.mjs'));
+  const f = phaseFixture('ordinary-reference-v2', data, program.sha256,
+    { comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version), diagnosticIndex: 0, files: t.auditLoaded() });
+  write(join(f.base, 'executor.private.mjs'), fs.readFileSync(program.file));
+  let previous = recordPhaseAttempt(f.base, f.manifest, 'verify', { sequence: 0, previous: null },
+    { ok: true, exitCode: 0 }, 'reuse');
+  previous = recordPhaseAttempt(f.base, f.manifest, 'reuse', { sequence: 1, previous },
+    { ok: true, exitCode: 0 }, 'large-00000-pre');
+  for (const [i, side] of ['pre', 'post', 'pre-map', 'post-map', 'pair'].entries()) {
+    const result = await executeAuditAttempt(f.base, f.manifest, 'large-00000-' + side,
+      { sequence: i + 2, previous }, f.verified, t);
+    assert.equal(result.exitCode, side === 'pair' ? 1 : 0, result.report.failure?.message); previous = result.receipt;
+  }
+  function final(fixture) {
+    const cleanup = { allOwnedUnitsProcessesExited: true, compileAccepted: false, compileStatus: 'FIXTURE' };
+    json(join(fixture.base, 'final.private.json'), cleanup);
+    completeFinalization(fixture.base, cleanup, rehashLedger(fixture.base));
+  }
+  final(f);
+  const original = JSON.parse(fs.readFileSync(join(f.base, 'module-facts/00000.json'))).facts;
+  const heavy = pin(write(join(f.base, 'heavy-reference.json'), '{}' + ' '.repeat(2 * 1024 ** 2 - 2)));
+  const names = ['executor.private.mjs', 'build-inputs.private.json', 'checkpoints/verified.json', 'heavy-reference.json',
+    ...['pre', 'post', 'pre-map', 'post-map', 'pair'].map(side => 'checkpoints/large-00000-' + side + '.json'),
+    'module-facts/00000.json', 'phase-terminal.private.json', 'final.private.json', 'audit-final.private.json'];
+  const spec = { ...COMPARISON_VIEW_REFERENCE, root: f.base, index: 0, rule: f.manifest.comparisonRule,
+    hashes: { pre: original.pre.ifComparison.digest, post: original.post.ifComparison.digest },
+    rawHashes: { pre: original.pre.astHash, post: original.post.astHash },
+    pins: Object.fromEntries(names.map(name => [name, pin(join(f.base, name)).sha256])) };
+  const v3 = orderedTarget('ordinary-reference-v3', { ...f, spec },
+    { orderedReferenceProtocol: orderedReferenceProtocolBinding(), files: t.auditLoaded() }, program.sha256);
+  write(join(v3.base, 'executor.private.mjs'), fs.readFileSync(program.file));
+  let phase = 'reference-00000', sequence = 2; previous = v3.previous;
+  while (phase) {
+    const result = await executeAuditAttempt(v3.base, v3.manifest, phase, { sequence: sequence++, previous }, v3.verified, t);
+    assert.equal(result.exitCode, phase.endsWith('-pair') ? 1 : 0, result.report.failure?.message);
+    previous = result.receipt; phase = result.next;
+  }
+  final(v3);
+  const facts = JSON.parse(fs.readFileSync(join(v3.base, 'module-facts/00000.json'))).facts;
+  const currentNames = names.filter(name => name !== 'heavy-reference.json').concat('checkpoints/reference-00000.json');
+  return ordinaryReference = { ...v3, heavy, facts, spec: { root: v3.base, index: 0,
+    hashes: { pre: facts.pre.orderedAndComparison.digest, post: facts.post.orderedAndComparison.digest },
+    pins: Object.fromEntries(currentNames.map(name => [name, pin(join(v3.base, name)).sha256])) } };
+}
+function ordinaryTarget(name, reference) {
+  return phaseFixture(name, reference.data, 'fixture', { ordinaryAndRule: ordinaryAndBinding(),
+    comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version), diagnosticIndex: 0 });
+}
+async function ordinaryStart(f) {
+  const verify = await executeOrdinaryAttempt(f.base, f.manifest, 'verify', { sequence: 0, previous: null }, null, null,
+    { verify: async () => {} });
+  assert.equal(verify.exitCode, 0, verify.report.failure?.message);
+  const reuse = await executeOrdinaryAttempt(f.base, f.manifest, 'reuse',
+    { sequence: 1, previous: verify.receipt }, f.verified, t, { reuse: async () => {
+      checkpoint(f.base, f.manifest, 'reuse-prefix', { fixtureOnly: true, count: 0 }, []);
+    } });
+  assert.equal(reuse.exitCode, 0, reuse.report.failure?.message);
+  return reuse;
+}
+test('ordinary AND exact assignment and identity printer fixtures preserve raw v2 v3 refusals and match independent full and opaque token oracles', async () => {
+  const records = [];
+  for (const [name, expression] of [['assignment', assignmentAnd], ['identity', orderedExpression]]) {
+    const data = await forensicFixture('ordinary-printer-' + name, `function check(c,d){return (${expression})}`);
+    const { old, pair } = newOrdinaryPair(data);
+    assert.equal(pair.accepted, true); assert.equal(old.base.accepted, false);
+    assert.equal(old.pair.comparisonDecision.mode, 'REFUSED');
+    if (name === 'assignment') assert.equal(old.pair.accepted, false);
+    assert.equal(pair.rawControl.accepted, false); assert.equal(pair.pre.ordinaryAndComparison.transformationCount, 1);
+    assert.equal(pair.post.ordinaryAndComparison.transformationCount, 0);
+    const oracle = opaqueOracle(data, pair, 'post');
+    assert.equal(hash(oracle.bytes), pair.pre.ordinaryAndComparison.digest);
+    assert.equal(oracle.bytes.length, pair.pre.ordinaryAndComparison.bytes);
+    const { ast } = captureFixtureAst(data, 'pre'), chain = pair.pre.ordinaryAndComparison.changes[0];
+    const leafPins = chain.leaves.map((leaf, index) => {
+      const node = leaf.actualPath.reduce((value, key) => value[key], ast.program);
+      const trace = writeStructuralTrace(join(root, 'ordinary-leaf-' + name + '-' + index), 'pre',
+        { program: node }, leaf.sha256);
+      const bytes = completeTraceBytes(trace);
+      assert.equal(bytes.length, leaf.canonicalBytes); assert.equal(hash(bytes), leaf.sha256); return trace;
+    });
+    if (name === 'assignment') assert.deepEqual(chain.leaves.map(leaf => [leaf.canonicalBytes, leaf.sha256]), [
+      [202, 'e5c1b48ef8bc4012626c77aac2d716feb5e01c66ed1f71875bf489290bbecf94'],
+      [829, 'ea505d3fc91ae10fd671aead82d7c4d04408dadad10a1a3eb5cef732c5a0a79e'],
+      [287, '81fbc4f49516c1761f1d2c394ca11373272e58e23401632dfa2b8d7e5f0a2777'],
+    ]);
+    records.push({ name, pair, oldDecision: old.pair.orderedAndDecision,
+      oracleHash: hash(oracle.bytes), oracleBytes: oracle.bytes.length, leafPins });
+  }
+  sampleReceipts.push(pin(json(join(root, 'ordinary-printer-oracle.private.json'), records)));
+});
+test('ordinary AND canonical balanced nested and mixed optional call leaves retain exact subtrees without hidden nested normalization', async () => {
+  const forms = ['a&&(b&&(c&&d))', '(a&&b)&&(c&&d)', '((a&&b)&&c)&&d'];
+  let digest; const records = [];
+  for (const [i, expression] of forms.entries()) {
+    const data = await forensicFixture('ordinary-shape-' + i, `function check(a,b,c,d){return ${expression}}`);
+    const { pair } = newOrdinaryPair(data); assert(pair.accepted);
+    digest ??= pair.pre.ordinaryAndComparison.digest; assert.equal(pair.pre.ordinaryAndComparison.digest, digest);
+    records.push({ expression, proof: pair.pre.ordinaryAndComparison });
+  }
+  const boundaries = ['a&&((b||c)&&d)', 'a&&((b??c)&&d)', 'a&&(o?.b&&d)',
+    'a&&(o.read()&&d)', 'a&&((d=b?c>>1:c>>2)&&o.read())', 'a&&((o.method.call(o))&&d)'];
+  for (const [i, expression] of boundaries.entries()) {
+    const data = await forensicFixture('ordinary-boundary-' + i, `function check(a,b,c,d,o){return ${expression}}`);
+    const { pair } = newOrdinaryPair(data); assert(pair.accepted);
+    const oracle = opaqueOracle(data, pair, 'post');
+    assert.equal(hash(oracle.bytes), pair.pre.ordinaryAndComparison.digest);
+    records.push({ expression, proof: pair.pre.ordinaryAndComparison, oracle: hash(oracle.bytes) });
+  }
+  const data = await forensicFixture('ordinary-hidden-subtree', 'function check(a,b,c,d){return a&&(read(b&&(c&&d))&&d)}');
+  const { pair } = newOrdinaryPair(data);
+  assert.equal(pair.accepted, false, 'AND inside opaque call leaf remains exact');
+  assert.equal(pair.pre.ordinaryAndComparison.transformationCount, 1);
+  assert.equal(pair.post.ordinaryAndComparison.transformationCount, 0);
+  const manyCanonical = await forensicFixture('ordinary-many-canonical',
+    'function check(a,b){' + 'a&&b;'.repeat(140) + '}');
+  assert.equal(newOrdinaryPair(manyCanonical).pair.pre.ordinaryAndComparison.transformationCount, 0);
+  sampleReceipts.push(pin(json(join(root, 'ordinary-boundaries.private.json'), { records,
+    hiddenOpaqueRefusal: pair, alreadyCanonical140NoObservationUse: true })));
+});
+test('ordinary AND negatives retain reorder assignment literal arithmetic mixed optional receiver and unknown field changes', async () => {
+  const controls = [];
+  const variants = [
+    [assignmentAnd, assignmentAnd.replace('d>>2', 'd<<2')],
+    [assignmentAnd, assignmentAnd.replace('>9-c.wb', '>=9-c.wb')],
+    [assignmentAnd, assignmentAnd.replace('d=9-c.wb', 'd=8-c.wb')],
+    [assignmentAnd, '0<c.wb&&((4<c.wb?d>>2:d>>1)>9-c.wb&&(d=9-c.wb))'],
+    ['a&&(b&&c)', 'b&&(a&&c)'], ['a&&(b&&c)', 'a&&c'], ['a&&(b&&c)', 'a&&(b&&(b&&c))'],
+    ['a&&((b||c)&&d)', '(a&&b)||(c&&d)'], ['a&&((b??c)&&d)', 'a&&((b||c)&&d)'],
+    ['a&&((o?.b).c&&d)', 'a&&(o?.b.c&&d)'], ['a&&(o.read()&&d)', 'a&&(o.other()&&d)'],
+    ['a&&(o.read()&&d)', 'a&&((0,o.read)()&&d)'], ['a&&((b+(c+d))&&d)', 'a&&(((b+c)+d)&&d)'],
+    ['a&&((b-(c-d))&&d)', 'a&&(((b-c)-d)&&d)'], ['a&&((d=b)&&c)', 'a&&((d=c)&&c)'],
+    ['a&&((d=b)&&c)', 'a&&((d+=b)&&c)'],
+  ];
+  for (const [i, [before, afterCode]] of variants.entries()) {
+    const data = await forensicFixture('ordinary-negative-' + i,
+      `function check(a,b,c,d,o){return ${before}}`, `function check(a,b,c,d,o){return ${afterCode}}`);
+    const { pair } = newOrdinaryPair(data); assert.equal(pair.accepted, false);
+    assert.notEqual(pair.pre.ordinaryAndComparison.digest, pair.post.ordinaryAndComparison.digest);
+    controls.push({ i, before, after: afterCode, pre: pair.pre.ordinaryAndComparison.digest, post: pair.post.ordinaryAndComparison.digest });
+  }
+  for (const field of ['spine', 'leaf']) {
+    const data = await forensicFixture('ordinary-unknown-' + field, 'function check(a,b,c){return a&&(b&&c)}');
+    const tools = { ...t, babel: { ...t.babel, parseSync(...args) {
+      const ast = t.babel.parseSync(...args), node = ast.program.body[0].body.body[0].argument;
+      (field === 'spine' ? node : node.left.type === 'LogicalExpression' ? node.left.left : node.left).unknown =
+        args[1].filename === data.jobs[0].code.file ? 'pre' : 'post';
+      return ast;
+    } } };
+    const { pair } = newOrdinaryPair(data, tools); assert.equal(pair.accepted, false);
+    assert.notEqual(pair.pre.ordinaryAndComparison.digest, pair.post.ordinaryAndComparison.digest);
+    controls.push({ field, preservedUnknown: true, unsupported: pair.pre.ordinaryAndComparison.unsupported });
+  }
+  sampleReceipts.push(pin(json(join(root, 'ordinary-negatives.private.json'), controls)));
+});
+test('ordinary AND new admission preserves exact assignment state conversion getter receiver read write and abrupt identities', async () => {
+  const context = vm.createContext({}), sentinel = Object.freeze({ ordinaryThrow: true });
+  const code = [assignmentAnd, '0<c.wb&&(d=4<c.wb?d>>2:d>>1)>9-c.wb&&(d=9-c.wb)'];
+  const run = code.map(expression => vm.runInContext(`(function(c,initial,inspect){let d=initial;try{return (${expression})}finally{inspect(d)}})`, context));
+  let pairs = 0;
+  function observation(fn, values, initial, throwAt = -1, coercion = false) {
+    const trace = []; let reads = 0, state = initial, result, thrown;
+    const take = kind => { const index = trace.length; trace.push(kind); if (index === throwAt) throw sentinel; };
+    const c = { get wb() {
+      take('get:wb'); const value = values[reads++ % values.length];
+      return coercion ? { [Symbol.toPrimitive](hint) { take('convert:' + hint); return value; } } : value;
+    } };
+    try { result = fn(c, initial, value => { state = value; }); } catch (error) { thrown = error; }
+    return { trace, state, result, thrown };
+  }
+  for (const values of [[0], [1], [5], [9], [10], [NaN], [5,1,9,9], [5,5,1,20]]) {
+    for (const d of [0, -0, 1, -1, 20, 40, NaN, Infinity]) for (const coerce of [false, true]) {
+      const baseline = observation(run[0], values, d, -1, coerce);
+      for (const at of [-1, ...baseline.trace.map((_, i) => i)]) {
+        const a = observation(run[0], values, d, at, coerce), b = observation(run[1], values, d, at, coerce);
+        assert(Object.is(a.result, b.result)); assert(Object.is(a.state, b.state));
+        assert.deepEqual(a.trace, b.trace); assert.equal(a.thrown, b.thrown); pairs++;
+      }
+    }
+  }
+  let receiverPairs = 0;
+  const calls = ['this.read()&&(this.read()&&this.read())', '(this.read()&&this.read())&&this.read()'];
+  const functions = calls.map(expression => vm.runInContext(`(function(){return ${expression}})`, context));
+  const value = {}, other = Symbol('ordinary');
+  for (const values of [[value, other, 0], [value, 0, other], [0, value, other], [value, other, value]]) {
+    for (const at of [-1, 0, 1, 2]) {
+      const observe = fn => {
+        const trace = []; let i = 0, result, thrown;
+        const receiver = { get read() { trace.push('get'); return function () {
+          assert.equal(this, receiver); trace.push('call'); if (i === at) throw sentinel; return values[i++];
+        }; } };
+        try { result = fn.call(receiver); } catch (error) { thrown = error; }
+        return { trace, result, thrown };
+      };
+      const a = observe(functions[0]), b = observe(functions[1]);
+      assert(Object.is(a.result, b.result)); assert.equal(a.thrown, b.thrown); assert.deepEqual(a.trace, b.trace); receiverPairs++;
+    }
+  }
+  const independent = assertPin({ file: join(workspace,
+    '.artifacts/l02-assignment-and-cause-20261204-018417d7/tiny-assignment-evidence.private.json'),
+  sha256: '55037069d020f5c5ee4da4d8322c92ace6e76e98a47331ecad21d0ccb7720377' });
+  const sandbox = {}, accessorContext = vm.createContext(sandbox);
+  const accessorFunctions = code.map(expression => vm.runInContext(`(function(){"use strict";return (${expression})})`, accessorContext));
+  let accessorPairs = 0;
+  function accessorObservation(fn, values, initial, throwAt) {
+    const trace = []; let state=initial, index=0, result, thrown;
+    function mark(kind) { const n=trace.length; trace.push(kind); if(n===throwAt)throw sentinel; }
+    sandbox.c={get wb(){mark('wb');return values[index++%values.length];}};
+    Object.defineProperty(sandbox,'d',{configurable:true,get(){mark('get:d');return state;},
+      set(value){mark('set:before');state=value;mark('set:after');}});
+    try{result=fn();}catch(error){thrown=error;}
+    return {trace,state,result,thrown};
+  }
+  for(const values of [[1],[5],[9],[5,1,9,9],[5,5,1,20]])for(const initial of [0,1,20,40]){
+    const baseline=accessorObservation(accessorFunctions[0],values,initial,-1);
+    for(const at of [-1,...baseline.trace.map((_,i)=>i)]){
+      const a=accessorObservation(accessorFunctions[0],values,initial,at);
+      const b=accessorObservation(accessorFunctions[1],values,initial,at);
+      assert(Object.is(a.result,b.result));assert(Object.is(a.state,b.state));
+      if(a.thrown===sentinel||b.thrown===sentinel)assert.equal(a.thrown,b.thrown);
+      else assert.deepEqual(a.thrown?[a.thrown.name,a.thrown.message]:null,b.thrown?[b.thrown.name,b.thrown.message]:null);
+      assert.deepEqual(a.trace,b.trace);accessorPairs++;
+    }
+  }
+  sampleReceipts.push(pin(json(join(root, 'ordinary-semantic.private.json'), {
+    assignmentGetterConversionPairs: pairs, receiverPairs, accessorPairs, exactObjectIsStateAndSentinel: true,
+    independent2468ReadWriteAndThrowEvidence: independent, independentEvidenceReusedNotRerun: true,
+    naturallyAllocatedVmErrorsComparedByNameMessage: true,
+    prior26028ControlStillMaintained: true,
+  })));
+});
+test('ordinary AND reference phase does real heavy validation once before two single side parses and authenticated CLI pair store read finalization', async () => {
+  const reference = await ordinaryTinyReference(), f = ordinaryTarget('ordinary-complete', reference);
+  let priorPhase = await ordinaryStart(f), phase = priorPhase.next, sequence = 2, parses = 0;
+  const counted = { ...t, babel: { ...t.babel, parseSync(...args) { parses++; return t.babel.parseSync(...args); } } };
+  const rows = [];
+  while (phase) {
+    const args = phaseArguments(f.base, { ...f.manifest, node: prior.node }, phase,
+      { sequence, previous: priorPhase.receipt });
+    const attempt = phaseAttemptFromArguments(parseOrdinaryArguments(args.slice(3)));
+    const observation = await countHeavyReads(reference.heavy.file, () =>
+      executeOrdinaryAttempt(f.base, f.manifest, phase, attempt, f.verified, counted,
+        { reference: (...args) => prepareOrdinaryReference(...args, reference.spec) }));
+    const result = observation.value;
+    assert.equal(result.exitCode, 0, result.report.failure?.message);
+    if (phase.startsWith('reference')) assert.equal(observation.bytes, reference.heavy.bytes);
+    if (phase.endsWith('-pre') || phase.endsWith('-post')) assert.equal(observation.bytes, 0);
+    rows.push({ phase, result, heavyBytesRead: observation.bytes }); priorPhase = result; phase = result.next; sequence++;
+  }
+  assert.equal(parses, 2);
+  const envelope = readBatch(f.base, f.verified.jobIndex, 0)[0];
+  const stored = readOrdinaryFact(f.base, f.manifest, f.verified, envelope);
+  assert(stored.facts.accepted); assert.equal(stored.facts.rawControl.accepted, false);
+  assert.equal(stored.facts.retainedV3, undefined);
+  assert.equal(stored.facts.pre.retainedV3.proof.digest, reference.facts.pre.orderedAndComparison.digest);
+  const inputs = ordinaryInputStability(f.base, f.manifest, f.verified);
+  assert(inputs.primary.stability.stable && inputs.reference.stable && inputs.reference.complete);
+  const cleanup = { allOwnedUnitsProcessesExited: true, compileAccepted: false, compileStatus: 'FIXTURE' };
+  json(join(f.base, 'final.private.json'), cleanup);
+  const final = completeFinalization(f.base, cleanup, inputs.primary.stability);
+  assert.equal(final.staticProofComplete, false); assert.equal(final.phaseHistory.chain.count, 8);
+  const guarded=ordinaryGuardInputs(f.base,f.manifest,f.verified,{previous:rows.at(-1).result.receipt});
+  assert.equal(guarded.length,inputs.reference.records);
+  const supplement=join(f.base,'ordinary-reference-inputs.private.jsonl'), oldLedger=fs.readFileSync(supplement);
+  fs.writeFileSync(supplement,Buffer.concat([oldLedger,Buffer.from(' ')]));
+  assert.throws(()=>ordinaryGuardInputs(f.base,f.manifest,f.verified,{previous:rows.at(-1).result.receipt}),/INPUT_PIN_DRIFT/);
+  fs.writeFileSync(supplement,oldLedger);
+  ordinarySuccess = { ...f, rows, stored, inputs, final };
+  sampleReceipts.push(pin(json(join(root, 'ordinary-pipeline.private.json'), {
+    rows, stored, inputs, final, parses, noNativeExecveOrRealUnits: true,
+  })));
+});
+test('ordinary AND immutable reference and current ancestor substitutions refuse before another parser and never downgrade missing proofs', async () => {
+  const reference = await ordinaryTinyReference(), controls = [];
+  for (const attack of ['source', 'map', 'job', 'tool', 'compact', 'producer900', 'non-immediate', 'mode']) {
+    const f = ordinaryTarget('ordinary-attack-' + attack, reference), reused = await ordinaryStart(f);
+    const prepared = await executeOrdinaryAttempt(f.base, f.manifest, 'reference-00000',
+      { sequence: 2, previous: reused.receipt }, f.verified, null,
+      { reference: (...args) => prepareOrdinaryReference(...args, reference.spec) });
+    assert.equal(prepared.exitCode, 0, prepared.report.failure?.message);
+    const receiptFile = prepared.report.result.file, row = JSON.parse(fs.readFileSync(receiptFile));
+    let file;
+    if (attack === 'source') file = reference.data.jobs[0].code.file;
+    if (attack === 'map') file = reference.data.jobs[0].after.map.file;
+    if (attack === 'job') file = f.verified.jobIndex.shards[0].file;
+    if (attack === 'tool') file = row.inputs.find(p => p.file.includes('/tool-sets/')).file;
+    if (['compact', 'producer900'].includes(attack)) file = receiptFile;
+    if (attack === 'non-immediate') file = join(f.base, 'phase-starts/start-000000-verify.json');
+    const original = file ? fs.readFileSync(file) : null;
+    if (file) {
+      if (attack === 'compact') { row.data.sides.pre.fact.astHash = '0'.repeat(64); fs.writeFileSync(file, JSON.stringify(row)); }
+      else if (attack === 'producer900') {
+        row.data.producer.sequence = 900; fs.writeFileSync(file, JSON.stringify(row));
+        json(join(f.base, 'receipts/phase-000900-reference-00000.json'), { ok: true, result: pin(file) });
+      } else fs.writeFileSync(file, Buffer.concat([original, Buffer.from(' ')]));
+    }
+    const manifest = { ...f.manifest }; if (attack === 'mode') delete manifest.ordinaryAndRule;
+    let parses = 0, failure, result;
+    try {
+      result = await executeOrdinaryAttempt(f.base, manifest, 'large-00000-pre',
+        { sequence: 3, previous: prepared.receipt }, f.verified,
+        { ...t, babel: { ...t.babel, parseSync(...args) { parses++; return t.babel.parseSync(...args); } } });
+    } catch (error) { failure = { code: error.code, message: error.message }; }
+    finally { if (file) fs.writeFileSync(file, original); }
+    assert.equal(parses, 0); assert(result?.exitCode === 1 || failure);
+    assert.equal(fs.existsSync(join(f.base, 'checkpoints/large-00000-pre.json')), false);
+    controls.push({ attack, parses, failure, result });
+  }
+  const f = ordinarySuccess, envelope = readBatch(f.base, f.verified.jobIndex, 0)[0];
+  const file = join(f.base, 'module-facts/00000.json'), bytes = fs.readFileSync(file);
+  for (const variant of ['one-proof', 'raw-control', 'rule', 'context', 'old-proof', 'preparation',
+    'actual-path', 'normalized-path', 'location', 'leaf-hash', 'all']) {
+    const row = JSON.parse(bytes);
+    if (variant === 'one-proof') delete row.facts.post.ordinaryAndComparison;
+    if (variant === 'raw-control') delete row.facts.rawControl;
+    if (variant === 'rule') delete row.facts.pre.ordinaryAndComparison.rule;
+    if (variant === 'context') delete row.context.ordinaryAndRule;
+    if (variant === 'old-proof') delete row.facts.pre.retainedV3.proof;
+    if (variant === 'preparation') delete row.facts.pre.ordinaryPreparation;
+    if (['actual-path','normalized-path','location','leaf-hash'].includes(variant)) {
+      const proof=row.facts.pre.ordinaryAndComparison,leaf=proof.changes[0].leaves[0];
+      if(variant==='actual-path')leaf.actualPath.push('right');
+      if(variant==='normalized-path')leaf.normalizedPath.push('right');
+      if(variant==='location')leaf.location.start.index++;
+      if(variant==='leaf-hash')leaf.sha256='0'.repeat(64);
+      const {proofSha256,...data}=proof;proof.proofSha256=hash(JSON.stringify(data));
+    }
+    if (variant === 'all') {
+      delete row.facts.ordinaryAndDecision; delete row.facts.rawControl; row.inputs = []; row.provenance = {};
+      for (const side of ['pre', 'post']) delete row.facts[side].ordinaryAndComparison;
+    }
+    row.factsSha256 = hash(JSON.stringify(row.facts)); fs.writeFileSync(file, JSON.stringify(row) + '\n');
+    assert.throws(() => readOrdinaryFact(f.base, f.manifest, f.verified, envelope));
+  }
+  fs.writeFileSync(file, bytes);
+  const heavy = fs.readFileSync(reference.heavy.file);
+  fs.writeFileSync(reference.heavy.file, Buffer.concat([heavy, Buffer.from(' ')]));
+  assert.throws(() => ordinaryInputStability(f.base, f.manifest, f.verified), /INPUT_PIN_DRIFT/);
+  assert.throws(() => readOrdinaryFact(f.base, f.manifest, f.verified, envelope), /INPUT_PIN_DRIFT/);
+  fs.writeFileSync(reference.heavy.file, heavy);
+  sampleReceipts.push(pin(json(join(root, 'ordinary-provenance.private.json'), controls)));
+});
+test('ordinary AND strict limits preserve failed interrupted histories exact CLI root old bindings and no accepted overflow checkpoint', async () => {
+  const reference = await ordinaryTinyReference(), records = [];
+  for (const target of ['reference', 'pre', 'pair']) {
+    const f = ordinaryTarget('ordinary-overflow-' + target, reference);
+    let previous = await ordinaryStart(f), phase = previous.next, sequence = 2;
+    while (phase) {
+      const limited = target === 'reference' ? phase.startsWith('reference') : phase.endsWith('-' + target);
+      const result = await executeOrdinaryAttempt(f.base, f.manifest, phase,
+        { sequence: sequence++, previous: previous.receipt }, f.verified, t, {
+          reference: (...args) => prepareOrdinaryReference(...args, reference.spec, limited ? 1 : 750000),
+          stage: (...args) => ordinaryStage(...args, limited ? 1 : 750000),
+        });
+      if (limited) {
+        assert.equal(result.exitCode, 1); assert.equal(result.next, null);
+        assert.equal(result.report.failure.code, 'CANONICAL_WORK_BOUND');
+        assert.equal(result.report.failure.workFailure.phase, phase);
+        assert.equal(fs.existsSync(join(f.base, 'checkpoints', phase + '.json')), false);
+        assert.equal(inspectPhaseHistory(f.base, f.manifest).reason, 'FAILED_TERMINAL');
+        const inputs = ordinaryInputStability(f.base, f.manifest, f.verified);
+        assert.equal(inputs.reference.stable, true);
+        assert.equal(inputs.reference.complete, target !== 'reference');
+        if (target === 'reference') assert.equal(inputs.reference.records, 1);
+        records.push(result); break;
+      }
+      assert.equal(result.exitCode, 0, result.report.failure?.message); previous = result; phase = result.next;
+    }
+  }
+  for (const [name, code, pattern] of [
+    ['leaf', 'function check(){return ' + Array.from({length:129}, (_,i) => 'v'+i).join('&&') + '}', /ORDINARY_AND_LEAF_BOUND/],
+    ['observations', 'function check(a,b,c){' + 'a&&(b&&c);'.repeat(129) + '}', /ORDINARY_AND_OBSERVATION_BOUND/],
+  ]) {
+    const data = await forensicFixture('ordinary-bound-' + name, code);
+    assert.throws(() => newOrdinaryPair(data), pattern);
+  }
+  assert.throws(() => serializeReceipt({ text: '中'.repeat(174763) }, 524288), /RECEIPT_BYTE_BOUND/);
+  const exact = join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r6');
+  const options = { ordinaryAndComparison: true, reuseAudit: REUSE_R2.root, diagnosticIndex: 84 };
+  validateOrdinaryOptions(exact, options); assert.equal(fs.existsSync(exact), false);
+  for (const change of [{ diagnosticIndex: 85 }, { orderedAndComparison: true }, { v3StreamView: true },
+    { comparisonRule: IF_LABEL_RULE.version }, { reuseAudit: '/other' }])
+    assert.throws(() => validateOrdinaryOptions(exact, { ...options, ...change }), /EXACT_ORDINARY_AND_OUTPUT_TARGET/);
+  assert.throws(() => validateOrdinaryOptions(exact.replace('r6','r5'), options), /EXACT_ORDINARY_AND_OUTPUT_TARGET/);
+  assert(parseOrdinaryArguments(['--ordinary-and-comparison']).ordinaryAndComparison);
+  assert.throws(() => parseOrdinaryArguments(['--ordinary-and-comparison','--ordinary-and-comparison']), /ORDINARY_CLI_DUPLICATE/);
+  for (const [actual, expected] of [
+    [ifBlockRuleBinding().implementationSha256,'18bef36de0fcff26bb0fd55c2cd6c8207a7c64fc84bf116f45c55668a9fe5798'],
+    [ifBlockRuleBinding(IF_LABEL_RULE.version).implementationSha256,'05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a'],
+    [comparisonViewBinding().implementationSha256,'7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8'],
+    [orderedAndRuleBinding().implementationSha256,'a705c5272e316dde23f608a414144ec3e3c6abfc06741c78ee469fe096cd9359'],
+    [orderedReferenceProtocolBinding().implementationSha256,'7dc41dd02533a30e3559fe1eea1099b1c637e9ee0247fe2d2443808db0dc4c71'],
+    [v3StreamBinding().implementationSha256,'aca76ba7bcffa34bad895ffae82c39944c7f73419ba7cfd191b65e96ded0807a'],
+  ]) assert.equal(actual,expected);
+  sampleReceipts.push(pin(json(join(root, 'ordinary-bounds.private.json'), { records, binding: ordinaryAndBinding() })));
+});
+test('ordinary AND full and partial legacy reuse stays byte equivalent and failed recorder writes retain the primary bound and no next', async () => {
+  const data = await fixture('ordinary-legacy-input', {
+    'entry.js': 'export{value}from"./leaf.js";', 'leaf.js': 'export const value=1;',
+  }), records = [];
+  for (const prefix of [1,2]) {
+    const source = await reuseFixture('ordinary-legacy-source-' + prefix, prefix, data);
+    const f = phaseFixture('ordinary-legacy-target-' + prefix, data, 'fixture', {
+      comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version), ordinaryAndRule: ordinaryAndBinding(),
+      diagnosticIndex: 2, reuseAudit: source.spec.root,
+    });
+    const first = recordPhaseAttempt(f.base, f.manifest, 'verify', { sequence: 0, previous: null },
+      { ok: true, exitCode: 0 }, 'reuse');
+    const reused = await executeAuditAttempt(f.base, f.manifest, 'reuse', { sequence: 1, previous: first },
+      f.verified, t, { reuseStage: (...args) => reuseVerifiedPrefix(...args, source.spec) });
+    assert.equal(reused.exitCode, 0);
+    const stopped = recordPhaseAttempt(f.base, f.manifest, 'large-00002-pre',
+      { sequence: 2, previous: reused.receipt }, { ok: false, exitCode: 1,
+        failure: { code: 'FIXTURE_STOP_NO_NEW_PARSE' } }, null);
+    for (const envelope of readBatch(f.base, f.verified.jobIndex, 0).slice(0,prefix)) {
+      const row = readOrdinaryFact(f.base, f.manifest, f.verified, envelope);
+      assert.equal(row.provenance.comparisonReuse.newDigestComputed,false);
+      assert.equal(row.provenance.comparisonReuse.mode,'LEGACY_RAW_EQUAL_ONLY');
+      assert.equal(row.facts.pre.ordinaryAndComparison,undefined);
+    }
+    records.push({prefix,reused,stopped});
+  }
+  const reference = await ordinaryTinyReference(), f = ordinaryTarget('ordinary-recorder-failure', reference);
+  const reused = await ordinaryStart(f), originalWrite = fs.writeFileSync;
+  let result;
+  fs.writeFileSync = function(file,...args) {
+    if (typeof file === 'string' && file.includes('/comparison-failures/'))
+      throw Object.assign(new Error('fixture recorder write'),{code:'FIXTURE_RECORDER_WRITE'});
+    return Reflect.apply(originalWrite,this,[file,...args]);
+  };
+  try {
+    result = await executeOrdinaryAttempt(f.base,f.manifest,'reference-00000',
+      {sequence:2,previous:reused.receipt},f.verified,null,
+      {reference:(...args)=>prepareOrdinaryReference(...args,reference.spec,1)});
+  } finally {fs.writeFileSync=originalWrite;}
+  assert.equal(result.report.failure.code,'CANONICAL_WORK_BOUND');
+  assert.equal(result.report.failure.diagnosticRecordingFailure.code,'FIXTURE_RECORDER_WRITE');
+  assert.equal(result.next,null); assert.equal(result.exitCode,1);
+  assert.equal(inspectPhaseHistory(f.base,f.manifest).reason,'FAILED_TERMINAL');
+  const interrupted = ordinaryTarget('ordinary-interrupted',reference), priorResult=await ordinaryStart(interrupted);
+  beginPhaseAttempt(interrupted.base,interrupted.manifest,'reference-00000',{sequence:2,previous:priorResult.receipt});
+  assert.equal(inspectPhaseHistory(interrupted.base,interrupted.manifest).reason,'INTERRUPTED_UNREPORTED_PHASE');
+  sampleReceipts.push(pin(json(join(root,'ordinary-legacy-recorder.private.json'),{records,result,interrupted:true})));
+});
+function frozenOrdinaryFinalizer() {
+  const file = join(workspace,
+    '.artifacts/l02-ordinary-finalizer-fix-20261204-8414019c/scripts/audit-vue3-materialized-exports.mjs');
+  assertPin({ file, sha256: '6a16d248901e6fa42a6e8c727a567bbbd7809946702f1b5b3715ef603cd7eafe' });
+  const source = fs.readFileSync(file, 'utf8');
+  const start = source.indexOf('export async function finalizeOrdinary(output) {');
+  const end = source.indexOf('\nexport function parseOrdinaryArguments', start);
+  assert(start >= 0 && end > start);
+  return { file, source, body: source.slice(start + 'export '.length, end) };
+}
+async function finalizerFaultControl(functionSource, options = {}) {
+  const output = '/fixture-only/ordinary-finalizer', events = [], files = new Map(), rule = { fixture: 'bound' };
+  const fault = options.fault ?? 'none', sentinel = Object.assign(new Error('primary:' + fault),
+    { code: 'FIXTURE_PRIMARY_' + fault.toUpperCase().replaceAll('-', '_') });
+  const secondary = Object.assign(new Error('recording:' + fault), { code: 'FIXTURE_RECORDING' });
+  if (options.frozenError) Object.freeze(sentinel);
+  const put = (name, value) => files.set(join(output, name), serializeReceipt(value));
+  if (options.verified !== false) put('checkpoints/verified.json', { fixture: 'verified' });
+  if (options.existingFailure) put('ordinary-final-failure.private.json', { immutable: 'prior failed attempt' });
+  const oldFailure = files.get(join(output, 'ordinary-final-failure.private.json'));
+  let receiptWriteError = null;
+  const context = {
+    loadManifest() { events.push('manifest-admission'); return { ordinaryAndRule: options.badMode ? null : rule }; },
+    ordinaryAndBinding() { return rule; }, equal: (a, b) => JSON.stringify(a) === JSON.stringify(b),
+    need(value, code) { if (!value) throw Object.assign(new Error(code), { code }); },
+    LIMITS, join, Object, JSON,
+    fs: { existsSync(file) { return files.has(file); } },
+    finalize: async () => {
+      events.push('generic-finalize');
+      put('final.private.json', { compileStatus: 'FIXTURE_GENERIC_CLEANUP', compileAccepted: false });
+      if (['generic-finalize', 'evidence-pin', 'failure-write', 'frozen-recording', 'existing-failure'].includes(fault)) {
+        put('audit-final-failure.private.json', { failure: { code: sentinel.code }, compileAccepted: false });
+        throw sentinel;
+      }
+      put('audit-final.private.json', { status: 'STATIC_AUDIT_CLEANUP_VERIFIED',
+        compileAccepted: false, staticProofComplete: false });
+      events.push('generic-success');
+      return { status: 'STATIC_AUDIT_CLEANUP_VERIFIED' };
+    },
+    readCheckpoint() {
+      events.push('verified-reread');
+      if (fault === 'verified-reread') throw sentinel;
+      return { data: { fixture: true } };
+    },
+    ordinaryInputStability() {
+      events.push('supplement-validation');
+      if (fault === 'supplement') throw sentinel;
+      return { primary: { stability: { stable: true, records: 2 } },
+        reference: { stable: true, complete: !options.partial, records: options.partial ? 1 : 3 },
+        ...(fault === 'success-size' ? { oversizedUtf8: '中'.repeat(Math.floor(LIMITS.facts / 3)) } : {}) };
+    },
+    rehashLedger() {
+      events.push('partial-main-ledger-rehash');
+      if (fault === 'partial-ledger') throw sentinel;
+      return { stable: true, records: 1, verifiedSetComplete: false };
+    },
+    pin(file) {
+      events.push({ pin: file });
+      if (fault === 'evidence-pin' && file.endsWith('/final.private.json')) throw secondary;
+      assert(files.has(file));
+      const bytes = Buffer.from(files.get(file)); return { file, bytes: bytes.length, sha256: hash(bytes) };
+    },
+    json(file) { events.push({ json: file }); return JSON.parse(files.get(file)); },
+    receipt(file, data, bound, code) {
+      events.push({ receipt: file });
+      if (file.endsWith('/ordinary-final.private.json') && fault === 'success-write') throw sentinel;
+      if (file.endsWith('/ordinary-final-failure.private.json') &&
+        ['failure-write', 'frozen-recording'].includes(fault)) throw secondary;
+      if (files.has(file)) throw Object.assign(new Error('immutable output exists'), { code: 'EEXIST' });
+      try { files.set(file, serializeReceipt(data, bound, code)); }
+      catch (error) { receiptWriteError = error; throw error; }
+    },
+    console: { error(text) {
+      events.push({ separatelyReportedRecordingFailure: JSON.parse(text) });
+      if (options.reportFailure) throw secondary;
+    } },
+  };
+  const fn = vm.runInNewContext('(' + functionSource + ')', context);
+  let result, thrown = null;
+  try { result = await fn(output); } catch (error) { thrown = error; }
+  const ordinarySuccess = files.get(join(output, 'ordinary-final.private.json'));
+  const ordinaryFailure = files.get(join(output, 'ordinary-final-failure.private.json'));
+  const observed = {
+    fault, result, events, thrown, sentinel, secondary, receiptWriteError,
+    success: ordinarySuccess ? JSON.parse(ordinarySuccess) : null,
+    failure: ordinaryFailure ? JSON.parse(ordinaryFailure) : null,
+    successBytes: ordinarySuccess ? Buffer.byteLength(ordinarySuccess) : 0,
+    failureBytes: ordinaryFailure ? Buffer.byteLength(ordinaryFailure) : 0,
+    failureEndsWithLf: ordinaryFailure?.endsWith('\n') ?? false,
+    priorFailureUnchanged: oldFailure === undefined || ordinaryFailure === oldFailure,
+    genericSuccessRetained: files.has(join(output, 'audit-final.private.json')),
+    genericFailureRetained: files.has(join(output, 'audit-final-failure.private.json')),
+  };
+  return observed;
+}
+function finalizerControlReceipt(row) {
+  return { fault: row.fault, success: row.success, failure: row.failure, events: row.events,
+    exactPrimaryIdentity: row.thrown === row.sentinel, successBytes: row.successBytes,
+    failureBytes: row.failureBytes, failureEndsWithLf: row.failureEndsWithLf,
+    genericSuccessRetained: row.genericSuccessRetained, genericFailureRetained: row.genericFailureRetained,
+    priorFailureUnchanged: row.priorFailureUnchanged,
+    recordingFailures: row.thrown?.ordinaryFinalizationRecordingFailures ?? null,
+    thrown: row.thrown ? { code: row.thrown.code, message: row.thrown.message } : null };
+}
+test('ordinary finalizer actual function records generic verified reread and supplemental failures while old candidate misses early certificates', async () => {
+  await tools();
+  const current = finalizeOrdinary.toString(), old = frozenOrdinaryFinalizer(), records = [];
+  for (const fault of ['none', 'generic-finalize', 'verified-reread', 'supplement', 'success-write']) {
+    const result = await finalizerFaultControl(current, { fault });
+    if (fault === 'none') {
+      assert.equal(result.thrown, null); assert.equal(result.failure, null); assert(result.success);
+      assert.equal(result.success.inputs.primary.stability.stable, true);
+      assert.equal(result.success.inputs.reference.complete, true);
+      assert.equal(result.success.compileAccepted, false); assert.equal(result.success.staticProofComplete, false);
+    } else {
+      assert.equal(result.thrown, result.sentinel); assert.equal(result.success, null); assert(result.failure);
+      assert.equal(result.failure.failure.code, result.sentinel.code);
+      assert.equal(result.failure.failure.message, result.sentinel.message);
+      assert.equal(result.failure.stage, {
+        'generic-finalize': 'generic-finalization', 'verified-reread': 'verified-checkpoint-read',
+        supplement: 'supplemental-input-validation', 'success-write': 'ordinary-success-receipt',
+      }[fault]);
+      assert.equal(result.failure.genericFinalizationCompleted, fault !== 'generic-finalize');
+      assert.equal(result.failure.genericStatus, fault === 'generic-finalize' ? null : 'STATIC_AUDIT_CLEANUP_VERIFIED');
+      assert.equal(result.failure.staticProofComplete, false); assert.equal(result.failure.compileAccepted, false);
+      assert(result.failureBytes <= LIMITS.facts && result.failureEndsWithLf);
+      const generic = result.failure.genericEvidence.find(row => row.file.endsWith(fault === 'generic-finalize' ?
+        '/audit-final-failure.private.json' : '/audit-final.private.json'));
+      assert(generic.exists && generic.pin);
+      if (fault === 'generic-finalize') {
+        assert.equal(generic.failureCode, result.sentinel.code); assert.equal(result.genericSuccessRetained, false);
+      } else assert.equal(generic.status, 'STATIC_AUDIT_CLEANUP_VERIFIED');
+    }
+    let historical = null;
+    if (['generic-finalize', 'verified-reread'].includes(fault)) {
+      historical = await finalizerFaultControl(old.body, { fault });
+      assert.equal(historical.thrown, historical.sentinel);
+      assert.equal(historical.failure, null); assert.equal(historical.success, null);
+      assert.equal(historical.genericSuccessRetained, fault === 'verified-reread');
+    }
+    records.push({ current: finalizerControlReceipt(result),
+      old: historical ? finalizerControlReceipt(historical) : null });
+  }
+  for (const options of [{ partial: true }, { verified: false }, { verified: false, fault: 'partial-ledger' }]) {
+    const result = await finalizerFaultControl(current, options);
+    if (options.fault) {
+      assert.equal(result.thrown, result.sentinel); assert.equal(result.failure.stage, 'partial-main-ledger-rehash');
+      assert.equal(result.success, null);
+    } else {
+      assert.equal(result.thrown, null); assert.equal(result.success.inputs.reference.complete, false);
+      assert.equal(result.success.inputs.reference.records, options.partial ? 1 : 0);
+    }
+    records.push({ options, current: finalizerControlReceipt(result) });
+  }
+  const untrusted = await finalizerFaultControl(current, { badMode: true });
+  assert.equal(untrusted.thrown.code, 'ORDINARY_AND_MODE_REQUIRED');
+  assert(!untrusted.events.includes('generic-finalize')); assert.equal(untrusted.success, null);
+  assert.equal(untrusted.failure, null);
+  sampleReceipts.push(pin(json(join(root, 'ordinary-finalizer-boundary.private.json'), {
+    records, untrustedModeRejectedBeforeCleanup: true, currentFunctionSha256: hash(current),
+    oldFunctionSha256: hash(old.body), oldProgram: pin(old.file), noNativeInvocation: true,
+  })));
+});
+test('ordinary finalizer failure evidence pin writer and immutable receipt errors preserve the primary error separately within compact byte bounds', async () => {
+  await tools();
+  const records = [], current = finalizeOrdinary.toString();
+  for (const options of [
+    { fault: 'evidence-pin' }, { fault: 'failure-write' },
+    { fault: 'frozen-recording', frozenError: true }, { fault: 'frozen-recording', frozenError: true, reportFailure: true },
+    { fault: 'existing-failure', existingFailure: true },
+  ]) {
+    const row = await finalizerFaultControl(current, options);
+    assert.equal(row.thrown, row.sentinel); assert.equal(row.success, null); assert(row.genericFailureRetained);
+    if (options.frozenError) {
+      assert.equal(row.thrown.ordinaryFinalizationRecordingFailures, undefined);
+      const reported = row.events.find(event => event.separatelyReportedRecordingFailure);
+      assert(reported?.separatelyReportedRecordingFailure.primaryFailurePreserved);
+      assert.equal(reported.separatelyReportedRecordingFailure.recordingFailures[0].code, 'FIXTURE_RECORDING');
+    } else {
+      assert(row.thrown.ordinaryFinalizationRecordingFailures.length);
+      if (options.existingFailure) {
+        assert(row.priorFailureUnchanged);
+        assert.equal(row.thrown.ordinaryFinalizationRecordingFailures[0].code, 'EEXIST');
+      } else assert.equal(row.thrown.ordinaryFinalizationRecordingFailures[0].code, 'FIXTURE_RECORDING');
+    }
+    if (options.fault === 'evidence-pin') {
+      assert(row.failure);
+      assert.equal(row.failure.stage, 'generic-finalization');
+      assert.equal(row.failure.recordingFailures[0].operation, 'generic-evidence');
+      assert(row.failure.genericEvidence.some(value => value.exists && value.pin));
+      assert(row.failureBytes <= LIMITS.facts);
+    }
+    if (options.fault === 'failure-write' || options.frozenError) assert.equal(row.failure, null);
+    records.push({ options, result: finalizerControlReceipt(row) });
+  }
+  const oversized = await finalizerFaultControl(current, { fault: 'success-size' });
+  assert.equal(oversized.thrown, oversized.receiptWriteError);
+  assert.equal(oversized.thrown.code, 'ORDINARY_FINAL_BYTE_BOUND');
+  assert.equal(oversized.success, null); assert.equal(oversized.failure.failure.code, 'ORDINARY_FINAL_BYTE_BOUND');
+  assert.equal(oversized.failure.stage, 'ordinary-success-receipt');
+  assert(oversized.failureBytes <= LIMITS.facts && oversized.failureEndsWithLf);
+  sampleReceipts.push(pin(json(join(root, 'ordinary-finalizer-recording.private.json'), {
+    records, oversized: finalizerControlReceipt(oversized), noNativeInvocation: true,
+  })));
+});
+test('ordinary finalizer fix changes only its new implementation binding while frozen canonical source and independent tiny bytes remain exact', async () => {
+  await tools();
+  const old = frozenOrdinaryFinalizer(), current = fs.readFileSync(join(workspace,
+    'scripts/audit-vue3-materialized-exports.mjs'), 'utf8'), sourceHashes = [];
+  for (const [start, end] of [
+    ['function ordinarySpine(', '\nexport function ordinaryAndDigest'],
+    ['export function ordinaryAndDigest(', '\nexport function validateOrdinaryProof'],
+    ['export function extractOrdinarySide(', '\nexport function compareOrdinaryPair'],
+  ]) {
+    const block = source => {
+      const a = source.indexOf(start), b = source.indexOf(end, a);
+      assert(a >= 0 && b > a); return source.slice(a, b);
+    };
+    assert.equal(block(current), block(old.source));
+    sourceHashes.push({ start, sha256: hash(block(current)) });
+  }
+  const proofs = [];
+  for (const [name, expression, expected, bytes] of [
+    ['assignment', assignmentAnd, 'f4faf5b396506663a3d0589bdc7b5af17f9920b53024f7eea2c73853069bbf7f', 1777],
+    ['identity', orderedExpression, 'b1d421cb76bddb1733953e61ee839e8ae18de868fdfdb035c3037eeac77628d8', 1817],
+  ]) {
+    const data = await forensicFixture('finalizer-canonical-' + name, `function check(c,d){return (${expression})}`);
+    const { pair } = newOrdinaryPair(data);
+    assert.equal(pair.pre.ordinaryAndComparison.digest, expected);
+    assert.equal(pair.post.ordinaryAndComparison.digest, expected);
+    assert.equal(pair.pre.ordinaryAndComparison.bytes, bytes); proofs.push({ name, digest: expected, bytes });
+  }
+  const binding = ordinaryAndBinding();
+  assert.notEqual(binding.implementationSha256, 'c79d39024249f45ae0d4639fb21062afec31b235d0408a0146fc97ac09fe73b1');
+  sampleReceipts.push(pin(json(join(root, 'ordinary-finalizer-canonical.private.json'), {
+    sourceHashes, proofs, binding, oldCandidateBinding: 'c79d39024249f45ae0d4639fb21062afec31b235d0408a0146fc97ac09fe73b1',
+    canonicalAdmissionUnchanged: true, noActualModuleParsed: true,
+  })));
+});
 let v3References;
 async function tinyV3References() {
   if (v3References) return v3References;
@@ -2211,7 +2916,8 @@ test('v3 source producer chain rule cardinality and whole-hash substitutions ref
   const exact = join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-v3-view-r1');
   validateV3StreamOptions(exact, { v3StreamView: true, diagnosticIndex: 84 });
   assert.throws(() => validateV3StreamOptions(exact, { v3StreamView: true, diagnosticIndex: 85 }), /EXACT_V3_STREAM_OUTPUT_TARGET/);
-  assert.equal(fs.existsSync(exact), false);
+  if (fs.existsSync(exact)) assertPin({ file: join(exact, 'executor.private.mjs'),
+    sha256: 'b32ae5b8893b29856a1967e2b4383174252a8236344d33f1e552dd76ac9a2310' });
   assert.equal(parseAuditArguments(['--v3-stream-view'])['v3-stream-view'], true);
   for (const phase of ['extract-00000', 'resolve', 'large-00084-pre', 'page-pre-01'])
     assert.throws(() => validateV3StreamPhase(phase, 1), /V3_DIAGNOSTIC_PHASE_ORDER/);

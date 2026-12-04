@@ -1,6 +1,22 @@
 # L02 Materialized Export Auditor
 
-Result: **V3_VIEW_R1_FIRST_FIELD_LOCATED_ACCEPTANCE_UNCHANGED**.
+Current candidate: **ORDINARY_FINALIZER_EVIDENCE_FIX_RECHECK_REQUIRED**.
+The review's P2 missing-final-failure-evidence path is corrected in the
+unstaged candidate. Generic finalization, verified reread, supplemental
+validation and ordinary success publication now share one failure boundary;
+original errors survive evidence-recording failures. All106 light checks
+pass. Canonical bytes/admission and all six frozen bindings remain exact;
+the v4 implementation binding changed and requires independent recheck.
+No real finalizer/controller/audit or full-module parse ran.
+
+Retained pre-review candidate: **ORDINARY_AND_V4_REVIEW_REQUIRED_UNEXECUTED**.
+The opt-in ordinary-AND implementation and103 light checks are complete
+and unstaged. Only exact ordinary`&&` spines can reassociate, with complete
+ordered opaque leaves and separately authenticated v2 wrapper composition.
+No real full-module parse, native diagnostic, new full-module digest or
+graph continuation was granted. All six historical bindings remain exact.
+
+Retained result: **V3_VIEW_R1_FIRST_FIELD_LOCATED_ACCEPTANCE_UNCHANGED**.
 The separately granted single diagnostic reconstructed both complete actual
 r5 hashes before locating its first differing field. Execute/finalize
 exited0/0; all nine phases completed. Exact cleanup,25,408 stable inputs,
@@ -3458,3 +3474,360 @@ r5 pair remains unequal/refused; complete coverage locates one first field
 and does not enumerate every residual. Full1401/static194/compile/
 native-target/XLSX/provider/browser/CSS/SystemJS/runtime/adoption/parent
 acceptance remains false.
+
+## Ordinary AND V4 Candidate
+
+This section retains the initial candidate and its103-check delivery.
+The independent P2 finding and corrected finalization candidate are below.
+
+The independent assignment-cause report
+`l02-assignment-and-cause-20261204-018417d7/report.private.md`,
+SHA-256 `3de5e8fbed91aeba43b11c7b914306948f6f61b245e9e22fea3d8ea4144cedda`,
+supports only ordinary same-operator association with unchanged opaque
+leaves. It locally explains the actual v3-view first field, and retains
+the r5 whole-pair refusal and incomplete residual set. The candidate
+does not change any old rule, source bytes, proof, digest or decision.
+Pre-change four copies/pins and the cause report are private under
+`l02-ordinary-and-candidate-20261204-2c1c56d5`.
+
+New rule`strict-if-ordinary-and-v4`, schema`strict-module-ordinary-and-v1`,
+representation domain`ordinary-and-left-associated-ast-v1`, execution
+protocol`ordinary-and-reference-v1`, implementation
+`c79d39024249f45ae0d4639fb21062afec31b235d0408a0146fc97ac09fe73b1`.
+The canonical byte prefix is the new rule version plus NUL, followed by
+the ordinary semantic AST token encoding. The domain/schema and complete
+implementation are explicitly bound in each proof.
+
+| Unchanged Binding | SHA-256 |
+| --- | --- |
+| V1 | `18bef36de0fcff26bb0fd55c2cd6c8207a7c64fc84bf116f45c55668a9fe5798` |
+| V2 | `05f0ab777be3f8a12b34672adef1714357671372c28b2a47c909860ea79f0e7a` |
+| V2 view | `7ac1015f3fbac03fb32937eca5c99f593f5ae18f12bb4c5417a756f4b9816bf8` |
+| V3 | `a705c5272e316dde23f608a414144ec3e3c6abfc06741c78ee469fe096cd9359` |
+| Reference partition | `7dc41dd02533a30e3559fe1eea1099b1c637e9ee0247fe2d2443808db0dc4c71` |
+| V3 reconstruction | `aca76ba7bcffa34bad895ffae82c39944c7f73419ba7cfd191b65e96ded0807a` |
+
+Only LogicalExpression`&&` nodes with exactly the semantic keys
+`left/operator/right/type` and source locations form a spine. A right
+subspine makes the shape noncanonical. The new walker emits the same
+in-order leaves in a deterministic left-associated ordinary AST, without
+cloning an AST or storing whole leaf byte strings. Every other subtree is
+one opaque leaf occurrence: calls/receivers, assignments, conditionals,
+shifts/arithmetic, optional chains,`||`/`??`, identifiers/literals,
+unknown leaf fields and repeated occurrences remain completely encoded.
+An unknown spine field makes that entire region remain exact and records
+unsupported status. Unknown fields never vanish.
+
+For example`a&&((b||c)&&d)` has exact leaves`a,(b||c),d`; it cannot become
+`(a&&b)||(c&&d)`. A nested AND inside an opaque call or other leaf stays
+exact and can still cause a whole-digest refusal after the outer spine is
+normalized. The only declared composition inside leaves is the original
+authenticated v2 consequent-wrapper view. Arithmetic grouping, optional
+boundaries, accessors, receivers, operators and values are not normalized.
+
+Already left-associated spines are fully encoded unchanged and counted,
+with no change observation or retained leaf proof. Changed spines alone
+record original spine paths/locations, normalized spine paths/source
+extents, ordered actual/normalized leaf paths, locations, hashes/byte
+lengths, complete whole digest/raw identity/base-v2 proof and retained-v3
+proof. Both paths are depth256/path4096 bounded; each analyzed spine and
+total changed leaves stay within128, and changed observations plus base-v2
+observations stay within128. Large unchanged individual spines can still
+hit the honest leaf-analysis cap; no cap was raised. The140 independent
+canonical tiny chains use no transformation observations.
+
+The semantic reason is the first-falsy-or-final-value rule: any ordinary
+AND grouping evaluates the same ordered opaque occurrences until the
+same falsy result or abrupt completion. It returns that exact value.
+Extra ToBoolean tests do not invoke conversion hooks or reevaluate/GetValue
+a leaf. Assignments, reads, conversions and throws inside a leaf therefore
+remain in the original order. This argument does not allow altering any
+leaf or crossing another expression boundary.
+
+The new protocol has separate CLI, attempt, phase, store/read and finalizer
+entry points, keeping all function-source-bound historical protocols
+unchanged. Its fixed sequence is verify -> reuse -> reference-00084 ->
+pre -> post -> pre-map -> post-map -> pair -> terminal, with exactly
+two new full-body parses only in a future granted run. Existing exact
+native controller/execve/sandbox/monitor/deadline/cleanup routes are reused.
+No resolve, job85 or full graph continuation is authorized.
+
+Reference preparation authenticates the fixed actual-r5 executor,
+manifest, verified job, all successful starts/results and complete
+ancestor chain, original failed pair/module payload, preparation and
+retained input pins, loaded-tool seals, source/maps/provider/facade inputs
+and finalized stable cleanup. It rehashes every retained input in its own
+750,000-work phase. Its compact side material binds the actual v3 and v2
+proofs; parser stages never invent an old whole digest.
+
+Each fresh side checks the current on-disk mode and current successful
+verify/preparation producer, source/job/tool pins, single raw parse/facts
+and independently recollected v2 eligibility against that exact reference,
+then performs one new canonical walk. Old v2/v3 whole digests are retained,
+not recomputed. The new proof, rawControl and old comparison decisions
+are all required at pair/store/read. Missing/stripped/unknown mode, proof,
+context, old proof or rawControl cannot fall back to raw/legacy.
+Only authenticated old0..83 payloads retain raw-equal-only/no-new-digest
+reuse. This new entry uses its own store/read validation; it is not an
+unrestricted alternate legacy writer.
+
+A bounded append-only reference-input ledger preserves every actually
+validated pin even if preparation later fails. Its successful compact
+receipt pins the complete ledger; later parser guard inputs authenticate
+that receipt's actual immediate ancestor/start/result before accepting
+the ledger. Side phases rehash compact inputs and charge their blocks.
+Pair/store/read revalidate the full retained reference and pair charges
+that real work before publishing its checkpoint. Finalization rehashes
+both the original verified ledger and the supplemental full/partial
+reference ledger, producing a separate ordinary-final certificate or
+truthful failure. Generic audit cleanup can never promote a failed
+supplemental check to ordinary comparison acceptance.
+
+The work categories explicitly include spine/field visits, canonical
+container/field/array work, normalized spine nodes, whole/leaf digest
+blocks, base eligibility, compact/stage metadata, complete reference
+digest blocks and receipt reserves. No phase reset or discount occurs.
+Generic parser/scoping/raw hashing, guarded reads/history checks and
+store/bootstrap I/O remain independently constrained by actual resource
+and deadline mechanisms; the added counter is not total host work.
+
+Final one-process command:
+
+```sh
+node --max-old-space-size=192 --test --test-isolation=none --test-concurrency=1 scripts/tests/audit-vue3-materialized-exports.test.mjs scripts/tests/plm-manual-reference.test.mjs
+```
+
+All103 checks passed, including all95 prior controls, in7,356.723561ms,
+exit0. Exact PID1210981/startticks103264672 independently exited;
+RSS410,532/HWM415,680 KiB below458,752, no children, globals/resolver
+restored. All415 tool pins and118 evidence pins independently match.
+No native slot or real full module parse/reconstruction/audit ran. The
+retained prior metadata controls still parse only their bounded86/100
+character excerpts, not full real module bodies.
+
+Both explained original expressions pass through the exact frozen helper.
+Old raw/v2 refusal remains; the assignment fixture's old v3 also remains
+refused, while the new entire tiny comparison matches. The independent
+frozen token tracer hashes all opaque leaves and the complete printed
+left-associated tree. Assignment whole tiny oracle is1,777 bytes,
+`f4faf5b396506663a3d0589bdc7b5af17f9920b53024f7eea2c73853069bbf7f`;
+identity is1,817 bytes,
+`b1d421cb76bddb1733953e61ee839e8ae18de868fdfdb035c3037eeac77628d8`.
+Each has pre1/post0 transformations. Assignment leaf bytes/hashes match
+the independently located A/B/C evidence202/829/287 exactly.
+
+New maintained semantic cases compare656 assignment/getter/conversion/
+throw pairs,167 separate accessor-backed read/write pairs and16 repeated
+call/receiver pairs with Object.is result/state and exact traces. Injected
+sentinel throws compare identity; naturally allocated VM errors compare
+name/message. Independent2,468 focused cause cases are pinned and reused,
+not rerun; the existing26,028 broader controls remain in the full suite.
+There is no Boolean-only claim.
+
+Right/left/balanced/nested forms, mixed/nullish/optional/call boundaries,
+hidden opaque subtree refusal, changed receiver/accessor/operator/
+literal/arithmetic/assignment, reordered/dropped/duplicated leaves and
+unknown spine/leaf fields are covered. Resealed leaf actual/normalized
+paths, locations and hashes refuse through proof or stored-stage identity.
+Some attacks deliberately fail at earlier immutable producer/pin gates;
+this is not independent fault injection of every deeper validation clause.
+
+The maintained small pipeline exercises actual argv/reduced predecessor
+arguments, all eight authenticated attempts, preparation, two single
+parses, maps, pair/store/read and static-only finalization checks.
+A2,097,152-byte heavy fixture is actually read once during preparation,
+zero times during sides, and again at full pair/read/final-ledger validation.
+Measured reference/pre/post/pre-map/post-map/pair work:
+106,579/12,262/12,591/4,470/4,531/114,984; actual wrappers:
+130,612/22,421/20,946/3,887/5,260/45,771 bytes. Preparation charges98,387
+input digest blocks plus8,192 reserve; pair charges those same full
+reference blocks before checkpoint publication. This is tiny fixture fit,
+not actual module fit.
+
+Source/map/job/tool/compact material, producer900/non-immediate ancestor,
+missing proof/rawControl/mode/context, legacy downgrade and input-ledger
+substitutions refuse. Full/partial legacy payloads stay exact, with no new
+digest. Reference/pre/pair overflows retain phase/categories/rejected
+charge, no checkpoint/next and failed terminal history. Partial reference
+pins remain rehashable. Failed recorder writes preserve the primary work
+failure and add the recording failure. Interrupted starts remain
+`INTERRUPTED_UNREPORTED_PHASE`; actual UTF8+LF512 KiB and128 bounds remain.
+
+Earlier attempts are retained truthfully: the first full pass102/103 hit
+a stale consumed-root assertion in an old v3-view test, corrected to verify
+the immutable executor pin; the next102/103 and a focused0/1 hit the
+new accessor fixture's inappropriate native-error identity assertion,
+corrected to the cause driver's native name/message rule. A private
+collector initially assumed every focused run prints an image; its failure
+is retained separately. Two standalone semantic runs have observed command
+exit but no exact historical image receipt; no identity was invented.
+The final and all recorded suite PID/starttimes independently exited.
+
+Final light label:
+`l02-materialized-export-audit-light-4a95ae57-7f52-4f0b-b85d-be487d52ea71`,
+receipt `59dfad6d973ff825cb4379930fa5d2ce4163122775539cd263fc9ef111158549`.
+Private verifier
+`l02-ordinary-and-candidate-20261204-2c1c56d5/verification-final.private.json`,
+SHA-256 `16c5765fdaa924f1fdeaf3bb2d5364449dd9f8a6348f6b214822434a95a0a227`.
+
+| New Critical Light Receipt | SHA-256 |
+| --- | --- |
+| Printer/independent byte oracle | `99ec049f8c793a249f69cfad94eaa3eebdf3db2ed65d503d2bc24ecce44df2b7` |
+| Opaque boundary controls | `456402d3c7ba0ae3aad3dad1dcd3fc98b4793a36b83ffb34aaa0b42d8101ea9b` |
+| Distinguishing negatives | `a0a9fcf14e46469b78f9de80bf9f671bcbc5e4353c168a9ddb4d03092aaf508f` |
+| Exact state/trace semantics | `08799c2562bc3251779e5de9ca9456286e6390be438211634bc0b07c0691e564` |
+| Maintained pipeline | `7da1993544c30b36fb728ae9619402fcee18a7e2f3dc603c499d3d3070b63009` |
+| Provenance/substitution controls | `73a2dba46a34bf4eb6a8a8cdf63d82fea190e4068e55a06638123fb7b9871fed` |
+| Bounds/no-continuation controls | `3e699a3a75f322e27e876d75d4e0f01b13afac9b60d91b3ef4758ecd257e8406` |
+| Legacy/recording failures | `9ba2e1828a7730da09d8a0f76546eac1b3fcd2de958eab983f882d37e1346df9` |
+
+Current runner/test:
+`6a16d248901e6fa42a6e8c727a567bbbd7809946702f1b5b3715ef603cd7eafe` /
+`e08a1c6d3c3cbe236f297536e47c2c80388a3ee12e6b4132af312a27a2dbb604`.
+Only the four owned maintained files are changed; the candidate remains
+unstaged with no commit/push. Source review must precede a separate run
+grant. Review-only commands, not executed:
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --reuse-audit /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-r2 --diagnostic-index 84 --ordinary-and-comparison --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r6
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r6
+```
+
+All future caps remain unchanged: controller160+audit576+launcher32=
+768 MiB, main heap256/RSS448/every-process512 MiB, swap0/no auditor
+children,570/580/590sec,48/16/4 MiB output/ledger/progress,512 KiB
+fact/stage,750,000 work/phase,128 observations/leaves,depth256/path4096.
+No forensic pager was added. The reference and side proofs may still
+hit honest work/observation/byte/RSS/time limits on original84; actual
+changed-spine counts, real complete new digests and remaining residuals
+are unmeasured. There is no native execve/real-finalizer tiny launch.
+The slot remains FREE. No full1401/static194/compile/native-target/XLSX/
+provider/browser/CSS/SystemJS/runtime/adoption/parent acceptance follows.
+
+## Ordinary Finalizer Correction
+
+Independent ordinary-AND review
+`l02-ordinary-and-review-20261204-018417d7/report.private.md`,
+SHA-256 `bf2ddc068440f3b015176b6e06d86b6308b64474086cf1f1f9f891fa5893b852`,
+identified one P2: generic finalization and the following verified-checkpoint
+reread executed before the ordinary try/catch. Either could throw without
+writing an ordinary failure certificate. Generic success could therefore
+remain on disk after a later reread error. The original CLI still exited1
+and no acceptance was promoted; this was a failure-evidence defect.
+The finding and old candidate remain retained, pending independent recheck
+of this correction.
+
+Private pre-change four copies, review pin and old function are retained
+under `l02-ordinary-finalizer-fix-20261204-8414019c`. The independent
+exact-function stub driver/evidence pins are respectively
+`9e8fc27ad831e28addddb7a1327fbb5b84826bcb943131a51d5f9ca0c2ceba6b` /
+`774534530ea5dffe78177c1165700155c95842cf8b6247b1e97c69fe77e85e96`.
+Its scenario logic was reused through the actual function source, with
+new maintained fault controls rather than a native finalizer invocation.
+
+Production source differs from the prior reviewed candidate only inside
+`finalizeOrdinary`. Manifest loading and exact ordinary-rule admission
+remain preconditions outside the cleanup boundary; an unknown/untrusted
+mode must not trigger cleanup automatically. After admission, the boundary
+now includes generic cleanup/main-ledger finalization, verified checkpoint/
+input reread, supplemental/full-or-partial rehash, and ordinary success
+receipt collection/publication. Stage values identify which operation
+failed. The generic completion/status fields are set only after the
+generic function returns successfully.
+
+On failure, a bounded ordinary failure certificate retains original
+code/message, reached stage, generic completion/status and the available
+pins/status/failure codes for exact generic cleanup, audit-final,
+audit-final-failure and linked-controller receipts. Missing evidence is
+recorded as absent; a pin/read error is recorded separately. Generic
+success or failure remains its own immutable evidence. The exact original
+error object is rethrown. Recording errors attach through
+`ordinaryFinalizationRecordingFailures`; if the original error cannot be
+extended, reporting is best effort and cannot replace it. Existing receipt
+files are not overwritten. Both ordinary success and failure receipts
+enforce actual compact UTF8+LF512 KiB admission.
+
+The implementation binding changes because it includes this function:
+old v4 `c79d39024249f45ae0d4639fb21062afec31b235d0408a0146fc97ac09fe73b1`;
+current v4
+`0eb6f9898418e1643d3f49d4c085ad12074bda045a12d5e0840aa18ec4e2c7d7`.
+Version/schema/domain remain unchanged. The six frozen old bindings
+in the inventory above independently remain exact. No old proof/executor
+is relabeled with the corrected binding.
+
+Source comparisons prove the ordinary spine, digest and extraction bodies
+byte-identical to the pre-fix candidate, with SHA-256 values:
+`2e7cd9a58c411fede74b374b6e10c2e0f89cc969711bd8f175b0277428faf495`,
+`adcc8cb108864f748bdcda5f8d96eb2a6a811bdde27eff826df2755a64f7e326`,
+`85cef90a0c0c8de3a036da5d6be2b7068fa8f7b2bf5f2ca6a12b0aa7db1bf203`.
+The complete assignment/identity tiny canonical results still match the
+independent whole-token/leaf oracles:1,777 bytes /
+`f4faf5b396506663a3d0589bdc7b5af17f9920b53024f7eea2c73853069bbf7f`
+and1,817 bytes /
+`b1d421cb76bddb1733953e61ee839e8ae18de868fdfdb035c3037eeac77628d8`.
+Whole proof hashes legitimately change with the new implementation binding.
+
+Maintained controls execute `finalizeOrdinary.toString()` in a local VM
+with in-memory filesystem/cleanup dependencies; the exact preserved old
+function body runs through the same scenarios. They verify:
+
+- Generic success plus full, partial or no-verified inputs writes ordinary
+  success with false static/compile flags.
+- Generic failure writes ordinary failure at`generic-finalization`,
+  preserves its generic-failure pin and rethrows the exact sentinel.
+- Verified reread failure after generic success writes ordinary failure at
+  `verified-checkpoint-read`, retaining generic success separately.
+- Supplemental or no-verified partial-main-ledger failure records its
+  exact stage/cause and leaves no ordinary success.
+- Ordinary success-write failure propagates its original write error;
+  oversized Unicode success data refuses as`ORDINARY_FINAL_BYTE_BOUND`.
+- Optional generic-evidence pin failures, failure-recorder write errors,
+  immutable preexisting failure receipts, frozen primary errors and a
+  throwing fallback reporter preserve the original primary error and
+  record/report the secondary failure where possible.
+
+The old candidate demonstrably omits ordinary failure receipts for the
+two important early cases; the corrected body writes them. Other cases
+remain distinguishing failure checks, not acceptance. Generated failure
+certificates in the primary scenarios are1,087..1,104 bytes, with LF;
+the pin-failure and oversized-success cases are1,020/1,102 bytes. No
+native cleanup, namespace, service or controller was invoked.
+
+Targeted3/3 checks passed first. The necessary final suite passed106/106,
+including all103 prior controls, exit0 in7,163.660588ms. Final exact
+PID1280778/startticks103429518 independently exited; heap192,
+RSS423,488/HWM433,440 KiB below458,752, no children, globals/resolver
+restored. All415 tool pins and121 evidence pins independently match.
+The earlier passing targeted/final revision is also retained; the only
+later source change guarded fallback reporting and its corresponding
+stub test. There was no new failed command/test attempt in this correction.
+All older test/collector failures and actual raw/v1/v2/v3/r4/r5/view
+outcomes remain immutable.
+
+Final light label:
+`l02-materialized-export-audit-light-605cfdbb-fdb5-40d3-82a3-6b0fcb4ceb49`,
+receipt `b201b897c72501ae7a49e070b3c8e81e35f1ecf69a672fa1e61a2e6ebd487cf3`.
+Private verifier
+`l02-ordinary-finalizer-fix-20261204-8414019c/verification-final.private.json`,
+SHA-256 `809c9cec766c2e7a3b26be774df95e6a0674565cafcad3b435dff735b8b6ee93`.
+
+| Correction Receipt | SHA-256 |
+| --- | --- |
+| Old-fails/new-passes boundary controls | `6fd0810b68051bec8542fa8e6869b84b455f134d1aa0ac75cf564ca093c47e40` |
+| Secondary recording/byte-bound controls | `6acbbc2e7f1bf435ad10a2af3b5f018d08a2da68c6c7fa1d256e94bb071e7cc2` |
+| Unchanged canonical source/bytes | `7cdcf9c5cdcc9626f4c611aa2325a942cfba7fcfa8bc4dee2a0e39aff5181796` |
+| Independent printer/leaf oracle | `c70beba3593f939f7a73128c5b17a90455a61cebf455b07e3299a5f92afd14a6` |
+
+Current runner/test:
+`e4bb096d58480feb76a77bdf9fd035e4f6f76d9c48fc74ffb086196b7de6275b` /
+`dc84f989a851e4dd305e889fa1be503d60afd6f6ec685df7149bb0c6b828f71f`.
+Syntax/JSON/scoped diff validation accompanies the final four hashes.
+The candidate stays unstaged; no commit/push occurred. The exact
+comparison-r6 commands in the preceding section remain review-only and
+unexecuted, with root absent and slot FREE. Caps, semantic admission,
+opaque leaves, canonical domain and phase plan are unchanged. Native
+finalizer/cleanup output behavior and real-module fit remain unmeasured;
+stub success does not establish any actual full-module digest/equality.
+Independent recheck precedes a separate single run grant. All full1401/
+static194/compile/runtime/provider/browser/CSS/adoption/parent flags stay
+false.

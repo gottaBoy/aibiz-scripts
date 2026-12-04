@@ -2256,6 +2256,715 @@ export function validateV3StreamPhase(phase, sequence, next = undefined, ok = fa
     'V3_DIAGNOSTIC_NEXT_PHASE');
 }
 
+export const ORDINARY_AND_RULE = Object.freeze({ version: 'strict-if-ordinary-and-v4',
+  schema: 'strict-module-ordinary-and-v1', domain: 'ordinary-and-left-associated-ast-v1',
+  observations: 128, leaves: 128, index: 84 });
+export const ORDINARY_AND_PHASES = Object.freeze(['verify', 'reuse', 'reference-00084',
+  'large-00084-pre', 'large-00084-post', 'large-00084-pre-map', 'large-00084-post-map', 'large-00084-pair']);
+export function ordinaryAndBinding() {
+  return { ...ORDINARY_AND_RULE, baseRule: ifBlockRuleBinding(IF_LABEL_RULE.version),
+    retainedRule: orderedAndRuleBinding(), protocol: 'ordinary-and-reference-v1',
+    implementationSha256: hash(JSON.stringify({ definition: ORDINARY_AND_RULE, ignored: [...astIgnored],
+      phases: ORDINARY_AND_PHASES, reference: V3_STREAM_REFERENCE,
+      functions: [ordinaryPath, ordinarySpine, ordinaryAndDigest, validateOrdinaryProof, extractOrdinarySide,
+        compareOrdinaryPair, validateOrdinaryPair, ordinaryContext, ordinaryPhaseOrder, authenticateOrdinaryReference,
+        prepareOrdinaryReference, readOrdinaryReference, ordinaryStage, storeOrdinaryFact, readOrdinaryFact,
+        executeOrdinaryAttempt, ordinaryGuardInputs, ordinaryPhaseMain, parseOrdinaryArguments, validateOrdinaryOptions,
+        prepareOrdinary, launchOrdinary, finalizeOrdinary, ordinaryInputStability].map(fn => fn.toString()) })) };
+}
+function ordinaryPath(path) {
+  need(Array.isArray(path) && path.length <= AST_FORENSIC.depth &&
+    path.every(key => typeof key === 'string' || Number.isSafeInteger(key) && key >= 0) &&
+    Buffer.byteLength(JSON.stringify(path)) <= AST_FORENSIC.pathBytes, 'ORDINARY_AND_PATH_BOUND');
+  return path;
+}
+function ordinarySpine(node, path, work) {
+  const spine = [], leaves = []; let unsupported = null, changed = false;
+  function visit(value, actualPath, depth) {
+    work.charge('spineVisits'); ordinaryPath(actualPath);
+    need(depth <= AST_FORENSIC.depth, 'ORDINARY_AND_DEPTH_BOUND');
+    if (value?.type === 'LogicalExpression' && value.operator === '&&') {
+      const keys = Object.keys(value).filter(key => !astIgnored.has(key)).sort();
+      work.charge('spineFieldVisits', keys.length);
+      if (!equal(keys, ['left', 'operator', 'right', 'type']) || !value.loc) {
+        unsupported = 'UNKNOWN_SPINE_FIELDS_OR_LOCATION'; return;
+      }
+      need(spine.length < ORDINARY_AND_RULE.leaves, 'ORDINARY_AND_LEAF_BOUND');
+      spine.push({ actualPath, location: { start: value.loc.start, end: value.loc.end } });
+      if (value.right?.type === 'LogicalExpression' && value.right.operator === '&&') changed = true;
+      visit(value.left, [...actualPath, 'left'], depth + 1);
+      if (!unsupported) visit(value.right, [...actualPath, 'right'], depth + 1);
+    } else {
+      need(leaves.length < ORDINARY_AND_RULE.leaves, 'ORDINARY_AND_LEAF_BOUND');
+      if (!value?.type || !value.loc) { unsupported = 'OPAQUE_LEAF_LOCATION_REQUIRED'; return; }
+      leaves.push({ node: value, actualPath, location: { start: value.loc.start, end: value.loc.end } });
+    }
+  }
+  visit(node, path, 0); return { spine, leaves, changed: changed && !unsupported, unsupported };
+}
+export function ordinaryAndDigest(ast, fact, observed, work = canonicalWork()) {
+  const rule = ordinaryAndBinding(), base = validateIfComparison(fact, rule.baseRule);
+  const digest = createHash('sha256'), changes = [], wrappers = [], unsupported = {};
+  let bytes = 0, updates = 0, leafDigest = null, leafBytes = 0, leafTotal = 0, unchangedSpines = 0;
+  const refusals = [...(!observed.strictModule ? [{ code: 'STRICT_ES_MODULE_REQUIRED' }] : []), ...observed.moduleRisks];
+  function update(text) {
+    const n = Buffer.byteLength(text);
+    work.charge('wholeDigestByteBlocks', Math.floor((bytes + n) / 64) - Math.floor(bytes / 64));
+    digest.update(text); bytes += n; updates++;
+    if (leafDigest) {
+      work.charge('leafDigestByteBlocks', Math.floor((leafBytes + n) / 64) - Math.floor(leafBytes / 64));
+      leafDigest.update(text); leafBytes += n;
+    }
+  }
+  function visit(value, actualPath, normalizedPath, depth, opaque = false) {
+    ordinaryPath(actualPath); ordinaryPath(normalizedPath);
+    need(depth <= AST_FORENSIC.depth, 'ORDINARY_AND_DEPTH_BOUND');
+    if (observed.eligible.has(value)) {
+      const original = observed.eligible.get(value);
+      need(equal(original.actualPath, actualPath), 'ORDINARY_AND_WRAPPER_PATH');
+      wrappers.push({ actualPath, normalizedPath });
+      return visit(value.body[0], [...actualPath, 'body', 0], normalizedPath, depth + 1, opaque);
+    }
+    if (!opaque && value?.type === 'LogicalExpression' && value.operator === '&&') {
+      const candidate = ordinarySpine(value, actualPath, work);
+      if (candidate.unsupported) {
+        unsupported[candidate.unsupported] = (unsupported[candidate.unsupported] ?? 0) + 1; opaque = true;
+      } else if (!candidate.changed) {
+        unchangedSpines++; opaque = true;
+      } else {
+        need(changes.length + base.observations.length + 1 <= rule.observations &&
+          leafTotal + candidate.leaves.length <= rule.leaves, 'ORDINARY_AND_OBSERVATION_BOUND');
+        leafTotal += candidate.leaves.length;
+        const row = { actualPath, normalizedPath, location: { start: value.loc.start, end: value.loc.end },
+          actualSpine: candidate.spine, normalizedSpine: [], leaves: [],
+          checks: { ordinaryExactFields: ['left', 'operator', 'right', 'type'], operator: '&&',
+            orderedOpaqueLeaves: true, nestedLeafNormalization: false, baseV2WrappersOnly: true,
+            leftAssociatedAst: true, unknownFieldsOmitted: false } };
+        changes.push(row);
+        function emit(n, path, level) {
+          ordinaryPath(path); need(level <= AST_FORENSIC.depth, 'ORDINARY_AND_DEPTH_BOUND');
+          if (n === 1) {
+            const leaf = candidate.leaves[row.leaves.length];
+            leafDigest = createHash('sha256'); leafBytes = 0;
+            visit(leaf.node, leaf.actualPath, path, level, true);
+            if (leafBytes % 64) work.charge('leafDigestByteBlocks');
+            row.leaves.push({ actualPath: leaf.actualPath, normalizedPath: path, location: leaf.location,
+              sha256: leafDigest.digest('hex'), canonicalBytes: leafBytes }); leafDigest = null; return;
+          }
+          work.charge('normalizedSpineNodes'); work.charge('fieldVisits', 4);
+          row.normalizedSpine.push({ normalizedPath: path, leafRange: [0, n - 1],
+            sourceExtent: { start: candidate.leaves[0].location.start, end: candidate.leaves[n - 1].location.end } });
+          update('{'); update('"left"'); emit(n - 1, [...path, 'left'], level + 1);
+          update('"operator"'); update('"&&"'); update('"right"'); emit(1, [...path, 'right'], level + 1);
+          update('"type"'); update('"LogicalExpression"'); update('}');
+        }
+        emit(candidate.leaves.length, normalizedPath, depth); return;
+      }
+    }
+    if (Array.isArray(value)) {
+      work.charge('containerVisits'); update('[');
+      value.forEach((child, index) => { work.charge('arrayEntryVisits');
+        visit(child, [...actualPath, index], [...normalizedPath, index], depth + 1, opaque); }); update(']');
+    } else if (value && typeof value === 'object') {
+      work.charge('containerVisits');
+      const keys = Object.keys(value).filter(key => !astIgnored.has(key)).sort();
+      need(keys.length <= AST_REFINEMENT.objectKeys, 'ORDINARY_AND_KEY_BOUND'); update('{');
+      for (const key of keys) {
+        work.charge('fieldVisits'); update(JSON.stringify(key));
+        visit(value[key], [...actualPath, key], [...normalizedPath, key], depth + 1, opaque);
+      }
+      update('}');
+    } else update(JSON.stringify(value) ?? 'undefined');
+  }
+  let result = null;
+  if (!refusals.length) {
+    update(rule.version + '\0'); visit(ast.program, [], [], 0);
+    if (bytes % 64) work.charge('wholeDigestByteBlocks'); result = digest.digest('hex');
+  }
+  work.charge('proofDigestReservedByteBlocks', LIMITS.facts / 64);
+  const data = { schema: rule.schema, rule, rawHash: fact.astHash, actualFile: fact.actualFile,
+    baseProofSha256: base.proofSha256, baseDigest: base.digest, retainedV3: fact.retainedV3,
+    applicable: !refusals.length, strictModule: observed.strictModule, digest: result, bytes,
+    canonicalUpdates: updates, changes, transformationCount: changes.length, changedLeafCount: leafTotal,
+    unchangedSpines, wrappers, unsupported, refusals,
+    work: { used: work.used, limit: work.max, categories: { ...work.categories } } };
+  return { ...data, proofSha256: hash(JSON.stringify(data)) };
+}
+export function validateOrdinaryProof(fact, rule = ordinaryAndBinding()) {
+  need(equal(rule, ordinaryAndBinding()), 'ORDINARY_AND_RULE_REQUIRED');
+  const base = validateIfComparison(fact, rule.baseRule), p = fact.ordinaryAndComparison;
+  need(p && p.schema === rule.schema && equal(p.rule, rule) && p.rawHash === fact.astHash &&
+    p.actualFile === fact.actualFile && p.baseProofSha256 === base.proofSha256 && p.baseDigest === base.digest &&
+    fact.retainedV3 && equal(p.retainedV3, fact.retainedV3), 'ORDINARY_AND_PROOF_REQUIRED');
+  validateOrderedAndProof({ ...fact, orderedAndComparison: fact.retainedV3.proof,
+    retainedV2: fact.retainedV3.retainedV2 }, rule.retainedRule);
+  const { proofSha256, ...data } = p;
+  need(proofSha256 === hash(JSON.stringify(data)), 'ORDINARY_AND_PROOF_HASH');
+  need(p.work.limit === CANONICAL_PAGES.work && Number.isSafeInteger(p.work.used) && p.work.used <= p.work.limit &&
+    Object.values(p.work.categories).every(n => Number.isSafeInteger(n) && n >= 0) &&
+    Object.values(p.work.categories).reduce((sum, n) => sum + n, 0) === p.work.used &&
+    p.transformationCount === p.changes.length && p.changes.length + base.observations.length <= rule.observations &&
+    p.changedLeafCount === p.changes.reduce((sum, row) => sum + row.leaves.length, 0) &&
+    p.changedLeafCount <= rule.leaves &&
+    equal(p.wrappers.map(row => row.actualPath), base.wrappers.map(row => row.actualPath)),
+  'ORDINARY_AND_PROOF_BOUND');
+  const seen = new Set(), position = value => value && Number.isSafeInteger(value.index) && value.index >= 0 &&
+    value.index <= LIMITS.perCode && Number.isSafeInteger(value.line) && value.line >= 1 &&
+    Number.isSafeInteger(value.column) && value.column >= 0;
+  for (const row of p.changes) {
+    ordinaryPath(row.actualPath); ordinaryPath(row.normalizedPath);
+    const key = JSON.stringify(row.actualPath); need(!seen.has(key), 'ORDINARY_AND_DUPLICATE_CHANGE'); seen.add(key);
+    need(row.leaves.length >= 3 && row.actualSpine.length === row.leaves.length - 1 &&
+      row.normalizedSpine.length === row.actualSpine.length && position(row.location?.start) && position(row.location?.end) &&
+      equal(row.checks, { ordinaryExactFields: ['left', 'operator', 'right', 'type'], operator: '&&',
+        orderedOpaqueLeaves: true, nestedLeafNormalization: false, baseV2WrappersOnly: true,
+        leftAssociatedAst: true, unknownFieldsOmitted: false }), 'ORDINARY_AND_ELIGIBILITY');
+    const normalizedLeaves = [], normalizedSpine = [];
+    function paths(n, path) {
+      if (n === 1) { normalizedLeaves.push(path); return; }
+      normalizedSpine.push({ normalizedPath: path, leafRange: [0, n - 1],
+        sourceExtent: { start: row.leaves[0].location.start, end: row.leaves[n - 1].location.end } });
+      paths(n - 1, [...path, 'left']); paths(1, [...path, 'right']);
+    }
+    paths(row.leaves.length, row.normalizedPath);
+    need(equal(row.normalizedSpine, normalizedSpine), 'ORDINARY_AND_NORMALIZED_PATH');
+    let previous = null; const actualLeaves = [];
+    for (const [i, leaf] of row.leaves.entries()) {
+      ordinaryPath(leaf.actualPath); ordinaryPath(leaf.normalizedPath);
+      const suffix = leaf.actualPath.slice(row.actualPath.length);
+      need(equal(leaf.actualPath.slice(0, row.actualPath.length), row.actualPath) && suffix.length &&
+        suffix.every(k => k === 'left' || k === 'right') && equal(leaf.normalizedPath, normalizedLeaves[i]) &&
+        position(leaf.location?.start) && position(leaf.location?.end) &&
+        leaf.location.end.index > leaf.location.start.index && (!previous || leaf.location.start.index >= previous) &&
+        /^[a-f0-9]{64}$/.test(leaf.sha256) && Number.isSafeInteger(leaf.canonicalBytes) && leaf.canonicalBytes > 0,
+      'ORDINARY_AND_LEAF_ORDER');
+      previous = leaf.location.end.index; actualLeaves.push(suffix);
+    }
+    const expectedSpine = []; let cursor = 0;
+    function tree(path) {
+      if (equal(actualLeaves[cursor], path)) { cursor++; return; }
+      need(cursor < actualLeaves.length && path.length <= AST_FORENSIC.depth, 'ORDINARY_AND_ACTUAL_TREE');
+      expectedSpine.push([...row.actualPath, ...path]); tree([...path, 'left']); tree([...path, 'right']);
+    }
+    tree([]);
+    need(cursor === row.leaves.length && equal(row.actualSpine.map(s => s.actualPath), expectedSpine) &&
+      row.actualSpine.every(s => position(s.location?.start) && position(s.location?.end)) &&
+      actualLeaves.some(path => path.includes('right') && path.length > 1) &&
+      !equal(actualLeaves, normalizedLeaves.map(path => path.slice(row.normalizedPath.length))),
+    'ORDINARY_AND_ACTUAL_TREE');
+  }
+  if (p.applicable) need(base.applicable && p.strictModule && !p.refusals.length &&
+    /^[a-f0-9]{64}$/.test(p.digest) && p.bytes > 0, 'ORDINARY_AND_APPLICABILITY');
+  else need(p.digest === null && p.refusals.length, 'ORDINARY_AND_APPLICABILITY');
+  return p;
+}
+export function extractOrdinarySide(t, job, side, mapping, outputs, providerSet, material, work = canonicalWork()) {
+  const reference = material.fact, rule = ordinaryAndBinding();
+  validateOrderedAndProof(reference, rule.retainedRule); assertJobPins(job);
+  const source = side === 'pre' ? job.code : job.after.output;
+  need(reference.actualFile === source.file && ['file', 'bytes', 'sha256'].every(k => material.code[k] === source[k]),
+    'ORDINARY_AND_REFERENCE_SOURCE');
+  let ast, observed, parseCalls = 0, traversals = 0;
+  const budget = comparisonBudget(), charge = budget.charge;
+  budget.charge = (kind, n = 1) => { charge(kind, n); work.charge('v2Eligibility.' + kind, n); };
+  const babel = { ...t.babel,
+    parseSync(...args) {
+      need(++parseCalls === 1, 'ORDINARY_AND_SECOND_PARSE');
+      ast = t.babel.parseSync(...args); observed = comparisonObserver(ast, budget, IF_LABEL_RULE.version); return ast;
+    },
+    traverse(tree, visitor, ...args) {
+      if (++traversals !== 1) return t.babel.traverse(tree, visitor, ...args);
+      const composed = { ...visitor };
+      for (const [key, fn] of Object.entries(observed.visitor)) {
+        const previous = composed[key]; composed[key] = path => { if (typeof previous === 'function') previous(path); fn(path); };
+      }
+      return t.babel.traverse(tree, composed, ...args);
+    } };
+  const fact = extractSide({ ...t, babel }, job, side, mapping, outputs, providerSet);
+  const rawKeys = ['id', 'actualFile', 'imports', 'locals', 'explicit', 'stars', 'references', 'findings', 'locations', 'astHash'];
+  need(ast && equal(fact, Object.fromEntries(rawKeys.map(key => [key, reference[key]]))), 'ORDINARY_AND_RAW_REFERENCE');
+  const base = reference.ifComparison;
+  work.charge('retainedEligibilityDigestByteBlocks',
+    Math.ceil(Buffer.byteLength(JSON.stringify(base)) / 64) +
+    Math.ceil(Buffer.byteLength(JSON.stringify(observed.observations)) / 64));
+  need(observed.strictModule === base.strictModule && equal(observed.observations, base.observations) &&
+    equal(observed.unmodifiedShapes, base.unmodifiedShapes) &&
+    equal(observed.moduleRisks, base.refusals.filter(row => row.code !== 'STRICT_ES_MODULE_REQUIRED')),
+  'ORDINARY_AND_BASE_ELIGIBILITY');
+  fact.ifComparison = base;
+  fact.retainedV3 = { evidence: material.evidence, proof: reference.orderedAndComparison,
+    retainedV2: reference.retainedV2, referencePreparation: reference.referencePreparation };
+  fact.ordinaryExecution = { parseCalls, rawTraversalCalls: traversals, retainedV2AndV3DigestsNotRecomputed: true };
+  fact.ordinaryAndComparison = ordinaryAndDigest(ast, fact, observed, work); return fact;
+}
+export function compareOrdinaryPair(job, pre, post, preMap, postMap, rule = ordinaryAndBinding()) {
+  const before = validateOrdinaryProof(pre, rule), after = validateOrdinaryProof(post, rule);
+  const original = compareIfGrammarPair(job, pre, post, preMap, postMap, rule.baseRule);
+  const equalDigest = before.applicable && after.applicable && before.digest === after.digest;
+  const tablesEqual = ['id', 'imports', 'locals', 'explicit', 'stars', 'references'].every(k => equal(pre[k], post[k]));
+  const mapEqual = preMap.sources.every(row => postMap.sources.some(other => equal(row, other)));
+  const accepted = Boolean(equalDigest && tablesEqual && mapEqual && !pre.findings.length && !post.findings.length);
+  return { ...original, accepted, ordinaryAndDecision: { rule, accepted, equalDigest, tablesEqual, mapEqual,
+    mode: accepted ? 'ORDINARY_AND_WHOLE_DIGEST_EQUALITY' : 'REFUSED',
+    preDigest: before.digest, postDigest: after.digest, changedSpines: [before.transformationCount, after.transformationCount],
+    originalDecisionsRetained: true, staticProofComplete: false, compileAccepted: false } };
+}
+function validateOrdinaryPair(facts, rule) {
+  need(facts.rawControl && facts.comparisonDecision && facts.ordinaryAndDecision, 'ORDINARY_AND_PAIR_REQUIRED');
+  const expected = compareOrdinaryPair({ id: facts.id, kind: facts.kind, original: { file: facts.originalIdentity },
+    code: { file: facts.actualPreCode }, after: { output: { file: facts.actualPostCode } } },
+  facts.pre, facts.post, facts.maps.pre, facts.maps.post, rule);
+  need(equal(facts, expected), 'ORDINARY_AND_PAIR_SUBSTITUTION');
+}
+function ordinaryContext(output, manifest, verified, envelope) {
+  const actual = json(join(output, 'build-inputs.private.json'));
+  need(equal(actual.ordinaryAndRule, ordinaryAndBinding()) && equal(actual.ordinaryAndRule, manifest.ordinaryAndRule) &&
+    !manifest.orderedAndRule && !manifest.orderedReferenceProtocol && !manifest.v3StreamView &&
+    !manifest.astPaged && equal(manifest.comparisonRule, manifest.ordinaryAndRule.baseRule),
+  'ORDINARY_AND_MODE_REQUIRED');
+  if (!verified) return { binding: binding(output, manifest), ordinaryAndRule: manifest.ordinaryAndRule };
+  return { ...extractionContext(output, manifest, verified, envelope), ordinaryAndRule: manifest.ordinaryAndRule };
+}
+function ordinaryPhaseOrder(phase, sequence, index) {
+  const phases = ['verify', 'reuse', `reference-${String(index).padStart(5, '0')}`,
+    ...largeSides.map(side => `large-${String(index).padStart(5, '0')}-${side}`)];
+  need(phases[sequence] === phase, 'ORDINARY_AND_PHASE_ORDER');
+  return phases[sequence + 1] ?? null;
+}
+export function authenticateOrdinaryReference(envelope, collect = () => {}, spec = V3_STREAM_REFERENCE,
+  work = canonicalWork()) {
+  need(envelope.index === spec.index && envelope.sha256 === hash(JSON.stringify(envelope.data)), 'ORDINARY_REFERENCE_JOB');
+  const inputs = new Map(), compact = new Map();
+  function keep(expected, essential = false) {
+    let actual = inputs.get(expected.file);
+    if (actual) need(actual.sha256 === expected.sha256, 'ORDINARY_REFERENCE_CONFLICT');
+    else {
+      actual = assertPin(expected); inputs.set(actual.file, actual); collect(actual);
+      work.charge('referenceInputDigestByteBlocks', Math.ceil(actual.bytes / 64));
+    }
+    if (essential) compact.set(actual.file, actual); return actual;
+  }
+  for (const [name, sha256] of Object.entries(spec.pins)) keep({ file: join(spec.root, name), sha256 });
+  const oldManifest = json(join(spec.root, 'build-inputs.private.json'));
+  const oldBinding = { builder: spec.pins['executor.private.mjs'], manifest: spec.pins['build-inputs.private.json'] };
+  const terminal = json(join(spec.root, 'phase-terminal.private.json'));
+  const chain = phaseChainWithBasis(spec.root, oldBinding, terminal.tip, true);
+  const finalized = json(join(spec.root, 'audit-final.private.json'));
+  need(equal(oldManifest.orderedReferenceProtocol, orderedReferenceProtocolBinding()) &&
+    equal(oldManifest.orderedAndRule, orderedAndRuleBinding()) &&
+    chain.entries.length === 8 && chain.summary.terminalPhase === `large-${String(spec.index).padStart(5, '0')}-pair` &&
+    chain.summary.terminalFailure?.code === 'DIAGNOSTIC_FACTS_REFUSED' &&
+    equal(finalized.phaseHistory.chain, chain.summary) && equal(inspectPhaseHistory(spec.root, oldManifest).chain, chain.summary) &&
+    finalized.inputStability.stable && finalized.allOwnedUnitsProcessesExited &&
+    finalized.staticProofComplete === false && finalized.compileAccepted === false, 'ORDINARY_REFERENCE_HISTORY');
+  keep(finalized.cleanup);
+  const seals = new Map(oldManifest.files.map(row => [row.file, row.sha256]));
+  for (const entry of chain.entries) {
+    keep(entry.pin); keep(entry.start);
+    const tools = json(entry.pin.file).loadedToolFiles?.manifest;
+    if (tools) {
+      keep(tools);
+      for (const row of json(tools.file)) {
+        need(seals.get(row.file) === row.sha256, 'ORDINARY_REFERENCE_TOOL'); keep(row);
+      }
+    }
+  }
+  const verified = json(join(spec.root, 'checkpoints/verified.json')).data;
+  const batch = Math.floor(spec.index / verified.jobIndex.batchSize);
+  keep(verified.jobIndex.shards[batch], true);
+  const originalJob = readBatch(spec.root, verified.jobIndex, batch).find(row => row.index === spec.index);
+  need(equal(originalJob, envelope), 'ORDINARY_REFERENCE_JOB');
+  const preparationPin = keep(pin(join(spec.root, 'checkpoints', `reference-${String(spec.index).padStart(5, '0')}.json`)));
+  const preparation = json(preparationPin.file).data;
+  need(equal(preparation.producer, { phase: chain.entries[2].phase, sequence: 2, start: chain.entries[2].start }) &&
+    equal(json(chain.entries[2].pin.file).result, preparationPin), 'ORDINARY_REFERENCE_PREPARATION');
+  keep(preparation.fullBasis);
+  for (const row of preparation.heavyReferencePins) keep(row);
+  const module = json(join(spec.root, 'module-facts', String(spec.index).padStart(5, '0') + '.json'));
+  validateOrderedAndPair(module.facts, oldManifest.orderedAndRule);
+  need(module.facts.accepted === false && module.facts.orderedAndDecision.mode === 'REFUSED' &&
+    module.factsSha256 === hash(JSON.stringify(module.facts)), 'ORDINARY_REFERENCE_REFUSAL');
+  const stages = [], sides = {};
+  for (const [i, side] of largeSides.entries()) {
+    const entry = chain.entries[i + 3], phase = `large-${String(spec.index).padStart(5, '0')}-${side}`;
+    const saved = keep(pin(join(spec.root, 'checkpoints', phase + '.json')), side === 'pre' || side === 'post');
+    const wrapper = json(saved.file), data = wrapper.data;
+    need(entry.phase === phase && equal(json(entry.pin.file).result, saved) &&
+      equal(data.producer, { phase, sequence: i + 3, start: entry.start }) &&
+      equal(wrapper.binding, oldBinding) && data.context.jobSha256 === envelope.sha256 &&
+      equal(data.previous, stages) && data.payloadSha256 === hash(JSON.stringify(data.payload)),
+    'ORDINARY_REFERENCE_PRODUCER');
+    stages.push(saved);
+    if (side === 'pre' || side === 'post') {
+      need(equal(module.facts[side], data.payload) &&
+        equal(data.payload.ifComparison, preparation.sides[side].material.fact.ifComparison) &&
+        data.payload.orderedAndComparison.digest === spec.hashes[side], 'ORDINARY_REFERENCE_SIDE');
+      const code = side === 'pre' ? envelope.data.code : envelope.data.after.output;
+      sides[side] = { fact: data.payload, code, evidence: { originalSide: saved, producer: entry.pin,
+        start: entry.start, proofSha256: data.payload.orderedAndComparison.proofSha256 } };
+    } else need(equal(data.payload, side === 'pair' ? module.facts :
+      module.facts.maps[side === 'pre-map' ? 'pre' : 'post']), 'ORDINARY_REFERENCE_PAYLOAD');
+  }
+  need(equal(module.inputs, stages) && module.provenance.staged, 'ORDINARY_REFERENCE_MODULE');
+  for (const row of [envelope.data.original, envelope.data.code, envelope.data.map,
+    envelope.data.after.output, envelope.data.after.map].filter(Boolean)) keep(row, true);
+  for (const side of ['pre', 'post']) {
+    keep(sides[side].evidence.producer, true); keep(sides[side].evidence.start, true);
+    const tools = json(sides[side].evidence.producer.file).loadedToolFiles.manifest; keep(tools, true);
+  }
+  work.charge('referenceReceiptDigestReservedByteBlocks', LIMITS.facts / 64);
+  return { rule: ordinaryAndBinding(), jobIndex: envelope.index, jobSha256: envelope.sha256,
+    sides, originalDecision: module.facts.orderedAndDecision, inputs: [...inputs.values()], compactInputs: [...compact.values()],
+    oldHistory: chain.summary, work: { used: work.used, limit: work.max, categories: { ...work.categories } } };
+}
+export function prepareOrdinaryReference(output, manifest, verified, index, spec = V3_STREAM_REFERENCE,
+  maximum = CANONICAL_PAGES.work) {
+  const phase = `reference-${String(index).padStart(5, '0')}`, work = partitionComparisonWork(phase, maximum);
+  try {
+    const envelope = readBatch(output, verified.jobIndex, Math.floor(index / verified.jobIndex.batchSize)).find(r => r.index === index);
+    const context = ordinaryContext(output, manifest, verified, envelope), witness = comparisonWitness(output, manifest, false);
+    need(witness.phase === phase && witness.sequence === 2, 'ORDINARY_REFERENCE_ACTIVE_START');
+    const verifyEntry = witness.entries[0], verifiedPin = pin(join(output, 'checkpoints/verified.json'));
+    need(verifyEntry?.phase === 'verify' && verifyEntry.ok &&
+      equal(json(verifyEntry.pin.file).result, verifiedPin), 'ORDINARY_CURRENT_VERIFY_RESULT');
+    const supplement = join(output, 'ordinary-reference-inputs.private.jsonl');
+    write(supplement, '');
+    const seen = new Map();
+    const data = authenticateOrdinaryReference(envelope, row => {
+      const previous = seen.get(row.file);
+      need(!previous || previous.sha256 === row.sha256, 'ORDINARY_REFERENCE_LEDGER');
+      if (!previous) {
+        seen.set(row.file, row);
+        const text = JSON.stringify(row) + '\n';
+        if (outputBudget) {
+          need(outputBudget.root === output, 'WRITE_OUTSIDE_EXCLUSIVE_OUTPUT');
+          reserveRegularOutput(outputBudget, supplement, Buffer.byteLength(text));
+          fs.appendFileSync(join(output, 'output-usage.private.jsonl'),
+            JSON.stringify({ file: relative(output, supplement), bytes: Buffer.byteLength(text) }) + '\n', { mode: 0o600 });
+        }
+        fs.appendFileSync(supplement, text, { mode: 0o600 });
+        need(seen.size <= LIMITS.records && fs.statSync(supplement).size <= LIMITS.ledger, 'ORDINARY_REFERENCE_LEDGER_BOUND');
+      }
+    }, spec, work);
+    data.context = context; data.producer = { phase, sequence: 2, start: witness.start };
+    data.referenceLedger = { pin: pin(supplement, LIMITS.ledger), records: data.inputs.length };
+    const result = checkpoint(output, manifest, phase, data, data.compactInputs, LIMITS.facts);
+    return { receipt: result, next: `large-${String(index).padStart(5, '0')}-pre` };
+  } catch (error) { retainPartitionFailure(output, phase, error, work); throw error; }
+}
+function readOrdinaryReference(output, manifest, verified, envelope, work, full = false) {
+  const phase = `reference-${String(envelope.index).padStart(5, '0')}`;
+  const saved = readCheckpoint(output, manifest, phase, LIMITS.facts);
+  anchoredComparisonProducer(output, manifest, phase, saved.data.producer, saved.pin);
+  const row = saved.data, wrapper = json(saved.pin.file);
+  work.charge('referenceReceiptDigestByteBlocks', Math.ceil(saved.pin.bytes / 64));
+  work.charge('compactInputDigestByteBlocks', wrapper.inputs.reduce((sum, p) => sum + Math.ceil(p.bytes / 64), 0));
+  need(equal(row.context, ordinaryContext(output, manifest, verified, envelope)) &&
+    equal(row.rule, manifest.ordinaryAndRule) && row.jobSha256 === envelope.sha256, 'ORDINARY_REFERENCE_BINDING');
+  if (full) for (const input of row.inputs) {
+    assertPin(input); work.charge('fullReferenceDigestByteBlocks', Math.ceil(input.bytes / 64));
+  }
+  return saved;
+}
+export function ordinaryStage(output, manifest, verified, index, side, t, maximum = CANONICAL_PAGES.work) {
+  const phase = `large-${String(index).padStart(5, '0')}-${side}`, work = partitionComparisonWork(phase, maximum);
+  try {
+    need(largeSides.includes(side) && !fs.existsSync(join(output, 'checkpoints', phase + '.json')), 'ORDINARY_DUPLICATE_STAGE');
+    const batch = Math.floor(index / verified.jobIndex.batchSize);
+    const envelope = readBatch(output, verified.jobIndex, batch).find(r => r.index === index);
+    const context = ordinaryContext(output, manifest, verified, envelope), witness = comparisonWitness(output, manifest, false);
+    need(witness.phase === phase, 'ORDINARY_ACTIVE_START');
+    const reference = readOrdinaryReference(output, manifest, verified, envelope, work);
+    const completed = [], data = {};
+    for (const prior of largeSides.slice(0, largeSides.indexOf(side))) {
+      const previousPhase = `large-${String(index).padStart(5, '0')}-${prior}`;
+      const saved = readCheckpoint(output, manifest, previousPhase, LIMITS.facts);
+      need(equal(saved.data.context, context) && saved.data.side === prior &&
+        equal(saved.data.previous, completed.map(r => r.pin)) &&
+        saved.data.payloadSha256 === hash(JSON.stringify(saved.data.payload)), 'ORDINARY_PRIOR_STAGE');
+      anchoredComparisonProducer(output, manifest, previousPhase, saved.data.producer, saved.pin);
+      work.charge('stageMetadataDigestByteBlocks', Math.ceil(saved.pin.bytes / 64));
+      completed.push(saved); data[prior] = saved.data.payload;
+    }
+    const { mapping, known, outputs } = extractionInputs(output, verified); assertJobPins(envelope.data);
+    let payload;
+    if (side === 'pre' || side === 'post') {
+      payload = extractOrdinarySide(t, envelope.data, side, mapping, outputs, providers(verified.providers),
+        reference.data.sides[side], work);
+      payload.ordinaryPreparation = { receipt: reference.pin, producer: reference.data.producer,
+        materialSha256: hash(JSON.stringify(reference.data.sides[side])), side };
+    } else if (side === 'pre-map') payload = verifyMap(t, envelope.data.code, envelope.data.map, known, data.pre.locations);
+    else if (side === 'post-map') payload = verifyMap(t, envelope.data.after.output, envelope.data.after.map, known, data.post.locations);
+    else payload = compareOrdinaryPair(envelope.data, data.pre, data.post, data['pre-map'], data['post-map']);
+    const publish = () => checkpoint(output, manifest, phase, { context, side, previous: completed.map(r => r.pin),
+      producer: { phase, sequence: witness.sequence, start: witness.start },
+      payloadSha256: hash(JSON.stringify(payload)), payload,
+      work: { used: work.used, limit: work.max, categories: { ...work.categories } } },
+    [verified.jobIndex.shards[batch], reference.pin, ...completed.map(r => r.pin)], LIMITS.facts);
+    let result;
+    if (side === 'pair') storeOrdinaryFact(output, manifest, verified, envelope, payload,
+      completed.map(r => r.pin), false, work, () => { result = publish(); return result; });
+    else result = publish();
+    return { receipt: result, facts: side === 'pair' ? payload : null };
+  } catch (error) { retainPartitionFailure(output, phase, error, work); throw error; }
+}
+export function storeOrdinaryFact(output, manifest, verified, envelope, facts, inputs, reading = false,
+  work = canonicalWork(), publish = null) {
+  const context = ordinaryContext(output, manifest, verified, envelope);
+  validateOrdinaryPair(facts, manifest.ordinaryAndRule);
+  const reference = readOrdinaryReference(output, manifest, verified, envelope, work, true);
+  for (const side of ['pre', 'post']) {
+    const original = reference.data.sides[side], current = facts[side];
+    need(equal(current.retainedV3, { evidence: original.evidence, proof: original.fact.orderedAndComparison,
+      retainedV2: original.fact.retainedV2, referencePreparation: original.fact.referencePreparation }) &&
+      equal(current.ifComparison, original.fact.ifComparison) && current.astHash === original.fact.astHash &&
+      equal(current.ordinaryPreparation, { receipt: reference.pin, producer: reference.data.producer,
+        materialSha256: hash(JSON.stringify(original)), side }), 'ORDINARY_REFERENCE_FACT_SUBSTITUTION');
+  }
+  work.charge('pairReceiptDigestReservedByteBlocks', LIMITS.facts / 64);
+  if (publish) {
+    need(!reading && comparisonWitness(output, manifest, false).phase.endsWith('-pair'), 'ORDINARY_PAIR_PUBLICATION');
+    inputs = [...inputs, publish()];
+  }
+  const prior = [];
+  for (const side of largeSides) {
+    const phase = `large-${String(envelope.index).padStart(5, '0')}-${side}`;
+    const expected = inputs[prior.length], saved = assertPin(expected, LIMITS.facts), row = json(saved.file).data;
+    need(saved.file === join(output, 'checkpoints', phase + '.json') && equal(row.context, context) &&
+      equal(row.previous, prior) && row.side === side, 'ORDINARY_PAIRED_STAGE');
+    anchoredComparisonProducer(output, manifest, phase, row.producer, saved, side === 'pair' && !reading);
+    const payload = side === 'pair' ? facts : side === 'pre' || side === 'post' ? facts[side] : facts.maps[side.slice(0, -4)];
+    need(equal(row.payload, payload) && row.payloadSha256 === hash(JSON.stringify(payload)), 'ORDINARY_PAIRED_PAYLOAD');
+    prior.push(saved);
+  }
+  need(equal(inputs, prior), 'ORDINARY_PAIRED_INPUTS');
+  const row = { context, facts, factsSha256: hash(JSON.stringify(facts)), inputs, provenance: { ordinaryProtocol: true } };
+  if (!reading) receipt(moduleFactPath(output, envelope.index), row, LIMITS.facts, 'COMPACT_FACT_BYTE_BOUND');
+  return row;
+}
+export function readOrdinaryFact(output, manifest, verified, envelope) {
+  ordinaryContext(output, manifest, verified, envelope);
+  const actual = pin(moduleFactPath(output, envelope.index), LIMITS.facts), row = json(actual.file);
+  if (envelope.index < manifest.diagnosticIndex && !row.facts.ordinaryAndDecision)
+    return readModuleFact(output, manifest, verified, envelope);
+  const expected = storeOrdinaryFact(output, manifest, verified, envelope, row.facts, row.inputs, true);
+  need(equal(expected, row), 'ORDINARY_STORED_FACT'); return { facts: row.facts, pin: actual };
+}
+export async function executeOrdinaryAttempt(output, manifest, phase, attempt, verified, t,
+  { verify = verifyRetained, reuse = reuseVerifiedPrefix, reference = prepareOrdinaryReference,
+    stage = ordinaryStage, deadline = Date.now() + LIMITS.phaseMs, observe = () => {} } = {}) {
+  ordinaryContext(output, manifest, verified, verified ?
+    readBatch(output, verified.jobIndex, Math.floor(manifest.diagnosticIndex / verified.jobIndex.batchSize))
+      .find(r => r.index === manifest.diagnosticIndex) :
+    { index: manifest.diagnosticIndex, data: {}, sha256: hash('{}') });
+  const nextPhase = ordinaryPhaseOrder(phase, attempt.sequence, manifest.diagnosticIndex);
+  attempt = normalizePhaseAttempt(output, manifest, phase, attempt);
+  const start = beginPhaseAttempt(output, manifest, phase, attempt), previous = activeComparisonPhase;
+  const report = { phase, startedAt: new Date().toISOString(), ok: false, exitCode: 1, diagnostic: true };
+  let next = null, actual = null;
+  try {
+    activeComparisonPhase = createComparisonWitness(output, manifest, phase, attempt, start);
+    need(Date.now() < deadline, 'AUDIT_DEADLINE'); observe({ event: 'start' });
+    if (phase === 'verify') {
+      await verify(output, manifest, await helpers());
+      report.result = pin(join(output, 'checkpoints/verified.json'));
+    }
+    else if (phase === 'reuse') {
+      await reuse(output, manifest, verified, t); report.result = pin(join(output, 'checkpoints/reuse-prefix.json'));
+    } else if (phase.startsWith('reference-')) {
+      report.result = reference(output, manifest, verified, manifest.diagnosticIndex).receipt;
+    } else {
+      const side = phase.slice(12), result = stage(output, manifest, verified, manifest.diagnosticIndex, side, t);
+      report.result = result.receipt;
+      if (side === 'pair' && !result.facts.accepted) fail('DIAGNOSTIC_FACTS_REFUSED');
+    }
+    report.loadedToolFiles = t ? recordToolSet(output, t) : null;
+    need(Date.now() < deadline, 'AUDIT_DEADLINE'); report.ok = true; report.exitCode = 0; next = nextPhase;
+  } catch (error) {
+    report.failure = { code: error.code ?? 'ORDINARY_PHASE_FAILURE', message: error.message, stack: error.stack,
+      ...(error.workFailure ? { workFailure: error.workFailure } : {}),
+      ...(error.diagnosticRecordingFailure ? { diagnosticRecordingFailure: error.diagnosticRecordingFailure } : {}) };
+  } finally { activeComparisonPhase = previous; }
+  if (!report.ok || next === null) {
+    try { receipt(join(output, 'compile-result.private.json'), { status: report.ok ? 'STATIC_EXPORT_AUDIT_ONLY' : 'STATIC_EXPORT_AUDIT_FAILED',
+      diagnostic: true, staticProofComplete: false, compileAccepted: false, providerAcceptance: false,
+      browserAcceptance: false, adopted: false, failure: report.failure ?? null, result: report.result ?? null }); }
+    catch (error) { (report.recordingFailures ??= []).push({ code: error.code, message: error.message });
+      report.ok = false; report.exitCode = 1; next = null; }
+  }
+  report.finishedAt = new Date().toISOString();
+  try { report.image = observe({ event: 'finish', ok: report.ok }); }
+  catch (error) { report.failure ??= { code: error.code, message: error.message }; report.ok = false; report.exitCode = 1; next = null; }
+  actual = recordPhaseAttempt(output, manifest, phase, { ...attempt, start }, report, report.ok ? next : null);
+  return { report, receipt: actual, next: report.ok ? next : null, exitCode: report.exitCode };
+}
+export function ordinaryGuardInputs(output, manifest, verified, attempt) {
+  const file = join(output, 'ordinary-reference-inputs.private.jsonl');
+  if (!fs.existsSync(file)) return [];
+  const phase = `reference-${String(manifest.diagnosticIndex).padStart(5, '0')}`;
+  const saved = readCheckpoint(output, manifest, phase, LIMITS.facts);
+  const chain = phaseChainWithBasis(output, binding(output, manifest), attempt.previous, false);
+  const entries = chain.entries.filter(entry => entry.phase === phase);
+  need(entries.length === 1 && entries[0].sequence === 2 &&
+    equal(json(entries[0].pin.file).result, saved.pin) &&
+    equal(saved.data.producer, { phase, sequence: 2, start: entries[0].start }) &&
+    equal(saved.data.rule, manifest.ordinaryAndRule), 'ORDINARY_GUARD_REFERENCE_PRODUCER');
+  const actual = assertPin(saved.data.referenceLedger.pin, LIMITS.ledger);
+  need(actual.file === file, 'ORDINARY_REFERENCE_LEDGER');
+  const inputs = read(file).trim().split('\n').filter(Boolean).map(JSON.parse);
+  need(equal(inputs, saved.data.inputs) && inputs.length === saved.data.referenceLedger.records,
+    'ORDINARY_REFERENCE_LEDGER');
+  return inputs;
+}
+export async function ordinaryPhaseMain(output, phase, attempt) {
+  const h = await helpers(), manifest = loadManifest(output), current = image(h.support);
+  setOutputBudget(output);
+  need(process.execArgv.includes('--max-old-space-size=256'), 'MAIN_HEAP_CONTRACT');
+  const deadline = json(join(output, 'deadline.private.json')).deadlineAt;
+  need(Date.now() < deadline, 'AUDIT_DEADLINE'); isolated(manifest, h.support); denyAuditChildren();
+  let verified = null, t = null;
+  if (phase !== 'verify') {
+    verified = readCheckpoint(output, manifest, 'verified').data;
+    const extra = ordinaryGuardInputs(output, manifest, verified, attempt);
+    installAuditGuards(manifest, [...readVerifiedPins(output, verified).values(), ...extra]);
+    if (phase === 'reuse' || /^large-\d{5}-(?:pre|post|pre-map|post-map)$/.test(phase)) t = toolset(manifest);
+  }
+  const result = await executeOrdinaryAttempt(output, manifest, phase, attempt, verified, t,
+    { deadline, observe: detail => progress(output, h.support, phase, detail) });
+  if (result.report.image) need(current.startTicks === result.report.image.startTicks, 'MAIN_IDENTITY_DRIFT');
+  process.exitCode = result.exitCode;
+  if (result.next) execPhase(output, manifest, result.next, { sequence: attempt.sequence + 1, previous: result.receipt });
+}
+export function ordinaryInputStability(output, manifest, verified) {
+  const primary = finalizeAuditInputs(output, verified);
+  const name = `reference-${String(manifest.diagnosticIndex).padStart(5, '0')}`;
+  const file = join(output, 'checkpoints', name + '.json');
+  const ledgerFile = join(output, 'ordinary-reference-inputs.private.jsonl');
+  const ledgerPin = fs.existsSync(ledgerFile) ? pin(ledgerFile, LIMITS.ledger) : null;
+  const pins = ledgerPin ? read(ledgerFile).trim().split('\n').filter(Boolean).map(JSON.parse) : [];
+  const seen = new Set();
+  need(pins.length <= LIMITS.records, 'ORDINARY_REFERENCE_LEDGER_BOUND');
+  for (const input of pins) {
+    need(!seen.has(input.file), 'ORDINARY_REFERENCE_LEDGER'); seen.add(input.file); assertPin(input);
+  }
+  if (!fs.existsSync(file)) return { primary,
+    reference: { stable: true, records: pins.length, complete: false, ledger: ledgerPin } };
+  const saved = readCheckpoint(output, manifest, name, LIMITS.facts), row = saved.data;
+  const envelope = readBatch(output, verified.jobIndex, Math.floor(manifest.diagnosticIndex / verified.jobIndex.batchSize))
+    .find(r => r.index === manifest.diagnosticIndex);
+  ordinaryContext(output, manifest, verified, envelope);
+  anchoredComparisonProducer(output, manifest, name, row.producer, saved.pin);
+  assertPin(row.referenceLedger.pin, LIMITS.ledger);
+  need(equal(pins, row.inputs) && pins.length === row.referenceLedger.records, 'ORDINARY_REFERENCE_LEDGER');
+  return { primary, reference: { stable: true, complete: true, records: pins.length, ledger: row.referenceLedger.pin } };
+}
+export async function finalizeOrdinary(output) {
+  const manifest = loadManifest(output);
+  need(equal(manifest.ordinaryAndRule, ordinaryAndBinding()), 'ORDINARY_AND_MODE_REQUIRED');
+  let stage = 'generic-finalization', genericFinalizationCompleted = false, genericStatus = null;
+  try {
+    const cleanup = await finalize(output);
+    genericFinalizationCompleted = true; genericStatus = cleanup.status;
+    stage = 'verified-checkpoint-read';
+    const verified = fs.existsSync(join(output, 'checkpoints/verified.json')) ?
+      readCheckpoint(output, manifest, 'verified').data : null;
+    stage = verified ? 'supplemental-input-validation' : 'partial-main-ledger-rehash';
+    const inputs = verified ? ordinaryInputStability(output, manifest, verified) :
+      { primary: { stability: rehashLedger(output) }, reference: { stable: true, complete: false, records: 0 } };
+    stage = 'ordinary-success-receipt';
+    const result = { cleanup: pin(join(output, 'audit-final.private.json')), inputs,
+      originalCleanupStatus: cleanup.status, diagnostic: true, staticProofComplete: false, compileAccepted: false };
+    receipt(join(output, 'ordinary-final.private.json'), result, LIMITS.facts, 'ORDINARY_FINAL_BYTE_BOUND'); return result;
+  } catch (error) {
+    const genericEvidence = [], recordingFailures = [];
+    for (const name of ['final.private.json', 'audit-final.private.json', 'audit-final-failure.private.json',
+      'linked-controller-result.private.json']) {
+      const file = join(output, name), evidence = { file, exists: false }; genericEvidence.push(evidence);
+      try {
+        evidence.exists = fs.existsSync(file);
+        if (evidence.exists) {
+          evidence.pin = pin(file);
+          const data = json(file);
+          evidence.status = data.status ?? data.compileStatus ?? null;
+          evidence.failureCode = data.failure?.code ?? data.primaryFailure?.code ?? null;
+        }
+      } catch (recording) {
+        recordingFailures.push({ operation: 'generic-evidence', file, code: recording.code, message: recording.message });
+      }
+    }
+    try {
+      receipt(join(output, 'ordinary-final-failure.private.json'), {
+        stage, genericFinalizationCompleted, genericStatus, genericEvidence,
+        failure: { code: error.code, message: error.message }, recordingFailures,
+        diagnostic: true, staticProofComplete: false, compileAccepted: false },
+      LIMITS.facts, 'ORDINARY_FINAL_FAILURE_BYTE_BOUND');
+    } catch (recording) {
+      recordingFailures.push({ operation: 'ordinary-failure-receipt', code: recording.code, message: recording.message });
+    }
+    if (recordingFailures.length) {
+      try { Object.defineProperty(error, 'ordinaryFinalizationRecordingFailures',
+        { value: recordingFailures, configurable: true, enumerable: true }); }
+      catch {
+        try { console.error(JSON.stringify({ stage, primaryFailurePreserved: true, recordingFailures })); } catch {}
+      }
+    }
+    throw error;
+  }
+}
+export function parseOrdinaryArguments(args = process.argv.slice(2)) {
+  const flag = '--ordinary-and-comparison', count = args.filter(arg => arg === flag).length;
+  need(count <= 1, 'ORDINARY_CLI_DUPLICATE');
+  return { ...parseAuditArguments(args.filter(arg => arg !== flag)), ordinaryAndComparison: count === 1 };
+}
+export function validateOrdinaryOptions(output, options) {
+  need(options.ordinaryAndComparison && options.reuseAudit === REUSE_R2.root &&
+    options.diagnosticIndex === ORDINARY_AND_RULE.index &&
+    output === join(workspace, '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r6') &&
+    Object.keys(options).every(k => ['ordinaryAndComparison', 'reuseAudit', 'diagnosticIndex'].includes(k)),
+  'EXACT_ORDINARY_AND_OUTPUT_TARGET');
+}
+export async function prepareOrdinary(output, input, options) {
+  validateOrdinaryOptions(output, options);
+  const h = await helpers(), previous = r5Manifest(input), directory = freshRoot(output);
+  setOutputBudget(directory);
+  try {
+    const id = randomUUID().replaceAll('-', '');
+    for (const part of ['empty', 'tmp', 'receipts', 'source/components/ibiz-next-vue3'])
+      fs.mkdirSync(join(directory, part), { recursive: true, mode: 0o700 });
+    write(join(directory, 'executor.private.mjs'), nativeRead(self));
+    const planFile = join(workspace, h.linked.BASIS.plan);
+    assertPin({ file: planFile, sha256: h.linked.BASIS.planSha256 });
+    write(join(directory, 'r11-plan.private.json'), nativeRead(planFile));
+    const fixed = Object.entries(FROZEN).map(([file, sha256]) => assertPin({ file: join(workspace, file), sha256 }));
+    for (const file of ['audit-vue3-materialized-exports.mjs', 'tests/audit-vue3-materialized-exports.test.mjs',
+      'docs/L02-MATERIALIZED-EXPORT-AUDIT-20261203.md', 'records/l02-materialized-export-audit-20261203.json'])
+      fixed.push(pin(join(workspace, 'scripts', file)));
+    fixed.push(pin(join(input, 'build-inputs.private.json')));
+    const manifest = { ...previous, output: directory, workspace, mode: 'compile', auditMode: 'STATIC_EXPORT_AUDIT_ONLY',
+      auditInput: input, reuseAudit: options.reuseAudit, diagnosticIndex: options.diagnosticIndex,
+      ordinaryAndRule: ordinaryAndBinding(), comparisonRule: ifBlockRuleBinding(IF_LABEL_RULE.version),
+      sources: [...previous.sources, ...fixed], builderSha256: pin(join(directory, 'executor.private.mjs')).sha256,
+      compileUnit: `aibiz-l02-export-audit-${id}.service`, controllerUnit: `aibiz-l02-export-audit-controller-${id}.service`,
+      launcherImage: image(h.support), outerNamespaces: Object.fromEntries(['net', 'mnt', 'pid']
+        .map(name => [name, fs.readlinkSync(`/proc/self/ns/${name}`)])) };
+    receipt(join(directory, 'build-inputs.private.json'), manifest);
+    receipt(join(directory, 'deadline.private.json'), { deadlineAt: Date.now() + LIMITS.phaseMs });
+    receipt(join(directory, 'preparation.private.json'), { status: 'STATIC_AUDIT_PREPARED_NOT_EXECUTED',
+      compileAccepted: false, manifest: pin(join(directory, 'build-inputs.private.json')), copiedCandidateModules: 0 });
+    return manifest;
+  } catch (error) {
+    receipt(join(directory, 'preparation-failure.private.json'), { failure: { code: error.code, message: error.message } }); throw error;
+  }
+}
+async function launchOrdinary(output, input, options) {
+  const manifest = await prepareOrdinary(output, input, options), args = controllerArguments(output, manifest);
+  receipt(join(output, 'controller-command.private.json'), { executable: '/usr/bin/systemd-run', args });
+  process.execve('/usr/bin/systemd-run', ['/usr/bin/systemd-run', ...args], {
+    PATH: process.env.PATH, LANG: 'C.UTF-8', XDG_RUNTIME_DIR: process.env.XDG_RUNTIME_DIR ?? `/run/user/${process.getuid()}`,
+    DBUS_SESSION_BUS_ADDRESS: process.env.DBUS_SESSION_BUS_ADDRESS ?? `unix:path=/run/user/${process.getuid()}/bus`,
+  });
+}
+
 function image(support, pid = process.pid) {
   return support.parseStatus(read(`/proc/${pid}/status`), read(`/proc/${pid}/stat`),
     fs.readlinkSync(`/proc/${pid}/exe`), read(`/proc/${pid}/cmdline`), pid);
@@ -4675,17 +5384,25 @@ async function launch(output, input, options) {
 }
 if (process.argv[1] && resolve(process.argv[1]) === self) {
   try {
-    const values = parseAuditArguments();
+    const values = parseOrdinaryArguments();
+    const ordinaryOutput = output => output === join(workspace,
+      '.artifacts/l02-materialized-export-audit-20261203-job84-comparison-r6') ||
+      Boolean(json(join(output, 'build-inputs.private.json')).ordinaryAndRule);
     if (values.controller) await auditControl(resolve(values.controller));
     else if (values.inner) await inner(resolve(values.inner));
     else if (values.phase) {
       const attempt = phaseAttemptFromArguments(values);
-      await phaseMain(resolve(values['phase-output']), values.phase, attempt);
+      const output = resolve(values['phase-output']);
+      await (ordinaryOutput(output) ? ordinaryPhaseMain : phaseMain)(output, values.phase, attempt);
     }
-    else if (values.finalize) console.log(JSON.stringify(await finalize(resolve(values.finalize))));
+    else if (values.finalize) {
+      const output = resolve(values.finalize);
+      console.log(JSON.stringify(await (ordinaryOutput(output) ? finalizeOrdinary : finalize)(output)));
+    }
     else {
       need(values.execute && values.input && values.output, 'EXPLICIT_EXECUTION_REQUIRED', '--execute --input --output');
-      await launch(resolve(values.output), resolve(values.input), {
+      await (values.ordinaryAndComparison ? launchOrdinary : launch)(resolve(values.output), resolve(values.input), {
+        ...(values.ordinaryAndComparison ? { ordinaryAndComparison: true } : {}),
         ...(values['reuse-audit'] ? { reuseAudit: resolve(values['reuse-audit']) } : {}),
         ...(values['diagnostic-index'] === undefined ? {} : { diagnosticIndex: Number(values['diagnostic-index']) }),
         ...(values['ast-forensic'] ? { astForensic: true } : {}),
