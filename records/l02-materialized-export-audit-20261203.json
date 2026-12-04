@@ -1,7 +1,7 @@
 {
   "schema": "l02-materialized-export-static-auditor-v1",
   "date": "2026-12-03",
-  "status": "V3_STREAM_RECONSTRUCTION_REVIEW_REQUIRED_UNEXECUTED",
+  "status": "V3_VIEW_R1_FIRST_FIELD_LOCATED_ACCEPTANCE_UNCHANGED",
   "exclusiveFiles": [
     "scripts/audit-vue3-materialized-exports.mjs",
     "scripts/tests/audit-vue3-materialized-exports.test.mjs",
@@ -3238,6 +3238,162 @@
       "firstFieldOnlyNotCompleteResidualSet":true,
       "sourceReviewAndSeparateSingleRunGrantRequired":true
     },
+    "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false,
+    "full1401Static194NativeXlsxProviderBrowserCssSystemJsRuntimeAdoptionAccepted":false
+  },
+  "v3StreamDiagnosticR1": {
+    "status":"V3_RECONSTRUCTED_FIRST_FIELD_LOCATED_ACCEPTANCE_UNCHANGED",
+    "date":"2026-12-04",
+    "privateLabel":"l02-materialized-export-audit-20261203-job84-v3-view-r1",
+    "sourceCommit":"d2ea76133c955e6cced7b7e70e271f0eac9fc8f1",
+    "coordinatorBaseCommit":"c74123eecacce76989cf717f41cbd6c57f6ce0cf",
+    "reviewSha256":"ece1b0f67d2c3bbbb2fd70901c0a137bb3abba1f88ba2f74f3764cb49c1e52b3",
+    "reviewCoverageLimitsRetained":[
+      "No second maintained end-to-end locator fixture after the splice",
+      "Native execve handoff inspected rather than tiny-launched during review",
+      "Several negatives fail at earlier immutable gates rather than reaching every deeper clause",
+      "Failure-recorder write failure inspected rather than injected"
+    ],
+    "preRunFourSha256":[
+      "b32ae5b8893b29856a1967e2b4383174252a8236344d33f1e552dd76ac9a2310",
+      "d46ee07b0f2994e59ebc88eab018b59dee72f0fe3d53330e79ca11e960f07ab8",
+      "0d854ce2371c414887c8ef46f0f05873f8df9c8d7ffae7f4c6e852696290a983",
+      "0ad5dfb1da7f4470e7d107bf0dfc34fae9919f738c1b33371e98cb455c9da569"
+    ],
+    "maintainedBytesFrozenThroughExecutionCleanupAndIndependentInputChecks":true,
+    "executeCount":1,"executeExit":0,"finalizeCount":1,"finalizeExit":0,
+    "commandsMatchHistoricalCandidateExactV3StreamExecuteAndAfterExitFinalize":true,
+    "systemdRuntimeSeconds":11.801,"systemdCpuSeconds":3.025,
+    "controllerUtc":["2026-12-04T01:46:29.148Z","2026-12-04T01:46:39.692Z"],
+    "linkedCleanupUtc":["2026-12-04T01:46:39.693Z","2026-12-04T01:46:40.834Z"],
+    "finalizerCleanupUtc":["2026-12-04T01:47:14.883Z","2026-12-04T01:47:16.119Z"],
+    "oldV2Reconstructed":{
+      "pre":"1a15b9f7f365597a6c0d4aca67a3bb59fe6b60a07ed4232a75a5189ab7744aeb",
+      "post":"3b2dc479aa4f80216e8085bc071af7a4155aa54abf8c1d6eae27d6a1fd56f926",
+      "bytesEach":4838405
+    },
+    "actualR5V3Reconstructed":{
+      "pre":"56fb18acfb2a9b38ef3aa4e1b1734a182aa36dfc8b9389f13200ebe425bb9abd",
+      "post":"2dfaa5fa0c7e96f0a92ab7f174b7372e19247935635aa8de86442873203733a6",
+      "bytesEach":4838183,"canonicalUpdatesEach":804890
+    },
+    "bothCompleteOldAndNewHashesVerifiedBeforeComparison":true,
+    "oldPagesPerSide":[19,19],"newCanonicalPageCopies":0,"newModuleFacts":0,
+    "exactReplacementsPerSide":[1,1],
+    "mappingEachSide":{
+      "oldPrefixBytes":36,"newPrefixBytes":40,
+      "oldChainHalfOpen":[295060,296526],"newChainHalfOpen":[295064,296304],
+      "oldTokenBytes":1466,"newTokenBytes":1240,"oldTokenUpdates":232,"newTokenUpdates":194
+    },
+    "measuredTokenPinsEqualCandidateAndAllSixLeafProofs":true,
+    "first":{
+      "newOffset":3093428,"oldOffsets":[3093650,3093650],
+      "preByte":116,"postByte":108,"preAscii":"t","postAscii":"l",
+      "keyTokenOldStart":3093649,"keyTokenNewStart":3093427,"tokenBytes":6,
+      "preKeyToken":"\"type\"","postKeyToken":"\"left\"",
+      "ownerSourcePath":["body",92,"body","body",7,"declarations",0,"init","body","body",100,"body","body",3,"consequent","body",2,"consequent","body",1,"body","body",2,"body","body",1,"consequent","body",1,"expression","expressions",0,"left","left"],
+      "preEventKey":"type","postEventKey":"left",
+      "preOwner":{"type":"NumericLiteral","keys":["type","value"],"value":0,"start":{"line":236,"column":22884,"index":221871},"end":{"line":236,"column":22885,"index":221872}},
+      "postOwner":{"type":"BinaryExpression","keys":["left","operator","right","type"],"leftStartsWithNumericLiteralValue":0,"start":{"line":8220,"column":16,"index":317324},"end":{"line":8220,"column":24,"index":317332}},
+      "logicalAndSourceKeyPathsEqualAtSelectedEvent":true,
+      "babelColumnsZeroBased":true,"afterReplacement":true,
+      "semanticEquivalenceOrCompleteResidualClassification":false
+    },
+    "selectedPageEachSide":{
+      "index":11,"bytes":262144,"halfOpenOldBytes":[2883584,3145728],
+      "startTokens":478199,"endTokens":522215,
+      "preCanonicalSha256":"d600797202398bb12434395ab5275371cb2be456fb754d7cca918514b0aa0baf",
+      "postCanonicalSha256":"7f8fecbe39bb752717c09abe0e9ddb875b3c9313ee9e53fa6d141cedca0cbd5e",
+      "prePageSha256":"2ac8b85a2e2870eceb5fb1a9e4dc364a6a079c6f0cf266b78af256da7bfdb8e0",
+      "postPageSha256":"4e4391a445fb143b4617ee36961fd189732ee9ead99d58ed62d233f8e8ae9023",
+      "preStartCursorSha256":"51d71ffc6b38e17e99088e2db3bca02ba1053148006f4f3882ee9955f1e94276",
+      "preEndCursorSha256":"668c5de8493f2c74281b16fbd7cff5bacd123de2183d188e879d93c6760d6109",
+      "postStartCursorSha256":"dd7ff3fe90a8d6748a5cba3ef29d09945a0f13cf5bf0610d75aca4d599af640e",
+      "postEndCursorSha256":"871d5b903d3d1dc1f970a8fd280c141649fd44f40f89153e6ef3d5d0d5e2003a",
+      "directSavedCursorReplayOnlyNoPrefixReplay":true,
+      "fullFragmentEndCursorSourceKindLocationAndFirstByteChecked":true
+    },
+    "sourcePins":{
+      "originalCode":"a49b3c75357a3711b56fc7075310db75555ff31753e1b086fbb54ce01603fd90",
+      "generatedCode":"e41e29bda94ce3fd7ea58436174e2502e6cd1f13b3400b77ede9bd73556921fe",
+      "generatedMap":"f2c1a231f59578b75185fd09fcf97ef2270bcac2628b00d8b9fe1ef8c8ccab59"
+    },
+    "originalRawV1V2R4R5ViewRefusalsAndProofsImmutable":true,
+    "originalR5Decision":{"accepted":false,"mode":"REFUSED","equalDigest":false,"tablesEqual":true,"mapEqual":true},
+    "allOriginalReferenceStartProducerResultAncestorToolJobProviderFacadeMapBindingsRetained":true,
+    "phases":[
+      {"phase":"verify","start":"01:46:29.320Z","finish":"01:46:33.824Z","exit":0,"work":390742,"hwmKiB":361980,"bytes":356710},
+      {"phase":"page-pre-00","start":"01:46:34.234Z","finish":"01:46:34.305Z","exit":0,"work":64504,"hwmKiB":199336,"bytes":5016},
+      {"phase":"page-post-00","start":"01:46:34.680Z","finish":"01:46:34.749Z","exit":0,"work":64504,"hwmKiB":198524,"bytes":5084},
+      {"phase":"page-assemble-pre","start":"01:46:35.024Z","finish":"01:46:35.081Z","exit":0,"work":459608,"hwmKiB":192320,"bytes":4159},
+      {"phase":"page-assemble-post","start":"01:46:35.353Z","finish":"01:46:35.408Z","exit":0,"work":459694,"hwmKiB":192576,"bytes":4159},
+      {"phase":"page-compare","start":"01:46:35.679Z","finish":"01:46:35.731Z","exit":0,"work":350207,"hwmKiB":185596,"bytes":5113},
+      {"phase":"page-locate-pre","start":"01:46:36.096Z","finish":"01:46:36.940Z","exit":0,"work":668936,"hwmKiB":428032,"bytes":6624},
+      {"phase":"page-locate-post","start":"01:46:37.332Z","finish":"01:46:38.122Z","exit":0,"work":669129,"hwmKiB":391804,"bytes":6669},
+      {"phase":"page-proof","start":"01:46:38.419Z","finish":"01:46:38.458Z","exit":0,"work":62139,"hwmKiB":193008,"bytes":16386}
+    ],
+    "phaseDate":"2026-12-04",
+    "workCategories":{
+      "verify":{"authenticatedInputDigestByteBlocks":382550,"basisReceiptDigestReservedByteBlocks":8192},
+      "eachLaterPhaseBaseline":{"basisMetadataDigestByteBlocks":5574,"basisCompactInputDigestByteBlocks":48084,"v3ReceiptDigestReservedByteBlocks":8192},
+      "eachExcerpt":{"sourcePrefixByteBlocks":1024,"andEligibilityVisits":11,"eligibilityFieldVisits":98,"cursorKeys":204,"cursorFrames":7,"canonicalTokenVisits":424,"tokenByteBlocks":424,"cursorTransitions":352,"leafTokenDigestByteBlocks":24,"tokenDigestByteBlocks":43,"tokenFileDigestByteBlocks":43},
+      "eachAssembly":{"retainedTokenDigestByteBlocks":43,"oldCompressedChunkDigestByteBlocks":6292,"inflationByteBlocks":81892,"fragmentCanonicalDigestBlocks":75601,"oldWholeDigestByteBlocks":75601,"newWholeDigestByteBlocks":75597,"replacementScanByteBlocks":77302},
+      "preAssemblyAdditional":{"v3CheckpointDigestByteBlocks":79,"oldPageMetadataDigestByteBlocks":3863,"tokenBorderVisits":1488},
+      "postAssemblyAdditional":{"v3CheckpointDigestByteBlocks":80,"oldPageMetadataDigestByteBlocks":3937,"tokenBorderVisits":1499},
+      "compareAdditional":{"v3CheckpointDigestByteBlocks":289,"retainedTokenDigestByteBlocks":86,"oldPageMetadataDigestByteBlocks":7800,"oldCompressedChunkDigestByteBlocks":12584,"inflationByteBlocks":106684,"overlayByteBlocks":98304,"overlayComparisonByteBlocks":49151,"overlayFirstDifferenceByteVisits":13459},
+      "preLocatorAdditional":{"v3CheckpointDigestByteBlocks":80,"normalizationNodeVisits":233638,"cursorPathVisits":3471,"viewWrapperTrieVisits":107,"cursorFrames":74,"viewKeyVisits":77201,"viewDescriptorVisits":99694,"cursorKeys":17928,"viewPropertyReads":44372,"canonicalTokenVisits":44016,"tokenByteBlocks":44016,"cursorTransitions":38324,"viewSourcePathVisits":69,"selectedPageReplayDigestByteBlocks":4096},
+      "postLocatorAdditional":{"v3CheckpointDigestByteBlocks":80,"normalizationNodeVisits":233648,"cursorPathVisits":3564,"viewWrapperTrieVisits":200,"cursorFrames":74,"viewKeyVisits":77199,"viewDescriptorVisits":99692,"cursorKeys":17928,"viewPropertyReads":44372,"canonicalTokenVisits":44016,"tokenByteBlocks":44016,"cursorTransitions":38324,"viewCollapses":1,"viewSourcePathVisits":69,"selectedPageReplayDigestByteBlocks":4096},
+      "proofAdditional":{"v3CheckpointDigestByteBlocks":289}
+    },
+    "workNotTotalParserScopingRawHashHistoryGuardStoreReadHostIo":true,
+    "parses":{"boundedExcerpts":2,"excerptCharacters":[86,100],"selectedPageBodies":2,"assemblyComparisonProofParserFree":true},
+    "retention":{
+      "oldMaterialBytes":[783929,788870],"assemblyChargedBytes":[2172658,2184233],
+      "independentConservativeFinalMaxima":[2212345,2217286],
+      "wrapperReserveBytes":524288,"recordReserveBytes":131072,"sideLimitBytes":6291456
+    },
+    "resources":{
+      "samples":463,"mainRssHwmKiB":428032,"aggregatePeakKiB":536724,
+      "auditCgroupPeakBytes":431345664,"controllerCgroupPeakBytes":60801024,
+      "rawControllerHwmKiB":99500,"linkedControllerHwmKiB":134216,"launcherHwmKiB":74220,
+      "launcher32MiBAccountingAllowanceNotMeasuredRssCap":true,
+      "auditControllerSwapMaxBytes":0,"maxOomOomKillEvents":0,
+      "primaryFailure":null,"resourceViolation":null,"originalCleanupFailure":null,
+      "regularFiles":1206,"regularBytes":38578114,"reservationsBytes":31880410,
+      "ledgerBytes":6325864,"progressBytes":23853,"memoryLogBytes":206801,
+      "allCompactUtf8LfWrappersBelow512KiB":true,"actualLoadedToolsIndependentlyVerified":355,
+      "noNativeCompilerOrAuditorChildren":true,"capsUnchanged":true
+    },
+    "terminal":{"integrity":true,"complete":true,"reason":"AUTHENTICATED_TERMINAL","diagnostic":true,"reports":9,"sequence":8,"phase":"page-proof","exit":0,"next":null,"chainSha256":"984b8bac08ab40d0aad04343d59b3f3d02158d87f9af8b11fae0977236bd8540"},
+    "independentCleanupAndInputs":{
+      "exactUnitSuffix":"aaf6ac03ece14c6ca5b16d6c6211ae63",
+      "exactUnitsUnloadedInactiveMainPidZero":2,"exactCgroupsAbsent":2,"distinctPidStarttimeIdentitiesExited":5,
+      "identities":[[1082011,"103016717"],[1082013,"103016718"],[1082014,"103016719"],[1082000,"103016704"],[1081990,"103016691"]],
+      "waiterPid":1082009,"waiterCloseObserved":true,"waiterExit":0,"waiterIndependentlyAbsent":true,
+      "ledgerStable":true,"records":25408,"verifiedSetComplete":true,
+      "preRunFourAndReviewBytesUnchanged":true,"legacyPayloadsByteEquivalentNoNewDigest":84,
+      "slotReleaseMessage":"msg_448c70e52e16","releaseBeforeMaintainedEdits":true
+    },
+    "receipts":{
+      "checkpoints/v3-view-basis.json":"d8365d9b06f5609425c481ae723c8f7617c9db19e9c0bab0ca267d242bec65d7",
+      "checkpoints/page-assemble-pre.json":"792f615202e5ce950e358031a74572c301c6110c56c42e2466b9b0f551f7b6e5",
+      "checkpoints/page-assemble-post.json":"bbf74967ae57230bd52f9c286d4f114255ff620aad9cfd80bd7867b3358cdbf7",
+      "checkpoints/page-compare.json":"4dededf90b880db4e68845de9f3629414881b0a2267401aed30d1575501152c8",
+      "checkpoints/page-locate-pre.json":"7ec5e2fbf6fe8696e6887fc484d57e04e5eda51ce2cec0b89343cdf2dd8b050b",
+      "checkpoints/page-locate-post.json":"a0b55d625ab1b048668aec7f70a9ce95676d72dd31bec9cb9d12dd35a3502cb4",
+      "checkpoints/page-proof.json":"cd0695490457f3f918033166f487c8cf45f87e74f2c91b54a2852bc5851248e5",
+      "verified-inputs.private.jsonl":"f08d8ee810e73773ab6700ed10bc6acfb98bf8773914fe4947632475f77d30c2",
+      "final.private.json":"1fd1f05c6ea83ab83dc53c86b466f69fcd6e94667f33155395a52d1c728d5368",
+      "audit-final.private.json":"929bfeb6d5fc43128cb851e6014a80a5e99d1bd0b51aaa75c8b87c98eda58ddd"
+    },
+    "verificationPrivateLabel":"l02-v3-view-r1-verification-20261204-96dce193",
+    "cleanupInputsSha256":"dcc0161be13110148b34e01767d42712fb8d4407cc97f89f0d3c481c44e5877a",
+    "observationsSha256":"2d6fecccb666a2ce2eb51ba55af3c41d871590bb8d52a8ae4c214332148227c8",
+    "selectedPageCursorRetentionSha256":"3ea531f4026b33469299a1b8868d7bb5a671b82e94fb26945557400fb865514b",
+    "sourceTestFrozenOnlyDocsAfterRelease":true,"documentationOnlyNoFullTestRerun":true,
+    "rootConsumedNoRetryOrRuleWidening":true,"no85ResolutionOrGraphContinuation":true,
+    "completeCanonicalCoverage":true,"completeDifferenceSet":false,
+    "nextBoundary":"Independent bounded source/printer-cause and semantic review of the located shape, before any new eligibility or real run",
     "staticProofComplete":false,"compileAccepted":false,"parentAccepted":false,
     "full1401Static194NativeXlsxProviderBrowserCssSystemJsRuntimeAdoptionAccepted":false
   },

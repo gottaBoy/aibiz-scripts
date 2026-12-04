@@ -1,6 +1,14 @@
 # L02 Materialized Export Auditor
 
-Current candidate: **V3_STREAM_RECONSTRUCTION_REVIEW_REQUIRED_UNEXECUTED**.
+Result: **V3_VIEW_R1_FIRST_FIELD_LOCATED_ACCEPTANCE_UNCHANGED**.
+The separately granted single diagnostic reconstructed both complete actual
+r5 hashes before locating its first differing field. Execute/finalize
+exited0/0; all nine phases completed. Exact cleanup,25,408 stable inputs,
+unchanged pre-run four bytes and84 original legacy payloads independently
+passed. Slot release `msg_448c70e52e16` preceded documentation. The original
+r5 pair remains REFUSED; no rule widening, retry or graph continuation ran.
+
+Retained pre-run candidate: **V3_STREAM_RECONSTRUCTION_REVIEW_REQUIRED_UNEXECUTED**.
 The diagnostic-only implementation and95 light checks are complete and
 unstaged. It reuses authenticated v2 pages and requires both reconstructed
 whole hashes to match actual r5 before comparing or locating another field.
@@ -3110,6 +3118,9 @@ remains false.
 
 ## V3 Stream Reconstruction Candidate
 
+This section retains its pre-run implementation/validation scope. The
+separately granted actual result and consumed root are recorded below.
+
 This separately bound diagnostic implements the requested reuse route,
 version `authenticated-v2-to-v3-stream-v1`, implementation
 `aca76ba7bcffa34bad895ffae82c39944c7f73419ba7cfd191b65e96ded0807a`.
@@ -3278,3 +3289,172 @@ time/output fit and the next residual field remain unmeasured. The native
 slot remains FREE. No semantic extension is justified by this candidate;
 full1401/static194/compile/native-target/XLSX/provider/browser/CSS/SystemJS/
 runtime/adoption/parent acceptance remains false.
+
+## Measured V3 View R1
+
+Independent review
+`l02-v3-reconstruction-review-20261204-018417d7/report.private.md`,
+SHA-256 `ece1b0f67d2c3bbbb2fd70901c0a137bb3abba1f88ba2f74f3764cb49c1e52b3`,
+preceded this separate single-run grant. It found no blocking source issue,
+while retaining after-splice end-to-end fixture, native-execve tiny
+coverage, deeper early-gate and failure-recorder-write coverage limits.
+Those are review coverage limits, separate from the following actual run.
+No unchanged test suite was repeated.
+
+All four exact reviewed hashes matched before staging. Only those four
+paths were committed/pushed as
+`d2ea76133c955e6cced7b7e70e271f0eac9fc8f1`, on top of the coordinator's
+`c74123eecacce76989cf717f41cbd6c57f6ce0cf` checkpoint. Private pre-run
+copies retain runner/test/report/record:
+
+```text
+b32ae5b8893b29856a1967e2b4383174252a8236344d33f1e552dd76ac9a2310
+d46ee07b0f2994e59ebc88eab018b59dee72f0fe3d53330e79ca11e960f07ab8
+0d854ce2371c414887c8ef46f0f05873f8df9c8d7ffae7f4c6e852696290a983
+0ad5dfb1da7f4470e7d107bf0dfc34fae9919f738c1b33371e98cb455c9da569
+```
+
+The exact `--v3-stream-view` execute/finalize commands above ran once each,
+finalize after independently observed controller/audit exit. The root
+`l02-materialized-export-audit-20261203-job84-v3-view-r1` is now consumed.
+Execute0/finalize0; systemd runtime11.801s/CPU3.025s. Raw controller span
+2026-12-04T01:46:29.148Z..39.692Z, linked cleanup39.693Z..40.834Z;
+after-exit finalizer cleanup01:47:14.883Z..16.119Z. Maintained bytes stayed
+frozen through execution, both cleanup routes and independent full rehash.
+
+| Complete Measured Stream | Pre | Post |
+| --- | --- | --- |
+| Old V2 whole digest | `1a15b9f7f365597a6c0d4aca67a3bb59fe6b60a07ed4232a75a5189ab7744aeb` | `3b2dc479aa4f80216e8085bc071af7a4155aa54abf8c1d6eae27d6a1fd56f926` |
+| Old V2 canonical bytes | 4,838,405 | 4,838,405 |
+| Reconstructed actual R5 V3 digest | `56fb18acfb2a9b38ef3aa4e1b1734a182aa36dfc8b9389f13200ebe425bb9abd` | `2dfaa5fa0c7e96f0a92ab7f174b7372e19247935635aa8de86442873203733a6` |
+| New bytes / canonical updates | 4,838,183 / 804,890 | 4,838,183 / 804,890 |
+| Certified old pages / new page copies | 19 / 0 | 19 / 0 |
+| Exact chain replacements | 1 | 1 |
+
+Both old/new full hashes were verified before comparison. Prefix36 became
+40 bytes; the exact old interval[295060,296526) became
+new[295064,296304). Old/new chain token lengths1,466/1,240 and update
+counts232/194 matched actual proof paths, source locations and all six
+ordered leaves. Token hashes are exactly those recorded in the candidate
+section. This measured complete reconstruction establishes the diagnostic
+representation; it does not make the unequal r5 pair accepted.
+
+The first new byte is3,093,428: pre116 (`t`), post108 (`l`). Both map to
+old3,093,650, after the replacement. The six-byte key tokens start at
+new3,093,427/old3,093,649: pre`"type"` versus post`"left"`. Their common
+owner/source path is:
+
+```text
+body[92].body.body[7].declarations[0].init.body.body[100].body.body[3].consequent.body[2].consequent.body[1].body.body[2].body.body[1].consequent.body[1].expression.expressions[0].left.left
+```
+
+Pre event appends`.type`, keys`["type","value"]`, NumericLiteral owner at
+line236,column22884,index221871..221872. Post event appends`.left`,
+keys`["left","operator","right","type"]`, BinaryExpression owner at
+line8220,column16,index317324..317332. Columns are zero-based Babel
+columns. At this selected event each measured source path equals its
+logical key path; the owner location path removes the final key.
+The checked canonical neighborhood retains NumericLiteral value0 on
+the pre side and a nested left NumericLiteral value0 on the post side.
+No semantic equivalence, complete residual set or new eligibility is inferred.
+
+Both locators replayed only old page11,[2883584,3145728), from token478199
+to522215. Each complete262,144-byte fragment and exact end cursor matched
+before source-kind/location and differing-byte checks. Pre/post fragment
+SHA-256 values:
+`d600797202398bb12434395ab5275371cb2be456fb754d7cca918514b0aa0baf` /
+`7f8fecbe39bb752717c09abe0e9ddb875b3c9313ee9e53fa6d141cedca0cbd5e`.
+Their saved-page pins remain
+`2ac8b85a2e2870eceb5fb1a9e4dc364a6a079c6f0cf266b78af256da7bfdb8e0` /
+`4e4391a445fb143b4617ee36961fd189732ee9ead99d58ed62d233f8e8ae9023`.
+Original/generated code hashes remain
+`a49b3c75357a3711b56fc7075310db75555ff31753e1b086fbb54ce01603fd90` /
+`e41e29bda94ce3fd7ea58436174e2502e6cd1f13b3400b77ede9bd73556921fe`;
+all original map/job/tool/provider/facade/reference pins remain bound.
+The retained r5 raw/v2 refusals and5/10 wrapper proofs are unchanged.
+
+| Phase | UTC Start..Finish | Exit | Added Work | HWM KiB | Result Bytes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Verify | 01:46:29.320..33.824 | 0 | 390,742 | 361,980 | 356,710 |
+| Pre excerpt | 01:46:34.234..34.305 | 0 | 64,504 | 199,336 | 5,016 |
+| Post excerpt | 01:46:34.680..34.749 | 0 | 64,504 | 198,524 | 5,084 |
+| Pre assembly | 01:46:35.024..35.081 | 0 | 459,608 | 192,320 | 4,159 |
+| Post assembly | 01:46:35.353..35.408 | 0 | 459,694 | 192,576 | 4,159 |
+| Compare | 01:46:35.679..35.731 | 0 | 350,207 | 185,596 | 5,113 |
+| Pre locator | 01:46:36.096..36.940 | 0 | 668,936 | 428,032 | 6,624 |
+| Post locator | 01:46:37.332..38.122 | 0 | 669,129 | 391,804 | 6,669 |
+| Proof | 01:46:38.419..38.458 | 0 | 62,139 | 193,008 | 16,386 |
+
+All added-work categories and actual wrappers are retained privately.
+Verify charged382,550 authenticated-input blocks plus8,192 reserve.
+Side phases charged5,574 compact-basis and48,084 compact-input blocks
+each. Assembly charged75,601 old-whole and75,597 new-whole blocks,
+75,601 fragment blocks,81,892 inflation blocks and77,302 scan blocks
+each. Locators charged233,638/233,648 normalization nodes and44,016
+canonical tokens each, with4,096 selected-page replay blocks each.
+Counters remain additional diagnostic work, not total parser/scoping/
+raw-hash/history/guard/store/read or host I/O.
+
+Only the86/100-character excerpts and two locator bodies were parsed;
+assembly/compare/proof were parser-free. Old retained material was
+783,929/788,870 bytes; assembly charges2,172,658/2,184,233.
+Independent conservative final maxima including current metadata,
+tokens,512 KiB wrapper and two64 KiB record reserves were
+2,212,345/2,217,286, below6 MiB per side. No new canonical page or
+module fact was written; no85/resolution/graph continuation ran.
+
+The463 controller samples observed main RSS/HWM428,032 KiB and aggregate
+536,724 KiB. Audit cgroup peak431,345,664 bytes; controller peak60,801,024.
+Raw/linked controller HWM99,500/134,216 KiB and launcher HWM74,220 KiB
+are retained separately. Frozen monitors reported no resource violation;
+audit/controller swap max0, all recorded max/OOM/OOM-kill events0,
+primary and original cleanup failures null. Regular output1,206 files/
+38,578,114 bytes, reservations31,880,410; ledger6,325,864,
+progress23,853 and memory log206,801 bytes. All caps stayed unchanged;
+no claim is made that the32 MiB launcher accounting allowance is a
+measured launcher-RSS cap. All355 actual loaded-tool pins independently
+match. There was no native compiler or auditor child.
+
+Final history is integral, complete, diagnostic `AUTHENTICATED_TERMINAL`,
+nine reports, sequence8/page-proof/exit0/next=null; chain SHA-256
+`984b8bac08ab40d0aad04343d59b3f3d02158d87f9af8b11fae0977236bd8540`.
+Independent full rehash confirmed all25,408 inputs, complete verified
+set and pre-run four/review bytes stable before documentation.
+All84 original r2 payloads still match their r5 raw-equal-only copies,
+with no new digest. Exact units use suffix
+`aaf6ac03ece14c6ca5b16d6c6211ae63`: both unloaded/inactive/MainPID0;
+both exact cgroups absent. All five distinct PID/starttick identities
+exited:1082011/103016717,1082013/103016718,1082014/103016719,
+1082000/103016704,1081990/103016691. Waiter1082009 closed with exit0
+and is independently absent. Slot release `msg_448c70e52e16` preceded
+every maintained-file edit.
+
+| Retained Actual Receipt | SHA-256 |
+| --- | --- |
+| V3 reference basis | `d8365d9b06f5609425c481ae723c8f7617c9db19e9c0bab0ca267d242bec65d7` |
+| Pre reconstruction | `792f615202e5ce950e358031a74572c301c6110c56c42e2466b9b0f551f7b6e5` |
+| Post reconstruction | `bbf74967ae57230bd52f9c286d4f114255ff620aad9cfd80bd7867b3358cdbf7` |
+| Comparison | `4dededf90b880db4e68845de9f3629414881b0a2267401aed30d1575501152c8` |
+| Pre locator | `7ec5e2fbf6fe8696e6887fc484d57e04e5eda51ce2cec0b89343cdf2dd8b050b` |
+| Post locator | `a0b55d625ab1b048668aec7f70a9ce95676d72dd31bec9cb9d12dd35a3502cb4` |
+| First-field proof | `cd0695490457f3f918033166f487c8cf45f87e74f2c91b54a2852bc5851248e5` |
+| Input ledger | `f08d8ee810e73773ab6700ed10bc6acfb98bf8773914fe4947632475f77d30c2` |
+| Exact cleanup | `1fd1f05c6ea83ab83dc53c86b466f69fcd6e94667f33155395a52d1c728d5368` |
+| Audit final | `929bfeb6d5fc43128cb851e6014a80a5e99d1bd0b51aaa75c8b87c98eda58ddd` |
+| Independent cleanup/input check | `dcc0161be13110148b34e01767d42712fb8d4407cc97f89f0d3c481c44e5877a` |
+| Measurements | `2d6fecccb666a2ce2eb51ba55af3c41d871590bb8d52a8ae4c214332148227c8` |
+| Selected page/cursor/retention check | `3ea531f4026b33469299a1b8868d7bb5a671b82e94fb26945557400fb865514b` |
+
+Private verification label:
+`l02-v3-view-r1-verification-20261204-96dce193`. Syntax/JSON/scoped
+diff validation accompanies documentation only; source/test remain exact,
+and no full tests were repeated for these documentation edits.
+
+The justified next boundary is independent bounded source/printer-cause
+and semantic review of this located shape, including its actual assignment,
+conditional, shift, comparison and read-order behavior. This task neither
+performs that review nor broadens ordered-AND eligibility. The original
+r5 pair remains unequal/refused; complete coverage locates one first field
+and does not enumerate every residual. Full1401/static194/compile/
+native-target/XLSX/provider/browser/CSS/SystemJS/runtime/adoption/parent
+acceptance remains false.
