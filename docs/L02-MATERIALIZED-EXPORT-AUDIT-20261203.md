@@ -1,5 +1,14 @@
 # L02 Materialized Export Auditor
 
+Current actual result: **CONTINUATION_R4_EXECUTION_COMPLETE_FINALIZER_OOM_UNCERTIFIED**.
+Reviewed source is pushed as `4dbe5283cf9ec9a06aaa8f66bc7525cf90a3beaa`.
+All25 real phases and batches11..14 pass, producing120 facts/15 batches.
+Actual94 passes unchanged-v1 grammar equality while preserving raw refusal.
+The one finalization attempt then exhausts its96MiB V8 heap, exit134.
+Native/generic cleanup and independent26,623-input stability pass, but the
+separate continuation-final is absent. The certified resumable frontier
+therefore stays88 facts/11 batches; this consumed r4 root cannot resume.
+
 Current candidate: **INDEX94_IF_BLOCK_INTEGRATION_REVIEW_REQUIRED_UNEXECUTED**.
 The unstaged continuation-v4 candidate admits only the exact pinned94 job
 through unchanged strict-if-consequent-block-v1; all other unseen jobs stay
@@ -1779,7 +1788,91 @@ heap256/default-semispace/RSS448/deadline/output fit is unmeasured. No real94
 admission, full/static/compile/runtime/provider/browser/adoption/parent
 acceptance or native retry is claimed.
 
-## Actual Continuation R3
+## Actual Continuation R4
+
+Independent implementation review
+`b1b74440940508e026863f7e91da04e50a48d31740d7fad101e3be4a25c1a6e0`
+found no blocking defect, after the independent completed94 proof review.
+All four exact reviewed files were committed/pushed as
+`4dbe5283cf9ec9a06aaa8f66bc7525cf90a3beaa`, then frozen through the
+separately granted execution, after-exit finalization and input/cleanup
+verification. No source/test edit or repeated suite occurred before the run.
+
+The exact proposed r4-segment00001 execute/finalize commands ran once each.
+Execute exits0 after25 successful phases, systemd runtime20.170s/CPU1.033s.
+Controller UTC2026-12-04T15:18:54.210Z..15:19:14.223Z. Actual guarded old
+public admission/reuse succeeds, canvg89 completes all five stages, and
+all four exact batches11..14 complete. The produced state contains120
+facts/15 batches, nextBatch15/nextSegment2 metadata. No batch15 or resolve ran.
+
+The current32 new facts are31 raw-equal modules and one IF_BLOCK94.94's
+39981-byte wrapper has both actual unchanged-v1 whole digests
+`e03ce8d9c9aee4d22a1f982456102fc411a9876fc8aa704fcc20e42fbe65f187`,
+1/6 eligible wrappers and8940 validated map segments. Its rawControl stays
+false with original raw hashes/refusal. Current extract11 uses212420 added
+work and317936KiB reportHWM; extracts12/13/14 use655/522/487 work. No
+normalization is applied to other new facts.
+
+The one after-exit finalizer, launched with the reviewed96MiB heap, aborts
+with V8 `Reached heap limit`/`heap out of memory`, exit134. Its retained
+log names PID3169003 and shows repeated live93.6MiB collections. Its exact
+startticks and terminal RSS were not observed and are not invented. The
+fatal process abort cannot write a JavaScript catch receipt:
+`continuation-final.private.json` and `continuation-final-failure.private.json`
+are both absent. The native/generic cleanup receipts already exist, but
+they cannot substitute for the missing separate certificate.
+
+This is a finalizer-local heap failure, distinct from native execution's
+resource outcome. Native mainHWM383244KiB, aggregate467348KiB, audit cgroup
+peak352096256bytes/controller33271808bytes, max/OOM/OOM-kill events0 and
+swapMax0. LauncherHWM328544KiB is a separate observation, not a32MiB claim.
+Regular output136files/17095685bytes; reservations16436922; ledger6615807.
+All actual stage wrappers and phase work remain within unchanged caps.
+
+Independent verification rehashes all26,623 complete inputs: exact whole
+Node122893672bytes plus26,622 assets/405133704bytes, including predecessor
+terminal/executor once each. Reviewed four files/copies/snapshots and review
+stay exact. Both exact units are unloaded/inactive/MainPID0, both cgroups
+absent, and all five original PID/start identities plus waiter3166777 are
+independently absent. Finalizer PID3169003 is also absent. The32 new
+authenticated fact readers,25 report/start/result links, four batch references
+and produced state bindings pass. No public resume or independent state
+reconstruction was invoked by that verification, and no successful
+continuation-final is fabricated.
+
+An initial private collector expected `primaryFailure:undefined`; actual
+successful cleanup uses `null`. Its failed source/log remain private. Only
+that assertion was corrected; native execution/finalization were not rerun.
+Verified slot release precedes these documentation edits; slot FREE.
+All historical r3 refusals, private proof failures and r4 OOM stay immutable.
+
+| Actual R4 Evidence | SHA-256 |
+| --- | --- |
+| Manifest | `012d400fe7e26b4060f2f923dd066611a086d4b4bd9877daa4866439ba6cec53` |
+| Basis | `414911aa23a276bcb20e50ca5a798fe8c5c3f8cfdf378cb8dd28d61a61d64e62` |
+| Merged ledger | `06fd9ce6c024f0ccf53ed0268bc291eda98ce870abe079fa2216c6ef7c4348ab` |
+| Current94 fact | `68c36f5c083b119a684ab8ac9ad6b9e0599180b05811c2897e202f8d2b994443` |
+| Complete batch11 | `2c28cb0eb3643ba0994816533cf774d10c510eb61005b65aaf41dc470847048c` |
+| Complete batch12 | `3c83370e12f22c49ceb009d023f5334260026cd354927e0a482645731cd54d04` |
+| Complete batch13 | `f035d6459885204a5039aaf6a758139ca1d1ca3917f066cefafd3b9b1c5c66d8` |
+| Complete batch14 | `b0a6e570516b0cc48af2208f84f767daec7c25f30794be41ccd57d0897b7638b` |
+| Produced120-fact state, uncertified | `0e6bd204b4fd7757ad3fabfd44a443064ec5502d144283f5665b7ef31e80c31c` |
+| Authenticated successful history | `986f39134839b5b118a655e362886462235a2d2d058340a3145f59f2daafcb2c` |
+| Native cleanup | `7e6f37242791a73766c97c090f353191475d1071bff8f96bd6940d0b1790dc45` |
+| Generic final | `de5ea6cb095ad465f93542236a507d1274274d92b7afc0bad6e89945883a744f` |
+| Finalizer OOM log | `275ec52d439505c6b20ccf28f8b89f8db5948f6e6e00c98c16b02ce6b356348a` |
+| Independent observed-input/cleanup proof | `7a78779bc66adb0c4c1a81dacb424fc3431c78ca085bd6bda16dea64adfe5ccf` |
+
+Private label`l02-continuation-r4-verification-20261204-coordinator`.
+The produced120 local facts include32 beyond the certified88 frontier;
+1281 module bodies remain unseen, and194-public-origin resolution remains
+pending. The missing final certificate prevents promoting120/15 into a
+resumable frontier. Next work is finalizer object-lifetime/memory analysis
+and repair under the same96MiB heap, preserving full old/current validation.
+No finalizer retry, cap increase, new actual range, Docker/image/shared
+service/database/cache/network/deployment action or parent closure occurs.
+
+## Retained Actual Continuation R3
 
 Independent recheck
 `775dc68af368c791029ce8db44d9da2932fe15a817a2029692d3087fe0fa21f1`

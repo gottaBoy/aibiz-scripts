@@ -1,0 +1,3148 @@
+{
+  "contract": "all25-current-closeout-audit-v1",
+  "auditedOn": "2026-12-04",
+  "timezone": "America/New_York",
+  "status": "REVIEWED-NOT-CLOSED",
+  "parentCount": 25,
+  "statusCounts": {
+    "PARTIAL": 16,
+    "ACTIVE": 3,
+    "OPEN": 4,
+    "BLOCKED": 2
+  },
+  "closedParents": [],
+  "all25Accepted": false,
+  "publicSummary": {
+    "decision": "NO_PARENT_CLOSED",
+    "statusCounts": {
+      "PARTIAL": 16,
+      "ACTIVE": 3,
+      "OPEN": 4,
+      "BLOCKED": 2
+    },
+    "rows": [
+      {
+        "id": "F06",
+        "status": "PARTIAL",
+        "blocker": "组织管理员、跨租户个人目录策略、撤权和当前运行字节仍未闭合。",
+        "nextGate": "补受限组织管理员、个人目录共享/撤权和当前运行字节读回。"
+      },
+      {
+        "id": "M01",
+        "status": "ACTIVE",
+        "blocker": "当前成员/中心数据为空或服务契约失败，合法非空中心导航与完整工作流仍未验收。",
+        "nextGate": "建立合法非空中心与成员数据，完成双语视口、切换、拒写和清理。"
+      },
+      {
+        "id": "M02",
+        "status": "ACTIVE",
+        "blocker": "当前身份没有合法开发根，原生创建被拒；五实体 CRUD、初始化来源和读回未闭合。",
+        "nextGate": "取得合法开发/中心管理员身份，完成五实体原生 CRUD、跨中心拒绝和读回。"
+      },
+      {
+        "id": "M03",
+        "status": "ACTIVE",
+        "blocker": "保存局部回执伴随浏览器错误/守卫请求失败，八种编辑器组合和完整 CRUD 未闭合。",
+        "nextGate": "修复真实 guard/500，重跑八种编辑器组合、持久化、新会话和只读拒写。"
+      },
+      {
+        "id": "M04",
+        "status": "OPEN",
+        "blocker": "viewer 非空数据、完整布局导航、负向写入和 48 行角色矩阵未执行。",
+        "nextGate": "建立自有非空 viewer/no-access 数据，执行完整 48 格矩阵及跨根清理。"
+      },
+      {
+        "id": "A01",
+        "status": "PARTIAL",
+        "blocker": "完整当前维护源码绑定和 36 条 typed/null/empty/numeric 根 HTTP 仍未验收。",
+        "nextGate": "以当前源码快照重跑 12 absent 与 36 typed 根 HTTP，并绑定物理快照。"
+      },
+      {
+        "id": "A02",
+        "status": "BLOCKED",
+        "blocker": "权威 WXMP 刷新、能力撤权、同 token 多节点事务可见性与延迟未部署验证。",
+        "nextGate": "部署候选并验证同 token、撤权传播、多节点事务可见性和延迟。"
+      },
+      {
+        "id": "A03",
+        "status": "BLOCKED",
+        "blocker": "请求归属清理已通过 195 项 JVM 和 64 次隔离 HTTP；真实身份业务、共享部署、未知结果持久恢复及工作线程退出策略仍未闭合。",
+        "nextGate": "审查动态调用兼容性及未知结果恢复/工作线程退出策略，再补真实角色共享业务和受控部署验收。"
+      },
+      {
+        "id": "A04",
+        "status": "PARTIAL",
+        "blocker": "Cloud 下游、最小服务 scope、密钥轮换及 LB 多节点仍缺当前运行证据。",
+        "nextGate": "配置自有 Cloud client，验证 scope、下游、轮换、撤销和多节点读回。"
+      },
+      {
+        "id": "B01",
+        "status": "PARTIAL",
+        "blocker": "初始化 UI/API 源码和控制集成已验证；共享加载、真实设置 HTTP/浏览器、完整 Create/知识分享及全角色业务仍未闭合。",
+        "nextGate": "验证共享模型/API及设置命令的真实 HTTP/浏览器拒写、初始化和编辑读回，再补完整 Create、分享和多角色生命周期。"
+      },
+      {
+        "id": "B02",
+        "status": "PARTIAL",
+        "blocker": "73 插件角色/生命周期、当前模板转义、物理副作用和完整清理矩阵仍未闭合。",
+        "nextGate": "发布当前模板/插件字节，完成 73 插件角色、转义、拒写和清理矩阵。"
+      },
+      {
+        "id": "B03",
+        "status": "PARTIAL",
+        "blocker": "受限组织管理员、完整角色矩阵及独立 Modeling/Data Model 能力仍未闭合。",
+        "nextGate": "补受限组织管理员和完整角色矩阵，独立验收 Modeling/Data Model。"
+      },
+      {
+        "id": "B04",
+        "status": "PARTIAL",
+        "blocker": "Data Model/Modeling IDE 原生 CRUD、宿主集成和独立 IDE 实时日志未验收。",
+        "nextGate": "用正常账号完成原生模型 CRUD、IDE 集成、实时日志和断线恢复。"
+      },
+      {
+        "id": "L01",
+        "status": "PARTIAL",
+        "blocker": "jsPDF 局部 v4 全摘要比较及新模块 85–87 原始结构比较通过；完整构建、分页/筛选运行字节及双语业务未闭合。",
+        "nextGate": "核对实际成功批次与后续受保护续跑输入，再完成静态审计、完整构建及当前双语浏览器流程。"
+      },
+      {
+        "id": "L02",
+        "status": "PARTIAL",
+        "blocker": "实际产出 120 个模块/15 批，但96MiB最终认证进程OOM，缺独立续跑证书；认证前沿仍为88/11，1281个未见，完整194来源及发布未闭合。",
+        "nextGate": "保留r3拒绝及r4最终认证OOM，修复最终认证的对象生命周期/内存占用且不提高96MiB上限；独立审查后再有界验证及完成1401模块/194来源和发布。"
+      },
+      {
+        "id": "L03",
+        "status": "PARTIAL",
+        "blocker": "真实 DTO mapper/序列化、认证 API、嵌套目标和角色读回仍失败或缺失。",
+        "nextGate": "补权威 DTO 字段和 nested 目标，完成 mapper/API/角色 HTTP 读回。"
+      },
+      {
+        "id": "D01",
+        "status": "PARTIAL",
+        "blocker": "12 组件递归来源、依赖、工具链和完整构建未闭合。",
+        "nextGate": "闭合 12 组件递归来源、工具链、依赖、构建产物和完整重建。"
+      },
+      {
+        "id": "D02",
+        "status": "PARTIAL",
+        "blocker": "当前源码到 build、image、mount 和非空 served HTTP 的全链路未闭合。",
+        "nextGate": "逐组件绑定 current source、build bytes、image、mount 与非空 HTTP bytes。"
+      },
+      {
+        "id": "D03",
+        "status": "PARTIAL",
+        "blocker": "未挂载源码、缓存、动态配置、构建等价和 served HTTP 输入仍未闭合。",
+        "nextGate": "补所有 mount/cache/启动复制/动态输入，并绑定 served bytes 等价。"
+      },
+      {
+        "id": "K01",
+        "status": "PARTIAL",
+        "blocker": "23 个 catalog 的安装 revision、来源真实性、传递许可/依赖和宿主闭包未闭合。",
+        "nextGate": "为 23 catalog 绑定 exact revision、LICENSE、递归依赖和宿主源码。"
+      },
+      {
+        "id": "K02",
+        "status": "PARTIAL",
+        "blocker": "原生 marketplace 注册、合并、重载、资源和权限读回仍未执行。",
+        "nextGate": "在自有 marketplace 中执行注册/合并/重载、资源权限读回和清理。"
+      },
+      {
+        "id": "K03",
+        "status": "OPEN",
+        "blocker": "原生 marketplace 更新、运行重载、失败回滚和业务关系读回仍未执行。",
+        "nextGate": "执行原生 marketplace 更新、失败恢复、回滚和业务关系/权限读回。"
+      },
+      {
+        "id": "O01",
+        "status": "OPEN",
+        "blocker": "干净主机、固定工具链、递归依赖和全 12 组件离线重放仍缺失。",
+        "nextGate": "在 disposable clean host 断网重建全组件并留存启动、served-byte 和 smoke。"
+      },
+      {
+        "id": "O02",
+        "status": "PARTIAL",
+        "blocker": "整栈备份/恢复、迁移/回滚及数据、模型、配置一致性仍未验收。",
+        "nextGate": "在独占恢复目标验证整栈 schema/model/resource/权限读回和回滚。"
+      },
+      {
+        "id": "O03",
+        "status": "OPEN",
+        "blocker": "完整共享发布范围、书面窗口、多角色回归和精确失败恢复仍未闭合。",
+        "nextGate": "审查完整发布输入和窗口，执行多角色回归、失败恢复、回滚和再发布。"
+      }
+    ],
+    "refusal": [
+      "Historical receipts remain context only and cannot close a current parent.",
+      "Source-only or test-only evidence cannot close a runtime/business parent.",
+      "HTTP 200, empty arrays, empty bodies, or controller injection cannot close a parent."
+    ]
+  },
+  "parents": [
+    {
+      "id": "F06",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/F06-CONFIG-POLICY-AUDIT-20261130.md",
+          "bytes": 3757,
+          "sha256": "b33bd7cd85bfd53291b0e9933ba0a794bac6e0fa82429425d2ff77e13d543bc3",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "组织管理员、跨租户个人目录策略、撤权和当前运行字节仍未闭合。",
+      "nextGate": "补受限组织管理员、个人目录共享/撤权和当前运行字节读回。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "M01",
+      "status": "ACTIVE",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R30.md",
+          "bytes": 939,
+          "sha256": "c50b4d5bd89dfd398d461f1c0b5d2e486f01f6ef5f808ce4f753ec065db6278a",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md",
+          "bytes": 13611,
+          "sha256": "ffbb12da3a004bc8a45316e9c74d47f50b8a5d078e601e8089b3eaadbf23a529",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "当前成员/中心数据为空或服务契约失败，合法非空中心导航与完整工作流仍未验收。",
+      "nextGate": "建立合法非空中心与成员数据，完成双语视口、切换、拒写和清理。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "M02",
+      "status": "ACTIVE",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261202-R35.md",
+          "bytes": 4313,
+          "sha256": "dacbdbb93bbf2a4bf5a8e597ea9391df2404084c112bc2cc16a0a78fe8f916ba",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/m02-current-owned-next-steps.md",
+          "bytes": 7452,
+          "sha256": "5b1922534ffe0457a80bfd348e9bbe16fd8ec92bb0917364d5d9452bda961602",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md",
+          "bytes": 13611,
+          "sha256": "ffbb12da3a004bc8a45316e9c74d47f50b8a5d078e601e8089b3eaadbf23a529",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "当前身份没有合法开发根，原生创建被拒；五实体 CRUD、初始化来源和读回未闭合。",
+      "nextGate": "取得合法开发/中心管理员身份，完成五实体原生 CRUD、跨中心拒绝和读回。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "M03",
+      "status": "ACTIVE",
+      "evidence": [
+        {
+          "path": "scripts/docs/OWNED-RUNTIME-BLOCKERS-20261115.md",
+          "bytes": 12854,
+          "sha256": "7f9422dd6a6df6fa7a97a490dc209f11570996c56948a5bca667973d91122431",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "保存局部回执伴随浏览器错误/守卫请求失败，八种编辑器组合和完整 CRUD 未闭合。",
+      "nextGate": "修复真实 guard/500，重跑八种编辑器组合、持久化、新会话和只读拒写。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "M04",
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "scripts/docs/M04-NATIVE-BOOTSTRAP-PREFLIGHT-20261202.md",
+          "bytes": 5909,
+          "sha256": "604228debe84b67124d89cedb6a4a0f4b18ae3fdc703c400c930fc2a3ab86b2b",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md",
+          "bytes": 13611,
+          "sha256": "ffbb12da3a004bc8a45316e9c74d47f50b8a5d078e601e8089b3eaadbf23a529",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "viewer 非空数据、完整布局导航、负向写入和 48 行角色矩阵未执行。",
+      "nextGate": "建立自有非空 viewer/no-access 数据，执行完整 48 格矩阵及跨根清理。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "A01",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261129-R9.md",
+          "bytes": 7776,
+          "sha256": "ab060d339f4c168d46efe3f4f9d42a94b5b72f43976d86dc30697c681e15172b",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "完整当前维护源码绑定和 36 条 typed/null/empty/numeric 根 HTTP 仍未验收。",
+      "nextGate": "以当前源码快照重跑 12 absent 与 36 typed 根 HTTP，并绑定物理快照。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "A02",
+      "status": "BLOCKED",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R27.md",
+          "bytes": 1195,
+          "sha256": "9fd52a4c2ca1416bbbc17d2c13da3c34ef812f3c183ac30aa82d3bd41142294c",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "权威 WXMP 刷新、能力撤权、同 token 多节点事务可见性与延迟未部署验证。",
+      "nextGate": "部署候选并验证同 token、撤权传播、多节点事务可见性和延迟。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "A03",
+      "status": "BLOCKED",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R27.md",
+          "bytes": 1195,
+          "sha256": "9fd52a4c2ca1416bbbc17d2c13da3c34ef812f3c183ac30aa82d3bd41142294c",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/A03-BACKGROUND-LIFECYCLE-20261202.md",
+          "bytes": 26872,
+          "sha256": "2e7c07ed154cf9bbbda7b75391b56e65317c0e1edeb685af6fd52fe03f79cb40",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/A03-MANUAL-TRANSACTION-20261202.md",
+          "bytes": 30486,
+          "sha256": "fbf2557339dd7ada992487c25a3c0ceba7c86f5eefee20e246476c8cfc91a06e",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/A03-TEST-EXECUTE-OWNERSHIP-20261203.md",
+          "bytes": 13900,
+          "sha256": "c8c3c3aba22c000f23c5852251d0eddb07cb43826a3a997a408b7b32f27c5608",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/A03-DELOGIC-SESSION-OWNERSHIP-20261203.md",
+          "bytes": 14160,
+          "sha256": "8b32c441fabc89b008508df289b8562e554ed31a3923faac381db94cc752c972",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/A03-CURRENT-SERVLET-TRANSACTIONS-20261203.md",
+          "bytes": 15105,
+          "sha256": "ee737e7b1b4e14088aa53a011b0a68d68ca4dcc4e24e1c8254d0ecc424437ff1",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/A03-ABANDONED-REQUEST-TRANSACTIONS-20261203.md",
+          "bytes": 21986,
+          "sha256": "a17037b35ffe324791567b6547ad98d6414afaef38257c43a8b791d405ad5854",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/A03-REQUEST-TRANSACTION-CLEANUP-20261203.md",
+          "bytes": 18017,
+          "sha256": "b5e11a79422d7a4f8d47796065b116eec53b3bb391b06865ee1952d8444189b3",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R49.md",
+          "bytes": 5085,
+          "sha256": "80976b1cc2d821d996b03dab384251f7bdde66aeb98ec965da17dec35429edb3",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "请求归属清理已通过 195 项 JVM 和 64 次隔离 HTTP；真实身份业务、共享部署、未知结果持久恢复及工作线程退出策略仍未闭合。",
+      "nextGate": "审查动态调用兼容性及未知结果恢复/工作线程退出策略，再补真实角色共享业务和受控部署验收。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "A04",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R26.md",
+          "bytes": 1685,
+          "sha256": "201ce8dcdf76177c7d6de0cfe738a56de376b01ae22fddecfdca43e80c0bd8a4",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "Cloud 下游、最小服务 scope、密钥轮换及 LB 多节点仍缺当前运行证据。",
+      "nextGate": "配置自有 Cloud client，验证 scope、下游、轮换、撤销和多节点读回。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "B01",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261201-R33.md",
+          "bytes": 6193,
+          "sha256": "b30dfedcfe30f9bd6ada3ba3c520b098afbc022eb3dee24d2475fb39a2ad9b93",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261202-R35.md",
+          "bytes": 4313,
+          "sha256": "dacbdbb93bbf2a4bf5a8e597ea9391df2404084c112bc2cc16a0a78fe8f916ba",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/B01-ADDON-READ-COUNTERS-20261202.md",
+          "bytes": 10052,
+          "sha256": "02a62b4c4fd9ed90093c431280f8c8f4dfe8e0bd7854318bbb6e9c5ebe0e44a8",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/B01-ADDON-CREATE-COMPATIBILITY-20261203.md",
+          "bytes": 10361,
+          "sha256": "010f8198f0051979c35bacd77da315b2a5c98bb341a69b2f6ce98435f6dc99e7",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/B01-ADDON-SETTINGS-UI-20261203.md",
+          "bytes": 8513,
+          "sha256": "38571a673ddac72cf8ccf8e04b943d28797a4b29301fc7a630444a33e6425266",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/B01-ADDON-UI-NATIVE-BRIDGE-20261203.md",
+          "bytes": 12231,
+          "sha256": "323b3f6b5138af99dd086b434ca3fd5837aa2408c839ad874354947a59e9daa3",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "初始化 UI/API 源码和控制集成已验证；共享加载、真实设置 HTTP/浏览器、完整 Create/知识分享及全角色业务仍未闭合。",
+      "nextGate": "验证共享模型/API及设置命令的真实 HTTP/浏览器拒写、初始化和编辑读回，再补完整 Create、分享和多角色生命周期。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "B02",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-FOLLOWUP-20261128.md",
+          "bytes": 15176,
+          "sha256": "9056186d00436376b805fa3fa9afef18f1790f84c3fe2a96911fe0335052fb46",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "73 插件角色/生命周期、当前模板转义、物理副作用和完整清理矩阵仍未闭合。",
+      "nextGate": "发布当前模板/插件字节，完成 73 插件角色、转义、拒写和清理矩阵。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "B03",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261201-R33.md",
+          "bytes": 6193,
+          "sha256": "b30dfedcfe30f9bd6ada3ba3c520b098afbc022eb3dee24d2475fb39a2ad9b93",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "受限组织管理员、完整角色矩阵及独立 Modeling/Data Model 能力仍未闭合。",
+      "nextGate": "补受限组织管理员和完整角色矩阵，独立验收 Modeling/Data Model。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "B04",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/M04-NATIVE-BOOTSTRAP-PREFLIGHT-20261202.md",
+          "bytes": 5909,
+          "sha256": "604228debe84b67124d89cedb6a4a0f4b18ae3fdc703c400c930fc2a3ab86b2b",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md",
+          "bytes": 13611,
+          "sha256": "ffbb12da3a004bc8a45316e9c74d47f50b8a5d078e601e8089b3eaadbf23a529",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "Data Model/Modeling IDE 原生 CRUD、宿主集成和独立 IDE 实时日志未验收。",
+      "nextGate": "用正常账号完成原生模型 CRUD、IDE 集成、实时日志和断线恢复。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "L01",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R29.md",
+          "bytes": 1231,
+          "sha256": "eb197ea98fd840182532bc43cd80d3065ecc1eb272b0b8814599c29bf7f947c8",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L01-BUSINESS-LOCALE-20261202.md",
+          "bytes": 5730,
+          "sha256": "6d5785b411f9e67f59a60cdade26e6018f0dcf3505ba48b04a48d395e8270df9",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L01-NUMERIC-UNIT-20261202.md",
+          "bytes": 6838,
+          "sha256": "f97499b081f0cef6bafa6f13769625d64fa3031426732add3dbe80e3dc061350",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L01-NATIVE-SOURCE-UI-20261202.md",
+          "bytes": 10893,
+          "sha256": "85ff42960943cd4b410460b2f8de450c0c5eb4bf4182846c634e1706d209ed06",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L01-NATIVE-LOADING-LIFECYCLE-20261203.md",
+          "bytes": 10849,
+          "sha256": "5028d9fde1fc8e43befc61d5b658fcce78496790e621c225930f0f93a6a00d88",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L01-CUSTOMER-GRID-NATIVE-20261203.md",
+          "bytes": 12357,
+          "sha256": "fb7e2590cc82eb60bf73015d1a92d63e5bc2d12e804b190ec633bdb8aae7aeca",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L01-MOBILE-FILTER-20261203.md",
+          "bytes": 7730,
+          "sha256": "0cb9da95e7d0cf642581f7b56155f1ada185e56456b5a28603b1e330eceeeb7f",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R49.md",
+          "bytes": 5085,
+          "sha256": "80976b1cc2d821d996b03dab384251f7bdde66aeb98ec965da17dec35429edb3",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R50.md",
+          "bytes": 5173,
+          "sha256": "b592558895151d144951c4afa018449cfcd09d6ceab2df97be73cc65e88649c6",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R51.md",
+          "bytes": 4462,
+          "sha256": "71dcad8f168e51bc3e9bf40d877966195a051259b33ee54f622c3924e3796fd5",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R52.md",
+          "bytes": 2866,
+          "sha256": "08c5fbd8599c84284cdc2e72430712609de692394e6fffc9d7d0194f922b4b8b",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R53.md",
+          "bytes": 3052,
+          "sha256": "6b3d64e644903c558107c9bdcc327168d2d0f4240fe84e78734a8ce8aa104764",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R54.md",
+          "bytes": 3640,
+          "sha256": "36963bd7bee43c8f02b55eb335178b93f1d5600a6470e029502443f563dc9247",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R55.md",
+          "bytes": 3696,
+          "sha256": "30347bd75e1355d1347042c18a675fa018f059299605898301fc8bf686cfc613",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R56.md",
+          "bytes": 7063,
+          "sha256": "ffa860a2f010d166d48d1153cd53651f56cf02379e9340e0956888c59bb9e1df",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R57.md",
+          "bytes": 4915,
+          "sha256": "484a8a5a18f154981659b218261effdda2ec872327245180420b3f95aa29aaf4",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261204-R58.md",
+          "bytes": 3704,
+          "sha256": "5f819a237ddb8420e8027d69daf25dfada93b70988c557299961c32e777e7aa3",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261204-R59.md",
+          "bytes": 3369,
+          "sha256": "a75c4e2f6c8cc95e1bdf053220277b3e470147d9f8fa8ff2abe0fdf9b0c31195",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "jsPDF 局部 v4 全摘要比较及新模块 85–87 原始结构比较通过；完整构建、分页/筛选运行字节及双语业务未闭合。",
+      "nextGate": "核对实际成功批次与后续受保护续跑输入，再完成静态审计、完整构建及当前双语浏览器流程。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "L02",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R22.md",
+          "bytes": 2021,
+          "sha256": "0c604e1821bc6c3e0a9873d49e4cb22f88743d52d1fe9d58222119d6d226f8eb",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L01-BUSINESS-LOCALE-20261202.md",
+          "bytes": 5730,
+          "sha256": "6d5785b411f9e67f59a60cdade26e6018f0dcf3505ba48b04a48d395e8270df9",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L01-NUMERIC-UNIT-20261202.md",
+          "bytes": 6838,
+          "sha256": "f97499b081f0cef6bafa6f13769625d64fa3031426732add3dbe80e3dc061350",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L01-NATIVE-SOURCE-UI-20261202.md",
+          "bytes": 10893,
+          "sha256": "85ff42960943cd4b410460b2f8de450c0c5eb4bf4182846c634e1706d209ed06",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L01-NATIVE-LOADING-LIFECYCLE-20261203.md",
+          "bytes": 10849,
+          "sha256": "5028d9fde1fc8e43befc61d5b658fcce78496790e621c225930f0f93a6a00d88",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L01-CUSTOMER-GRID-NATIVE-20261203.md",
+          "bytes": 12357,
+          "sha256": "fb7e2590cc82eb60bf73015d1a92d63e5bc2d12e804b190ec633bdb8aae7aeca",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L01-MOBILE-FILTER-20261203.md",
+          "bytes": 7730,
+          "sha256": "0cb9da95e7d0cf642581f7b56155f1ada185e56456b5a28603b1e330eceeeb7f",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L02-SHARED-COMPONENTS-CLOSURE-20261203.md",
+          "bytes": 13600,
+          "sha256": "44526d135b29134be48c5cdc71c9ed076a0995b9576e28fae82f4fdcb150f717",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R49.md",
+          "bytes": 5085,
+          "sha256": "80976b1cc2d821d996b03dab384251f7bdde66aeb98ec965da17dec35429edb3",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R50.md",
+          "bytes": 5173,
+          "sha256": "b592558895151d144951c4afa018449cfcd09d6ceab2df97be73cc65e88649c6",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L02-LINKED-CANDIDATE-20261203.md",
+          "bytes": 59199,
+          "sha256": "8c587b3c4045ce92994172993dbe1cf832e7c8204e8d92d1661906b6a0aac877",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R51.md",
+          "bytes": 4462,
+          "sha256": "71dcad8f168e51bc3e9bf40d877966195a051259b33ee54f622c3924e3796fd5",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L02-MODULE-PRESERVATION-20261203.md",
+          "bytes": 12515,
+          "sha256": "7c7cfae5eb78af9687528024ccd721b68502004a84494ec0424cb1da77f8b515",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R52.md",
+          "bytes": 2866,
+          "sha256": "08c5fbd8599c84284cdc2e72430712609de692394e6fffc9d7d0194f922b4b8b",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L02-STAR-RESOLUTION-20261203.md",
+          "bytes": 10231,
+          "sha256": "b218673febb8ab2bfa28f23f8ff600d643198faed45a715dc2a1b0a365427511",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/L02-FORWARDING-MAPS-20261203.md",
+          "bytes": 10562,
+          "sha256": "455f68171af61b45af6bffd360bb5999970941cec60a62362e105ef0857dc926",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R53.md",
+          "bytes": 3052,
+          "sha256": "6b3d64e644903c558107c9bdcc327168d2d0f4240fe84e78734a8ce8aa104764",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R54.md",
+          "bytes": 3640,
+          "sha256": "36963bd7bee43c8f02b55eb335178b93f1d5600a6470e029502443f563dc9247",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R55.md",
+          "bytes": 3696,
+          "sha256": "30347bd75e1355d1347042c18a675fa018f059299605898301fc8bf686cfc613",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R56.md",
+          "bytes": 7063,
+          "sha256": "ffa860a2f010d166d48d1153cd53651f56cf02379e9340e0956888c59bb9e1df",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R57.md",
+          "bytes": 4915,
+          "sha256": "484a8a5a18f154981659b218261effdda2ec872327245180420b3f95aa29aaf4",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261204-R58.md",
+          "bytes": 3704,
+          "sha256": "5f819a237ddb8420e8027d69daf25dfada93b70988c557299961c32e777e7aa3",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261204-R59.md",
+          "bytes": 3369,
+          "sha256": "a75c4e2f6c8cc95e1bdf053220277b3e470147d9f8fa8ff2abe0fdf9b0c31195",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "实际产出 120 个模块/15 批，但96MiB最终认证进程OOM，缺独立续跑证书；认证前沿仍为88/11，1281个未见，完整194来源及发布未闭合。",
+      "nextGate": "保留r3拒绝及r4最终认证OOM，修复最终认证的对象生命周期/内存占用且不提高96MiB上限；独立审查后再有界验证及完成1401模块/194来源和发布。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "L03",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R23.md",
+          "bytes": 1688,
+          "sha256": "8fa8045e79a7045a1c097d23bedd44540fd1877025866f5023ce4ecb510ff92b",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "真实 DTO mapper/序列化、认证 API、嵌套目标和角色读回仍失败或缺失。",
+      "nextGate": "补权威 DTO 字段和 nested 目标，完成 mapper/API/角色 HTTP 读回。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "D01",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/DELIVERY-CLOSEOUT-20261123.md",
+          "bytes": 13568,
+          "sha256": "a8961e9c57739df659e7e33d6ee1c1deba052410e93837242547c23f1dc5675a",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/K01-RECURSIVE-CLOSURE-20261202.md",
+          "bytes": 8659,
+          "sha256": "cd6cae6aa6867f0a93f5c645af01bcc2f8da0e614c413db363508f909d8813dd",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/K01-MAVEN-CLOSURE-20261202.md",
+          "bytes": 10359,
+          "sha256": "0a18c0760306d4fa33f3f82daeff979e00f836ec3e50471f25691430b93dd37b",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/K01-EXACT-PLATFORM-INPUTS-20261202.md",
+          "bytes": 9276,
+          "sha256": "d3d0c9092cc3cc2840098a3022a6885fb79c37e38f4df5b27d21085845557340",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "12 组件递归来源、依赖、工具链和完整构建未闭合。",
+      "nextGate": "闭合 12 组件递归来源、工具链、依赖、构建产物和完整重建。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "D02",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R22.md",
+          "bytes": 2021,
+          "sha256": "0c604e1821bc6c3e0a9873d49e4cb22f88743d52d1fe9d58222119d6d226f8eb",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R49.md",
+          "bytes": 5085,
+          "sha256": "80976b1cc2d821d996b03dab384251f7bdde66aeb98ec965da17dec35429edb3",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R50.md",
+          "bytes": 5173,
+          "sha256": "b592558895151d144951c4afa018449cfcd09d6ceab2df97be73cc65e88649c6",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R51.md",
+          "bytes": 4462,
+          "sha256": "71dcad8f168e51bc3e9bf40d877966195a051259b33ee54f622c3924e3796fd5",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R52.md",
+          "bytes": 2866,
+          "sha256": "08c5fbd8599c84284cdc2e72430712609de692394e6fffc9d7d0194f922b4b8b",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R53.md",
+          "bytes": 3052,
+          "sha256": "6b3d64e644903c558107c9bdcc327168d2d0f4240fe84e78734a8ce8aa104764",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R54.md",
+          "bytes": 3640,
+          "sha256": "36963bd7bee43c8f02b55eb335178b93f1d5600a6470e029502443f563dc9247",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R55.md",
+          "bytes": 3696,
+          "sha256": "30347bd75e1355d1347042c18a675fa018f059299605898301fc8bf686cfc613",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R56.md",
+          "bytes": 7063,
+          "sha256": "ffa860a2f010d166d48d1153cd53651f56cf02379e9340e0956888c59bb9e1df",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R57.md",
+          "bytes": 4915,
+          "sha256": "484a8a5a18f154981659b218261effdda2ec872327245180420b3f95aa29aaf4",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261204-R58.md",
+          "bytes": 3704,
+          "sha256": "5f819a237ddb8420e8027d69daf25dfada93b70988c557299961c32e777e7aa3",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261204-R59.md",
+          "bytes": 3369,
+          "sha256": "a75c4e2f6c8cc95e1bdf053220277b3e470147d9f8fa8ff2abe0fdf9b0c31195",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "当前源码到 build、image、mount 和非空 served HTTP 的全链路未闭合。",
+      "nextGate": "逐组件绑定 current source、build bytes、image、mount 与非空 HTTP bytes。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "D03",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/D03-VERSION-RUNTIME-AUDIT-20261130.md",
+          "bytes": 5679,
+          "sha256": "54c0e7ae3b89e7efc905add309b5c45b5b5546689e3fcd8e3617e5c6a3841e2a",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "未挂载源码、缓存、动态配置、构建等价和 served HTTP 输入仍未闭合。",
+      "nextGate": "补所有 mount/cache/启动复制/动态输入，并绑定 served bytes 等价。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "K01",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R24.md",
+          "bytes": 1534,
+          "sha256": "7854e06e111355ede6a8e90cce718a8bffb7411974005ddb1ffd0a5ff830064b",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/K01-RECURSIVE-CLOSURE-20261202.md",
+          "bytes": 8659,
+          "sha256": "cd6cae6aa6867f0a93f5c645af01bcc2f8da0e614c413db363508f909d8813dd",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/K01-MAVEN-CLOSURE-20261202.md",
+          "bytes": 10359,
+          "sha256": "0a18c0760306d4fa33f3f82daeff979e00f836ec3e50471f25691430b93dd37b",
+          "acceptedAsClosure": false
+        },
+        {
+          "path": "scripts/docs/K01-EXACT-PLATFORM-INPUTS-20261202.md",
+          "bytes": 9276,
+          "sha256": "d3d0c9092cc3cc2840098a3022a6885fb79c37e38f4df5b27d21085845557340",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "23 个 catalog 的安装 revision、来源真实性、传递许可/依赖和宿主闭包未闭合。",
+      "nextGate": "为 23 catalog 绑定 exact revision、LICENSE、递归依赖和宿主源码。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "K02",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R24.md",
+          "bytes": 1534,
+          "sha256": "7854e06e111355ede6a8e90cce718a8bffb7411974005ddb1ffd0a5ff830064b",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "原生 marketplace 注册、合并、重载、资源和权限读回仍未执行。",
+      "nextGate": "在自有 marketplace 中执行注册/合并/重载、资源权限读回和清理。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "K03",
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R24.md",
+          "bytes": 1534,
+          "sha256": "7854e06e111355ede6a8e90cce718a8bffb7411974005ddb1ffd0a5ff830064b",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "原生 marketplace 更新、运行重载、失败回滚和业务关系读回仍未执行。",
+      "nextGate": "执行原生 marketplace 更新、失败恢复、回滚和业务关系/权限读回。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "O01",
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "scripts/docs/O01-OFFLINE-REBUILD-AUDIT-20261130.md",
+          "bytes": 4474,
+          "sha256": "49587a06fef9f61c4933ae805812b27db98d491e5b8d0ca053af5c2427726707",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "干净主机、固定工具链、递归依赖和全 12 组件离线重放仍缺失。",
+      "nextGate": "在 disposable clean host 断网重建全组件并留存启动、served-byte 和 smoke。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "O02",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "scripts/docs/O02-O03-CURRENT-RESOURCE-AUDIT-20261130.md",
+          "bytes": 4226,
+          "sha256": "c0b9b6d0f4cb025e476bf5f7cf45733bad0c80e439d3b6ac2cebecdd3b2cee84",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "整栈备份/恢复、迁移/回滚及数据、模型、配置一致性仍未验收。",
+      "nextGate": "在独占恢复目标验证整栈 schema/model/resource/权限读回和回滚。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    },
+    {
+      "id": "O03",
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "scripts/docs/O02-O03-CURRENT-RESOURCE-AUDIT-20261130.md",
+          "bytes": 4226,
+          "sha256": "c0b9b6d0f4cb025e476bf5f7cf45733bad0c80e439d3b6ac2cebecdd3b2cee84",
+          "acceptedAsClosure": false
+        }
+      ],
+      "blocker": "完整共享发布范围、书面窗口、多角色回归和精确失败恢复仍未闭合。",
+      "nextGate": "审查完整发布输入和窗口，执行多角色回归、失败恢复、回滚和再发布。",
+      "closure": {
+        "accepted": false,
+        "historicalReceiptPromotion": false,
+        "sourceTestPromotion": false,
+        "emptyHttpPromotion": false,
+        "currentRuntimeReadback": false
+      }
+    }
+  ],
+  "roundChecks": [
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r21.json",
+      "sha256": "03e24f65418a25ef20535a711bc7f5c59b77b09e960363d28653b1c056cdf667",
+      "status": "multiagent-round-r21-code-fixes-and-oauth-audit-delivered",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "B04",
+        "M03",
+        "A04"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r22.json",
+      "sha256": "67133a8c0338fda706d93fa5d09a383978fcaa4ec9eba8c292c144c6273ff0f9",
+      "status": "multiagent-round-r22-a03-fix-l02-and-d02-delivered",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "A03",
+        "L02",
+        "D02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r23.json",
+      "sha256": "10a0adba36159961cd35e9a95fb5fc814863bcb602725b7ed1cb1b8ba95c8782",
+      "status": "multiagent-round-r23-current-gates-delivered",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "F06",
+        "L03",
+        "M04"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r24.json",
+      "sha256": "fa2c42cebfc70b016f3b313e04fa333fe11172486eaf08af6ed5b77fe6f6c7f8",
+      "status": "multiagent-round-r24-b01-o01-k01-delivered",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "B01",
+        "O01",
+        "K01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r25.json",
+      "sha256": "d659a5232633bb0331d22ff4a493a6e346f2359de75688786277c46cb0528181",
+      "status": "final-current-closeout-reviewed-not-closed",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r26.json",
+      "sha256": "4ad62a3e6f0125c45aca892cb50dc4bce3f6843cbc84e3f2dc681c01b65550ae",
+      "status": "post-r25-local-implementation-deliveries-runtime-gates-open",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "A04",
+        "M01",
+        "B04",
+        "L01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r27.json",
+      "sha256": "4947682f28547cef1b09f92266ad885c05f5f054b20936658cd5eea480cd5247",
+      "status": "multiagent-round-r27-authorization-harness-binding-corrected-runtime-gates-open",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "A02",
+        "A03"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r28.json",
+      "sha256": "8e8cd46e021c91567bb6a50c6ade4ee905cd447f36e02090dd80330456cc9603",
+      "status": "multiagent-round-r28-m01-b04-current-contracts-corrected-runtime-gates-open",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "M01",
+        "B04"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r29.json",
+      "sha256": "57d26dd832f304304dbef033480980c78db90fb0f34245704635649d8cc9ebed",
+      "status": "multiagent-round-r29-b04-audit-hygiene-l01-locale-contracts-runtime-gates-open",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "B04",
+        "L01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261130-r30.json",
+      "sha256": "439a6528f46d96c90d61ff5fb01ad559ead28947a3bc9dbfe905ec1f6b1b2a7e",
+      "status": "multiagent-round-r30-m01-parser-receipt-binding-hardened-runtime-gates-open",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "M01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261201-r31.json",
+      "sha256": "dd099bba56b7690bc844f56c425f496ab6521eb30d5fd5e00d5102e9237868ab",
+      "status": "multiagent-round-r31-m01-parser-m02-authority-readonly-and-devops-error-fix",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "M01",
+        "M02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261201-r32.json",
+      "sha256": "f38ae8c4912b2fe68897d3e8c3f84a0ef0a7d66ebca15e798153031c73640ed9",
+      "status": "multiagent-round-r32-real-five-role-product-matrix-pass",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "B01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 1,
+        "ownedBusinessRowsCleaned": true,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261201-r33.json",
+      "sha256": "e450e3847049269e0b0a84812b9ddd7265fa10bc8007592737e13b67990d3fa1",
+      "status": "multiagent-round-r33-real-resource-role-matrices-and-runtime-fixes",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "B01",
+        "B03",
+        "B01",
+        "B04",
+        "M02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 1,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261202-r34.json",
+      "sha256": "dd3b94253f2bc8734664f75f15a22f0a1ffd842495c4dd402a8c4211bbc7cc54",
+      "status": "multiagent-round-r34-remaining-parent-inventory",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "F06",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "L01",
+        "L02",
+        "L03",
+        "D01",
+        "D02",
+        "D03",
+        "K01",
+        "K02",
+        "K03",
+        "O01",
+        "O02",
+        "O03"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261202-r35.json",
+      "sha256": "3442a6beb0f792c3f8335d57efc8f5dd49e7faa91d004931f4903cfa47558eca",
+      "status": "multiagent-round-r35-removal-candidate-and-native-bootstrap-denial",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "B01",
+        "D02",
+        "M01",
+        "M02",
+        "M04",
+        "B04",
+        "L02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261202-r36.json",
+      "sha256": "c08d7bdae75d775230ab0efe0e4f3229afbd73813e0e162d38a4b94ff7a03cae",
+      "status": "multiagent-round-r36-native-modeling-initializer-review",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "M01",
+        "M02",
+        "M04",
+        "B04"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261202-r37.json",
+      "sha256": "c9bb87fcdfeaab28c82d276c9b0fcacee5f03881618cba31a30fefa78e22ade5",
+      "status": "multiagent-round-r37-maintained-modeling-initializer",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "M01",
+        "M02",
+        "M04",
+        "B04",
+        "D01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261202-r38.json",
+      "sha256": "59dd1731610bc1830d88e94c577377e2d989e2756b4198681977cfe0851de201",
+      "status": "multiagent-round-r38-business-display-translations",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "L01",
+        "L02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261202-r39.json",
+      "sha256": "93d1400239637b17420fc4109c4c5c05915e49be1e846ad124a5d51e2c61b969",
+      "status": "multiagent-round-r39-exact-source-tree-and-recursive-lock-audit",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "K01",
+        "D01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261202-r40.json",
+      "sha256": "6f1b749fbd079840ad5edb0036e064a7044347f465b17cda541ede494d9d8f0a",
+      "status": "multiagent-round-r40-numeric-display-units",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "L01",
+        "L02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261202-r41.json",
+      "sha256": "c133e4922f3b7c7f8c632e43f60d39f6333a2a499594b808ca9765381a20f8da",
+      "status": "multiagent-round-r41-committed-session-lifecycle-and-offline-maven",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "A03",
+        "K01",
+        "D01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261202-r42.json",
+      "sha256": "7af3c1cc990e740b5992cb2d42041f88360f8e8712b2f85213616ed74bcbe59a",
+      "status": "multiagent-round-r42-exact-platform-inputs-and-read-counter-finding",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "K01",
+        "D01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261202-r43.json",
+      "sha256": "32f2687ad950749f713851f7a4b136f2bba9cb2d9fb3589d4f4c0cc467ecb2b6",
+      "status": "multiagent-round-r43-addon-read-fix-and-real-source-ui",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "B01",
+        "L01",
+        "L02",
+        "L01",
+        "L02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261202-r44.json",
+      "sha256": "ca0eddadceb8b7ce9f4b8fe48d26470e301f7d4d0871d2dbb7223e1b87754292",
+      "status": "multiagent-round-r44-physical-completion-and-native-loading",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "A03",
+        "L01",
+        "L02",
+        "B01"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261203-r45.json",
+      "sha256": "2a37d012c503e36f38e83b42ee297ceb64f19fa5ec9be38657f0552cef66abc1",
+      "status": "multiagent-round-r45-explicit-initialization-and-caller-ownership",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "B01",
+        "A03",
+        "L01",
+        "L02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261203-r46.json",
+      "sha256": "98a672481324b3d1c754ebab17e8dc82b5305260c20b1a10ce58cf9d9d4cf888",
+      "status": "multiagent-round-r46-logic-ownership-and-initialization-bridge",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "A03",
+        "B01",
+        "L01",
+        "L02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261203-r47.json",
+      "sha256": "fb91a7f514e7ec7867c8e12c144da2f66724cd63de1e11cdd7b9452725554ea1",
+      "status": "multiagent-round-r47-current-servlet-physical-transactions",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "A03"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261203-r48.json",
+      "sha256": "f7ea2685685c58cbc3ef232cbc18a6c8af5db37aea8bffff71c2960a1a883909",
+      "status": "multiagent-round-r48-abandoned-request-negative-and-mobile-filter",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "A03",
+        "L01",
+        "L02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261203-r49.json",
+      "sha256": "d7162c79a80e72357df14085161309735273242f847b7c0caf019b9c866455da",
+      "status": "multiagent-round-r49-request-cleanup-pass-component-heap-failure",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "A03",
+        "L01",
+        "L02",
+        "D02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261203-r50.json",
+      "sha256": "a219343e51e41a9d5195745e704a46feab65d7f14a532b0d1e91c5d961e3bc9d",
+      "status": "multiagent-round-r50-bounded-linker-slice-full-build-open",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "L01",
+        "L02",
+        "D02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261203-r51.json",
+      "sha256": "b5c0c30784f07e986a4638a145c4f095709fc4e01c93d5c6fc416e5aabde33f3",
+      "status": "multiagent-round-r51-prelink-complete-native-child-rss-stop",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "L01",
+        "L02",
+        "D02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261203-r52.json",
+      "sha256": "74cbf1d0956ab884d049bb8b9556a49fa709f65279527c8a45452e559cbd26a5",
+      "status": "multiagent-round-r52-module-preservation-star-mismatches-retained",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "L01",
+        "L02",
+        "D02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261203-r53.json",
+      "sha256": "fee37ca5ffe7b6b90176d75867e6539399dd307d3828feb51d35b7b730a0f5b0",
+      "status": "multiagent-round-r53-tiny-star-correction-supplemental-maps-verified",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "L01",
+        "L02",
+        "D02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261203-r54.json",
+      "sha256": "bffcae57ec0d085e86fcffcbb1e365a43910e008712f0ef173e0fb0d915b5011",
+      "status": "multiagent-round-r54-real-static-audit-84-local-receipts-resource-stop",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "L01",
+        "L02",
+        "D02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261203-r55.json",
+      "sha256": "589d3f128c6b9e961fb4a2b0d8cfaa1a235129da753fe0a5658d4419e691ef56",
+      "status": "multiagent-round-r55-jsPDF-split-resource-fit-structural-proof-refused",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "L01",
+        "L02",
+        "D02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261203-r56.json",
+      "sha256": "7dfb110ff872b0092fcaf50474f8bd276525742bd28c9286d20bfdb97302d2f2",
+      "status": "multiagent-round-r56-work-partition-fits-v3-residual-refused",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "L01",
+        "L02",
+        "D02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261203-r57.json",
+      "sha256": "05b8b8b7f07c2059aa06f9fb144c823735330d14b4fe4fc26173ff4ce7e26c9c",
+      "status": "multiagent-round-r57-first-continuation-batch-complete",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "L01",
+        "L02",
+        "D02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261204-r58.json",
+      "sha256": "cdb8b512e46b78de7469868fb2dd11158067fa36ec5176d01fc31a50a188279e",
+      "status": "multiagent-round-r58-guarded-continuation-module94-refused",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "L01",
+        "L02",
+        "D02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    },
+    {
+      "path": "scripts/records/aibiz-multiagent-progress-20261204-r59.json",
+      "sha256": "6b781768521a1c26c90b00cd75ea309de8701723fa7d92f11b773b5be3df5f18",
+      "status": "multiagent-round-r59-four-batches-executed-finalizer-oom",
+      "parentStatus": {
+        "PARTIAL": 16,
+        "ACTIVE": 3,
+        "OPEN": 4,
+        "BLOCKED": 2
+      },
+      "deliveryIds": [
+        "L01",
+        "L02",
+        "D02"
+      ],
+      "boundaries": {
+        "dockerOperations": 0,
+        "sharedWrites": 0,
+        "cloudOperations": 0,
+        "sharedDatabaseWrites": 0,
+        "ownedBusinessRowsCleaned": false,
+        "historicalReceiptsOverwritten": false,
+        "networkDownloads": 0
+      }
+    }
+  ],
+  "privateBindings": {
+    "sourceBindings": [
+      {
+        "path": "scripts/docs/ALL-TASKS-20261111.md",
+        "bytes": 58078,
+        "sha256": "3c1110f43f9f0cceb29841c6022f1d67fad97aded14388bd0b90e1faaf3e2bf8"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r21.json",
+        "bytes": 1537,
+        "sha256": "03e24f65418a25ef20535a711bc7f5c59b77b09e960363d28653b1c056cdf667"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r22.json",
+        "bytes": 1504,
+        "sha256": "67133a8c0338fda706d93fa5d09a383978fcaa4ec9eba8c292c144c6273ff0f9"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r23.json",
+        "bytes": 1500,
+        "sha256": "10a0adba36159961cd35e9a95fb5fc814863bcb602725b7ed1cb1b8ba95c8782"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r24.json",
+        "bytes": 1509,
+        "sha256": "fa2c42cebfc70b016f3b313e04fa333fe11172486eaf08af6ed5b77fe6f6c7f8"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r25.json",
+        "bytes": 851,
+        "sha256": "d659a5232633bb0331d22ff4a493a6e346f2359de75688786277c46cb0528181"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r26.json",
+        "bytes": 1709,
+        "sha256": "4ad62a3e6f0125c45aca892cb50dc4bce3f6843cbc84e3f2dc681c01b65550ae"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r27.json",
+        "bytes": 1094,
+        "sha256": "4947682f28547cef1b09f92266ad885c05f5f054b20936658cd5eea480cd5247"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r28.json",
+        "bytes": 1269,
+        "sha256": "8e8cd46e021c91567bb6a50c6ade4ee905cd447f36e02090dd80330456cc9603"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r29.json",
+        "bytes": 1209,
+        "sha256": "57d26dd832f304304dbef033480980c78db90fb0f34245704635649d8cc9ebed"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261130-r30.json",
+        "bytes": 1009,
+        "sha256": "439a6528f46d96c90d61ff5fb01ad559ead28947a3bc9dbfe905ec1f6b1b2a7e"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261201-r31.json",
+        "bytes": 1503,
+        "sha256": "dd099bba56b7690bc844f56c425f496ab6521eb30d5fd5e00d5102e9237868ab"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261201-r32.json",
+        "bytes": 1121,
+        "sha256": "f38ae8c4912b2fe68897d3e8c3f84a0ef0a7d66ebca15e798153031c73640ed9"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261201-r33.json",
+        "bytes": 4194,
+        "sha256": "e450e3847049269e0b0a84812b9ddd7265fa10bc8007592737e13b67990d3fa1"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261202-r34.json",
+        "bytes": 1611,
+        "sha256": "dd3b94253f2bc8734664f75f15a22f0a1ffd842495c4dd402a8c4211bbc7cc54"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261202-r35.json",
+        "bytes": 2624,
+        "sha256": "3442a6beb0f792c3f8335d57efc8f5dd49e7faa91d004931f4903cfa47558eca"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261202-r36.json",
+        "bytes": 2351,
+        "sha256": "c08d7bdae75d775230ab0efe0e4f3229afbd73813e0e162d38a4b94ff7a03cae"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261202-r37.json",
+        "bytes": 1740,
+        "sha256": "c9bb87fcdfeaab28c82d276c9b0fcacee5f03881618cba31a30fefa78e22ade5"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261202-r38.json",
+        "bytes": 1690,
+        "sha256": "59dd1731610bc1830d88e94c577377e2d989e2756b4198681977cfe0851de201"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261202-r39.json",
+        "bytes": 1534,
+        "sha256": "93d1400239637b17420fc4109c4c5c05915e49be1e846ad124a5d51e2c61b969"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261202-r40.json",
+        "bytes": 1798,
+        "sha256": "6f1b749fbd079840ad5edb0036e064a7044347f465b17cda541ede494d9d8f0a"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261202-r41.json",
+        "bytes": 2794,
+        "sha256": "c133e4922f3b7c7f8c632e43f60d39f6333a2a499594b808ca9765381a20f8da"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261202-r42.json",
+        "bytes": 1937,
+        "sha256": "7af3c1cc990e740b5992cb2d42041f88360f8e8712b2f85213616ed74bcbe59a"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261202-r43.json",
+        "bytes": 3125,
+        "sha256": "32f2687ad950749f713851f7a4b136f2bba9cb2d9fb3589d4f4c0cc467ecb2b6"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261202-r44.json",
+        "bytes": 3567,
+        "sha256": "ca0eddadceb8b7ce9f4b8fe48d26470e301f7d4d0871d2dbb7223e1b87754292"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261203-r45.json",
+        "bytes": 3660,
+        "sha256": "2a37d012c503e36f38e83b42ee297ceb64f19fa5ec9be38657f0552cef66abc1"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261203-r46.json",
+        "bytes": 3784,
+        "sha256": "98a672481324b3d1c754ebab17e8dc82b5305260c20b1a10ce58cf9d9d4cf888"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261203-r47.json",
+        "bytes": 2512,
+        "sha256": "fb91a7f514e7ec7867c8e12c144da2f66724cd63de1e11cdd7b9452725554ea1"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261203-r48.json",
+        "bytes": 3166,
+        "sha256": "f7ea2685685c58cbc3ef232cbc18a6c8af5db37aea8bffff71c2960a1a883909"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261203-r49.json",
+        "bytes": 3038,
+        "sha256": "d7162c79a80e72357df14085161309735273242f847b7c0caf019b9c866455da"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261203-r50.json",
+        "bytes": 2385,
+        "sha256": "a219343e51e41a9d5195745e704a46feab65d7f14a532b0d1e91c5d961e3bc9d"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261203-r51.json",
+        "bytes": 2973,
+        "sha256": "b5c0c30784f07e986a4638a145c4f095709fc4e01c93d5c6fc416e5aabde33f3"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261203-r52.json",
+        "bytes": 2044,
+        "sha256": "74cbf1d0956ab884d049bb8b9556a49fa709f65279527c8a45452e559cbd26a5"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261203-r53.json",
+        "bytes": 2429,
+        "sha256": "fee37ca5ffe7b6b90176d75867e6539399dd307d3828feb51d35b7b730a0f5b0"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261203-r54.json",
+        "bytes": 2646,
+        "sha256": "bffcae57ec0d085e86fcffcbb1e365a43910e008712f0ef173e0fb0d915b5011"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261203-r55.json",
+        "bytes": 2522,
+        "sha256": "589d3f128c6b9e961fb4a2b0d8cfaa1a235129da753fe0a5658d4419e691ef56"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261203-r56.json",
+        "bytes": 3959,
+        "sha256": "7dfb110ff872b0092fcaf50474f8bd276525742bd28c9286d20bfdb97302d2f2"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261203-r57.json",
+        "bytes": 3922,
+        "sha256": "05b8b8b7f07c2059aa06f9fb144c823735330d14b4fe4fc26173ff4ce7e26c9c"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261204-r58.json",
+        "bytes": 3134,
+        "sha256": "cdb8b512e46b78de7469868fb2dd11158067fa36ec5176d01fc31a50a188279e"
+      },
+      {
+        "path": "scripts/records/aibiz-multiagent-progress-20261204-r59.json",
+        "bytes": 2742,
+        "sha256": "6b781768521a1c26c90b00cd75ea309de8701723fa7d92f11b773b5be3df5f18"
+      },
+      {
+        "path": "scripts/docs/F06-CONFIG-POLICY-AUDIT-20261130.md",
+        "bytes": 3757,
+        "sha256": "b33bd7cd85bfd53291b0e9933ba0a794bac6e0fa82429425d2ff77e13d543bc3",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261130-R30.md",
+        "bytes": 939,
+        "sha256": "c50b4d5bd89dfd398d461f1c0b5d2e486f01f6ef5f808ce4f753ec065db6278a",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md",
+        "bytes": 13611,
+        "sha256": "ffbb12da3a004bc8a45316e9c74d47f50b8a5d078e601e8089b3eaadbf23a529",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261202-R35.md",
+        "bytes": 4313,
+        "sha256": "dacbdbb93bbf2a4bf5a8e597ea9391df2404084c112bc2cc16a0a78fe8f916ba",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/m02-current-owned-next-steps.md",
+        "bytes": 7452,
+        "sha256": "5b1922534ffe0457a80bfd348e9bbe16fd8ec92bb0917364d5d9452bda961602",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/OWNED-RUNTIME-BLOCKERS-20261115.md",
+        "bytes": 12854,
+        "sha256": "7f9422dd6a6df6fa7a97a490dc209f11570996c56948a5bca667973d91122431",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/M04-NATIVE-BOOTSTRAP-PREFLIGHT-20261202.md",
+        "bytes": 5909,
+        "sha256": "604228debe84b67124d89cedb6a4a0f4b18ae3fdc703c400c930fc2a3ab86b2b",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261129-R9.md",
+        "bytes": 7776,
+        "sha256": "ab060d339f4c168d46efe3f4f9d42a94b5b72f43976d86dc30697c681e15172b",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261130-R27.md",
+        "bytes": 1195,
+        "sha256": "9fd52a4c2ca1416bbbc17d2c13da3c34ef812f3c183ac30aa82d3bd41142294c",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/A03-BACKGROUND-LIFECYCLE-20261202.md",
+        "bytes": 26872,
+        "sha256": "2e7c07ed154cf9bbbda7b75391b56e65317c0e1edeb685af6fd52fe03f79cb40",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/A03-MANUAL-TRANSACTION-20261202.md",
+        "bytes": 30486,
+        "sha256": "fbf2557339dd7ada992487c25a3c0ceba7c86f5eefee20e246476c8cfc91a06e",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/A03-TEST-EXECUTE-OWNERSHIP-20261203.md",
+        "bytes": 13900,
+        "sha256": "c8c3c3aba22c000f23c5852251d0eddb07cb43826a3a997a408b7b32f27c5608",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/A03-DELOGIC-SESSION-OWNERSHIP-20261203.md",
+        "bytes": 14160,
+        "sha256": "8b32c441fabc89b008508df289b8562e554ed31a3923faac381db94cc752c972",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/A03-CURRENT-SERVLET-TRANSACTIONS-20261203.md",
+        "bytes": 15105,
+        "sha256": "ee737e7b1b4e14088aa53a011b0a68d68ca4dcc4e24e1c8254d0ecc424437ff1",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/A03-ABANDONED-REQUEST-TRANSACTIONS-20261203.md",
+        "bytes": 21986,
+        "sha256": "a17037b35ffe324791567b6547ad98d6414afaef38257c43a8b791d405ad5854",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/A03-REQUEST-TRANSACTION-CLEANUP-20261203.md",
+        "bytes": 18017,
+        "sha256": "b5e11a79422d7a4f8d47796065b116eec53b3bb391b06865ee1952d8444189b3",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261203-R49.md",
+        "bytes": 5085,
+        "sha256": "80976b1cc2d821d996b03dab384251f7bdde66aeb98ec965da17dec35429edb3",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261130-R26.md",
+        "bytes": 1685,
+        "sha256": "201ce8dcdf76177c7d6de0cfe738a56de376b01ae22fddecfdca43e80c0bd8a4",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261201-R33.md",
+        "bytes": 6193,
+        "sha256": "b30dfedcfe30f9bd6ada3ba3c520b098afbc022eb3dee24d2475fb39a2ad9b93",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/B01-ADDON-READ-COUNTERS-20261202.md",
+        "bytes": 10052,
+        "sha256": "02a62b4c4fd9ed90093c431280f8c8f4dfe8e0bd7854318bbb6e9c5ebe0e44a8",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/B01-ADDON-CREATE-COMPATIBILITY-20261203.md",
+        "bytes": 10361,
+        "sha256": "010f8198f0051979c35bacd77da315b2a5c98bb341a69b2f6ce98435f6dc99e7",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/B01-ADDON-SETTINGS-UI-20261203.md",
+        "bytes": 8513,
+        "sha256": "38571a673ddac72cf8ccf8e04b943d28797a4b29301fc7a630444a33e6425266",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/B01-ADDON-UI-NATIVE-BRIDGE-20261203.md",
+        "bytes": 12231,
+        "sha256": "323b3f6b5138af99dd086b434ca3fd5837aa2408c839ad874354947a59e9daa3",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-FOLLOWUP-20261128.md",
+        "bytes": 15176,
+        "sha256": "9056186d00436376b805fa3fa9afef18f1790f84c3fe2a96911fe0335052fb46",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261130-R29.md",
+        "bytes": 1231,
+        "sha256": "eb197ea98fd840182532bc43cd80d3065ecc1eb272b0b8814599c29bf7f947c8",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/L01-BUSINESS-LOCALE-20261202.md",
+        "bytes": 5730,
+        "sha256": "6d5785b411f9e67f59a60cdade26e6018f0dcf3505ba48b04a48d395e8270df9",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/L01-NUMERIC-UNIT-20261202.md",
+        "bytes": 6838,
+        "sha256": "f97499b081f0cef6bafa6f13769625d64fa3031426732add3dbe80e3dc061350",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/L01-NATIVE-SOURCE-UI-20261202.md",
+        "bytes": 10893,
+        "sha256": "85ff42960943cd4b410460b2f8de450c0c5eb4bf4182846c634e1706d209ed06",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/L01-NATIVE-LOADING-LIFECYCLE-20261203.md",
+        "bytes": 10849,
+        "sha256": "5028d9fde1fc8e43befc61d5b658fcce78496790e621c225930f0f93a6a00d88",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/L01-CUSTOMER-GRID-NATIVE-20261203.md",
+        "bytes": 12357,
+        "sha256": "fb7e2590cc82eb60bf73015d1a92d63e5bc2d12e804b190ec633bdb8aae7aeca",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/L01-MOBILE-FILTER-20261203.md",
+        "bytes": 7730,
+        "sha256": "0cb9da95e7d0cf642581f7b56155f1ada185e56456b5a28603b1e330eceeeb7f",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261203-R50.md",
+        "bytes": 5173,
+        "sha256": "b592558895151d144951c4afa018449cfcd09d6ceab2df97be73cc65e88649c6",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261203-R51.md",
+        "bytes": 4462,
+        "sha256": "71dcad8f168e51bc3e9bf40d877966195a051259b33ee54f622c3924e3796fd5",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261203-R52.md",
+        "bytes": 2866,
+        "sha256": "08c5fbd8599c84284cdc2e72430712609de692394e6fffc9d7d0194f922b4b8b",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261203-R53.md",
+        "bytes": 3052,
+        "sha256": "6b3d64e644903c558107c9bdcc327168d2d0f4240fe84e78734a8ce8aa104764",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261203-R54.md",
+        "bytes": 3640,
+        "sha256": "36963bd7bee43c8f02b55eb335178b93f1d5600a6470e029502443f563dc9247",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261203-R55.md",
+        "bytes": 3696,
+        "sha256": "30347bd75e1355d1347042c18a675fa018f059299605898301fc8bf686cfc613",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261203-R56.md",
+        "bytes": 7063,
+        "sha256": "ffa860a2f010d166d48d1153cd53651f56cf02379e9340e0956888c59bb9e1df",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261203-R57.md",
+        "bytes": 4915,
+        "sha256": "484a8a5a18f154981659b218261effdda2ec872327245180420b3f95aa29aaf4",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261204-R58.md",
+        "bytes": 3704,
+        "sha256": "5f819a237ddb8420e8027d69daf25dfada93b70988c557299961c32e777e7aa3",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261204-R59.md",
+        "bytes": 3369,
+        "sha256": "a75c4e2f6c8cc95e1bdf053220277b3e470147d9f8fa8ff2abe0fdf9b0c31195",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261130-R22.md",
+        "bytes": 2021,
+        "sha256": "0c604e1821bc6c3e0a9873d49e4cb22f88743d52d1fe9d58222119d6d226f8eb",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/L02-SHARED-COMPONENTS-CLOSURE-20261203.md",
+        "bytes": 13600,
+        "sha256": "44526d135b29134be48c5cdc71c9ed076a0995b9576e28fae82f4fdcb150f717",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/L02-LINKED-CANDIDATE-20261203.md",
+        "bytes": 59199,
+        "sha256": "8c587b3c4045ce92994172993dbe1cf832e7c8204e8d92d1661906b6a0aac877",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/L02-MODULE-PRESERVATION-20261203.md",
+        "bytes": 12515,
+        "sha256": "7c7cfae5eb78af9687528024ccd721b68502004a84494ec0424cb1da77f8b515",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/L02-STAR-RESOLUTION-20261203.md",
+        "bytes": 10231,
+        "sha256": "b218673febb8ab2bfa28f23f8ff600d643198faed45a715dc2a1b0a365427511",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/L02-FORWARDING-MAPS-20261203.md",
+        "bytes": 10562,
+        "sha256": "455f68171af61b45af6bffd360bb5999970941cec60a62362e105ef0857dc926",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261130-R23.md",
+        "bytes": 1688,
+        "sha256": "8fa8045e79a7045a1c097d23bedd44540fd1877025866f5023ce4ecb510ff92b",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/DELIVERY-CLOSEOUT-20261123.md",
+        "bytes": 13568,
+        "sha256": "a8961e9c57739df659e7e33d6ee1c1deba052410e93837242547c23f1dc5675a",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/K01-RECURSIVE-CLOSURE-20261202.md",
+        "bytes": 8659,
+        "sha256": "cd6cae6aa6867f0a93f5c645af01bcc2f8da0e614c413db363508f909d8813dd",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/K01-MAVEN-CLOSURE-20261202.md",
+        "bytes": 10359,
+        "sha256": "0a18c0760306d4fa33f3f82daeff979e00f836ec3e50471f25691430b93dd37b",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/K01-EXACT-PLATFORM-INPUTS-20261202.md",
+        "bytes": 9276,
+        "sha256": "d3d0c9092cc3cc2840098a3022a6885fb79c37e38f4df5b27d21085845557340",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/D03-VERSION-RUNTIME-AUDIT-20261130.md",
+        "bytes": 5679,
+        "sha256": "54c0e7ae3b89e7efc905add309b5c45b5b5546689e3fcd8e3617e5c6a3841e2a",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/ALL25-PROGRESS-20261130-R24.md",
+        "bytes": 1534,
+        "sha256": "7854e06e111355ede6a8e90cce718a8bffb7411974005ddb1ffd0a5ff830064b",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/O01-OFFLINE-REBUILD-AUDIT-20261130.md",
+        "bytes": 4474,
+        "sha256": "49587a06fef9f61c4933ae805812b27db98d491e5b8d0ca053af5c2427726707",
+        "acceptedAsClosure": false
+      },
+      {
+        "path": "scripts/docs/O02-O03-CURRENT-RESOURCE-AUDIT-20261130.md",
+        "bytes": 4226,
+        "sha256": "c0b9b6d0f4cb025e476bf5f7cf45733bad0c80e439d3b6ac2cebecdd3b2cee84",
+        "acceptedAsClosure": false
+      }
+    ],
+    "evidenceMap": {
+      "F06": [
+        {
+          "path": "scripts/docs/F06-CONFIG-POLICY-AUDIT-20261130.md",
+          "sha256": "b33bd7cd85bfd53291b0e9933ba0a794bac6e0fa82429425d2ff77e13d543bc3"
+        }
+      ],
+      "M01": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R30.md",
+          "sha256": "c50b4d5bd89dfd398d461f1c0b5d2e486f01f6ef5f808ce4f753ec065db6278a"
+        },
+        {
+          "path": "scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md",
+          "sha256": "ffbb12da3a004bc8a45316e9c74d47f50b8a5d078e601e8089b3eaadbf23a529"
+        }
+      ],
+      "M02": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261202-R35.md",
+          "sha256": "dacbdbb93bbf2a4bf5a8e597ea9391df2404084c112bc2cc16a0a78fe8f916ba"
+        },
+        {
+          "path": "scripts/m02-current-owned-next-steps.md",
+          "sha256": "5b1922534ffe0457a80bfd348e9bbe16fd8ec92bb0917364d5d9452bda961602"
+        },
+        {
+          "path": "scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md",
+          "sha256": "ffbb12da3a004bc8a45316e9c74d47f50b8a5d078e601e8089b3eaadbf23a529"
+        }
+      ],
+      "M03": [
+        {
+          "path": "scripts/docs/OWNED-RUNTIME-BLOCKERS-20261115.md",
+          "sha256": "7f9422dd6a6df6fa7a97a490dc209f11570996c56948a5bca667973d91122431"
+        }
+      ],
+      "M04": [
+        {
+          "path": "scripts/docs/M04-NATIVE-BOOTSTRAP-PREFLIGHT-20261202.md",
+          "sha256": "604228debe84b67124d89cedb6a4a0f4b18ae3fdc703c400c930fc2a3ab86b2b"
+        },
+        {
+          "path": "scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md",
+          "sha256": "ffbb12da3a004bc8a45316e9c74d47f50b8a5d078e601e8089b3eaadbf23a529"
+        }
+      ],
+      "A01": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261129-R9.md",
+          "sha256": "ab060d339f4c168d46efe3f4f9d42a94b5b72f43976d86dc30697c681e15172b"
+        }
+      ],
+      "A02": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R27.md",
+          "sha256": "9fd52a4c2ca1416bbbc17d2c13da3c34ef812f3c183ac30aa82d3bd41142294c"
+        }
+      ],
+      "A03": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R27.md",
+          "sha256": "9fd52a4c2ca1416bbbc17d2c13da3c34ef812f3c183ac30aa82d3bd41142294c"
+        },
+        {
+          "path": "scripts/docs/A03-BACKGROUND-LIFECYCLE-20261202.md",
+          "sha256": "2e7c07ed154cf9bbbda7b75391b56e65317c0e1edeb685af6fd52fe03f79cb40"
+        },
+        {
+          "path": "scripts/docs/A03-MANUAL-TRANSACTION-20261202.md",
+          "sha256": "fbf2557339dd7ada992487c25a3c0ceba7c86f5eefee20e246476c8cfc91a06e"
+        },
+        {
+          "path": "scripts/docs/A03-TEST-EXECUTE-OWNERSHIP-20261203.md",
+          "sha256": "c8c3c3aba22c000f23c5852251d0eddb07cb43826a3a997a408b7b32f27c5608"
+        },
+        {
+          "path": "scripts/docs/A03-DELOGIC-SESSION-OWNERSHIP-20261203.md",
+          "sha256": "8b32c441fabc89b008508df289b8562e554ed31a3923faac381db94cc752c972"
+        },
+        {
+          "path": "scripts/docs/A03-CURRENT-SERVLET-TRANSACTIONS-20261203.md",
+          "sha256": "ee737e7b1b4e14088aa53a011b0a68d68ca4dcc4e24e1c8254d0ecc424437ff1"
+        },
+        {
+          "path": "scripts/docs/A03-ABANDONED-REQUEST-TRANSACTIONS-20261203.md",
+          "sha256": "a17037b35ffe324791567b6547ad98d6414afaef38257c43a8b791d405ad5854"
+        },
+        {
+          "path": "scripts/docs/A03-REQUEST-TRANSACTION-CLEANUP-20261203.md",
+          "sha256": "b5e11a79422d7a4f8d47796065b116eec53b3bb391b06865ee1952d8444189b3"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R49.md",
+          "sha256": "80976b1cc2d821d996b03dab384251f7bdde66aeb98ec965da17dec35429edb3"
+        }
+      ],
+      "A04": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R26.md",
+          "sha256": "201ce8dcdf76177c7d6de0cfe738a56de376b01ae22fddecfdca43e80c0bd8a4"
+        }
+      ],
+      "B01": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261201-R33.md",
+          "sha256": "b30dfedcfe30f9bd6ada3ba3c520b098afbc022eb3dee24d2475fb39a2ad9b93"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261202-R35.md",
+          "sha256": "dacbdbb93bbf2a4bf5a8e597ea9391df2404084c112bc2cc16a0a78fe8f916ba"
+        },
+        {
+          "path": "scripts/docs/B01-ADDON-READ-COUNTERS-20261202.md",
+          "sha256": "02a62b4c4fd9ed90093c431280f8c8f4dfe8e0bd7854318bbb6e9c5ebe0e44a8"
+        },
+        {
+          "path": "scripts/docs/B01-ADDON-CREATE-COMPATIBILITY-20261203.md",
+          "sha256": "010f8198f0051979c35bacd77da315b2a5c98bb341a69b2f6ce98435f6dc99e7"
+        },
+        {
+          "path": "scripts/docs/B01-ADDON-SETTINGS-UI-20261203.md",
+          "sha256": "38571a673ddac72cf8ccf8e04b943d28797a4b29301fc7a630444a33e6425266"
+        },
+        {
+          "path": "scripts/docs/B01-ADDON-UI-NATIVE-BRIDGE-20261203.md",
+          "sha256": "323b3f6b5138af99dd086b434ca3fd5837aa2408c839ad874354947a59e9daa3"
+        }
+      ],
+      "B02": [
+        {
+          "path": "scripts/docs/ALL25-FOLLOWUP-20261128.md",
+          "sha256": "9056186d00436376b805fa3fa9afef18f1790f84c3fe2a96911fe0335052fb46"
+        }
+      ],
+      "B03": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261201-R33.md",
+          "sha256": "b30dfedcfe30f9bd6ada3ba3c520b098afbc022eb3dee24d2475fb39a2ad9b93"
+        }
+      ],
+      "B04": [
+        {
+          "path": "scripts/docs/M04-NATIVE-BOOTSTRAP-PREFLIGHT-20261202.md",
+          "sha256": "604228debe84b67124d89cedb6a4a0f4b18ae3fdc703c400c930fc2a3ab86b2b"
+        },
+        {
+          "path": "scripts/docs/MODELING-NATIVE-PROVISIONING-20261202.md",
+          "sha256": "ffbb12da3a004bc8a45316e9c74d47f50b8a5d078e601e8089b3eaadbf23a529"
+        }
+      ],
+      "L01": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R29.md",
+          "sha256": "eb197ea98fd840182532bc43cd80d3065ecc1eb272b0b8814599c29bf7f947c8"
+        },
+        {
+          "path": "scripts/docs/L01-BUSINESS-LOCALE-20261202.md",
+          "sha256": "6d5785b411f9e67f59a60cdade26e6018f0dcf3505ba48b04a48d395e8270df9"
+        },
+        {
+          "path": "scripts/docs/L01-NUMERIC-UNIT-20261202.md",
+          "sha256": "f97499b081f0cef6bafa6f13769625d64fa3031426732add3dbe80e3dc061350"
+        },
+        {
+          "path": "scripts/docs/L01-NATIVE-SOURCE-UI-20261202.md",
+          "sha256": "85ff42960943cd4b410460b2f8de450c0c5eb4bf4182846c634e1706d209ed06"
+        },
+        {
+          "path": "scripts/docs/L01-NATIVE-LOADING-LIFECYCLE-20261203.md",
+          "sha256": "5028d9fde1fc8e43befc61d5b658fcce78496790e621c225930f0f93a6a00d88"
+        },
+        {
+          "path": "scripts/docs/L01-CUSTOMER-GRID-NATIVE-20261203.md",
+          "sha256": "fb7e2590cc82eb60bf73015d1a92d63e5bc2d12e804b190ec633bdb8aae7aeca"
+        },
+        {
+          "path": "scripts/docs/L01-MOBILE-FILTER-20261203.md",
+          "sha256": "0cb9da95e7d0cf642581f7b56155f1ada185e56456b5a28603b1e330eceeeb7f"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R49.md",
+          "sha256": "80976b1cc2d821d996b03dab384251f7bdde66aeb98ec965da17dec35429edb3"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R50.md",
+          "sha256": "b592558895151d144951c4afa018449cfcd09d6ceab2df97be73cc65e88649c6"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R51.md",
+          "sha256": "71dcad8f168e51bc3e9bf40d877966195a051259b33ee54f622c3924e3796fd5"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R52.md",
+          "sha256": "08c5fbd8599c84284cdc2e72430712609de692394e6fffc9d7d0194f922b4b8b"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R53.md",
+          "sha256": "6b3d64e644903c558107c9bdcc327168d2d0f4240fe84e78734a8ce8aa104764"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R54.md",
+          "sha256": "36963bd7bee43c8f02b55eb335178b93f1d5600a6470e029502443f563dc9247"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R55.md",
+          "sha256": "30347bd75e1355d1347042c18a675fa018f059299605898301fc8bf686cfc613"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R56.md",
+          "sha256": "ffa860a2f010d166d48d1153cd53651f56cf02379e9340e0956888c59bb9e1df"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R57.md",
+          "sha256": "484a8a5a18f154981659b218261effdda2ec872327245180420b3f95aa29aaf4"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261204-R58.md",
+          "sha256": "5f819a237ddb8420e8027d69daf25dfada93b70988c557299961c32e777e7aa3"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261204-R59.md",
+          "sha256": "a75c4e2f6c8cc95e1bdf053220277b3e470147d9f8fa8ff2abe0fdf9b0c31195"
+        }
+      ],
+      "L02": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R22.md",
+          "sha256": "0c604e1821bc6c3e0a9873d49e4cb22f88743d52d1fe9d58222119d6d226f8eb"
+        },
+        {
+          "path": "scripts/docs/L01-BUSINESS-LOCALE-20261202.md",
+          "sha256": "6d5785b411f9e67f59a60cdade26e6018f0dcf3505ba48b04a48d395e8270df9"
+        },
+        {
+          "path": "scripts/docs/L01-NUMERIC-UNIT-20261202.md",
+          "sha256": "f97499b081f0cef6bafa6f13769625d64fa3031426732add3dbe80e3dc061350"
+        },
+        {
+          "path": "scripts/docs/L01-NATIVE-SOURCE-UI-20261202.md",
+          "sha256": "85ff42960943cd4b410460b2f8de450c0c5eb4bf4182846c634e1706d209ed06"
+        },
+        {
+          "path": "scripts/docs/L01-NATIVE-LOADING-LIFECYCLE-20261203.md",
+          "sha256": "5028d9fde1fc8e43befc61d5b658fcce78496790e621c225930f0f93a6a00d88"
+        },
+        {
+          "path": "scripts/docs/L01-CUSTOMER-GRID-NATIVE-20261203.md",
+          "sha256": "fb7e2590cc82eb60bf73015d1a92d63e5bc2d12e804b190ec633bdb8aae7aeca"
+        },
+        {
+          "path": "scripts/docs/L01-MOBILE-FILTER-20261203.md",
+          "sha256": "0cb9da95e7d0cf642581f7b56155f1ada185e56456b5a28603b1e330eceeeb7f"
+        },
+        {
+          "path": "scripts/docs/L02-SHARED-COMPONENTS-CLOSURE-20261203.md",
+          "sha256": "44526d135b29134be48c5cdc71c9ed076a0995b9576e28fae82f4fdcb150f717"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R49.md",
+          "sha256": "80976b1cc2d821d996b03dab384251f7bdde66aeb98ec965da17dec35429edb3"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R50.md",
+          "sha256": "b592558895151d144951c4afa018449cfcd09d6ceab2df97be73cc65e88649c6"
+        },
+        {
+          "path": "scripts/docs/L02-LINKED-CANDIDATE-20261203.md",
+          "sha256": "8c587b3c4045ce92994172993dbe1cf832e7c8204e8d92d1661906b6a0aac877"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R51.md",
+          "sha256": "71dcad8f168e51bc3e9bf40d877966195a051259b33ee54f622c3924e3796fd5"
+        },
+        {
+          "path": "scripts/docs/L02-MODULE-PRESERVATION-20261203.md",
+          "sha256": "7c7cfae5eb78af9687528024ccd721b68502004a84494ec0424cb1da77f8b515"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R52.md",
+          "sha256": "08c5fbd8599c84284cdc2e72430712609de692394e6fffc9d7d0194f922b4b8b"
+        },
+        {
+          "path": "scripts/docs/L02-STAR-RESOLUTION-20261203.md",
+          "sha256": "b218673febb8ab2bfa28f23f8ff600d643198faed45a715dc2a1b0a365427511"
+        },
+        {
+          "path": "scripts/docs/L02-FORWARDING-MAPS-20261203.md",
+          "sha256": "455f68171af61b45af6bffd360bb5999970941cec60a62362e105ef0857dc926"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R53.md",
+          "sha256": "6b3d64e644903c558107c9bdcc327168d2d0f4240fe84e78734a8ce8aa104764"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R54.md",
+          "sha256": "36963bd7bee43c8f02b55eb335178b93f1d5600a6470e029502443f563dc9247"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R55.md",
+          "sha256": "30347bd75e1355d1347042c18a675fa018f059299605898301fc8bf686cfc613"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R56.md",
+          "sha256": "ffa860a2f010d166d48d1153cd53651f56cf02379e9340e0956888c59bb9e1df"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R57.md",
+          "sha256": "484a8a5a18f154981659b218261effdda2ec872327245180420b3f95aa29aaf4"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261204-R58.md",
+          "sha256": "5f819a237ddb8420e8027d69daf25dfada93b70988c557299961c32e777e7aa3"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261204-R59.md",
+          "sha256": "a75c4e2f6c8cc95e1bdf053220277b3e470147d9f8fa8ff2abe0fdf9b0c31195"
+        }
+      ],
+      "L03": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R23.md",
+          "sha256": "8fa8045e79a7045a1c097d23bedd44540fd1877025866f5023ce4ecb510ff92b"
+        }
+      ],
+      "D01": [
+        {
+          "path": "scripts/docs/DELIVERY-CLOSEOUT-20261123.md",
+          "sha256": "a8961e9c57739df659e7e33d6ee1c1deba052410e93837242547c23f1dc5675a"
+        },
+        {
+          "path": "scripts/docs/K01-RECURSIVE-CLOSURE-20261202.md",
+          "sha256": "cd6cae6aa6867f0a93f5c645af01bcc2f8da0e614c413db363508f909d8813dd"
+        },
+        {
+          "path": "scripts/docs/K01-MAVEN-CLOSURE-20261202.md",
+          "sha256": "0a18c0760306d4fa33f3f82daeff979e00f836ec3e50471f25691430b93dd37b"
+        },
+        {
+          "path": "scripts/docs/K01-EXACT-PLATFORM-INPUTS-20261202.md",
+          "sha256": "d3d0c9092cc3cc2840098a3022a6885fb79c37e38f4df5b27d21085845557340"
+        }
+      ],
+      "D02": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R22.md",
+          "sha256": "0c604e1821bc6c3e0a9873d49e4cb22f88743d52d1fe9d58222119d6d226f8eb"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R49.md",
+          "sha256": "80976b1cc2d821d996b03dab384251f7bdde66aeb98ec965da17dec35429edb3"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R50.md",
+          "sha256": "b592558895151d144951c4afa018449cfcd09d6ceab2df97be73cc65e88649c6"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R51.md",
+          "sha256": "71dcad8f168e51bc3e9bf40d877966195a051259b33ee54f622c3924e3796fd5"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R52.md",
+          "sha256": "08c5fbd8599c84284cdc2e72430712609de692394e6fffc9d7d0194f922b4b8b"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R53.md",
+          "sha256": "6b3d64e644903c558107c9bdcc327168d2d0f4240fe84e78734a8ce8aa104764"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R54.md",
+          "sha256": "36963bd7bee43c8f02b55eb335178b93f1d5600a6470e029502443f563dc9247"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R55.md",
+          "sha256": "30347bd75e1355d1347042c18a675fa018f059299605898301fc8bf686cfc613"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R56.md",
+          "sha256": "ffa860a2f010d166d48d1153cd53651f56cf02379e9340e0956888c59bb9e1df"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261203-R57.md",
+          "sha256": "484a8a5a18f154981659b218261effdda2ec872327245180420b3f95aa29aaf4"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261204-R58.md",
+          "sha256": "5f819a237ddb8420e8027d69daf25dfada93b70988c557299961c32e777e7aa3"
+        },
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261204-R59.md",
+          "sha256": "a75c4e2f6c8cc95e1bdf053220277b3e470147d9f8fa8ff2abe0fdf9b0c31195"
+        }
+      ],
+      "D03": [
+        {
+          "path": "scripts/docs/D03-VERSION-RUNTIME-AUDIT-20261130.md",
+          "sha256": "54c0e7ae3b89e7efc905add309b5c45b5b5546689e3fcd8e3617e5c6a3841e2a"
+        }
+      ],
+      "K01": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R24.md",
+          "sha256": "7854e06e111355ede6a8e90cce718a8bffb7411974005ddb1ffd0a5ff830064b"
+        },
+        {
+          "path": "scripts/docs/K01-RECURSIVE-CLOSURE-20261202.md",
+          "sha256": "cd6cae6aa6867f0a93f5c645af01bcc2f8da0e614c413db363508f909d8813dd"
+        },
+        {
+          "path": "scripts/docs/K01-MAVEN-CLOSURE-20261202.md",
+          "sha256": "0a18c0760306d4fa33f3f82daeff979e00f836ec3e50471f25691430b93dd37b"
+        },
+        {
+          "path": "scripts/docs/K01-EXACT-PLATFORM-INPUTS-20261202.md",
+          "sha256": "d3d0c9092cc3cc2840098a3022a6885fb79c37e38f4df5b27d21085845557340"
+        }
+      ],
+      "K02": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R24.md",
+          "sha256": "7854e06e111355ede6a8e90cce718a8bffb7411974005ddb1ffd0a5ff830064b"
+        }
+      ],
+      "K03": [
+        {
+          "path": "scripts/docs/ALL25-PROGRESS-20261130-R24.md",
+          "sha256": "7854e06e111355ede6a8e90cce718a8bffb7411974005ddb1ffd0a5ff830064b"
+        }
+      ],
+      "O01": [
+        {
+          "path": "scripts/docs/O01-OFFLINE-REBUILD-AUDIT-20261130.md",
+          "sha256": "49587a06fef9f61c4933ae805812b27db98d491e5b8d0ca053af5c2427726707"
+        }
+      ],
+      "O02": [
+        {
+          "path": "scripts/docs/O02-O03-CURRENT-RESOURCE-AUDIT-20261130.md",
+          "sha256": "c0b9b6d0f4cb025e476bf5f7cf45733bad0c80e439d3b6ac2cebecdd3b2cee84"
+        }
+      ],
+      "O03": [
+        {
+          "path": "scripts/docs/O02-O03-CURRENT-RESOURCE-AUDIT-20261130.md",
+          "sha256": "c0b9b6d0f4cb025e476bf5f7cf45733bad0c80e439d3b6ac2cebecdd3b2cee84"
+        }
+      ]
+    }
+  },
+  "execution": {
+    "networkRequests": 0,
+    "dockerOperations": 0,
+    "sharedServiceChanges": 0,
+    "sharedDatabaseWrites": 0,
+    "sharedCacheWrites": 0,
+    "sharedBrokerPublishes": 0,
+    "cloudOperations": 0,
+    "credentialsRead": false,
+    "tokensPersisted": false
+  }
+}

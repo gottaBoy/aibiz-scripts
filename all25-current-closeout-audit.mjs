@@ -57,7 +57,7 @@ export const EXPECTED_COUNTS = Object.freeze({
   BLOCKED: 2,
 });
 
-export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261204-r58.json';
+export const RECORD_PATH = 'scripts/records/all25-current-closeout-audit-20261204-r59.json';
 export const TASK_SOURCE = 'scripts/docs/ALL-TASKS-20261111.md';
 export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261130-r21.json',
@@ -98,6 +98,7 @@ export const ROUND_RECORDS = Object.freeze([
   'scripts/records/aibiz-multiagent-progress-20261203-r56.json',
   'scripts/records/aibiz-multiagent-progress-20261203-r57.json',
   'scripts/records/aibiz-multiagent-progress-20261204-r58.json',
+  'scripts/records/aibiz-multiagent-progress-20261204-r59.json',
 ]);
 
 const EVIDENCE_PATHS = Object.freeze({
@@ -135,7 +136,7 @@ const EVIDENCE_PATHS = Object.freeze({
     'scripts/docs/ALL25-PROGRESS-20261203-R52.md', 'scripts/docs/ALL25-PROGRESS-20261203-R53.md',
     'scripts/docs/ALL25-PROGRESS-20261203-R54.md', 'scripts/docs/ALL25-PROGRESS-20261203-R55.md',
     'scripts/docs/ALL25-PROGRESS-20261203-R56.md', 'scripts/docs/ALL25-PROGRESS-20261203-R57.md',
-    'scripts/docs/ALL25-PROGRESS-20261204-R58.md'],
+    'scripts/docs/ALL25-PROGRESS-20261204-R58.md', 'scripts/docs/ALL25-PROGRESS-20261204-R59.md'],
   L02: ['scripts/docs/ALL25-PROGRESS-20261130-R22.md', 'scripts/docs/L01-BUSINESS-LOCALE-20261202.md',
     'scripts/docs/L01-NUMERIC-UNIT-20261202.md', 'scripts/docs/L01-NATIVE-SOURCE-UI-20261202.md',
     'scripts/docs/L01-NATIVE-LOADING-LIFECYCLE-20261203.md',
@@ -149,7 +150,8 @@ const EVIDENCE_PATHS = Object.freeze({
     'scripts/docs/L02-STAR-RESOLUTION-20261203.md', 'scripts/docs/L02-FORWARDING-MAPS-20261203.md',
     'scripts/docs/ALL25-PROGRESS-20261203-R53.md', 'scripts/docs/ALL25-PROGRESS-20261203-R54.md',
     'scripts/docs/ALL25-PROGRESS-20261203-R55.md', 'scripts/docs/ALL25-PROGRESS-20261203-R56.md',
-    'scripts/docs/ALL25-PROGRESS-20261203-R57.md', 'scripts/docs/ALL25-PROGRESS-20261204-R58.md'],
+    'scripts/docs/ALL25-PROGRESS-20261203-R57.md', 'scripts/docs/ALL25-PROGRESS-20261204-R58.md',
+    'scripts/docs/ALL25-PROGRESS-20261204-R59.md'],
   L03: ['scripts/docs/ALL25-PROGRESS-20261130-R23.md'],
   D01: ['scripts/docs/DELIVERY-CLOSEOUT-20261123.md', 'scripts/docs/K01-RECURSIVE-CLOSURE-20261202.md',
     'scripts/docs/K01-MAVEN-CLOSURE-20261202.md', 'scripts/docs/K01-EXACT-PLATFORM-INPUTS-20261202.md'],
@@ -158,7 +160,7 @@ const EVIDENCE_PATHS = Object.freeze({
     'scripts/docs/ALL25-PROGRESS-20261203-R52.md', 'scripts/docs/ALL25-PROGRESS-20261203-R53.md',
     'scripts/docs/ALL25-PROGRESS-20261203-R54.md', 'scripts/docs/ALL25-PROGRESS-20261203-R55.md',
     'scripts/docs/ALL25-PROGRESS-20261203-R56.md', 'scripts/docs/ALL25-PROGRESS-20261203-R57.md',
-    'scripts/docs/ALL25-PROGRESS-20261204-R58.md'],
+    'scripts/docs/ALL25-PROGRESS-20261204-R58.md', 'scripts/docs/ALL25-PROGRESS-20261204-R59.md'],
   D03: ['scripts/docs/D03-VERSION-RUNTIME-AUDIT-20261130.md'],
   K01: ['scripts/docs/ALL25-PROGRESS-20261130-R24.md', 'scripts/docs/K01-RECURSIVE-CLOSURE-20261202.md',
     'scripts/docs/K01-MAVEN-CLOSURE-20261202.md', 'scripts/docs/K01-EXACT-PLATFORM-INPUTS-20261202.md'],
@@ -184,7 +186,7 @@ const BLOCKERS = Object.freeze({
   B03: '受限组织管理员、完整角色矩阵及独立 Modeling/Data Model 能力仍未闭合。',
   B04: 'Data Model/Modeling IDE 原生 CRUD、宿主集成和独立 IDE 实时日志未验收。',
   L01: 'jsPDF 局部 v4 全摘要比较及新模块 85–87 原始结构比较通过；完整构建、分页/筛选运行字节及双语业务未闭合。',
-  L02: '已认证续跑前沿仍为 88 个模块/11 批；后续 6 个局部通过，94 svg-pathdata 原始结构差异拒绝，1306 个未见；完整 194 绑定、目标转换、JS/CSS 及插件/IDE 发布未闭合。',
+  L02: '实际产出 120 个模块/15 批，但96MiB最终认证进程OOM，缺独立续跑证书；认证前沿仍为88/11，1281个未见，完整194来源及发布未闭合。',
   L03: '真实 DTO mapper/序列化、认证 API、嵌套目标和角色读回仍失败或缺失。',
   D01: '12 组件递归来源、依赖、工具链和完整构建未闭合。',
   D02: '当前源码到 build、image、mount 和非空 served HTTP 的全链路未闭合。',
@@ -212,7 +214,7 @@ const NEXT_GATES = Object.freeze({
   B03: '补受限组织管理员和完整角色矩阵，独立验收 Modeling/Data Model。',
   B04: '用正常账号完成原生模型 CRUD、IDE 集成、实时日志和断线恢复。',
   L01: '核对实际成功批次与后续受保护续跑输入，再完成静态审计、完整构建及当前双语浏览器流程。',
-  L02: '保留失败 r3，先按固定实际字节分类 svg-pathdata94 差异；审查具体修复或诊断后再从成功 r2 有界续跑，完成 1401 模块和 194 来源及发布验收。',
+  L02: '保留r3拒绝及r4最终认证OOM，修复最终认证的对象生命周期/内存占用且不提高96MiB上限；独立审查后再有界验证及完成1401模块/194来源和发布。',
   L03: '补权威 DTO 字段和 nested 目标，完成 mapper/API/角色 HTTP 读回。',
   D01: '闭合 12 组件递归来源、工具链、依赖、构建产物和完整重建。',
   D02: '逐组件绑定 current source、build bytes、image、mount 与非空 HTTP bytes。',
