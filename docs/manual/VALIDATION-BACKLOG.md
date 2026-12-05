@@ -327,3 +327,66 @@ R18 汇总 M02/M03 native config/editor、O02/O03 recovery/publish 和本轮所�
   干净 HEAD 仅一行 typed ACCESSDENY 双语修复及当前工作区分别 8/8 通过，
   已独立提交；不会注册开发者、授予中心管理权或把数据/缓存故障转换成 403。
   合法绑定与当前 JVM 重放仍未执行。
+
+12 月 5 日 Wiki publication Stage A 独立源码审查确认以下实现缺陷，
+等待作者修复及复核。依据为当前候选源码、原生设置实现和已有部署记录；
+没有重新查询数据库版本、运行候选服务或变更共享数据库。
+
+- `WIKI-PUBLICATION-MYSQL57-COMPATIBILITY`：
+  `WikiPublicationRepository.readSnapshot` 将 MySQL 主版本小于 8 全部拒绝；
+  `PLM-UNICODE-FIX-20261113.md` 记录的 MySQL 5.7.41 及现有 Compose 5.7
+  配置因此无法使用。需兼容现有数据库并保留服务器 UUID、主库、schema、
+  InnoDB、独立只读事务和时区检查，不通过更换数据库绕过。
+- `WIKI-PUBLICATION-PHYSICAL-TABLE-CASE`：
+  repository 将 INFORMATION_SCHEMA 返回的表名严格比较为 `PAGE`/`SPACE`，
+  已保留的数据库元数据记录为 `page`/`space`。需基于可信数据库大小写语义
+  确认唯一物理表映射，统一 schema 检查、查询和源码迁移；当前大写 JDBC
+  测试夹具未覆盖该差异，不能据其断言目标数据库兼容。
+- `WIKI-PUBLICATION-STRICT-BOOLEAN-SETTINGS`：
+  service 的 `getParam(name, false)` 先调用原生 boolean 重载，将字符串
+  `"true"`/`"1"` 或数值 `1` 转成 true，再执行 Boolean 检查。需读取原始
+  Object 并仅接受实际 Boolean true；使用真实原生设置实现补充反例，覆盖
+  anonymous ignore-pattern 注册及 enabled/single-node 两个开关。
+- `WIKI-PUBLICATION-NATIVE-VERDICT`：
+  旧私有 native launcher 仅以 found > 0、failed = 0 判断成功，全部跳过、
+  aborted 或容器级初始化失败仍可能退出 0。修正后的计划需固定完整测试
+  inventory，要求全部 started/succeeded 且 skipped/aborted/failed 及失败
+  容器均为 0，保留旧计划并补充反例；目前 native 测试仍未编译运行。
+- `WIKI-PUBLICATION-DENIAL-LOCALE`：
+  service 固定输出英文 `Publication denied`，原生响应处理器直接回传文案。
+  需用现有中英文机制生成统一、不含敏感原因的拒绝消息，并保留原错误类型
+  与 403 行为，补充真实 handler/locale 控制后再进行双语 HTTP 验收。
+
+新增匿名分享客户端覆盖四个专用方法、内存能力凭据、过期/撤销/并发旧响应、
+六字段发布 DTO、Unicode 和双语错误。18 项受控协议测试及单文件严格类型
+检查通过；实际入口、路由、三格式安全渲染、后端修复、浏览器及多角色验收
+仍待完成。见 `plm-web/docs/WIKI-PUBLICATION-CLIENT-20261205.md`。
+25 项父项状态及静态审计已认证范围不因此变化。
+
+- `WIKI-CLIENT-SUPERSEDED-CLEANUP-REVOCATION`：独立复核发现旧请求的异步
+  cancel 完成后可撤销新会话，403 与错误媒体类型两种真实 Stream 回归均在
+  原源码上失败。修复需在异步边界后先核对发起请求的会话代次。
+- `WIKI-CLIENT-PUBLIC-AWAIT-HANDOFF`：内部 request 与公开方法之间的 Promise
+  交接窗口中，旧页面读取可取消最新 admission。新增回归在原源码复现；
+  四个公开方法需在各自 await 后、解码或访问凭据前重新核对代次。
+- `WIKI-CLIENT-DUPLICATE-JSON-IDENTITY`：JSON.parse 会折叠包括 Unicode 转义
+  拼写在内的重复字段，六字段对象检查无法再看到原始冲突。正在使用本地已有
+  标准解析库补严格重复成员拒绝；当前响应解析尚未完成该集成。
+
+前两项修复后的完整客户端测试为 21/21，通过四方法各 33 种调度及两种延迟
+清理回归。原 18 项通过、三项新增回归在原源码失败及独立复核结果分别保留。
+最终解析器集成、当前类型检查和修复后独立审查仍待完成，不计为浏览器验收。
+
+2026-12-05T10:08:33.336Z 的独立复核确认 Wiki W1-W5 已在源码/测试/计划中
+修正，无新增阻断源码问题；17项轻量检查仍仅为源码、overlay及verdict证据，
+21项原生测试未运行，数据库迁移与真实分享流程未验收。
+
+- `MODELING-PROVIDER-FAILED-LAUNCH-OWNERSHIP`：构建器在启动请求已失败时，
+  仍可采纳初次缺席检查后出现的同名、同Description foreign unit，并请求
+  stop。受控实际函数体复现已确认。需以不可重用的启动证明及实际进程/
+  cgroup/InvocationID绑定后才允许清理；现有候选包字节证明保留，源码交付
+  等待修复复核，不能据匹配名称或重复观察推出归属。
+- `WIKI-JSON-LARGE-WHITESPACE-MEMORY`：严格解析库完整边界测试及一次无效
+  排除诊断触发heap192 OOM，9项选定检查和类型检查保留其范围。原8MiB+64KiB
+  响应契约与资源上限不变，允许私有/可复现补丁修正空白token内存构造，并
+  对拍原/新语法、token、位置及错误结果；共享缓存和node_modules不得改写。
