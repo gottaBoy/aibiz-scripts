@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { assertNativeOrdinaryActor } from './native-actor-authority.mjs';
 
 const workspace = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const artifacts = path.join(workspace, '.artifacts');
@@ -20,6 +21,7 @@ const actorPaths = Object.freeze({
   crossorg: 'native-crossorg-20261124-r1/crossorg.credentials.private.json',
 });
 const sourcePaths = Object.freeze([
+  'scripts/native-actor-authority.mjs',
   'scripts/docs/manual/TEST-KNOWLEDGE.md',
   'plm/model/PSSYSSERVICEAPIS/ServiceAPI.json',
   ...['library', 'library_member', 'test_case', 'guideline', 'review_stage']
@@ -91,13 +93,7 @@ export function redactLibraryRoleResponse(value) {
 }
 
 export function assertOrdinaryLibraryActor(value, personId) {
-  assert.equal(value?.id, personId);
-  assert.ok([null, undefined, false, 0].includes(value?.super_user));
-  assert.ok([null, undefined, false, 0].includes(value?.api_user));
-  assert.ok(Array.isArray(value?.roles));
-  const authorities = value.roles.flatMap(group => group.roles ?? [])
-    .map(role => role.authority).sort();
-  assert.deepEqual(authorities, ['ROLE_USERS'], 'Native fixture must retain only ordinary authorities');
+  assertNativeOrdinaryActor(value, personId);
 }
 
 export function selectLibraryOrganization(rows, organizationId) {

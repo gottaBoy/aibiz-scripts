@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { assertNativeOrdinaryActor } from './native-actor-authority.mjs';
 
 const workspace = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const api = 'http://127.0.0.1:30250/api/ibizplm__plmweb';
@@ -155,6 +156,7 @@ export async function runNativeKnowledgeRoleMatrix({ output }) {
     startedAt: new Date().toISOString(), credentialBindings: loaded.bindings,
     runtimeBefore: runtime(), requests: [], checks: [], writes: [], cleanup: {},
     sourceBindings: ['scripts/probe-native-knowledge-role-matrix.mjs',
+      'scripts/native-actor-authority.mjs',
       'plm/model/PSMODULES/Wiki/PSDATAENTITIES/space.json',
       'plm/model/PSMODULES/Wiki/PSDATAENTITIES/space_member.json',
       'plm/model/PSMODULES/Wiki/PSDATAENTITIES/article_page.json',
@@ -222,6 +224,12 @@ export async function runNativeKnowledgeRoleMatrix({ output }) {
     const appdata = must(await call(key, `appdata-${key}`, 'GET', '/appdata'), 'native PLM appdata');
     if (key !== 'cleanup') check(`normal-person-user-${key}`, appdata.context?.srfpersonid === actor.personId
       && appdata.context?.srfuserid === actor.userId);
+    if (key !== 'cleanup') {
+      const self = must(await call(key, `native-self-${key}`, 'GET', '/auths/user-info/self',
+        undefined, 'http://127.0.0.1:32666'), 'current native self');
+      report.nativeActorAuthorities ??= {};
+      report.nativeActorAuthorities[key] = assertNativeOrdinaryActor(self, actor.personId);
+    }
   };
   const page = async (key, label) => {
     const row = must(await call(key, label, 'GET',

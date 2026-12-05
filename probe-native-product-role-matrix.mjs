@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { assertNativeOrdinaryActor } from './native-actor-authority.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const origin = 'http://127.0.0.1:30250/api/ibizplm__plmweb';
@@ -175,6 +176,8 @@ export async function probeNativeProductRoleMatrix({ fixtures, output, objectAdm
     objectAdminReportSha256,
     crossOrgReportSha256,
     sourceSha256: hash(fs.readFileSync(fileURLToPath(import.meta.url))),
+    authoritySource: { path: 'scripts/native-actor-authority.mjs',
+      sha256: hash(fs.readFileSync(join(root, 'scripts/native-actor-authority.mjs'))) },
     runtimeBefore: runtime(), requests: [], checks: [], createdIdeas: [], cleanup: [],
     identityHeadersInjected: false, directDatabaseWrites: 0, readOnlySqlUsed: true,
     credentialsPersistedInReport: false };
@@ -276,6 +279,13 @@ export async function probeNativeProductRoleMatrix({ fixtures, output, objectAdm
           { userId: credential.userId });
         recordCheck(`fresh-person-mapping-${key}`,
           appdata.data?.context?.srfpersonid === credential.personId, { personId: credential.personId });
+        assert.equal(appdata.data?.context?.srfuserid, credential.userId);
+        assert.equal(appdata.data?.context?.srfpersonid, credential.personId);
+        const self = await call(`fresh-native-self-${key}`, key, '/auths/user-info/self',
+          'GET', undefined, 'http://127.0.0.1:32666');
+        assert.equal(self.status, 200, 'Current native self must be readable before business actions');
+        report.nativeActorAuthorities ??= {};
+        report.nativeActorAuthorities[key] = assertNativeOrdinaryActor(self.data, credential.personId);
       }
     }
     for (const key of matrixKeys) {

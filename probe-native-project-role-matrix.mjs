@@ -7,6 +7,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { selectNativeProductOrganization } from './probe-native-product-role-matrix.mjs';
+import { assertNativeOrdinaryActor } from './native-actor-authority.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const artifacts = join(root, '.artifacts');
@@ -27,6 +28,7 @@ const sourceFiles = [
   'scripts/probe-native-project-role-matrix.mjs',
   'scripts/tests/probe-native-project-role-matrix.test.mjs',
   'scripts/probe-native-product-role-matrix.mjs',
+  'scripts/native-actor-authority.mjs',
   'plm/model/PSSYSSERVICEAPIS/ServiceAPI.json',
   'plm/model/PSSYSSEQUENCES/seq_work_item_id.json',
   ...['project', 'project_member', 'work_item', 'work_item_type', 'work_item_state', 'board']
@@ -271,7 +273,8 @@ export async function probeNativeProjectRoleMatrix({ output, projectType = 'scru
       assert.equal(actorIds[key], c.userId);
       assert.equal(context.data.context.srfpersonid, c.personId);
       assert.equal(self.data?.id, c.personId);
-      assert.deepEqual(authorities, ['ROLE_USERS'], 'A resource role must not use a privileged UAA actor');
+      report.nativeActorAuthorities ??= {};
+      report.nativeActorAuthorities[key] = assertNativeOrdinaryActor(self.data, c.personId);
     } else {
       report.fixtureAdministrator = { nativeSelfVerified: true, authorities,
         personSha256: hash(self.data.id), organizationOwnerClaimed: false,
