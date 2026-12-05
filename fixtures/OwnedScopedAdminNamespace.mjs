@@ -124,11 +124,12 @@ async function request(label, method, route, token, body, expected = 200, extraH
     extraHeaders, before, after,
   });
   const pass = expected === 'denied' ? [401, 403].includes(response.status) : response.status === expected;
+  const denial = expected === 'denied' || expected === 401 || expected === 403;
   const unchanged = JSON.stringify(before) === JSON.stringify(after);
   report.checks.push({ name: label, status: response.status, expected, pass,
-    ...(expected === 'denied' ? { noPersistence: unchanged } : {}) });
+    ...(denial ? { noPersistence: unchanged } : {}) });
   assert.ok(pass, `HTTP_${label.toUpperCase().replaceAll('-', '_')}_${response.status}`);
-  if (expected === 'denied') assert.ok(unchanged, 'DENIED_REQUEST_PERSISTED_DATA');
+  if (denial) assert.ok(unchanged, 'DENIED_REQUEST_PERSISTED_DATA');
   return parsed;
 }
 
@@ -152,6 +153,62 @@ async function administrativeQueries(prefix, token, person, role, organization, 
       `/sys_role_members/${scenario.route}`, token, body, expected);
     if (expected === 200) ownQueryRows(rows, organization, scenario.selector === 'person' ? personRole : role);
   }
+}
+
+async function revokeAndRestoreOwnedNav(role, bootstrapToken, scopedToken, organization) {
+  const authority = 'uaa-SysRoleMember-FetchNav-orgadmin';
+  const retainedAuthority = 'uaa-SysRoleMember-FetchUsersByRoleId-orgadmin';
+  assert.match(schema, /^scoped_admin_[a-f0-9]{12}$/);
+  assert.match(role.id, /^[A-Za-z0-9_-]{1,100}$/);
+  const bind = grant => {
+    assert(grant, 'OWNED_NAV_GRANT_MISSING');
+    assert.match(grant.id, /^[A-Za-z0-9_-]{1,100}$/);
+    assert.equal(grant.role_id, role.id, 'OWNED_NAV_GRANT_ROLE_MISMATCH');
+    assert.equal(grant.authority, authority, 'OWNED_NAV_GRANT_AUTHORITY_MISMATCH');
+    assert.equal(grant.permission_type, 'API', 'OWNED_NAV_GRANT_TYPE_MISMATCH');
+    return Object.freeze({ id: grant.id, role_id: grant.role_id,
+      authority: grant.authority, permission_type: grant.permission_type });
+  };
+  const read = async label => {
+    const currentRole = await request(`${label}-role-readback`, 'GET', `/sys_roles/${role.id}`, bootstrapToken);
+    assert.equal(currentRole.id, role.id, 'OWNED_NAV_ROLE_ID_MISMATCH');
+    assert.equal(currentRole.authority, 'ROLE_UAA_ORGADMIN', 'OWNED_NAV_ROLE_AUTHORITY_MISMATCH');
+    assert(Array.isArray(currentRole.granted_authorities), 'OWNED_NAV_ROLE_GRANTS_MISSING');
+    const matches = currentRole.granted_authorities.filter(grant => grant.authority === authority);
+    assert.equal(matches.length, 1, 'OWNED_NAV_GRANT_NOT_UNIQUE');
+    const listed = bind(matches[0]);
+    const current = bind(await request(`${label}-grant-readback`, 'GET',
+      `/sys_granted_authorities/${listed.id}`, bootstrapToken));
+    assert.equal(current.id, listed.id, 'OWNED_NAV_GRANT_ID_MISMATCH');
+    return current;
+  };
+  const physical = (label, grant, expected) => {
+    const query = `SELECT COUNT(*) FROM \`${schema}\`.SYS_GRANTED_AUTHORITY WHERE ID='${grant.id}';
+      SELECT COUNT(*) FROM \`${schema}\`.SYS_GRANTED_AUTHORITY WHERE ROLE_ID='${role.id}'
+        AND AUTHORITY='${authority}' AND PERMISSION_TYPE='API';
+      SELECT COUNT(*) FROM \`${schema}\`.SYS_GRANTED_AUTHORITY WHERE ROLE_ID='${role.id}'
+        AND AUTHORITY='${retainedAuthority}' AND PERMISSION_TYPE='API';`;
+    const result = sql(query), counts = result.trim().split('\n');
+    evidence(`${label}-physical.private.json`, { target: grant, schema, retainedAuthority,
+      expected, counts, querySha256: hash(query), resultSha256: hash(result) });
+    assert.deepEqual(counts, [String(expected), String(expected), '1'], 'OWNED_NAV_PHYSICAL_STATE_MISMATCH');
+  };
+  const grant = await read('query-revoke-nav');
+  physical('query-revoke-nav-before', grant, 1);
+  const removed = await request('query-revoke-nav-permission', 'DELETE',
+    `/sys_granted_authorities/${grant.id}`, bootstrapToken);
+  assert.equal(removed, true, 'OWNED_NAV_DELETE_NOT_ACKNOWLEDGED');
+  physical('query-revoke-nav-after', grant, 0);
+  await request('query-cached-token-revoked-operation', 'POST', '/sys_role_members/fetchnav',
+    scopedToken, {}, 403);
+  ownQueryRows(await request('query-other-operation-still-permitted', 'POST', '/sys_role_members/fetchusersbyroleid',
+    scopedToken, { n_role_id_eq: role.id }), organization, role.id);
+  await request('query-restore-nav-permission', 'POST', `/sys_roles/${role.id}/permissionauth`, bootstrapToken,
+    { srfactionparam: [{ srfkey: authority, type: 'API' }] });
+  const restored = await read('query-restored-nav');
+  physical('query-restored-nav', restored, 1);
+  ownQueryRows(await request('query-cached-token-restored-operation', 'POST', '/sys_role_members/fetchnav',
+    scopedToken, {}), organization, role.id);
 }
 
 try {
@@ -364,15 +421,7 @@ try {
   await request('restricted-native-self', 'GET', '/auths/user-info/self', scopedToken);
   await request('restricted-native-appdata', 'GET', '/appdata', scopedToken);
   await administrativeQueries('query-own', scopedToken, peerPerson.id, role.id, own.id, 200, readerRole.id);
-  await request('query-revoke-nav-permission', 'POST', `/sys_roles/${role.id}/permissionauth`, token,
-    { srfactionparam: allowedActions.filter(action => action !== 'SysRoleMember-FetchNav')
-      .map(action => ({ srfkey: `uaa-${action}-orgadmin`, type: 'API' })) });
-  await request('query-cached-token-revoked-operation', 'POST', '/sys_role_members/fetchnav',
-    scopedToken, {}, 'denied');
-  ownQueryRows(await request('query-other-operation-still-permitted', 'POST', '/sys_role_members/fetchusersbyroleid',
-    scopedToken, { n_role_id_eq: role.id }), own.id, role.id);
-  await request('query-restore-nav-permission', 'POST', `/sys_roles/${role.id}/permissionauth`, token,
-    { srfactionparam: allowedActions.map(action => ({ srfkey: `uaa-${action}-orgadmin`, type: 'API' })) });
+  await revokeAndRestoreOwnedNav(role, token, scopedToken, own.id);
   await request('query-foreign-organization', 'POST', '/sys_role_members/fetchnav', scopedToken,
     { n_organization_id_eq: foreign.id }, 'denied');
   await request('query-foreign-person', 'POST', '/sys_role_members/fetchrolesbyuserid', scopedToken,

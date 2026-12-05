@@ -437,6 +437,182 @@ test('ownership actual launcher refuses ' + name + ' before Namespace import', a
   assert.equal(calls, 0); assert.match(failure.message, expected);
 });
 
+function controlledPermissionRevoke(options = {}) {
+  const source = fs.readFileSync(path.join(root, 'scripts/fixtures/OwnedScopedAdminNamespace.mjs'), 'utf8');
+  const body = (start, end) => {
+    const first = source.indexOf(start), last = source.indexOf(end, first);
+    assert(first >= 0 && last > first, 'permission fixture body missing');
+    return source.slice(first, last);
+  };
+  const role = { id: 'owned-role', authority: 'ROLE_UAA_ORGADMIN' }, organization = 'owned-organization';
+  const nav = 'uaa-SysRoleMember-FetchNav-orgadmin', other = 'uaa-SysRoleMember-FetchUsersByRoleId-orgadmin';
+  const grants = new Map([
+    ['owned-nav', { id: 'owned-nav', role_id: role.id, authority: nav, permission_type: 'API' }],
+    ['owned-other', { id: 'owned-other', role_id: role.id, authority: other, permission_type: 'API' }],
+    ['foreign-nav', { id: 'foreign-nav', role_id: 'foreign-role', authority: nav, permission_type: 'API' }],
+    ['owned-nonapi', { id: 'owned-nonapi', role_id: role.id, authority: 'entity-sentinel', permission_type: 'ENTITY' }],
+  ]);
+  const calls = [], journal = [], events = [];
+  const env = {
+    assert, schema, hash: sha256, counter: 0, report: { checks: [] },
+    allowedActions: ['SysRoleMember-FetchNav', 'SysRoleMember-FetchUsersByRoleId'],
+    snapshot: () => ({ SYS_GRANTED_AUTHORITY: { rows: grants.size,
+      sha256: sha256(JSON.stringify([...grants.values()].sort((a, b) => a.id.localeCompare(b.id)))) } }),
+    evidence(name, value) { journal.push({ name, value }); events.push(name); },
+    sql(query) {
+      const statements = query.split(';').map(value => value.trim()).filter(Boolean);
+      assert.equal(statements.length, 3);
+      for (const statement of statements)
+        assert(statement.startsWith(`SELECT COUNT(*) FROM \`${schema}\`.SYS_GRANTED_AUTHORITY WHERE `));
+      const id = statements[0].match(/WHERE ID='([A-Za-z0-9_-]+)'$/)?.[1];
+      assert(id);
+      const scoped = statements.slice(1).map(statement => {
+        const match = statement.match(/WHERE ROLE_ID='([A-Za-z0-9_-]+)'\s+AND AUTHORITY='([^']+)' AND PERMISSION_TYPE='API'$/);
+        assert(match); assert.equal(match[1], role.id);
+        return [...grants.values()].filter(grant => grant.role_id === match[1]
+          && grant.authority === match[2] && grant.permission_type === 'API').length;
+      });
+      assert.deepEqual(statements.slice(1).map(statement => statement.match(/AND AUTHORITY='([^']+)'/)[1]), [nav, other]);
+      events.push('physical-read');
+      return [Number(grants.has(id)), ...scoped].join('\n') + '\n';
+    },
+    async fetch(url, config) {
+      const route = new URL(url).pathname, authorization = config.headers.Authorization;
+      const input = config.body === undefined ? undefined : JSON.parse(config.body);
+      calls.push({ method: config.method, route, authorization, input });
+      events.push(config.method + ' ' + route);
+      let status = 200, result;
+      if (config.method === 'GET' && route === `/sys_roles/${role.id}`) {
+        assert.equal(authorization, 'Bearer bootstrap-token');
+        const listed = [...grants.values()].filter(grant => grant.role_id === role.id).map(grant => ({ ...grant }));
+        const target = listed.find(grant => grant.authority === nav);
+        if (target && options.listPatch) Object.assign(target, options.listPatch);
+        if (target && options.duplicateGrant) listed.push({ ...target, id: 'duplicate-nav' });
+        if (!target && options.restoreReadLies)
+          listed.push({ id: 'restored-nav', role_id: role.id, authority: nav, permission_type: 'API' });
+        result = { ...role, ...options.rolePatch, granted_authorities: listed };
+      } else if (config.method === 'GET' && route.startsWith('/sys_granted_authorities/')) {
+        assert.equal(authorization, 'Bearer bootstrap-token');
+        const id = route.slice('/sys_granted_authorities/'.length);
+        const grant = grants.get(id) ?? (options.restoreReadLies
+          ? { id, role_id: role.id, authority: nav, permission_type: 'API' } : null);
+        status = grant ? 200 : 404;
+        result = grant ? { ...grant, ...options.detailPatch } : null;
+      } else if (config.method === 'DELETE' && route.startsWith('/sys_granted_authorities/')) {
+        assert.equal(authorization, 'Bearer bootstrap-token');
+        const id = route.slice('/sys_granted_authorities/'.length);
+        result = options.deleteNoop ? true : grants.delete(id);
+      } else if (config.method === 'POST' && route === `/sys_roles/${role.id}/permissionauth`) {
+        assert.equal(authorization, 'Bearer bootstrap-token');
+        if (!options.restoreNoop) for (const item of input.srfactionparam) {
+          const current = [...grants.values()].find(grant =>
+            grant.role_id === role.id && grant.authority === item.srfkey);
+          const id = current?.id ?? 'restored-nav';
+          grants.set(id, { id, role_id: role.id, authority: item.srfkey, permission_type: item.type });
+        }
+        result = { ...role, srfactionparam: input.srfactionparam };
+      } else if (config.method === 'POST'
+        && ['/sys_role_members/fetchnav', '/sys_role_members/fetchusersbyroleid'].includes(route)) {
+        assert.equal(authorization, 'Bearer cached-scoped-token');
+        const authority = route.endsWith('/fetchnav') ? nav : other;
+        const permitted = [...grants.values()].some(grant =>
+          grant.role_id === role.id && grant.authority === authority && grant.permission_type === 'API');
+        status = permitted || options.leakRevokedQuery ? 200 : 403;
+        if (authority === nav && options.denyRestoredQuery && grants.has('restored-nav')) status = 403;
+        result = status === 200 ? [{ role_id: role.id, organization_id: organization }] : { status: 'FORBIDDEN' };
+        if (status === 403 && options.denialWrites)
+          grants.set('unexpected-write', { id: 'unexpected-write', role_id: role.id, authority: 'unexpected', permission_type: 'API' });
+      } else assert.fail('unplanned native boundary: ' + config.method + ' ' + route);
+      return { status, text: async () => JSON.stringify(result) };
+    },
+  };
+  const load = text => new Function('scope', 'with(scope){return (' + text + '); }')(env);
+  env.request = load(body('async function request(', '\nconst administrativeQueryScenarios'));
+  env.ownQueryRows = load(body('function ownQueryRows(', '\nasync function administrativeQueries'));
+  const run = load(body('async function revokeAndRestoreOwnedNav(', '\ntry {'));
+  return { role, organization, grants, calls, journal, events, env,
+    run: () => run(role, 'bootstrap-token', 'cached-scoped-token', organization) };
+}
+
+test('permission revoke omission is not revocation on the native additive contract', async () => {
+  const service = fs.readFileSync(path.join(root,
+    'standalone-uaa/source/uaa-user/src/main/java/cn/ibizlab/core/authorization/service/impl/SysRoleServiceImpl.java'), 'utf8');
+  const operation = service.slice(service.indexOf('public SysRole permissionAuth('), service.indexOf('return super.permissionAuth(dto);'));
+  assert(operation.includes('this.sysGrantedAuthorityService.saveBatch(authorities)'));
+  assert(!/remove|saveByRole/.test(operation));
+  const model = JSON.parse(fs.readFileSync(path.join(root,
+    'standalone-uaa/source/uaa-core/src/main/resources/static/model/cn/ibizlab/PSMODULES/authorization/PSDATAENTITIES/Sys_role/PSDELOGICS/permissionAuth.json'), 'utf8'));
+  assert.deepEqual(model.getPSDELogicNodes.filter(node => node.logicNodeType === 'DEACTION')
+    .map(node => node.getDstPSDEAction.path), ['PSMODULES/authorization/PSDATAENTITIES/Sys_granted_authority/PSDEACTIONS/Save.json']);
+  const control = controlledPermissionRevoke();
+  await control.env.request('obsolete-omission', 'POST', `/sys_roles/${control.role.id}/permissionauth`,
+    'bootstrap-token', { srfactionparam: [
+      { srfkey: 'uaa-SysRoleMember-FetchUsersByRoleId-orgadmin', type: 'API' },
+    ] });
+  assert(control.grants.has('owned-nav'));
+  await assert.rejects(control.env.request('obsolete-revocation-check', 'POST', '/sys_role_members/fetchnav',
+    'cached-scoped-token', {}, 403), /HTTP_OBSOLETE_REVOCATION_CHECK_200/);
+  assert(!control.calls.some(call => call.method === 'DELETE'));
+});
+
+test('permission revoke actual fixture binds exact native grant deletes and restores without token refresh', async () => {
+  const control = controlledPermissionRevoke();
+  const foreign = { ...control.grants.get('foreign-nav') }, nonapi = { ...control.grants.get('owned-nonapi') };
+  await control.run();
+  assert.deepEqual(control.calls.filter(call => call.method === 'DELETE').map(call => call.route),
+    ['/sys_granted_authorities/owned-nav']);
+  const physical = control.journal.filter(row => row.name.endsWith('-physical.private.json'));
+  assert.deepEqual(physical.map(row => row.value.counts), [['1', '1', '1'], ['0', '0', '1'], ['1', '1', '1']]);
+  assert.equal(physical[2].value.target.id, 'restored-nav');
+  assert(control.events.indexOf('query-revoke-nav-after-physical.private.json')
+    < control.events.indexOf('POST /sys_role_members/fetchnav'));
+  const denial = control.env.report.checks.find(row => row.name === 'query-cached-token-revoked-operation');
+  assert.equal(denial.status, 403); assert.equal(denial.expected, 403); assert(denial.pass && denial.noPersistence);
+  assert(control.env.report.checks.find(row => row.name === 'query-other-operation-still-permitted').pass);
+  assert(control.env.report.checks.find(row => row.name === 'query-restored-nav-grant-readback').pass);
+  assert(control.env.report.checks.find(row => row.name === 'query-cached-token-restored-operation').pass);
+  const navCalls = control.calls.filter(call => call.route === '/sys_role_members/fetchnav');
+  assert.deepEqual(navCalls.map(call => call.authorization), ['Bearer cached-scoped-token', 'Bearer cached-scoped-token']);
+  assert(control.events.indexOf('query-restored-nav-physical.private.json')
+    < control.events.lastIndexOf('POST /sys_role_members/fetchnav'));
+  assert.deepEqual(control.calls.find(call => call.route.endsWith('/permissionauth')).input,
+    { srfactionparam: [{ srfkey: 'uaa-SysRoleMember-FetchNav-orgadmin', type: 'API' }] });
+  assert.deepEqual(control.grants.get('foreign-nav'), foreign);
+  assert.deepEqual(control.grants.get('owned-nonapi'), nonapi);
+  assert(!control.calls.some(call => call.route === '/v7/login'));
+});
+
+for (const [name, options] of [
+  ['role id', { rolePatch: { id: 'foreign-role' } }],
+  ['role authority', { rolePatch: { authority: 'ROLE_APIUSERS' } }],
+  ['listed grant role', { listPatch: { role_id: 'foreign-role' } }],
+  ['listed grant type', { listPatch: { permission_type: 'ENTITY' } }],
+  ['listed grant id', { listPatch: { id: "unsafe'id" } }],
+  ['duplicate authority', { duplicateGrant: true }],
+  ['independent grant id', { detailPatch: { id: 'foreign-nav' } }],
+  ['independent grant role', { detailPatch: { role_id: 'foreign-role' } }],
+  ['independent grant type', { detailPatch: { permission_type: 'ENTITY' } }],
+  ['independent grant authority', { detailPatch: { authority: 'different-authority' } }],
+])
+test('permission revoke refuses ' + name + ' mismatch before deletion', async () => {
+  const control = controlledPermissionRevoke(options);
+  await assert.rejects(control.run());
+  assert(!control.calls.some(call => call.method === 'DELETE'));
+  assert(control.grants.has('owned-nav'));
+});
+
+for (const [name, options, expected] of [
+  ['successful DELETE without persistence', { deleteNoop: true }, /OWNED_NAV_PHYSICAL_STATE_MISMATCH/],
+  ['successful restore without persistence', { restoreNoop: true }, /OWNED_NAV_GRANT_NOT_UNIQUE/],
+  ['stale restore API reads without persistence', { restoreNoop: true, restoreReadLies: true }, /OWNED_NAV_PHYSICAL_STATE_MISMATCH/],
+  ['persisted restore still denying the same token', { denyRestoredQuery: true }, /HTTP_QUERY_CACHED_TOKEN_RESTORED_OPERATION_403/],
+  ['authorization returning 200 after real revocation', { leakRevokedQuery: true }, /HTTP_QUERY_CACHED_TOKEN_REVOKED_OPERATION_200/],
+  ['forbidden response with physical mutation', { denialWrites: true }, /DENIED_REQUEST_PERSISTED_DATA/],
+])
+test('permission revoke rejects ' + name, async () => {
+  await assert.rejects(controlledPermissionRevoke(options).run(), expected);
+});
+
 test('datasource gate rejects a shared host, schema, additional datasource, or permissive fallback', () => {
   assert.equal(validateOwnedProperties(properties(), schema), true);
   for (const [key, value] of [
