@@ -5578,3 +5578,254 @@ batch completion and194 original public names/origins. It grants no such
 run and establishes no unseen module fit. Full1401/static194/native-target/
 XLSX/compile/runtime/provider/browser/CSS/SystemJS/adoption/parent acceptance
 remains false.
+
+## Preparation V6 Lifetime Candidate
+
+Status: **PREPARATION_V6_SOURCE_REVIEW_REQUIRED_UNEXECUTED**.
+This is source/metadata/tiny-fixture work after the released segment2
+preparation failure, not another actual run. The certified R60 result remains
+120facts/15batches with1281 unseen and194 public origins pending. Every earlier
+section and its exact original source/evidence remains historical.
+
+The one v5 segment2 attempt is retained under
+`l02-segment2-execution-20261204-a4f82705`: unchanged heap96 V8 OOM/SIGABRT
+before output creation, finalizer0/retry0. Its precise fatal JavaScript
+allocation is unknown. The coordinator positively verified the specific
+no-unit failure and released the slot; no unit names were guessed or service
+cleanup issued. The absent failed path is not retriable.
+
+Pre-recovery candidate runner/test SHA-256 (the frozen recovery candidate below
+supersedes these source pins; this evidence remains historical):
+
+```text
+307b5db6467c6f512fce1ab0009e8120d3ea6e32b55e48b34629987061c2c20b
+033b412a1ede128d04cc5e1ca53aebfe57366acfa84ce564a5ae8058c6fe8cf6
+```
+
+The pre-recovery deliberate protocol is`heterogeneous-static-continuation-v6`,
+implementation
+`db07d009a22d79c54c10cca760541235945598e448444b50fe8da21721e0960d`,
+with fresh output family`l02-materialized-export-audit-20261204-continuation-r6`.
+All seven accepted semantic/ordinary bindings and exact strict-if94
+scope/raw refusal remain unchanged.
+
+`continuationPreparationReference` completes full seal/admission in a short
+awaited frame. It retains every original job/input descriptor and the complete
+five expected-reference roles, plus an explicit downstream construction recipe.
+Only old manifest arrays/fields already replaced or deleted by construction
+are projected away. No shared seal is cleared or mutated.
+`continuationPreparationPrevious` performs the same full public prior resume
+and complete descriptor collection in its own frame, returning exact required
+state/certificate/input values rather than keeping temporary manifest/basis/
+history containers in the enclosing constructor.
+
+The fixed predecessor is the certified v5 r5segment1, exact executor
+`01775574639ee8035369ff322e7a6987962bf20756cfcb2737138320b456061c`,
+protocol
+`9e4caabec205d7464ed87651113ee3343d2f8b402cdef89d173e96d510ee22c0`,
+state
+`8b17d29a2f6b155a6da27b76dfd4c3c93aa26060c58e06c8926d9c547c2c68ef`
+and final
+`7e65be517a561702798af171223d648969d01cb49227a3bbc21f1cbbdb752471`.
+The loader pins its full declared closure, uses detached frozen read authority,
+checks the archived public protocol, loads its supported exact-r2 parent and
+uses its unchanged public resume/fact readers. Inherited facts from both old
+outputs are compared with the fixed certified state; none is resealed as v6.
+No arbitrary caller reader, unknown version, read exception or public skip
+flag is introduced.
+
+The pre-recovery final selected light suite passed138/138,0fail/skip, exit0 in14986.655021ms
+at`2026-12-04T20:23:35.501Z`. Heap192/semi4, serial/no-isolation,
+PID4098585/start109717848, HWM261336KiB below448MiB; no children and
+filesystem/child hooks, resolver and globals restored. The60s wrapper and4MiB
+per-stream bounds held.128 auditor/tiny tests plus10 manual checks ran.
+The same two expensive production archived validation controls omitted from
+the historical132 source suite were not rerun here; no full production
+seal/admission/resume or26623-body verification occurred.
+
+The six added checks cover every surviving recipe field and required role,
+actual old/new constructor-body argument reachability before publication,
+exact prior state/input-descriptor retention without temporary container
+escape, fixed archived-v5/exact-r2 metadata and fresh target admission, parent
+public-loader tamper/source/version/missing-role and late drift refusals, and
+an unchanged archived-v5 public API on a complete tiny certificate followed
+by current tiny construction/state/final/resume. Its actual production parent
+certificate is not replayed; complete controlled parent-loader cases and
+separately pinned production metadata preserve that distinction.
+
+A separate limited heap96/semi4 metadata fixture passed in51ms,
+PID4105867/start109731696, HWM98332KiB, no children and absent afterward.
+It uses the actual preparation helper/recipe bodies and the7817930-byte
+manifest metadata, but only32 selected job records/111 input descriptors and
+stubbed full dependencies. Every surviving field agrees; the downstream recipe
+serializes to1920931bytes. No forcedGC, profiler or pressure replay occurred.
+This is not actual constructor heap96 fit or measured heap savings.
+
+The initial targeted fixture failure and one112/137 source-suite failure
+remain preserved. The latter included a direct-body fixture missing new helper
+dependencies and an un-restored test output-budget hook causing downstream
+refusals; later targeted work corrected those fixture issues. A subsequent
+prior-helper spy changed its own hashed binding and was replaced with the
+already validated tiny result. No failure is relabeled as a pass.
+Historical132 checks and real R60 execution retain their original hashes.
+
+Private candidate label:
+`l02-preparation-memory-repair-20261204-a4f82705`.
+Final command receipt
+`48d51a3abb2047ee65a662d2ed6315918c0a222835be3c2fc4beeb81567cc712`,
+log
+`369b6d81c80deaadf697560936690ae286f2efab208faa8334f4737ecaacc4cb`,
+heap96 metadata receipt
+`9a9ddf30080bf446e6e860121a8a1175112ccb09e9bf4c55899b3accdb26e17e`,
+source/old-evidence verification
+`4017cc8f7b73b9ea61d931b19b6d70157d6874d93d046752c82990a680fd29fe`.
+Ten critical seal/admission/history/authority/reconstruct/resume/finalizer
+bodies and all seven rule bindings match the pre-edit source.
+
+Pre-recovery draft future commands, NOT executed or granted (the current
+metadata-only proposal below supersedes this draft):
+
+```sh
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --execute --input /home/my/workspace/ainfra/aibiz/.artifacts/l02-shared-components-linked-candidate-20261203-r5 --static-continuation --continuation-segment 2 --continuation-previous /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r5-segment-00001 --continuation-start-batch 15 --continuation-max-batches 4 --output /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r6-segment-00002
+node --max-old-space-size=96 scripts/audit-vue3-materialized-exports.mjs --finalize /home/my/workspace/ainfra/aibiz/.artifacts/l02-materialized-export-audit-20261204-continuation-r6-segment-00002
+```
+
+Independent source review must precede a separate exact single-run grant.
+The target is absent and was not created. The finalizer is sequential and
+conditional on independently confirmed exact owned exit/cleanup metadata.
+All existing memory/work/output/deadline caps remain unchanged, including the
+observer's actual memory in768MiB aggregate accounting.
+Exact prepared groups/inputs, native constructor and archived-chain fit,
+next-range raw/map/unsupported behavior, finalizer fit, full input stability,
+unit/cgroup/PID-start cleanup and separate certificate remain future gates.
+No actual parser/compiler/native/service/browser/Docker/network/dependency/
+DB/cache/broker/shared operation, retry, stage, commit or push occurred.
+Static complete/compile/runtime/parent acceptance remain false.
+
+### December 5 Recovery Outcome
+
+Status: **PREPARATION_V6_SOURCE_REVIEW_ACCEPTED_OBSERVER_REVIEW_PENDING_NOT_EXECUTED**.
+The recovery snapshot preserves all six starting files separately under
+`l02-preparation-recovery-20261205-4aa29b35/scripts/`. The original pre-edit
+snapshot and every earlier failed/successful light log remain in the
+pre-recovery private directory. No R60 certificate or failure record changed.
+
+Independent source review was accepted at the exact frozen runner/test pins:
+`l02-preparation-review-20261205-fa3c302b/report.private.md`,
+SHA-256`e0944060af23a842000f4b4fc4bbd95632a4448d3681fca565828e8701a3bd54`,
+whose end pins were observed at`2026-12-05T09:08:41Z`. The coordinator's
+acceptance was observed in the correction assignment at`2026-12-05T09:25:56Z`,
+not claimed as the original decision timestamp. Operational observer review
+and an actual run allocation remain pending.
+
+Frozen runner/test SHA-256:
+
+```text
+0c400994b889bee297ea76cfb1b1b6214dbd6d95812065b3e151aebcef19e516
+c9fc093d638044b5a11532a48ff8bde0c12d54385c263480f9b4bdf1b788b550
+```
+
+Current v6 implementation:
+`8e2794cbfcc948e0453582557b0ed0f0670d8df39c8531236b0f47b1d863f170`.
+Recovery corrected one descriptor-equivalence issue: the scoped collector now
+keeps the last complete duplicate value at its first insertion position,
+matching the original collector and merge. A new actual-body old/current
+control compares every published manifest/checkpoint field, intercepted write,
+ordered input descriptor and publication event with controlled complete roles.
+Additional nested descriptor fields are retained; the virtual target stays
+absent. The short helper design and full validation contract are unchanged.
+
+The fresh recovery suite passed139/139,0fail, exit0 in16043.836488ms,
+`2026-12-05T08:44:01.085Z` to`08:44:17.200Z`. It runs129 selected auditor/tiny
+controls and10 manual-reference checks under heap192/semi4, serial/no isolation.
+PID176696/start314003 reached sampled HWM324936KiB, below448MiB; no children
+were sampled and its final children were empty. Observer176687/start313998
+finished at HWM54524KiB; both identities were absent at the later verification.
+The59s kill/60s wrapper budget and4MiB per-stream bounds held. Final receipt
+confirms filesystem/child hooks, resolver and globals restored.
+
+The exact excluded tests are:
+
+- `continuation guarded archived default reader reproduces old terminal denial then admits exact85 with real guards and publishes actual reuse certificate`
+- `continuation guarded archive closure rejects missing source map job tool ancestors and terminal plus unsealed extra reads without broader access`
+
+These production archived-validation controls were also excluded from the
+historical selected source suite. Node reports0 skipped among the139 selected
+tests; the two exclusions are not claimed as executed. No production full
+seal/admission/resume or26623-body validation occurred.
+
+The new limited heap96/semi4 metadata fixture passed58ms,
+PID180377/start321052, HWM98104KiB, no children; it and observer180368/start321048
+exited. It uses actual helper/recipe bodies and the old7817930-byte manifest,
+but only32 selected job records/111 input descriptors and replaced production
+dependencies. Every surviving field agrees; recipe size1920931bytes.
+This measures that fixture shape, not actual constructor fit or heap savings.
+There was no forcedGC, profiler or pressure replay.
+
+Metadata/source checks confirm all seven bindings, exact strict-if94 bodies,
+ten critical seal/admission/history/authority/reconstruct/resume/finalizer
+bodies and all source outside the continuation block remain byte-identical to
+archived v5. The exact old/current runner diff is23864bytes,
+SHA-256`cd8d52af8721e109891e034c3a6988fce110dafeb3f467357832c457be36fa44`.
+The recovery-only runner diff contains the single descriptor correction.
+The old executor01775574639ee8035369ff322e7a6987962bf20756cfcb2737138320b456061c,
+v5 protocol9e4caabec205d7464ed87651113ee3343d2f8b402cdef89d173e96d510ee22c0,
+certified120/15 state/final and exact-r2 executor
+e38e47f296e10d9d2d5be990a9dfbbc8e28d11a7a6e953091dce360e84adb4d3 remain exact.
+
+The supported chain is current v6 -> fixed archived-v5 r5segment1 public
+loader/resume/fact reader -> that reader's exact-r2 public reader with its
+immutable guard authority -> unchanged known85 historical admission.
+Complete production metadata pins were checked; complete controlled parent
+loading and an unchanged archived-v5 public API on a complete tiny certificate
+were tested separately. The actual production nested chain was not replayed.
+Tamper/version/wrong-root/missing-role/source/input-drift controls remain
+fixture evidence, not certification of the real next range.
+
+Fresh review-only execute/finalize arguments, selected metadata/shard/runtime
+roles and the one future resource plan are in the
+[next-range proposal](L02-NEXT-RANGE-20261204.md#current-v6-metadata-proposal)
+and the corrected private
+`l02-finalizer-policy-correction-20261205-fa3c302b/future-proposal.private.json`.
+The coordinator expressly allowed only this reversible metadata correction.
+The r6segment2 target is absent with no-follow metadata and was never created.
+The consumed absent r5segment2 target remains prohibited. No constructor,
+full public resume, real body/runtime rehash, native audit/finalizer or
+shared-service action is authorized by this proposal.
+
+Current receipt hashes under`l02-preparation-recovery-20261205-4aa29b35`:
+suite`c65169e5da49967ae488637a974e0b132da011c48be1cc6b8b924d786a6f4690`,
+stdout`518747880bd5a4ec369502e5b227bed22337c50ed6a57e4d98bf07dc5a030d1c`,
+heap96 result`0d81515c27efe09b8433bd43ce896f948758200e8b581ecd3e4d620cde015309`,
+original proposal`92a2cfd0fba6c17aa0c2f2f66dba2b0537d0b623b2087256f25e4d25d56be2b3`
+remains immutable. Corrected proposal SHA-256:
+`a29c78546e9be363bfca428e88eb836addf2ed1216c1f090cc3d961824534ef0`.
+It addresses F1/P2 from review
+`8e7ca293fa5c32659f122695d220a2f26aaddfc402d6b01d71f161f2afd36118`:
+auditor children remain0, while only the unchanged finalizer's exact owned
+native`/usr/bin/systemctl` show/stop/reset-failed calls are permitted by the
+future policy. No shell/other action/unit/executable, parallel child or
+grandchild is allowed. The two-unit native path retains at most408 calls
+(400 inspections+4 cleanup commands+4 conditional failure inspections),
+at most1 live child,200 attempts/50ms and5000ms/65536 bytes per call, all
+within the existing whole90s finalizer deadline and768MiB actual aggregate.
+Stop/reset require proven newly generated owned cleanup metadata, never
+shared/old/guessed units. The other-process512MiB cap is not actual-fit proof.
+All source/native owned-unit/input/certificate checks remain unchanged.
+
+Before execution authorization a concrete bounded observer must be frozen
+and independently reviewed. It must trace every actual supported native call
+and executable/argv/PID/status/signal/error/time/output limits, distinguish
+sampled PID/start/exe from children exited before sampling, and stop/preserve
+on missing trace/required identity or outside-policy children.100ms sampling
+does not prove every short child's start identity. The source139/139 and
+limited heap96 receipts remain retained evidence, not tests rerun for this
+metadata correction or actual production-fit proof.
+
+`git diff --check` passes for frozen source/tests. Historical132/R60 and all
+old failures retain their distinct source/evidence. Concrete observer review,
+actual heap96 constructor/archive-chain/input/output/work fit, next-range
+raw/maps/style/refusal behavior, sequential finalizer/certificate and exact
+unit/cgroup/PID-start/waiter/observer cleanup are still open.
+Certified120/1401/15,1281unseen/194origins and All25 remain unchanged.
+Static complete/compile/runtime/parent acceptance remain false.
