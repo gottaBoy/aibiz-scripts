@@ -33,6 +33,10 @@ const sourceFiles = [
   'plm/model/PSSYSSEQUENCES/seq_work_item_id.json',
   ...['project', 'project_member', 'work_item', 'work_item_type', 'work_item_state', 'board']
     .map(name => `plm/model/PSMODULES/ProjMgmt/PSDATAENTITIES/${name}.json`),
+  ...['archive', 'activate', 'delete', 'recover'].flatMap(action => [
+    `plm/model/PSMODULES/ProjMgmt/PSDATAENTITIES/work_item/PSDEACTIONS/${action}.json`,
+    `plm/model/PSMODULES/ProjMgmt/PSDATAENTITIES/work_item/PSDELOGICS/${action}.json`,
+  ]),
 ];
 
 function readPrivate(filename) {
@@ -84,6 +88,68 @@ export function selectProjectInitialState(states, stateField) {
   return matches[0];
 }
 
+export const projectLifecycleSteps = Object.freeze([
+  Object.freeze({ action: 'archive', field: 'IS_ARCHIVED', value: '1',
+    dataset: 'archived', archived: 1, deleted: 0 }),
+  Object.freeze({ action: 'activate', field: 'IS_ARCHIVED', value: '0',
+    dataset: 'default', archived: 0, deleted: 0 }),
+  Object.freeze({ action: 'delete', field: 'IS_DELETED', value: '1',
+    dataset: 'deleted', archived: 0, deleted: 1 }),
+  Object.freeze({ action: 'recover', field: 'IS_DELETED', value: '0',
+    dataset: 'default', archived: 0, deleted: 0 }),
+]);
+
+export function assertProjectLifecycleContract(workItem, service, logics, actions) {
+  const entity = service.getPSDEServiceAPIs.find(row => row.codeName === 'work_item');
+  assert.ok(entity, 'Native work item service declaration is required');
+  for (const step of projectLifecycleSteps) {
+    const action = workItem.getAllPSDEActions.filter(row => row.codeName === step.action);
+    assert.equal(action.length, 1);
+    assert.deepEqual(actions[step.action], action[0], 'Standalone action must match the embedded model');
+    assert.equal(action[0].actionMode, 'CUSTOM');
+    assert.equal(action[0].dataAccessAction, 'UPDATE');
+    const published = entity.getPSDEServiceAPIMethods.filter(row => row.codeName === step.action);
+    assert.equal(published.length, 1);
+    assert.equal(published[0].requestMethod, 'POST');
+    assert.equal(published[0].requestPath, `/${step.action}`);
+    assert.equal(published[0].needResourceKey, true);
+    assert.equal(published[0].dataAccessAction, 'UPDATE');
+    const embedded = workItem.getAllPSDELogics.filter(row => row.codeName === step.action);
+    assert.equal(embedded.length, 1);
+    assert.deepEqual(logics[step.action], embedded[0], 'Standalone logic must match the embedded model');
+    const assignments = embedded[0].getPSDELogicNodes.flatMap(node =>
+      node.getPSDELogicNodeParams ?? []).filter(param => param.dstFieldName === step.field);
+    assert.equal(assignments.length, 1);
+    assert.equal(assignments[0].paramAction, 'SETPARAMVALUE');
+    assert.equal(assignments[0].srcValueType, 'SRCVALUE');
+    assert.equal(assignments[0].srcValue, step.value);
+    assert.ok(entity.getPSDEServiceAPIMethods.some(row => row.codeName === `fetch_${step.dataset}`
+      && row.requestMethod === 'POST' && row.dataAccessAction === 'READ'));
+  }
+  return true;
+}
+
+export function projectLifecycleRecordSQL(projectId, workItemId, flagsOnly = false) {
+  assert.match(projectId, /^[a-f0-9]{32}$/);
+  assert.match(workItemId, /^[a-f0-9]{32}$/);
+  const literal = value => `CONVERT(0x${Buffer.from(value).toString('hex')} USING utf8mb4)`;
+  const selection = flagsOnly
+    ? "JSON_OBJECT('id',ID,'project_id',PROJECT_ID,'is_archived',IS_ARCHIVED,'is_deleted',IS_DELETED)"
+    : '*';
+  return `START TRANSACTION READ ONLY;\nSELECT ${selection} FROM \`plm\`.\`WORK_ITEM\``
+    + ` WHERE BINARY ID=${literal(workItemId)} AND BINARY PROJECT_ID=${literal(projectId)};\nCOMMIT;\n`;
+}
+
+export function projectLifecycleReadback({ step, rows, detail, projectId, workItemId, title, description }) {
+  const matches = value => value?.id === workItemId && value.project_id === projectId
+    && value.title === title
+    && [0, 1, '0', '1'].includes(value.is_archived)
+    && [0, 1, '0', '1'].includes(value.is_deleted)
+    && Number(value.is_archived) === step.archived && Number(value.is_deleted) === step.deleted;
+  return Array.isArray(rows) && rows.length === 1 && matches(rows[0])
+    && matches(detail) && detail.description === description;
+}
+
 export const projectMatrixChecks = Object.freeze([
   ...['admin', ...roles].map(key => `normal-login-and-actual-context-${key}-initial`),
   ...['admin', 'ordinary', 'readonly', 'objectadmin'].map(key => `native-project-role-${key}`),
@@ -95,6 +161,12 @@ export const projectMatrixChecks = Object.freeze([
   ...['readonly', 'nonmember', 'crossorg'].flatMap(key => [
     ...['zh-CN', 'en-US'].map(language => `work-item-update-denied-${key}-${language}`),
     `work-item-create-denied-${key}`, `work-item-delete-denied-${key}`,
+  ]),
+  ...projectLifecycleSteps.flatMap(({ action }) => [
+    `work-item-lifecycle-persisted-${action}`,
+    `work-item-lifecycle-cross-role-readback-${action}`,
+    ...['readonly', 'nonmember', 'crossorg'].flatMap(key =>
+      ['zh-CN', 'en-US'].map(language => `work-item-lifecycle-denied-${action}-${key}-${language}`)),
   ]),
   'normal-login-and-actual-context-ordinary-fresh-session', 'fresh-session-work-item-persisted',
   'revoked-same-token-write-denied', 'revoked-same-token-read-denied',
@@ -170,6 +242,13 @@ export async function probeNativeProjectRoleMatrix({ output, projectType = 'scru
   }
   const beforeRuntime = runtime();
   const sourceBindings = sourceFiles.map(path => ({ path, sha256: hash(fs.readFileSync(join(root, path))) }));
+  const loadModel = filename => JSON.parse(fs.readFileSync(join(root, filename)));
+  const workItemBase = 'plm/model/PSMODULES/ProjMgmt/PSDATAENTITIES/work_item';
+  const lifecycleInputs = kind => Object.fromEntries(projectLifecycleSteps.map(({ action }) =>
+    [action, loadModel(`${workItemBase}/${kind}/${action}.json`)]));
+  assertProjectLifecycleContract(loadModel(`${workItemBase}.json`),
+    loadModel('plm/model/PSSYSSERVICEAPIS/ServiceAPI.json'),
+    lifecycleInputs('PSDELOGICS'), lifecycleInputs('PSDEACTIONS'));
   const fixtureFiles = [`${fixtures}/report.private.json`,
     'native-product-admin-20261124-r1/report.private.json', 'native-crossorg-20261124-r1/report.private.json'];
   const fixtureBindings = fixtureFiles.map(path => ({ path, sha256: hash(readPrivate(join(artifacts, path))) }));
@@ -183,7 +262,8 @@ export async function probeNativeProjectRoleMatrix({ output, projectType = 'scru
     assert.equal(basename(filename), 'report.private.json');
     recoveryBytes = readPrivate(filename);
     recovery = JSON.parse(recoveryBytes);
-    assert.equal(recovery.contract, 'native-project-real-role-matrix-v1');
+    assert.ok(['native-project-real-role-matrix-v1', 'native-project-real-role-matrix-v2']
+      .includes(recovery.contract));
     assert.equal(recovery.fixtureReportSha256, hash(fixtureBytes));
     assert.ok(recovery.requests.some(row => row.label === 'create-own-project'
       && row.method === 'POST' && row.path === '/projects' && row.status === 200));
@@ -207,14 +287,15 @@ export async function probeNativeProjectRoleMatrix({ output, projectType = 'scru
   fs.mkdirSync(destination, { mode: 0o700 });
   const write = (filename, value) => fs.writeFileSync(join(destination, filename), encode(value),
     { flag: 'wx', mode: 0o600 });
-  const report = { contract: 'native-project-real-role-matrix-v1', status: 'RUNNING',
+  const report = { contract: 'native-project-real-role-matrix-v2', status: 'RUNNING',
     startedAt: new Date().toISOString(), projectId, marker, identifier, projectType,
     fixtureReportSha256: hash(fixtureBytes), sourceSha256: hash(fs.readFileSync(fileURLToPath(import.meta.url))),
     credentialBindings, sourceBindings, fixtureBindings,
     runtimeBefore: beforeRuntime, roles, requests: [], checks: [], cleanup: { status: 'PENDING' },
     identityHeadersInjected: false, normalPasswordLogin: true, directDatabaseWrites: 0,
     dockerLifecycleOperations: 0, imagePulls: 0, browserMatrixExecuted: false,
-    ownerOrScopedAdminAccepted: false, fullB01Acceptance: false };
+    ownerOrScopedAdminAccepted: false, fullB01Acceptance: false,
+    lifecycleModelContractVerified: true, lifecycleChecks: [] };
   if (recovery) report.recovery = { receiptSha256: hash(recoveryBytes), cleanupOnly: true,
     originalStatus: recovery.status, originalChecksUnmodified: true };
   const check = (label, pass, detail = {}) => {
@@ -344,6 +425,11 @@ export async function probeNativeProjectRoleMatrix({ output, projectType = 'scru
     for (const key of ['admin', ...roles]) await login(key);
     report.before = snapshot();
     assert.ok(Object.values(report.before).every(value => value === 0));
+    write('ownership-before-write.private.json', {
+      contract: 'native-project-owned-lifecycle-intent-v1', projectId, marker, identifier,
+      projectType, before: report.before, runtime: beforeRuntime, sourceBindings,
+      fixtureReportSha256: hash(fixtureBytes), recordedBeforeBusinessWrites: true,
+    });
     const created = await call('create-own-project', 'admin', '/projects', 'POST', {
       id: projectId, name: marker, identifier, description: marker, visibility: 'private',
       type: projectType, state: 'pending', scope_type: 'organization',
@@ -462,6 +548,57 @@ export async function probeNativeProjectRoleMatrix({ output, projectType = 'scru
       check(`work-item-delete-denied-${key}`, removal.status === 403 && stillPresent.status === 200
         && stillPresent.data?.description === content
         && JSON.stringify(before) === JSON.stringify(snapshot()), { status: removal.status });
+    }
+    const lifecycleRecord = flagsOnly => execute('docker', ['exec', '-i',
+      beforeRuntime.find(row => row.name === '/mysql').id, 'sh', '-c',
+      'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql --protocol=TCP -h127.0.0.1 -uroot'
+        + ' --default-character-set=utf8mb4 --batch --raw --skip-column-names'],
+    projectLifecycleRecordSQL(projectId, workItemId, flagsOnly)).trim();
+    for (const step of projectLifecycleSteps) {
+      for (const key of ['readonly', 'nonmember', 'crossorg']) {
+        for (const language of ['zh-CN', 'en-US']) {
+          const beforeRow = lifecycleRecord(false);
+          assert.ok(beforeRow, 'The exact owned work item must exist before a refusal');
+          const beforeEffects = snapshot();
+          const denied = await call(`lifecycle-denied-${step.action}-${key}-${language}`,
+            key, `${itemPath}/${step.action}`, 'POST',
+            { id: workItemId, project_id: projectId }, api, language);
+          const afterRow = lifecycleRecord(false);
+          const afterEffects = snapshot();
+          const passed = check(`work-item-lifecycle-denied-${step.action}-${key}-${language}`,
+            denied.status === 403 && beforeRow === afterRow
+              && encode(beforeEffects) === encode(afterEffects),
+            { status: denied.status, completeOwnedRowUnchanged: beforeRow === afterRow,
+              physicalEffectsUnchanged: encode(beforeEffects) === encode(afterEffects) });
+          assert.equal(passed, true, 'Unauthorized native lifecycle operation must have no side effects');
+        }
+      }
+      const response = await call(`ordinary-lifecycle-${step.action}`, 'ordinary',
+        `${itemPath}/${step.action}`, 'POST', { id: workItemId, project_id: projectId });
+      const physical = JSON.parse(lifecycleRecord(true));
+      const persisted = check(`work-item-lifecycle-persisted-${step.action}`,
+        response.status === 200 && physical.id === workItemId && physical.project_id === projectId
+          && Number(physical.is_archived) === step.archived && Number(physical.is_deleted) === step.deleted,
+        { status: response.status, physical });
+      assert.equal(persisted, true, 'Native lifecycle action must persist its declared flags');
+      const listing = await call(`lifecycle-cross-role-${step.action}`, 'objectadmin',
+        `${workPath}/fetch_${step.dataset}`, 'POST',
+        { page: 0, size: 100, n_id_eq: workItemId, n_project_id_eq: projectId });
+      write(`lifecycle-${step.action}-dataset.private.json`, listing);
+      assert.equal(listing.status, 200);
+      assert.ok(Array.isArray(listing.data) && listing.data.length < 100);
+      const detail = await call(`lifecycle-cross-role-detail-${step.action}`, 'objectadmin', itemPath);
+      write(`lifecycle-${step.action}-detail.private.json`, detail);
+      const readback = check(`work-item-lifecycle-cross-role-readback-${step.action}`,
+        detail.status === 200 && projectLifecycleReadback({
+          step, rows: listing.data, detail: detail.data, projectId, workItemId,
+          title: marker, description: content,
+        }),
+        { dataset: step.dataset, status: listing.status, detailStatus: detail.status,
+          matches: listing.data.filter(row => row.id === workItemId).length });
+      assert.equal(readback, true, 'Independent native dataset must return the exact persisted lifecycle state');
+      report.lifecycleChecks.push({ action: step.action, physical,
+        nativeDataset: step.dataset, crossRoleReadback: true });
     }
     await login('ordinary', 'fresh-session');
     const fresh = await call('fresh-session-work-item-readback', 'ordinary', itemPath);
