@@ -430,3 +430,17 @@ R18 汇总 M02/M03 native config/editor、O02/O03 recovery/publish 和本轮所�
 - `SCOPED-ADMIN-CURRENT-DEPARTMENT-QUERY`：当前准备器与旧66HTTP版本的差异
   已精确收敛为新增部门查询default->view补丁；14个生成文件中其余13个完全相同。
   新查询未被旧结果覆盖，独立源码审查与其真实运行验证仍开放。
+
+12月5日 [R67](../ALL25-PROGRESS-20261205-R67.md) 补证：Modeling准备链完整81项及独立
+复核通过并推送，当前容器实际Java可执行文件与挂载provider字节已只读核对；已加载类、
+新启动协议及真实角色仍待验证。受限管理员的新增审查发现以下独立缺口：
+
+- `SCOPED-ADMIN-LIVE-QUERY-GUARD`：fetchnav/fetchrolesbyuserid/fetchusersbyroleid
+  管理入口未调用实时直接绑定校验，旧66项只覆盖其他路由的撤权拒绝。需可信服务端
+  准入、组织/租户及关联过滤，同时保留合法自有查询和普通用户本人读取。
+- `SCOPED-ADMIN-UNPROVEN-CLEANUP`：实际outer函数体在启动失败或尚未启动时，
+  仍会停止随后出现的匹配active unit。随机名称不足以证明归属，候选目录删除也
+  需独占创建证明。原受控反例已保留，修复待独立复核和新的真实运行。
+- `WIKI-MOUNT-FAILURE-EVIDENCE`：R2因UNEXPECTED_WRITABLE_MOUNT拒绝，JVM未启动；
+  抛错前未保存完整mount proof及失败行。需新目标保留有界私有证据，不猜路径、
+  不放宽检查；准备中的无JVM诊断不代替21项原生验收。
