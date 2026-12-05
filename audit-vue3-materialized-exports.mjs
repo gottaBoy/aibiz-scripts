@@ -2987,19 +2987,24 @@ export const CONTINUATION_REFERENCE = Object.freeze({
   copies: join(workspace, '.artifacts/l02-comparison-r6-verification-20261204-1de72cc6'),
 });
 export const CONTINUATION_PREDECESSOR = Object.freeze({
-  root: join(workspace, '.artifacts/l02-materialized-export-audit-20261204-continuation-r2'),
-  protocolSha256: 'd16e38bd80c87e668b64cc03911594d326f6085c1c0684e068324a0401a5680b',
-  facts: 88, batches: 11, nextBatch: 11, nextSegment: 1,
+  root: join(workspace, '.artifacts/l02-materialized-export-audit-20261204-continuation-r5-segment-00001'),
+  protocolSha256: '9e4caabec205d7464ed87651113ee3343d2f8b402cdef89d173e96d510ee22c0',
+  facts: 120, batches: 15, nextBatch: 15, nextSegment: 2, segment: 1,
+  parent: Object.freeze({
+    root: join(workspace, '.artifacts/l02-materialized-export-audit-20261204-continuation-r2'),
+    protocolSha256: 'd16e38bd80c87e668b64cc03911594d326f6085c1c0684e068324a0401a5680b',
+    executorSha256: 'e38e47f296e10d9d2d5be990a9dfbbc8e28d11a7a6e953091dce360e84adb4d3',
+  }),
   pins: Object.freeze({
-    'executor.private.mjs': 'e38e47f296e10d9d2d5be990a9dfbbc8e28d11a7a6e953091dce360e84adb4d3',
-    'build-inputs.private.json': '97e9a423bfb0b7b5ae116d71c367ebd3510a1b3f563419c767d4584108790cc1',
-    'checkpoints/continuation-basis.json': '5a1cf356a454c455583934658d9c61c263af80c435da0c1d8829e3de719cc009',
-    'continuation-final.private.json': 'f9aca892ee2eb0f190f66f016e63378b84689e9768a0732a5986b76cef90f3e9',
-    'segment-state.private.json': 'b6ed87923021fac21e1c87e8bcaaf43482c62e51fe9120a4179642abb683f06f',
-    'audit-final.private.json': '54aa0437206921f713576826dd9bceca915d06801ca6e6b428894ffd40f86ed0',
-    'final.private.json': '2c233b721bae0669adf1e01f850795e0ce361d31fa080e4e9bba648584949690',
-    'phase-terminal.private.json': '8afade5ed1ab782d47ee2522ec545077255b45eaae881ad7048de062c3c003dd',
-    'checkpoints/extract-00010.json': 'b24e5017132eec3129390a057710a3f353220b333d0ee003a984bd77e225f869',
+    'executor.private.mjs': '01775574639ee8035369ff322e7a6987962bf20756cfcb2737138320b456061c',
+    'build-inputs.private.json': 'dd3ad02271cceb55db1a4bdcd46e0577129d1f0c1656cf74f114d7c0de507921',
+    'checkpoints/continuation-basis.json': '0c2a0bfffca2539d1078bcaecead79144fe43906694b1a699edfbb40dd91bdfd',
+    'continuation-final.private.json': '7e65be517a561702798af171223d648969d01cb49227a3bbc21f1cbbdb752471',
+    'segment-state.private.json': '8b17d29a2f6b155a6da27b76dfd4c3c93aa26060c58e06c8926d9c547c2c68ef',
+    'audit-final.private.json': '477cf489060e2a3b4d6dd5107ba0308a8421fc5fe8461af20c749296c5279e55',
+    'final.private.json': '7040efa0b16ea27094cc0321561df8873b3c8066df3593eabcdf52e4c674d91a',
+    'phase-terminal.private.json': '3b1cb06a7753a4877cd45821fb49473660390dbbb7c5ba0cb4ed7c1ee9fb3238',
+    'checkpoints/extract-00014.json': '14419f055f2ff608ec0aeba001246996343904cd74f7ecc8453a82020ae649c6',
   }),
 });
 export const CONTINUATION_IF94 = Object.freeze({
@@ -3015,10 +3020,10 @@ export const CONTINUATION_IF94 = Object.freeze({
   rawPre: '1d705cb14ba7aee29921fa7bea41817caa3dac5f232373640d57d537078f14bc',
   rawPost: '25362f3b508509a369dab6ab7867daf12e16f1a56f84fc0e581104d91abb6a07',
 });
-const continuationRoot = join(workspace, '.artifacts/l02-materialized-export-audit-20261204-continuation-r5');
+const continuationRoot = join(workspace, '.artifacts/l02-materialized-export-audit-20261204-continuation-r6');
 let continuationPredecessorReader = null;
 export function continuationBinding() {
-  return { version: 'heterogeneous-static-continuation-v5', known84Rule: ordinaryAndBinding(),
+  return { version: 'heterogeneous-static-continuation-v6', known84Rule: ordinaryAndBinding(),
     ifBlock94: continuationIf94Binding(),
     rawUnseen: true, batchSize: 8, validationGroupBytes: 32 * 1024 ** 2, work: 750000,
     implementationSha256: hash(JSON.stringify({ reference: CONTINUATION_REFERENCE, target: continuationRoot,
@@ -3027,6 +3032,7 @@ export function continuationBinding() {
         validateContinuationRuntime, continuationRuntimePredecessor, continuationReconstruct, continuationReconstructChecked,
         continuationStateRecord, continuationResume, continuationResumeChecked, continuationSeal,
         continuationHistoricalHistory, continuationAdmission, continuationExpectedReference,
+        continuationConstructionRecipe, continuationPreparationReference, continuationPreparationPrevious,
         continuationOwnReadPins, continuationPredecessorClosure,
         continuationGuardAuthority, continuationPredecessorGuards, loadContinuationPredecessor, continuationPredecessorResume,
         continuationPredecessorSummary, continuationReadPredecessorFact, continuationPredecessorGate,
@@ -3040,7 +3046,7 @@ export function continuationBinding() {
         parseContinuationArguments, validateContinuationOptions].map(fn => fn.toString()) })) };
 }
 function continuationBindingDescription() {
-  return 'Exact r2/r6 reuse; exact job94 unchanged-v1 comparison; other unseen facts raw-only; bounded ranges and reconstructed resume';
+  return 'Exact archived-v5 public resume with its exact-r2 chain; complete compact preparation roles; exact94 and raw-only unseen facts';
 }
 export function continuationIf94Binding() {
   return { mode: 'IF_BLOCK94', version: 'exact-svgpathdata94-if-block-v1',
@@ -3201,11 +3207,16 @@ export function continuationPredecessorClosure() {
     state.facts.length === spec.facts && state.batches.length === spec.batches &&
     state.nextBatch === spec.nextBatch && state.nextSegment === spec.nextSegment &&
     final.nextBatch === spec.nextBatch && equal(state.protocol, manifest.continuation) &&
+    (spec.segment === undefined || state.segment === spec.segment) &&
     equal(state.result, final.terminalResult), 'CONTINUATION_EXACT_PREDECESSOR');
   continuationOwnReadPins(spec.root, manifest, history, final).forEach(keep);
   const basisPin = keep({ file: join(spec.root, 'checkpoints/continuation-basis.json'),
     sha256: spec.pins['checkpoints/continuation-basis.json'] });
   const basis = json(basisPin.file).data;
+  if (spec.parent) need(basis.predecessor?.root === spec.parent.root &&
+    basis.predecessor.protocolSha256 === spec.parent.protocolSha256 &&
+    basis.predecessor.executorSha256 === spec.parent.executorSha256 &&
+    basis.priorResume?.root === spec.parent.root, 'CONTINUATION_PREDECESSOR_PARENT');
   keep(basis.ledger);
   // These are already declared input descriptors, never a directory inventory.
   const inherited = read(basis.ledger.file).trim().split('\n').filter(Boolean).map(JSON.parse);
@@ -3219,9 +3230,9 @@ export function continuationPredecessorClosure() {
   }
   for (const fact of state.facts) {
     keep(fact.receipt);
-    if (fact.kind === 'RAW_NEW') { keep(fact.result); keep(fact.manifestPin); }
+    if (fact.result?.sha256) { keep(fact.result); keep(fact.manifestPin); }
   }
-  continuationResumeBatchPins(state.batches, basis.knownFacts, state.facts, [spec.root]).forEach(keep);
+  continuationResumeBatchPins(state.batches, basis.knownFacts, state.facts, [...basis.priorOutputs, spec.root]).forEach(keep);
   const merged = continuationMergePins([...inherited, ...pins.values()]);
   return { spec, manifest, final, state, history, basis, pins: [...merged.values()], ownPins: [...pins.values()] };
 }
@@ -3272,6 +3283,14 @@ export async function loadContinuationPredecessor(closure = null) {
       const reader = await import(pathToFileURL(join(actual.spec.root, 'executor.private.mjs')).href +
         '?exact-continuation-predecessor=' + actual.spec.pins['executor.private.mjs']);
       need(equal(reader.continuationBinding(), actual.manifest.continuation), 'CONTINUATION_PREDECESSOR_VERSION');
+      if (actual.spec.parent) {
+        const parent = reader.CONTINUATION_PREDECESSOR;
+        need(parent?.root === actual.spec.parent.root && parent.protocolSha256 === actual.spec.parent.protocolSha256 &&
+          parent.pins?.['executor.private.mjs'] === actual.spec.parent.executorSha256 &&
+          typeof reader.loadContinuationPredecessor === 'function', 'CONTINUATION_PREDECESSOR_PARENT');
+        const closed = await reader.loadContinuationPredecessor();
+        need(equal(closed.spec, parent), 'CONTINUATION_PREDECESSOR_PARENT');
+      }
       continuationPredecessorReader = reader;
     } finally {
       fs.readFileSync = saved.read; fs.openSync = saved.open;
@@ -3300,10 +3319,11 @@ function continuationPredecessorSummary(admitted) {
 function continuationReadPredecessorFact(basis, envelope, descriptor) {
   const spec = CONTINUATION_PREDECESSOR;
   need(continuationPredecessorReader && basis.predecessor?.root === spec.root &&
-    basis.predecessor.protocolSha256 === spec.protocolSha256 && descriptor.output === spec.root &&
+    basis.predecessor.protocolSha256 === spec.protocolSha256 &&
     envelope.index >= 85 && envelope.index < spec.facts, 'CONTINUATION_PREDECESSOR_FACT');
   const closure = continuationPredecessorClosure();
-  need(equal(descriptor, closure.state.facts[envelope.index]), 'CONTINUATION_PREDECESSOR_FACT');
+  need(equal(descriptor, closure.state.facts[envelope.index]) &&
+    [...closure.basis.priorOutputs, spec.root].includes(descriptor.output), 'CONTINUATION_PREDECESSOR_FACT');
   // The old public fact reader applies its own old protocol, builder, job,
   // producer and raw gates. Its returned fact is never resealed as current.
   return continuationPredecessorReader.continuationReadFact(spec.root, closure.manifest,
@@ -3740,7 +3760,8 @@ export function continuationReadFact(output, manifest, basis, envelope, descript
 function continuationReadFactChecked(output, manifest, basis, envelope, descriptor, cache = null, work = canonicalWork()) {
   need(descriptor && descriptor.index === envelope.index && descriptor.jobSha256 === envelope.sha256 &&
     descriptor.id === envelope.data.id, 'CONTINUATION_FACT_IDENTITY');
-  if (descriptor.output === CONTINUATION_PREDECESSOR.root)
+  if (envelope.index >= basis.known && envelope.index < CONTINUATION_PREDECESSOR.facts &&
+      basis.predecessor?.root === CONTINUATION_PREDECESSOR.root)
     return continuationReadPredecessorFact(basis, envelope, descriptor);
   const actual = assertPin(descriptor.receipt, LIMITS.facts), row = json(actual.file);
   if (['R2_LEGACY_RAW', 'R6_ORDINARY84'].includes(descriptor.kind)) {
@@ -4146,15 +4167,15 @@ export async function finalizeContinuation(output) {
   }
 }
 export function validateContinuationOptions(output, options) {
-  const segment = options.continuationSegment ?? 0;
-  const start = options.continuationStartBatch ?? 10, count = options.continuationMaxBatches ?? 1;
-  need(options.staticContinuation && Number.isSafeInteger(segment) && segment >= 0 && segment < 176 &&
+  const segment = options.continuationSegment ?? 2;
+  const start = options.continuationStartBatch ?? (segment === 2 ? CONTINUATION_PREDECESSOR.nextBatch : 10);
+  const count = options.continuationMaxBatches ?? 1;
+  need(options.staticContinuation && Number.isSafeInteger(segment) && segment >= 2 && segment < 176 &&
     Number.isSafeInteger(start) && start >= 10 && Number.isSafeInteger(count) && count > 0 && start + count <= 176 &&
-    (segment !== 0 || start === 10) &&
-    output === (segment === 0 ? continuationRoot : continuationRoot + '-segment-' + String(segment).padStart(5, '0')) &&
-    (segment === 0 ? !options.continuationPrevious : options.continuationPrevious ===
-      (segment === 1 ? continuationRoot : continuationRoot + '-segment-' + String(segment - 1).padStart(5, '0')) ||
-      segment === 1 && options.continuationPrevious === CONTINUATION_PREDECESSOR.root) &&
+    output === continuationRoot + '-segment-' + String(segment).padStart(5, '0') &&
+    (segment === 2 ? options.continuationPrevious === CONTINUATION_PREDECESSOR.root &&
+      start === CONTINUATION_PREDECESSOR.nextBatch :
+      options.continuationPrevious === continuationRoot + '-segment-' + String(segment - 1).padStart(5, '0')) &&
     Object.keys(options).every(key => ['staticContinuation', 'continuationSegment', 'continuationPrevious',
       'continuationStartBatch', 'continuationMaxBatches'].includes(key)),
   'EXACT_CONTINUATION_TARGET');
@@ -4172,6 +4193,63 @@ export function parseContinuationArguments(args = process.argv.slice(2)) {
     } else next.push(args[i]);
   }
   return { ...parseOrdinaryArguments(next), ...options };
+}
+function continuationConstructionRecipe(manifest) {
+  // These fields are replaced by the new manifest after full seal/admission.
+  const { files, sources, ...recipe } = manifest;
+  for (const key of ['comparisonRule', 'ordinaryAndRule', 'orderedAndRule', 'orderedReferenceProtocol', 'v3StreamView',
+    'diagnosticIndex', 'reuseAudit', 'astPaged', 'astForensic', 'astRefinement']) delete recipe[key];
+  return recipe;
+}
+export async function continuationPreparationReference() {
+  const seal = continuationSeal(), knownFacts = await continuationAdmission(seal);
+  return {
+    expected: { spec: seal.spec, verified: seal.verified, knownFacts,
+      publicInventorySha256: seal.publicInventorySha256, manifest: { node: seal.manifest.node } },
+    manifestRecipe: continuationConstructionRecipe(seal.manifest),
+    inputs: seal.inputs, jobs: seal.jobs, replacements: seal.replacements,
+    referencePins: seal.retainedPins, referenceHistory: seal.history,
+  };
+}
+async function continuationPreparationPrevious(priorRoot, reference) {
+  const extra = new Map();
+  const keep = row => {
+    const previous = extra.get(row.file);
+    need(!previous || previous.bytes === row.bytes && previous.sha256 === row.sha256, 'CONTINUATION_PIN_CONFLICT');
+    extra.set(row.file, row);
+  };
+  let admitted, predecessor = null;
+  if (priorRoot === CONTINUATION_PREDECESSOR.root) {
+    const closure = await loadContinuationPredecessor();
+    admitted = continuationPredecessorResume(reference.expected);
+    predecessor = continuationPredecessorSummary(admitted);
+    closure.pins.forEach(keep);
+  } else {
+    if (json(join(priorRoot, 'checkpoints/continuation-basis.json')).data.predecessor)
+      await loadContinuationPredecessor();
+    admitted = continuationResume(priorRoot, reference.expected);
+    predecessor = admitted.basis.predecessor ?? null;
+  }
+  const { finalPin, final, state, basis, manifest } = admitted;
+  const priorOutputs = [...basis.priorOutputs, priorRoot];
+  for (const row of [finalPin, final.state, final.cleanup, pin(join(priorRoot, 'build-inputs.private.json')),
+    admitted.ownedPin, ...continuationOwnReadPins(priorRoot, manifest, admitted.history, final),
+    basis.ledger, pin(join(priorRoot, 'checkpoints/continuation-basis.json'))]) keep(row);
+  for (const line of read(basis.ledger.file).trim().split('\n')) keep(JSON.parse(line));
+  manifest.sources.forEach(keep);
+  for (const entry of phaseChainWithBasis(priorRoot, binding(priorRoot, manifest), final.history.chain.tip, false).entries) {
+    keep(entry.pin); keep(entry.start);
+    const report = json(entry.pin.file);
+    if (report.result) keep(report.result);
+    if (report.loadedToolFiles?.manifest) keep(report.loadedToolFiles.manifest);
+  }
+  for (const fact of state.facts) if (fact) {
+    keep(fact.receipt);
+    if (fact.result?.sha256) { keep(fact.result); keep(fact.manifestPin); }
+  }
+  continuationResumeBatchPins(state.batches, reference.expected.knownFacts, state.facts, priorOutputs).forEach(keep);
+  return { facts: state.facts, batches: state.batches, nextBatch: state.nextBatch, nextSegment: final.nextSegment,
+    priorOutputs, priorResume: { root: priorRoot, final: finalPin }, predecessor, extraPins: [...extra.values()] };
 }
 function continuationResumeBatchPins(batches, knownFacts, facts, outputs) {
   need(Array.isArray(batches) && batches.length <= Math.ceil(LIMITS.modules / 8),
@@ -4203,50 +4281,25 @@ function continuationResumeBatchPins(batches, knownFacts, facts, outputs) {
 export async function prepareContinuation(output, input, options) {
   validateContinuationOptions(output, options);
   need(input === join(workspace, BASIS.root), 'AUTHORITATIVE_R5_PATH');
-  const seal = continuationSeal(), knownFacts = await continuationAdmission(seal);
-  const segment = options.continuationSegment ?? 0;
-  let facts = knownFacts, batches = [], priorOutputs = [];
-  const extra = []; let priorResume = null, predecessor = null, frontier = Math.floor(seal.spec.known / 8);
+  const reference = await continuationPreparationReference(), { expected } = reference;
+  const knownFacts = expected.knownFacts;
+  const segment = options.continuationSegment ?? 2;
+  let facts = knownFacts, batches = [], priorOutputs = [], extra = [];
+  let priorResume = null, predecessor = null, frontier = Math.floor(expected.spec.known / 8);
   if (segment > 0) {
-    const priorRoot = options.continuationPrevious;
-    let admitted;
-    if (priorRoot === CONTINUATION_PREDECESSOR.root) {
-      const closure = await loadContinuationPredecessor();
-      admitted = continuationPredecessorResume({ ...seal, knownFacts });
-      predecessor = continuationPredecessorSummary(admitted); extra.push(...closure.pins);
-    } else {
-      if (json(join(priorRoot, 'checkpoints/continuation-basis.json')).data.predecessor)
-        await loadContinuationPredecessor();
-      admitted = continuationResume(priorRoot, { ...seal, knownFacts });
-      predecessor = admitted.basis.predecessor ?? null;
-    }
-    const { finalPin, final, state, basis: priorBasis, manifest: priorManifest } = admitted;
-    need(final.nextSegment === segment && state.nextBatch !== null, 'CONTINUATION_RESUME_CERTIFICATE');
-    frontier = state.nextBatch; priorResume = { root: priorRoot, final: finalPin };
-    facts = state.facts; batches = state.batches;
-    priorOutputs = [...priorBasis.priorOutputs, priorRoot];
-    extra.push(finalPin, final.state, final.cleanup, pin(join(priorRoot, 'build-inputs.private.json')));
-    extra.push(admitted.ownedPin);
-    extra.push(...continuationOwnReadPins(priorRoot, priorManifest, admitted.history, final));
-    extra.push(priorBasis.ledger, pin(join(priorRoot, 'checkpoints/continuation-basis.json')));
-    extra.push(...read(priorBasis.ledger.file).trim().split('\n').map(JSON.parse), ...priorManifest.sources);
-    const priorChain = phaseChainWithBasis(priorRoot, binding(priorRoot, priorManifest), final.history.chain.tip, false);
-    for (const entry of priorChain.entries) {
-      extra.push(entry.pin, entry.start);
-      const report = json(entry.pin.file);
-      if (report.result) extra.push(report.result);
-      if (report.loadedToolFiles?.manifest) extra.push(report.loadedToolFiles.manifest);
-    }
-    for (const fact of facts) if (fact) extra.push(fact.receipt, ...(fact.result?.sha256 ? [fact.result, fact.manifestPin] : []));
-    extra.push(...continuationResumeBatchPins(batches, knownFacts, facts, priorOutputs));
+    const prior = await continuationPreparationPrevious(options.continuationPrevious, reference);
+    need(prior.nextSegment === segment && prior.nextBatch !== null, 'CONTINUATION_RESUME_CERTIFICATE');
+    frontier = prior.nextBatch; facts = prior.facts; batches = prior.batches;
+    priorOutputs = prior.priorOutputs; priorResume = prior.priorResume; predecessor = prior.predecessor;
+    extra = prior.extraPins;
   } else {
-    for (let batch = 0; batch < Math.floor(seal.spec.known / 8); batch++)
+    for (let batch = 0; batch < Math.floor(expected.spec.known / 8); batch++)
       batches[batch] = { batch, references: knownFacts.slice(batch * 8, batch * 8 + 8), authenticatedPrefixOnly: true };
   }
-  const external = continuationMergePins([...seal.inputs, ...knownFacts.map(row => row.receipt), ...extra]);
+  const external = continuationMergePins([...reference.inputs, ...knownFacts.map(row => row.receipt), ...extra]);
   need((options.continuationStartBatch ?? frontier) === frontier, 'CONTINUATION_FRONTIER');
-  const plan = planContinuation(seal.jobs, seal.spec.known, segment, [...external.values()], {
-    startBatch: frontier, maxBatches: options.continuationMaxBatches ?? 1, runtime: seal.manifest.node });
+  const plan = planContinuation(reference.jobs, expected.spec.known, segment, [...external.values()], {
+    startBatch: frontier, maxBatches: options.continuationMaxBatches ?? 1, runtime: expected.manifest.node });
   const directory = freshRoot(output), h = await helpers(); setOutputBudget(directory);
   for (const part of ['empty', 'tmp', 'receipts', 'source/components/ibiz-next-vue3'])
     fs.mkdirSync(join(output, part), { recursive: true, mode: 0o700 });
@@ -4262,23 +4315,21 @@ export async function prepareContinuation(output, input, options) {
   const ledgerFile = join(output, 'continuation-inputs.private.jsonl');
   write(ledgerFile, [...external.values()].map(row => JSON.stringify(row) + '\n').join(''));
   const ledgerPin = pin(ledgerFile, LIMITS.ledger);
-  const old = seal.manifest, id = randomUUID().replaceAll('-', '');
-  const manifest = { ...old, output, workspace, mode: 'compile', auditMode: 'STATIC_EXPORT_AUDIT_ONLY',
+  const id = randomUUID().replaceAll('-', '');
+  const manifest = { ...reference.manifestRecipe, output, workspace, mode: 'compile', auditMode: 'STATIC_EXPORT_AUDIT_ONLY',
     continuation: continuationBinding(), continuationPlanSha256: hash(JSON.stringify(plan)),
-    files: [], sources: [pin(join(seal.spec.root, 'build-inputs.private.json')), ...snapshots],
+    files: [], sources: [pin(join(expected.spec.root, 'build-inputs.private.json')), ...snapshots],
     builderSha256: pin(join(output, 'executor.private.mjs')).sha256,
     compileUnit: `aibiz-l02-export-audit-${id}.service`, controllerUnit: `aibiz-l02-export-audit-controller-${id}.service`,
     launcherImage: image(h.support), outerNamespaces: Object.fromEntries(['net', 'mnt', 'pid']
       .map(name => [name, fs.readlinkSync(`/proc/self/ns/${name}`)])) };
-  for (const key of ['comparisonRule', 'ordinaryAndRule', 'orderedAndRule', 'orderedReferenceProtocol', 'v3StreamView',
-    'diagnosticIndex', 'reuseAudit', 'astPaged', 'astForensic', 'astRefinement']) delete manifest[key];
   receipt(join(output, 'build-inputs.private.json'), manifest);
   receipt(join(output, 'deadline.private.json'), { deadlineAt: Date.now() + LIMITS.phaseMs });
-  checkpoint(output, manifest, 'continuation-basis', { referenceRoot: seal.spec.root, knownRoot: seal.spec.root, referenceSpec: seal.spec,
-    verified: seal.verified, referencePins: seal.retainedPins, referenceHistory: seal.history,
-    known: seal.spec.known, knownFacts,
-    facts, batches, priorOutputs, priorResume, predecessor, replacements: seal.replacements, ledger: ledgerPin, plan,
-    publicInventorySha256: seal.publicInventorySha256 }, [ledgerPin], LIMITS.manifest);
+  checkpoint(output, manifest, 'continuation-basis', { referenceRoot: expected.spec.root, knownRoot: expected.spec.root,
+    referenceSpec: expected.spec, verified: expected.verified, referencePins: reference.referencePins,
+    referenceHistory: reference.referenceHistory, known: expected.spec.known, knownFacts,
+    facts, batches, priorOutputs, priorResume, predecessor, replacements: reference.replacements, ledger: ledgerPin, plan,
+    publicInventorySha256: expected.publicInventorySha256 }, [ledgerPin], LIMITS.manifest);
   return manifest;
 }
 async function launchContinuation(output, input, options) {

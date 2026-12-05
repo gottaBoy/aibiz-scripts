@@ -34,7 +34,7 @@ import { BASIS, FROZEN, LIMITS, assertPin, pin, helpers, freshRoot, toolset, ext
   prepareOrdinaryReference, ordinaryStage, readOrdinaryFact, storeOrdinaryFact, executeOrdinaryAttempt,
   ordinaryInputStability, ordinaryGuardInputs, parseOrdinaryArguments, validateOrdinaryOptions,
   finalizeOrdinary, CONTINUATION_REFERENCE, continuationBinding, planContinuation, continuationSeal,
-  continuationAdmission, continuationExpectedReference, continuationReadFact, continuationResolve, executeContinuationAttempt,
+  continuationAdmission, continuationExpectedReference, continuationPreparationReference, continuationReadFact, continuationResolve, executeContinuationAttempt,
   continuationRehash, finalizeContinuation, validateContinuationOptions, parseContinuationArguments,
   validateContinuationRuntime, continuationReconstruct, continuationResume, prepareContinuation,
   CONTINUATION_PREDECESSOR, continuationPredecessorClosure, loadContinuationPredecessor,
@@ -45,6 +45,10 @@ assert.ok(process.execArgv.includes('--test-isolation=none'), 'ONE_PROCESS_REQUI
 assert.ok(process.execArgv.includes('--max-old-space-size=192'), 'LIGHT_HEAP192_REQUIRED');
 const workspace = resolve(import.meta.dirname, '../..'), originalResolve = Module._resolveFilename;
 const globals = Object.getOwnPropertyNames(globalThis), childFile = `/proc/self/task/${process.pid}/children`;
+const originalFileHooks = Object.fromEntries(['readFileSync', 'openSync', 'readSync', 'writeFileSync', 'fstatSync']
+  .map(key => [key, fs[key]]));
+const originalChildHooks = Object.fromEntries(['spawn', 'spawnSync', 'exec', 'execSync', 'execFile', 'execFileSync', 'fork']
+  .map(key => [key, childProcess[key]]));
 assert.equal(fs.readFileSync(childFile, 'utf8').trim(), '');
 const root = freshRoot(join(workspace, '.artifacts/l02-materialized-export-audit-light-' + randomUUID()));
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -83,6 +87,13 @@ function phaseFixture(name, data, builderSha256 = 'fixture', extraManifest = {})
   return { base, manifest, verified, known, data };
 }
 let legacy;
+let archivedV5MetadataReader;
+async function archivedV5Metadata() {
+  const expected = assertPin({ file: join(CONTINUATION_PREDECESSOR.root, 'executor.private.mjs'),
+    sha256: CONTINUATION_PREDECESSOR.pins['executor.private.mjs'] });
+  archivedV5MetadataReader ??= await import(pathToFileURL(expected.file).href + '?metadata-only-v5');
+  return archivedV5MetadataReader;
+}
 async function legacyProgram() {
   const file = join(REUSE_R2.root, 'executor.private.mjs');
   assertPin({ file, sha256: REUSE_R2.pins['executor.private.mjs'] });
@@ -2764,11 +2775,16 @@ test('static continuation metadata authenticates exact194 inventory runtime role
     if(variant==='duplicate')rows[86]=rows[85];if(variant==='reorder')[rows[85],rows[86]]=[rows[86],rows[85]];
     assert.throws(()=>planContinuation(rows,85,0,[]),/CONTINUATION_JOB_SEQUENCE/);
   }
-  const target=join(workspace,'.artifacts/l02-materialized-export-audit-20261204-continuation-r5');
-  validateContinuationOptions(target,{staticContinuation:true,continuationSegment:0});
+  const target=join(workspace,'.artifacts/l02-materialized-export-audit-20261204-continuation-r6-segment-00002');
+  validateContinuationOptions(target,{staticContinuation:true,continuationSegment:2,
+    continuationPrevious:CONTINUATION_PREDECESSOR.root,continuationStartBatch:15});
   assert.equal(fs.existsSync(target),false);
   assert.throws(()=>validateContinuationOptions(target,{staticContinuation:true,continuationSegment:1}),/EXACT_CONTINUATION_TARGET/);
-  assert.throws(()=>validateContinuationOptions(target,{staticContinuation:true,ordinaryAndComparison:true}),/EXACT_CONTINUATION_TARGET/);
+  assert.throws(()=>validateContinuationOptions(target,{staticContinuation:true,continuationSegment:2,
+    continuationPrevious:CONTINUATION_PREDECESSOR.root,continuationStartBatch:15,
+    ordinaryAndComparison:true}),/EXACT_CONTINUATION_TARGET/);
+  assert.throws(()=>validateContinuationOptions(target.replace('r6','r5'),{staticContinuation:true,continuationSegment:2,
+    continuationPrevious:CONTINUATION_PREDECESSOR.root,continuationStartBatch:15}),/EXACT_CONTINUATION_TARGET/);
   assert(parseContinuationArguments(['--static-continuation','--continuation-segment','0']).staticContinuation);
   sampleReceipts.push(pin(json(join(root,'continuation-plan.private.json'),{metadata:metadataPin,
     first:plan,last,withRuntime,realRuntimeHash:false,actualFit:false,priorRuntimeRefusalRetained:true})));
@@ -3244,21 +3260,10 @@ test('continuation correction actual constructor and reconstructed two-run resum
   const seal={spec:{root:ref.base,known:0,modules:17,publicNames:data.expected.length},manifest:referenceManifest,
     verified:ref.verified,inputs,jobs,replacements:[],retainedPins:[],publicInventorySha256:hash(JSON.stringify(data.expected))};
   const linkedPlan=pin(write(join(ref.base,'linked-plan-fixture.json'),'{}\n'));
-  const bases=[],construct=vm.runInNewContext('('+prepareContinuation.toString()+')',{
-    validateContinuationOptions(output,options){assert(output.startsWith(root+'/'));assert(options.continuationStartBatch>=0);},
-    need:(v,c)=>{if(!v)throw Object.assign(new Error(c),{code:c});},workspace,BASIS,join,
-    continuationSeal:()=>seal,continuationAdmission:async()=>[],continuationResume,...continuationPrefixDependencies(),
-    planContinuation,freshRoot:output=>{assert(!fs.existsSync(output));fs.mkdirSync(output,{mode:0o700});return output;},
-    helpers:async()=>({linked:{BASIS:{plan:relative(workspace,linkedPlan.file),planSha256:linkedPlan.sha256}}}),
-    setOutputBudget,fs,nativeRead:fs.readFileSync.bind(fs),self:join(workspace,'scripts/audit-vue3-materialized-exports.mjs'),
-    write,assertPin,pin,read:file=>fs.readFileSync(file,'utf8'),json:file=>JSON.parse(fs.readFileSync(file)),
-    binding:(output,manifest)=>({builder:manifest.builderSha256,manifest:pin(join(output,'build-inputs.private.json')).sha256}),
-    phaseChainWithBasis:(output,manifest,tip)=>({entries:(()=>{
-      const entries=[];let cursor=tip;
-      while(cursor){const row=JSON.parse(fs.readFileSync(assertPin(cursor).file));
-        entries.unshift({pin:cursor,start:row.start});cursor=row.previous;}return entries;})()}),
-    hash,randomUUID,image:()=>({pid:process.pid,startTicks:'fixture-launcher'}),LIMITS,receipt:json,checkpoint,
-    continuationBinding,Date});
+  seal.linkedPlan=linkedPlan;
+  const constructContext=continuationAdapterContext(CONTINUATION_PREDECESSOR,seal,[]);
+  constructContext.continuationBinding=continuationBinding;
+  const bases=[],construct=constructContext.prepareContinuation;
   const outer=Object.fromEntries(['net','mnt','pid'].map(n=>[n,fs.readlinkSync('/proc/self/ns/'+n)]));
   const runtime=(manifest,expected)=>validateContinuationRuntime(manifest,expected,{identity:()=>({
     pid:31,exe:node.file,startTicks:'321',rssKiB:100,hwmKiB:100,
@@ -3420,6 +3425,18 @@ test('continuation prefix fix exact old constructor fails known85 collection whi
       continuationOwnReadPins:()=>[],
       planContinuation(_jobs,_known,_segment,inputs){events.push({event:'planner',pins:inputs});throw sentinel;},
       freshRoot(){assert.fail('collector fault must precede fresh root');}};
+    if(code.includes('export async function continuationPreparationReference(')){
+      const body=(begin,end)=>{
+        const start=code.indexOf(begin),finish=code.indexOf(end,start);assert(start>=0&&finish>start);
+        return code.slice(start,finish).replace(/^export /,'');
+      };
+      env.continuationConstructionRecipe=vm.runInNewContext('('+body('function continuationConstructionRecipe(',
+        '\nexport async function continuationPreparationReference')+')',env);
+      env.continuationPreparationReference=vm.runInNewContext('('+body('export async function continuationPreparationReference(',
+        '\nasync function continuationPreparationPrevious')+')',env);
+      env.continuationPreparationPrevious=vm.runInNewContext('('+body('async function continuationPreparationPrevious(',
+        '\nfunction continuationResumeBatchPins')+')',env);
+    }
     const a=code.indexOf('export async function prepareContinuation('),b=code.indexOf('\nasync function launchContinuation',a);
     const fn=vm.runInNewContext('('+code.slice(a+7,b)+')',env);let error;
     try{await fn(output,join(workspace,BASIS.root),{staticContinuation:true,continuationSegment:1,
@@ -3876,13 +3893,14 @@ function continuationAdapterContext(spec,seal,knownFacts){
 let versionAdapterFixture;
 test('exact-version predecessor adapter reconstructs tiny old88 then current120 and current128 with strict read closure and full public stability',async()=>{
   await tools();
-  const archivedPin=assertPin({file:join(CONTINUATION_PREDECESSOR.root,'executor.private.mjs'),
-    sha256:CONTINUATION_PREDECESSOR.pins['executor.private.mjs']});
+  const historical=(await archivedV5Metadata()).CONTINUATION_PREDECESSOR;
+  const archivedPin=assertPin({file:join(historical.root,'executor.private.mjs'),
+    sha256:historical.pins['executor.private.mjs']});
   const oldRoot=freshRoot(join(workspace,'.artifacts/l02-materialized-export-audit-old-version-tiny-'+randomUUID()));
   const oldSource=write(join(oldRoot,'executor.private.mjs'),fs.readFileSync(archivedPin.file));
   assert.equal(pin(oldSource).sha256,archivedPin.sha256);
   const old=await import(pathToFileURL(oldSource).href+'?fixture-production');
-  assert.equal(old.continuationBinding().implementationSha256,CONTINUATION_PREDECESSOR.protocolSha256);
+  assert.equal(old.continuationBinding().implementationSha256,historical.protocolSha256);
   const definitions=Object.fromEntries(Array.from({length:51},(_,i)=>['leaf'+i+'.js','export const v'+i+'='+i+';']));
   const tiny=await fixture('adapter-tiny-unseen-inputs',definitions,'leaf0.js');
   const original=aReadMetadataJobs().slice(0,85),reference=join(root,'adapter-reference');fs.mkdirSync(reference);
@@ -3974,7 +3992,7 @@ test('exact-version predecessor adapter reconstructs tiny old88 then current120 
     assert.equal(closed.pins.filter(row=>row.file===oldSource).length,1);
     assert.equal(closed.pins.filter(row=>row.file===join(oldRoot,'phase-terminal.private.json')).length,1);
     await context.loadContinuationPredecessor();
-    const compact=await context.continuationExpectedReference();
+    const compact=(await context.continuationPreparationReference()).expected;
     assert.deepEqual(Object.keys(compact.manifest),['node']);
     const admitted=context.continuationPredecessorResume(compact);
     assert.deepEqual(admitted.state.facts,oldState.facts);
@@ -3988,6 +4006,11 @@ test('exact-version predecessor adapter reconstructs tiny old88 then current120 
       if(mutation==='knownFacts')changed.knownFacts[0].payloadSha256='0'.repeat(64);
       assert.throws(()=>context.continuationPredecessorResume(changed),/CONTINUATION_RESUME_REFERENCE/);
       expectedAttacks.push(mutation);
+    }
+    for(const role of ['spec','verified','knownFacts','publicInventorySha256','manifest']){
+      const changed=structuredClone(compact);delete changed[role];
+      assert.throws(()=>context.continuationPredecessorResume(changed),undefined,'missing '+role);
+      expectedAttacks.push('missing-'+role);
     }
     const currentRoot=join(root,'adapter-current-segment1'),manifest=await context.prepareContinuation(currentRoot,join(workspace,BASIS.root),
       {staticContinuation:true,continuationSegment:1,continuationPrevious:oldRoot,continuationStartBatch:11,continuationMaxBatches:4});
@@ -4243,7 +4266,7 @@ test('index94 new protocol tiny complete graph resolves after actual constructor
   }finally{restore();}
 });
 test('exact-version production predecessor selected metadata requires its own terminal and executor without reading the production ledger or runtime body',async()=>{
-  const spec=CONTINUATION_PREDECESSOR,expectedPins=[];
+  const spec=(await archivedV5Metadata()).CONTINUATION_PREDECESSOR,expectedPins=[];
   for(const[name,sha256]of Object.entries(spec.pins))expectedPins.push(assertPin({file:join(spec.root,name),sha256}));
   const manifest=JSON.parse(fs.readFileSync(join(spec.root,'build-inputs.private.json')));
   const final=JSON.parse(fs.readFileSync(join(spec.root,'continuation-final.private.json')));
@@ -4714,6 +4737,379 @@ test('actual v3 and completed v2-view reference metadata are pinned without reco
     onlyBoundedActualExcerptsParsed: true, realFullBodyParses: 0,
     noRealModuleParseOrRealStreamReconstruction: true, allAcceptanceFalse: true,
   }, LIMITS.facts))));
+});
+test('preparation lifetime helper preserves every construction field and complete expected role without shared mutation',async()=>{
+  await tools();
+  const discarded=['comparisonRule','ordinaryAndRule','orderedAndRule','orderedReferenceProtocol','v3StreamView',
+    'diagnosticIndex','reuseAudit','astPaged','astForensic','astRefinement'];
+  const manifest={files:[{file:'large-file-role',sha256:'a'.repeat(64)}],sources:[{file:'large-source-role'}],
+    node:{file:'/tiny/node',bytes:7,sha256:'b'.repeat(64)},guard:{file:'/tiny/guard'},
+    output:'/tiny/original',toolEntries:[{name:'parser',entry:'/tiny/tool'}],
+    cacheRecords:[{source:'中文😀',nested:{unchanged:true}}],custom:{all:[1,false,null,'e\u0301']}};
+  for(const key of discarded)manifest[key]={originalRole:key};
+  const seal={spec:{root:'/tiny/reference',known:1},verified:{allRoles:{complete:true}},manifest,
+    inputs:[{file:'/tiny/input',bytes:1,sha256:'c'.repeat(64)}],jobs:[{index:0,data:{id:'/tiny/job'}}],
+    replacements:[{original:{file:'/tiny/original'}}],retainedPins:[{file:'/tiny/retained'}],history:{complete:true},
+    publicInventorySha256:'d'.repeat(64),linkedPlan:{file:'/tiny/unused',sha256:'e'.repeat(64)}};
+  const knownFacts=[{index:0,receipt:{file:'/tiny/fact'}}],before=structuredClone(seal),order=[];
+  const context=continuationAdapterContext(CONTINUATION_PREDECESSOR,seal,knownFacts);
+  context.continuationSeal=()=>{order.push('seal');return seal;};
+  context.continuationAdmission=async value=>{assert.equal(value,seal);order.push('admission');return knownFacts;};
+  const actual=context.continuationConstructionRecipe;
+  context.continuationConstructionRecipe=value=>{assert.equal(value,manifest);order.push('recipe');return actual(value);};
+  const result=await context.continuationPreparationReference();
+  assert.deepEqual(order,['seal','admission','recipe']);
+  assert.deepEqual(seal,before);
+  assert.equal(result.inputs,seal.inputs);assert.equal(result.jobs,seal.jobs);
+  assert.equal(result.replacements,seal.replacements);assert.equal(result.referencePins,seal.retainedPins);
+  assert.equal(result.referenceHistory,seal.history);
+  for(const role of ['spec','verified','knownFacts','publicInventorySha256'])
+    assert.equal(result.expected[role],role==='knownFacts'?knownFacts:seal[role]);
+  assert.deepEqual(Object.keys(result.expected.manifest),['node']);
+  assert.equal(result.expected.manifest.node,manifest.node);
+  const expected=structuredClone(manifest);delete expected.files;delete expected.sources;
+  for(const key of discarded)delete expected[key];
+  assert.deepEqual(JSON.parse(JSON.stringify(result.manifestRecipe)),expected);
+  for(const key of Object.keys(expected))assert.equal(result.manifestRecipe[key],manifest[key]);
+  const reachable=(value,target,seen=new Set())=>{
+    if(value===target)return true;
+    if(!value||typeof value!=='object'||seen.has(value))return false;
+    seen.add(value);return Object.values(value).some(child=>reachable(child,target,seen));
+  };
+  for(const value of [seal,manifest,manifest.files,manifest.sources])assert.equal(reachable(result,value),false);
+  assert.notEqual(result.manifestRecipe,manifest);
+  sampleReceipts.push(pin(json(join(root,'preparation-reference-roles.private.json'),{
+    everySurvivingRecipeField:Object.keys(expected),discarded,order,allOriginalInputJobAndExpectedRolesPreserved:true,
+    sharedSealUnchanged:true,excludedContainersNotInReturnedGraph:true,noCollectionOrActualHeapFitClaim:true})));
+});
+test('preparation lifetime actual old body retains full resume arguments while new helper supplies compact equivalent roles before publication',async()=>{
+  await tools();
+  const oldPin=assertPin({file:join(CONTINUATION_PREDECESSOR.root,'executor.private.mjs'),
+    sha256:'01775574639ee8035369ff322e7a6987962bf20756cfcb2737138320b456061c'});
+  const oldSource=fs.readFileSync(oldPin.file,'utf8'),start=oldSource.indexOf('export async function prepareContinuation('),
+    end=oldSource.indexOf('\nasync function launchContinuation(',start),oldBody=oldSource.slice(start+7,end);
+  assert(start>=0&&end>start);
+  const seal={spec:{root:'/tiny/reference',known:1},verified:{complete:true},
+    manifest:{files:[{file:'/tiny/file'}],sources:[{file:'/tiny/source'}],node:{file:'/tiny/node'}},
+    inputs:[{file:'/tiny/input'}],jobs:[{index:0,data:{id:'/tiny/job'}}],
+    replacements:[],retainedPins:[{file:'/tiny/retained'}],history:{complete:true},
+    publicInventorySha256:'a'.repeat(64),linkedPlan:{file:'/tiny/never',sha256:'b'.repeat(64)}};
+  const knownFacts=[{index:0}],results=[];
+  for(const old of [true,false]){
+    const context=continuationAdapterContext(CONTINUATION_PREDECESSOR,seal,knownFacts),sentinel=new Error('STOP_BEFORE_ROOT');
+    let expected,created=0;
+    context.json=()=>({data:{predecessor:{root:'fixed-old-chain'}}});
+    context.loadContinuationPredecessor=async()=>{};
+    context.continuationResume=(prior,value)=>{expected=value;throw sentinel;};
+    context.freshRoot=()=>{created++;throw Error('Unexpected publication');};
+    const fn=old?new Function('scope','with(scope){return ('+oldBody+');}')(context):context.prepareContinuation;
+    await assert.rejects(()=>fn(join(root,'never-created-'+old),join(workspace,BASIS.root),{
+      staticContinuation:true,continuationSegment:2,continuationPrevious:join(root,'tiny-prior'),
+      continuationStartBatch:15,continuationMaxBatches:4}),error=>error===sentinel);
+    assert.equal(created,0);
+    assert.equal(expected.spec,seal.spec);assert.equal(expected.verified,seal.verified);
+    assert.equal(expected.knownFacts,knownFacts);assert.equal(expected.manifest.node,seal.manifest.node);
+    assert.equal(expected.publicInventorySha256,seal.publicInventorySha256);
+    if(old){assert.equal(expected.manifest,seal.manifest);assert.equal(expected.inputs,seal.inputs);assert.equal(expected.jobs,seal.jobs);}
+    else{assert.deepEqual(Object.keys(expected.manifest),['node']);assert.equal(expected.inputs,undefined);assert.equal(expected.jobs,undefined);}
+    results.push({old,roles:Object.keys(expected),fullManifestRetained:expected.manifest===seal.manifest,
+      originalInputRolesInExpected:expected.inputs!==undefined,rootCreated:false});
+  }
+  sampleReceipts.push(pin(json(join(root,'preparation-old-new-scope.private.json'),{
+    results,oldFunction:oldPin,actualUnchangedFunctionBodiesWithTinyDependencies:true,
+    noProductionConstructorResumeSealOrInputBodyRehash:true})));
+});
+test('preparation old and current bodies publish equivalent complete recipes and ordered original descriptors after all admission and planning',async()=>{
+  const oldPin=assertPin({file:join(CONTINUATION_PREDECESSOR.root,'executor.private.mjs'),
+    sha256:'01775574639ee8035369ff322e7a6987962bf20756cfcb2737138320b456061c'});
+  const source=fs.readFileSync(oldPin.file,'utf8'),a=source.indexOf('export async function prepareContinuation('),
+    b=source.indexOf('\nasync function launchContinuation(',a);assert(a>=0&&b>a);
+  const output=join(root,'virtual-publication-only'),priorRoot=join(root,'virtual-prior-only');
+  const descriptor=(file,extra={})=>({file,bytes:1,sha256:'a'.repeat(64),...extra});
+  const repeated=descriptor('/tiny/repeated',{original:{role:'ledger',values:[false,'中文😀',null]}});
+  const manifest={files:[descriptor('/tiny/old-file')],sources:[descriptor('/tiny/old-source')],
+    node:descriptor('/tiny/node'),guard:descriptor('/tiny/guard'),custom:{every:{value:[0,false,null]}},
+    comparisonRule:{removed:true},ordinaryAndRule:{removed:true}};
+  const seal={spec:{root:'/tiny/reference',known:1},verified:{complete:{all:true}},manifest,
+    inputs:[descriptor(repeated.file,{original:{role:'input'}})],jobs:[{index:0,data:{id:'/tiny/job'}}],
+    retainedPins:[descriptor('/tiny/retained')],replacements:[],history:{complete:true},
+    publicInventorySha256:'b'.repeat(64),linkedPlan:{file:'/tiny/plan',sha256:'c'.repeat(64)}};
+  const knownFacts=[{index:0,receipt:descriptor('/tiny/known')}],finalPin=descriptor('/tiny/final'),
+    statePin=descriptor('/tiny/state'),cleanupPin=descriptor('/tiny/cleanup'),ownedPin=descriptor('/tiny/owned');
+  const admitted={finalPin,ownedPin,final:{state:statePin,cleanup:cleanupPin,nextSegment:2,
+    history:{chain:{tip:descriptor('/tiny/tip')}}},
+    state:{facts:knownFacts,batches:[],nextBatch:15},
+    basis:{priorOutputs:[],ledger:descriptor('/tiny/ledger')},
+    manifest:{sources:[descriptor('/tiny/prior-source')]},history:{complete:true}};
+  const results=[];
+  for(const old of [true,false]){
+    const context=continuationAdapterContext(CONTINUATION_PREDECESSOR,seal,knownFacts),events=[],writes=new Map();
+    Object.assign(context,{
+      validateContinuationOptions(){events.push('options');},
+      continuationSeal(){events.push('seal');return seal;},
+      async continuationAdmission(value){assert.equal(value,seal);events.push('admission');return knownFacts;},
+      continuationResume(_output,expected){
+        events.push('resume');assert.equal(expected.spec,seal.spec);assert.equal(expected.verified,seal.verified);
+        assert.equal(expected.knownFacts,knownFacts);assert.equal(expected.manifest.node,manifest.node);return admitted;
+      },
+      json:file=>{assert.equal(file,join(priorRoot,'checkpoints/continuation-basis.json'));return{data:{}};},
+      read:file=>{assert.equal(file,admitted.basis.ledger.file);events.push('ledger-read');
+        return JSON.stringify(repeated)+'\n';},
+      continuationOwnReadPins:()=>[descriptor(repeated.file,{original:{role:'earlier-own-pin'}})],
+      phaseChainWithBasis:()=>({entries:[]}),binding:()=>({}),
+      continuationResumeBatchPins:()=>[],
+      planContinuation(jobs,known,segment,pins,options){
+        events.push('plan');assert.equal(jobs,seal.jobs);assert.equal(known,1);assert.equal(segment,2);
+        assert.equal(options.runtime,manifest.node);results.push({old,pins:structuredClone(pins)});
+        return{segment,startBatch:15,endBatch:18};
+      },
+      freshRoot:directory=>{assert.equal(directory,output);events.push('root');return directory;},
+      helpers:async()=>({linked:{BASIS:{plan:'tiny-plan',planSha256:'c'.repeat(64)}}}),
+      setOutputBudget:()=>{},fs:{mkdirSync(){events.push('mkdir');},readlinkSync:()=>'/tiny/ns'},
+      nativeRead:()=>Buffer.from('tiny fixture bytes'),assertPin:value=>value,pin:file=>descriptor(file),
+      write(file,bytes){events.push('write');writes.set(file,String(bytes));},
+      receipt(file,value){events.push('receipt');writes.set(file,structuredClone(value));},
+      checkpoint(_output,_manifest,_name,value){events.push('checkpoint');writes.set('basis',structuredClone(value));},
+      hash,randomUUID:()=> 'fixed-id',image:()=>({pid:1,startTicks:'1'}),Date:{now:()=>123},
+      continuationBinding:()=>({fixtureBinding:'same-for-construction-equivalence'}),
+    });
+    const fn=old?new Function('scope','with(scope){return ('+source.slice(a+7,b)+');}')(context):context.prepareContinuation;
+    const published=await fn(output,join(workspace,BASIS.root),{staticContinuation:true,continuationSegment:2,
+      continuationPrevious:priorRoot,continuationStartBatch:15,continuationMaxBatches:4});
+    assert(events.indexOf('root')>events.indexOf('plan'));
+    assert(events.indexOf('plan')>events.indexOf('ledger-read'));
+    assert(events.indexOf('resume')>events.indexOf('admission'));
+    assert(events.indexOf('write')>events.indexOf('root'));
+    assert.deepEqual(results.at(-1).pins.find(row=>row.file===repeated.file),repeated);
+    Object.assign(results.at(-1),{published:JSON.parse(JSON.stringify(published)),
+      writes:JSON.parse(JSON.stringify([...writes])),events});
+  }
+  assert.deepEqual(results[0].pins,results[1].pins);
+  assert.deepEqual(results[0].published,results[1].published);
+  assert.deepEqual(results[0].writes,results[1].writes);
+  assert.deepEqual(results[0].events,results[1].events);
+  assert.equal(fs.existsSync(output),false);
+  sampleReceipts.push(pin(json(join(root,'preparation-publication-equivalence.private.json'),{
+    oldFunction:oldPin,orderedDescriptors:results[1].pins,everyPublishedFieldAndWriteEqual:true,
+    duplicateDescriptorLastValueAndFirstPositionPreserved:true,events:results[1].events,
+    actualOldAndCurrentBodiesWithControlledCompleteRoles:true,noFilesystemPublicationOrRealConstructor:true})));
+});
+test('preparation prior helper retains exact state and original descriptors without returning temporary manifest basis or history frames',async()=>{
+  const f=versionAdapterFixture;assert(f);const api=f.context;
+  const reference=await api.continuationPreparationReference(),resume=api.continuationResume;
+  const admitted=resume(f.currentRoot,reference.expected);
+  api.continuationResume=(output,expected)=>{
+    assert.equal(output,f.currentRoot);assert.equal(expected,reference.expected);return admitted;
+  };
+  let result;
+  try{result=await api.continuationPreparationPrevious(f.currentRoot,reference);}
+  finally{api.continuationResume=resume;}
+  assert(admitted);
+  assert.equal(result.facts,admitted.state.facts);assert.equal(result.batches,admitted.state.batches);
+  assert.equal(result.nextBatch,admitted.state.nextBatch);assert.equal(result.nextSegment,admitted.final.nextSegment);
+  const inputs=fs.readFileSync(admitted.basis.ledger.file,'utf8').trim().split('\n').map(JSON.parse);
+  for(const expected of inputs)
+    assert.deepEqual(JSON.parse(JSON.stringify(result.extraPins.find(row=>row.file===expected.file))),expected);
+  for(const expected of [admitted.finalPin,admitted.statePin,admitted.genericPin,admitted.ownedPin])
+    assert.deepEqual(JSON.parse(JSON.stringify(result.extraPins.find(row=>row.file===expected.file))),expected);
+  const reachable=(value,target,seen=new Set())=>{
+    if(value===target)return true;
+    if(!value||typeof value!=='object'||seen.has(value))return false;
+    seen.add(value);return Object.values(value).some(child=>reachable(child,target,seen));
+  };
+  for(const excluded of [admitted,admitted.manifest,admitted.manifest.sources,admitted.basis,admitted.history])
+    assert.equal(reachable(result,excluded),false);
+  assert.deepEqual(Array.from(result.priorOutputs),[...admitted.basis.priorOutputs,f.currentRoot]);
+  sampleReceipts.push(pin(json(join(root,'preparation-prior-scope.private.json'),{
+    inputDescriptors:inputs.length,retainedUniquePins:result.extraPins.length,
+    allInputAndRequiredCertificatePinsExact:true,priorStateValuesRetained:true,
+    excludedTemporaryContainersNotInReturnedGraph:true,noCollectionOrActualHeapFitClaim:true})));
+});
+test('preparation v6 fixes its archived v5 and exact-r2 metadata chain while the consumed v5 target remains inadmissible',async()=>{
+  const old=await archivedV5Metadata(),spec=CONTINUATION_PREDECESSOR;
+  assert.equal(old.continuationBinding().version,'heterogeneous-static-continuation-v5');
+  assert.equal(old.continuationBinding().implementationSha256,'9e4caabec205d7464ed87651113ee3343d2f8b402cdef89d173e96d510ee22c0');
+  assert.equal(old.CONTINUATION_PREDECESSOR.root,spec.parent.root);
+  assert.equal(old.CONTINUATION_PREDECESSOR.protocolSha256,spec.parent.protocolSha256);
+  assert.equal(old.CONTINUATION_PREDECESSOR.pins['executor.private.mjs'],spec.parent.executorSha256);
+  assert.equal(continuationBinding().version,'heterogeneous-static-continuation-v6');
+  assert.notEqual(continuationBinding().implementationSha256,spec.protocolSha256);
+  const metadata=Object.fromEntries(Object.entries(spec.pins).map(([name,sha256])=>[name,
+    assertPin({file:join(spec.root,name),sha256})]));
+  const state=JSON.parse(fs.readFileSync(metadata['segment-state.private.json'].file));
+  const final=JSON.parse(fs.readFileSync(metadata['continuation-final.private.json'].file));
+  const basis=JSON.parse(fs.readFileSync(metadata['checkpoints/continuation-basis.json'].file)).data;
+  assert.deepEqual([state.facts.length,state.batches.length,state.nextBatch,state.nextSegment],[120,15,15,2]);
+  assert.equal(final.reconstructionSha256,'9488c1ee121594cce83516550ff2172f25a780bf255cc019f24d5a866b500cfc');
+  assert.equal(basis.predecessor.root,spec.parent.root);
+  assert.equal(basis.predecessor.executorSha256,spec.parent.executorSha256);
+  const target=join(workspace,'.artifacts/l02-materialized-export-audit-20261204-continuation-r6-segment-00002');
+  validateContinuationOptions(target,{staticContinuation:true,continuationSegment:2,
+    continuationPrevious:spec.root,continuationStartBatch:15,continuationMaxBatches:4});
+  for(const change of [
+    {output:target.replace('r6','r5')},
+    {continuationPrevious:spec.parent.root},
+    {continuationPrevious:spec.root+'-foreign'},
+    {continuationSegment:1},
+    {continuationStartBatch:11},
+  ]){
+    const options={staticContinuation:true,continuationSegment:2,continuationPrevious:spec.root,
+      continuationStartBatch:15,continuationMaxBatches:4,...change};
+    const output=options.output??target;delete options.output;
+    assert.throws(()=>validateContinuationOptions(output,options),/EXACT_CONTINUATION_TARGET/);
+  }
+  assert.equal(fs.existsSync(target),false);
+  assert(Object.isFrozen(spec)&&Object.isFrozen(spec.parent)&&Object.isFrozen(spec.pins));
+  sampleReceipts.push(pin(json(join(root,'preparation-v6-archive-metadata.private.json'),{
+    spec,metadata,oldBinding:old.continuationBinding(),currentBinding:continuationBinding(),
+    exact120FrontierRetained:true,productionLedgerNotOpened:true,noPublicResumeOrSealAdmission:true})));
+});
+test('preparation archived loader authenticates parent public loading and rejects version source root missing-role and late input drift',async()=>{
+  await tools();
+  const authority=continuationAuthorityFunction(),controls=[];
+  for(const attack of ['none','parent-root','parent-protocol','parent-source','missing-parent','missing-method',
+    'returned-parent','version','source-tamper','unsealed-parent','supplied-root']){
+    const base=join(root,'parent-loader-'+attack);fs.mkdirSync(base);
+    const parentSource=pin(write(join(base,'parent-source'),'complete tiny parent source\n'));
+    const node=pin(write(join(base,'node'),'tiny runtime role\n')),guard=pin(write(join(base,'guard'),'tiny guard role\n'));
+    const protocol={version:'controlled-v5-public-reader',implementationSha256:'1'.repeat(64)};
+    const parent={root:join(base,'parent'),protocolSha256:'2'.repeat(64),
+      pins:{'executor.private.mjs':parentSource.sha256}};
+    const declared=structuredClone(parent);
+    if(attack==='parent-root')declared.root+='-wrong';
+    if(attack==='parent-protocol')declared.protocolSha256='3'.repeat(64);
+    if(attack==='parent-source')declared.pins['executor.private.mjs']='4'.repeat(64);
+    const returned=structuredClone(declared);
+    if(attack==='returned-parent')returned.root+='-changed';
+    const source=`import fs from 'node:fs';
+const read=fs.readFileSync;
+export const continuationBinding=()=>(${JSON.stringify(attack==='version'?{...protocol,version:'wrong'}:protocol)});
+${attack==='missing-parent'?'':`export const CONTINUATION_PREDECESSOR=${JSON.stringify(declared)};`}
+${attack==='missing-method'?'':`export async function loadContinuationPredecessor(){
+read(${JSON.stringify(parentSource.file)},'utf8');return {spec:${JSON.stringify(returned)}};}`}
+export const readWitness=file=>read(file,'utf8');
+`;
+    const reader=pin(write(join(base,'executor.private.mjs'),source));
+    const closure={spec:{root:base,protocolSha256:protocol.implementationSha256,
+      pins:{'executor.private.mjs':reader.sha256},
+      parent:{root:parent.root,protocolSha256:parent.protocolSha256,executorSha256:parentSource.sha256}},
+    manifest:{files:[],sources:[],node,guard,continuation:protocol,output:base},
+    pins:[reader,node,guard,...(attack==='unsealed-parent'?[]:[parentSource])]};
+    const savedRead=fs.readFileSync,savedOpen=fs.openSync;
+    const scope={fs,Module,join,pathToFileURL,syncBuiltinESMExports,nativeRead:savedRead,nativeOpen:savedOpen,
+      continuationPredecessorReader:null,continuationGuardAuthority:authority,auditReadInspector,
+      continuationPredecessorClosure:()=>{
+        for(const row of closure.pins)assertPin(row);
+        return structuredClone(closure);
+      },
+      equal:(a,b)=>JSON.stringify(a)===JSON.stringify(b),
+      need:(value,code)=>{if(!value)throw Object.assign(new Error(code),{code});}};
+    const load=new Function('scope','with(scope){return ('+loadContinuationPredecessor.toString()+');}')(scope);
+    if(attack==='source-tamper')fs.appendFileSync(reader.file,'\nchanged');
+    const supplied=attack==='supplied-root'?{...closure,spec:{...closure.spec,root:base+'-foreign'}}:null;
+    let error;
+    try{await load(supplied);}catch(caught){error=caught;}
+    assert.equal(fs.readFileSync,savedRead);assert.equal(fs.openSync,savedOpen);
+    if(attack==='none'){
+      assert.equal(error,undefined);
+      assert.equal(scope.continuationPredecessorReader.readWitness(parentSource.file),'complete tiny parent source\n');
+      fs.appendFileSync(parentSource.file,'late drift');
+      assert.throws(()=>scope.continuationPredecessorReader.readWitness(parentSource.file),/INPUT_PIN_DRIFT/);
+      await assert.rejects(()=>load(),/INPUT_PIN_DRIFT/);
+    }else{
+      assert(error,attack);
+      assert(['CONTINUATION_PREDECESSOR_PARENT','CONTINUATION_PREDECESSOR_VERSION',
+        'CONTINUATION_PREDECESSOR_SUBSTITUTION','INPUT_PIN_DRIFT','UNSEALED_AUDIT_READ'].includes(error.code),error.stack);
+    }
+    controls.push({attack,code:error?.code??null,guardAndHooksRestored:true});
+  }
+  sampleReceipts.push(pin(json(join(root,'preparation-parent-loader.private.json'),{
+    controls,actualLoaderBody:true,controlledCompletePublicParentFixture:true,
+    arbitraryReaderSelectionNotExposed:true,noProductionParentClosureOrBodyLedgerReplay:true})));
+});
+test('preparation archived v5 public API authenticates a complete tiny certificate then v6 constructs resumes and refuses drift',async()=>{
+  await tools();
+  const f=versionAdapterFixture;assert(f);
+  const restoreBudget=setOutputBudget(root);restoreBudget();
+  try{
+  const archivedPin=assertPin({file:join(CONTINUATION_PREDECESSOR.root,'executor.private.mjs'),
+    sha256:'01775574639ee8035369ff322e7a6987962bf20756cfcb2737138320b456061c'});
+  const base=freshRoot(join(workspace,'.artifacts/l02-materialized-export-audit-v5-public-tiny-'+randomUUID()));
+  const archivedFile=write(join(base,'executor.private.mjs'),fs.readFileSync(archivedPin.file));
+  assert.equal(pin(archivedFile).sha256,archivedPin.sha256);
+  const old=await import(pathToFileURL(archivedFile).href+'?tiny-v5-public');
+  const referenceManifest=f.seal.manifest,inputs=f.seal.inputs,knownFacts=f.knownFacts;
+  const plan=old.planContinuation(f.seal.jobs,85,0,inputs,{runtime:f.node,startBatch:10,maxBatches:1});
+  const manifest={...referenceManifest,files:[],sources:[],output:base,builderSha256:archivedPin.sha256,
+    continuation:old.continuationBinding(),continuationPlanSha256:hash(JSON.stringify(plan)),
+    outerNamespaces:{net:'outer',mnt:'outer',pid:'outer'}};
+  json(join(base,'build-inputs.private.json'),manifest);
+  const ledger=pin(write(join(base,'inputs.private.jsonl'),inputs.map(row=>JSON.stringify(row)+'\n').join('')));
+  const basis={referenceRoot:f.seal.spec.root,knownRoot:f.seal.spec.root,referenceSpec:f.seal.spec,
+    known:85,knownFacts,verified:f.seal.verified,referencePins:[],facts:knownFacts,
+    batches:Array.from({length:10},(_,batch)=>({batch,references:knownFacts.slice(batch*8,batch*8+8),authenticatedPrefixOnly:true})),
+    priorOutputs:[],replacements:[],ledger,plan,publicInventorySha256:f.seal.publicInventorySha256};
+  old.checkpoint(base,manifest,'continuation-basis',basis,[ledger]);
+  const runtime=(m,p)=>validateContinuationRuntime(m,p,{identity:()=>({
+    pid:91,startTicks:'910',exe:f.node.file,rssKiB:100,hwmKiB:100,
+    namespaces:{net:'inner-net',mnt:'inner-mnt',pid:'inner-pid'}})});
+  const records=await runTinyContinuation({base,manifest},{admit:async()=>knownFacts,runtime},old);
+  assert(records.every(row=>row.exitCode===0),JSON.stringify(records.map(row=>row.report.failure)));
+  const generic=(output,value)=>{
+    const owned=pin(json(join(output,'final.private.json'),{allOwnedUnitsProcessesExited:true,
+      originalExecution:{closeObserved:true,code:0},primaryFailure:null,resourceViolation:null,originalCleanupFailure:null}));
+    const data={allOwnedUnitsProcessesExited:true,cleanup:owned,inputStability:{stable:true},
+      phaseHistory:inspectPhaseHistory(output,value),compileAccepted:false,staticProofComplete:false};
+    json(join(output,'audit-final.private.json'),data);return data;
+  };
+  const expected={spec:f.seal.spec,verified:f.seal.verified,knownFacts,
+    publicInventorySha256:f.seal.publicInventorySha256,manifest:{node:f.node}};
+  const cleanup=generic(base,manifest);
+  const finalizer=vm.runInNewContext('('+old.finalizeContinuation.toString()+')',{
+    loadManifest:()=>manifest,need:(v,c)=>{if(!v)throw Object.assign(new Error(c),{code:c});},
+    equal:(a,b)=>JSON.stringify(a)===JSON.stringify(b),continuationBinding:old.continuationBinding,
+    finalize:async()=>cleanup,assertPin,json:file=>JSON.parse(fs.readFileSync(file)),
+    continuationRehash:old.continuationRehash,inspectPhaseHistory:old.inspectPhaseHistory,
+    continuationExpectedReference:async()=>expected,continuationReconstruct:old.continuationReconstruct,
+    continuationBasis:()=>basis,fs,pin,join,LIMITS,receipt:json,Object});
+  assert((await finalizer(base)).segmentComplete);
+  const oldState=JSON.parse(fs.readFileSync(join(base,'segment-state.private.json')));
+  const pins=Object.fromEntries(['executor.private.mjs','build-inputs.private.json','checkpoints/continuation-basis.json',
+    'continuation-final.private.json','segment-state.private.json','audit-final.private.json','final.private.json',
+    'phase-terminal.private.json','checkpoints/extract-00010.json'].map(name=>[name,pin(join(base,name)).sha256]));
+  const spec={root:base,protocolSha256:old.continuationBinding().implementationSha256,
+    facts:88,batches:11,nextBatch:11,nextSegment:1,pins};
+  const api=continuationAdapterContext(spec,f.seal,knownFacts);api.CONTINUATION_IF94=f.if94Spec;
+  await api.loadContinuationPredecessor();
+  const compact=(await api.continuationPreparationReference()).expected;
+  const admitted=api.continuationPredecessorResume(compact);
+  assert.deepEqual(admitted.state.facts,oldState.facts);
+  const roleRefusals=[];
+  for(const role of ['spec','verified','knownFacts','publicInventorySha256','manifest']){
+    const bad=structuredClone(compact);delete bad[role];
+    assert.throws(()=>api.continuationPredecessorResume(bad));roleRefusals.push(role);
+  }
+  const target=join(root,'v5-public-to-v6-current');
+  const current=await api.prepareContinuation(target,join(workspace,BASIS.root),{staticContinuation:true,
+    continuationSegment:1,continuationPrevious:base,continuationStartBatch:11,continuationMaxBatches:1});
+  const runs=await runTinyContinuation({base:target,manifest:current},{admit:async()=>knownFacts,runtime},api);
+  assert(runs.every(row=>row.exitCode===0),JSON.stringify(runs.map(row=>row.report.failure)));
+  api.finalize=async()=>generic(target,current);
+  assert((await api.finalizeContinuation(target)).segmentComplete);
+  const checked=api.continuationResume(target,compact);
+  assert.equal(checked.state.facts.length,96);assert.equal(checked.state.facts[94].kind,'IF_BLOCK94');
+  const file=f.tiny.jobs[0].code.file,bytes=fs.readFileSync(file);
+  fs.appendFileSync(file,'\nlate source drift');
+  try{assert.throws(()=>api.continuationResume(target,compact),/INPUT_PIN_DRIFT/);}
+  finally{fs.writeFileSync(file,bytes);}
+  assert.equal(api.continuationResume(target,compact).state.facts.length,96);
+  sampleReceipts.push(pin(json(join(root,'preparation-archived-v5-public.private.json'),{
+    archivedSource:archivedPin,fixtureExecutor:pin(archivedFile),oldState:admitted.statePin,
+    currentState:checked.statePin,oldPublicApiExecutedOnCompleteTinyInput:true,
+    roleRefusals,persistentSourceDriftRefused:true,guardedExactImportAndCalls:true,
+    v5OwnParentLoadingTestedSeparatelyWithCompleteControlledParentMetadata:true,
+    noProductionFullResumeAdmissionOrInputLedgerBodyReplay:true})));
+  }finally{restoreBudget();}
 });
 test('old canonical page ordering source proof rule and cardinality substitutions cannot become authenticated v3 inputs', async () => {
   const reference = await tinyV3References(), envelope = readBatch(reference.current.base, reference.current.verified.jobIndex, 0)[0];
@@ -5224,11 +5620,14 @@ after(async () => {
   assert.equal(Module._resolveFilename, originalResolve);
   assert.deepEqual(Object.getOwnPropertyNames(globalThis), globals);
   assert.equal(fs.readFileSync(childFile, 'utf8').trim(), '');
+  for (const [key, value] of Object.entries(originalFileHooks)) assert.equal(fs[key], value);
+  for (const [key, value] of Object.entries(originalChildHooks)) assert.equal(childProcess[key], value);
   if (!h) return;
   const image = h.support.parseStatus(fs.readFileSync('/proc/self/status', 'utf8'), fs.readFileSync('/proc/self/stat', 'utf8'),
     fs.readlinkSync('/proc/self/exe'), fs.readFileSync('/proc/self/cmdline', 'utf8'), process.pid);
   assert.ok(image.rssKiB <= LIMITS.mainKiB && image.hwmKiB <= LIMITS.mainKiB);
   const final = { image, initialChildren: '', finalChildren: '', resolverAndGlobalsRestored: true,
+    filesystemAndChildHooksRestored: true,
     files: sampleReceipts, loadedTools: t.auditLoaded(), fullAuditExecuted: false, namespaceLaunched: false,
     runner: pin(join(workspace, 'scripts/audit-vue3-materialized-exports.mjs')),
     test: pin(join(workspace, 'scripts/tests/audit-vue3-materialized-exports.test.mjs')) };
