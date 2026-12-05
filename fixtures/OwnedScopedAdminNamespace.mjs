@@ -331,7 +331,7 @@ try {
     { name: `Ordinary query reader ${schema}`, authority: 'ROLE_UAA_QUERY_READER' });
   const peerPerson = await request('query-create-owned-peer', 'POST', '/sys_people', token,
     { uid: `peer-${schema}`, display_name: 'Owned query peer', organization_id: own.id,
-      user_password: randomBytes(18).toString('hex'), status: '1' });
+      employee_number: `peer-${schema}`, user_password: randomBytes(18).toString('hex'), status: '1' });
   await request('query-bind-owned-peer-reader', 'POST', '/sys_role_members', token,
     { role_id: readerRole.id, member_uid: peerPerson.id, member_type: 'inetOrgPerson',
       organization_id: own.id, enabled: 1 });

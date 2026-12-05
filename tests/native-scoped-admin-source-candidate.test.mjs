@@ -735,6 +735,24 @@ test('query declared HTTP scenarios retain meaningful self reads and same-token 
   assert(source.includes('rows.every(row => row.organization_id === organization)'));
 });
 
+test('query declared owned peer supplies an organization-unique native employee number', () => {
+  const source = fs.readFileSync(join(root, 'scripts/fixtures/OwnedScopedAdminNamespace.mjs'), 'utf8');
+  const declaration = source.match(/const peerPerson = await request\('query-create-owned-peer', 'POST', '\/sys_people', token,\s*(\{[\s\S]*?\})\);/);
+  assert(declaration, 'owned peer must remain a normal native API creation');
+  const schema = 'scoped_admin_012345abcdef', own = { id: 'owned-organization' };
+  const payload = new Function('schema', 'own', 'randomBytes', `return (${declaration[1]});`)(
+    schema, own, length => Buffer.alloc(length, 1));
+  const model = JSON.parse(fs.readFileSync(join(root,
+    'standalone-uaa/source/uaa-core/src/main/resources/static/model/cn/ibizlab/PSSYSDBSCHEMES/DEFAULT.json'), 'utf8'));
+  const column = model.getAllPSSysDBTables.find(table => table.name === 'SYS_PERSON')
+    .getAllPSSysDBColumns.find(field => field.name === 'EMPLOYEE_NUMBER');
+  assert.equal(payload.organization_id, own.id);
+  assert.equal(payload.uid, `peer-${schema}`);
+  assert.equal(payload.employee_number, payload.uid);
+  assert(payload.employee_number.length > 0 && payload.employee_number.length <= column.length);
+  assert.equal(payload.status, '1');
+});
+
 test('sealed JDK compiles and executes the actual candidate evaluator, role loader, and guards', () => {
   const output = privateOutput();
   try {
