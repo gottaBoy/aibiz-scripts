@@ -132,6 +132,13 @@ export const provisioningSourceRoles = Object.freeze({
   developerObjectModel: `${modelRoot}/PSMODULES/DevCenter/PSDATAENTITIES/PSDevUserObj.json`,
   createExModel: `${modelRoot}/PSMODULES/DevCenter/PSDATAENTITIES/PSDevUser/PSDEACTIONS/CreateEx.json`,
 });
+export const observationSourceRoles = Object.freeze({
+  ...provisioningSourceRoles,
+  observationAdapter: 'ibiz-service-hub/libs/ibiz-modeling-core/src/main/java/net/ibizsys/modeling/core/sysutil/ModelingNativeProvisioningDevOpsUtilRuntime.java',
+  gateway: 'ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/spring/controller/GatewayRestController.java',
+  serviceHub: 'ibiz-service-hub/libs/ibiz-cloud-core/src/main/java/net/ibizsys/central/cloud/core/ServiceHubBase.java',
+  runtimeBase: 'ibiz-service-hub/libs/ibiz-runtime/src/main/java/net/ibizsys/runtime/SystemRuntimeBase.java',
+});
 
 function reader(root) {
   const directories = new PinnedDirectories(), pins = new Map(), outputPins = new Map(), privatePaths = new Set();
@@ -448,7 +455,10 @@ function validateIntent(intent, io, root) {
   for (const key of ['databaseRecoveryReceipt', 'loadedRuntimeRecoveryReceipt', 'procedure'])
     io.read(recovery[key], { privateFile: true });
   io.read(intent.provider, { contents: false }); io.read(intent.configuration, { privateFile: true });
-  const source = Object.fromEntries(Object.entries(intent.sources).map(([role, pin]) => [role, io.read(pin)]));
+  return { actor, observation, registration: readRegistrationSources(intent.sources, io, root) };
+}
+function readRegistrationSources(sources, io, root) {
+  const source = Object.fromEntries(Object.entries(sources).map(([role, pin]) => [role, io.read(pin)]));
   need(source.initializer.toString().includes(`class ModelingNativeProvisioningSysUtilRuntime extends SysUtilRuntimeBase`)
     && source.utilityRuntime.toString().includes('"sysutil." + PSModelUtils.calcUniqueTag')
     && source.modelUtils.toString().includes('iPSSystemModule.getCodeName(), strTag'), 'REGISTRATION_CONFLICT');
@@ -456,11 +466,178 @@ function validateIntent(intent, io, root) {
   let groupModel;
   if (Object.hasOwn(module, 'getPSSysModelGroup')) {
     const groupPath = modelReferencePath(module.getPSSysModelGroup);
-    need(intent.sources.moduleGroupModel?.file === path.join(root, modelRoot, groupPath), 'REGISTRATION_CONFLICT');
+    need(sources.moduleGroupModel?.file === path.join(root, modelRoot, groupPath), 'REGISTRATION_CONFLICT');
     groupModel = parsePreparationJson(source.moduleGroupModel);
-  } else need(!intent.sources.moduleGroupModel, 'REGISTRATION_CONFLICT');
-  return { actor, observation, registration: registration(parsePreparationJson(source.systemModel), module,
-    ...['serviceModel', 'developerModel', 'createExModel'].map(role => parsePreparationJson(source[role])), groupModel) };
+  } else need(!sources.moduleGroupModel, 'REGISTRATION_CONFLICT');
+  return registration(parsePreparationJson(source.systemModel), module,
+    ...['serviceModel', 'developerModel', 'createExModel'].map(role => parsePreparationJson(source[role])), groupModel);
+}
+
+function observationArtifacts(intent, output, io, root) {
+  need(typeof output === 'string' && path.isAbsolute(output) && path.resolve(output) === output, 'OUTPUT_INVALID');
+  exact(intent, ['schema', 'runId', 'identity', 'authorization', 'sources', 'provider', 'configuration']);
+  need(intent.schema === 'modeling-native-observation-integration-v1');
+  runId(intent.runId); identity(intent.identity);
+  exact(intent.sources, [...Object.keys(observationSourceRoles),
+    ...(Object.hasOwn(intent.sources, 'moduleGroupModel') ? ['moduleGroupModel'] : [])]);
+  for (const [role, relative] of Object.entries(observationSourceRoles))
+    need(intent.sources[role].file === path.join(root, relative));
+  const files = [...Object.values(intent.sources), intent.authorization, intent.provider, intent.configuration];
+  files.forEach(pinShape);
+  need(new Set(files.map(pin => pin.file)).size === files.length);
+  const authorization = io.json(intent.authorization);
+  exact(authorization, ['schema', 'runId', 'identity', 'operation', 'reviewedBy', 'reviewedAt']);
+  need(authorization.schema === 'modeling-native-observation-authorization-v1'
+    && authorization.runId === intent.runId && authorization.operation === 'OBSERVE_OWN_INPUTS'
+    && isDeepStrictEqual(authorization.identity, intent.identity), 'AUTHORIZATION_MISMATCH');
+  identity(authorization.identity); text(authorization.reviewedBy); date(authorization.reviewedAt);
+  io.read(intent.provider, { contents: false }); io.read(intent.configuration, { privateFile: true });
+  const reg = readRegistrationSources(intent.sources, io, root);
+  const adapter = io.read(intent.sources.observationAdapter).toString();
+  need(adapter.includes('implements ISysDevOpsUtilRuntime')
+    && adapter.includes('"MODELINGNATIVEPROVISIONINGOBSERVE"')
+    && adapter.includes('utility).observeCurrentInputs()')
+    && io.read(intent.sources.gateway).toString().includes('invokeDevOpsAction(systemid, method, requestData, key')
+    && io.read(intent.sources.serviceHub).toString().includes('getSysUtilRuntime(ISysDevOpsUtilRuntime.class, true)')
+    && io.read(intent.sources.runtimeBase).toString().includes('cls.isAssignableFrom(iSysUtilRuntime.getClass())'),
+  'REGISTRATION_CONFLICT');
+  const observerClass = 'net.ibizsys.modeling.core.sysutil.ModelingNativeProvisioningDevOpsUtilRuntime';
+  const observerUtilityPath = 'PSMODULES/Core/PSSYSUTILDES/ModelingNativeProvisioningObserver.json';
+  const observerPluginPath = 'PSSYSSFPLUGINS/ModelingNativeProvisioningObserver.json';
+  for (const relative of [utilityPath, pluginPath, observerUtilityPath, observerPluginPath])
+    io.absent(path.join(root, modelRoot, relative));
+  const observerPlugin = { codeName: 'ModelingNativeProvisioningObserver', name: 'ModelingNativeProvisioningObserver',
+    dynaModelFilePath: observerPluginPath, pluginCode: 'ModelingNativeProvisioningObserver',
+    pluginType: 'USER', runtimeObject: true, rTObjectName: observerClass, rTObjectSource: 0 };
+  const observerUtility = { codeName: 'ModelingNativeProvisioningObserver', name: 'ModelingNativeProvisioningObserver',
+    dynaModelFilePath: observerUtilityPath, utilType: 'USER', utilTag: 'DEVOPS',
+    getPSSystemModule: structuredClone(reg.utility.getPSSystemModule),
+    getPSSysSFPlugin: { modelref: true, path: observerPluginPath } };
+  for (const rows of [reg.overlay.getAllPSSysUtils, reg.overlay.getAllPSSysSFPlugins]) {
+    need(!rows.some(row => [observerUtilityPath, observerPluginPath].some(file =>
+      nativeModelId(row).toLowerCase() === file.toLowerCase())
+      || row.codeName?.toLowerCase() === observerUtility.codeName.toLowerCase()
+      || row.rTObjectName === observerClass || row.utilTag?.toUpperCase() === 'DEVOPS'
+      || row.pluginCode?.toLowerCase() === observerPlugin.pluginCode.toLowerCase()), 'REGISTRATION_CONFLICT');
+  }
+  reg.overlay.getAllPSSysUtils.push(observerUtility); reg.overlay.getAllPSSysSFPlugins.push(observerPlugin);
+  declarationIds(reg.overlay.getAllPSSysUtils); declarationIds(reg.overlay.getAllPSSysSFPlugins);
+  const protectedPaths = new Map([[observerUtilityPath, 0], [observerPluginPath, 0]]);
+  function cachePaths(value) {
+    if (!value || typeof value !== 'object') return;
+    if (!Array.isArray(value) && value.modelref !== true && protectedPaths.has(value.dynaModelFilePath))
+      protectedPaths.set(value.dynaModelFilePath, protectedPaths.get(value.dynaModelFilePath) + 1);
+    for (const child of Object.values(value)) cachePaths(child);
+  }
+  cachePaths(reg.overlay);
+  need([...protectedPaths.values()].every(count => count === 1), 'REGISTRATION_CONFLICT');
+  const module = parsePreparationJson(io.read(intent.sources.moduleModel));
+  const group = module.getPSSysModelGroup ? parsePreparationJson(io.read(intent.sources.moduleGroupModel)).codeName : null;
+  const observerPrefix = 'sysutil.' + [group, module.codeName, observerUtility.codeName].filter(Boolean).join('.').toLowerCase() + '.';
+  const initializerId = nativeModelId(reg.utility), observerId = nativeModelId(observerUtility);
+  const settings = {
+    [reg.configPrefix + 'observation-enabled']: 'true',
+    [reg.configPrefix + 'observation-system-id']: intent.identity.deploymentSystemId,
+    [reg.configPrefix + 'observation-utility-id']: initializerId,
+    [reg.configPrefix + 'observation-identity']: JSON.stringify(intent.identity),
+    [observerPrefix + 'target-system-id']: intent.identity.deploymentSystemId,
+    [observerPrefix + 'initializer-id']: initializerId,
+    [observerPrefix + 'observation-enabled']: 'true',
+  };
+  const overlayBytes = encode(reg.overlay), registeredModel = { file: path.join(output, 'PSSYSTEM.observation.candidate.private.json'),
+    bytes: overlayBytes.length, sha256: sha(overlayBytes) };
+  return [
+    ['PSSYSTEM.observation.candidate.private.json', reg.overlay],
+    ['initializer.utility.candidate.private.json', reg.utility],
+    ['initializer.plugin.candidate.private.json', reg.plugin],
+    ['observer.utility.candidate.private.json', observerUtility],
+    ['observer.plugin.candidate.private.json', observerPlugin],
+    ['settings.observation.candidate.private.json', { status: 'TRUSTED_DEPLOYMENT_REVIEW_REQUIRED',
+      baseline: intent.configuration, settings, identityIsAnExpectedTupleNotAnObservedSession: true,
+      provisioningManifestConfigured: false, sharedMutation: false }],
+    ['invocation.observation.private.json', {
+      status: 'PREPARED_NOT_AUTHORIZED_OR_EXECUTED', action: 'MODELINGNATIVEPROVISIONINGOBSERVE',
+      method: 'POST', path: `/${encodeURIComponent(intent.identity.deploymentSystemId)}/devops/modelingnativeprovisioningobserve`,
+      body: {}, key: null, tag: null, initializerId, observerId, initializerClass: className, observerClass,
+      authorization: intent.authorization, authorizationReferenceIsTraceOnly: true,
+      initializerDefaultInstallMode: 'DEFAULT', provisionOrCleanupInvoked: false,
+      registration: [
+        ['PSSYSTEM.observation.candidate.private.json', 'PSSYSTEM.json'],
+        ['initializer.utility.candidate.private.json', utilityPath], ['initializer.plugin.candidate.private.json', pluginPath],
+        ['observer.utility.candidate.private.json', observerUtilityPath], ['observer.plugin.candidate.private.json', observerPluginPath],
+      ].map(([candidate, destination]) => ({ candidate, destination })),
+      runtimeSelection: 'native target.getSysUtilRuntime(ISysDevOpsUtilRuntime.class,true) must select this exact registered observer',
+      actualNativeSessionMustMatchTrustedExpectedIdentity: true,
+      nativeReads: ['actual default-center getter', 'persistent SYS_EMP', 'persistent SYS_USER_ROLE',
+        'exact center/developer/inherited-object/login/solution/root namespace'],
+      capture: { schema: 'modeling-native-own-input-snapshot-v1',
+        preserveRawResponseAndErrors: true, noMissingFieldOrCounterDefaults: true,
+        sections: ['authentication', 'employee', 'runtime', 'upstreamEmployee', 'namespace'],
+        runtimeModelCandidate: registeredModel, baselineSourceModel: intent.sources.systemModel,
+        actualProviderConfigurationLoadedModelAndTransportBindingsRequired: true,
+        baselineIsNotAReplacementForTheActiveModelPin: true,
+        completePreparationObservation: false },
+      provider: intent.provider, sources: intent.sources, loadedClassAndConfigurationProofRequired: true,
+      automaticStartupReloadOrActivation: false, authenticatedInvocation: false, nativeAcceptance: false }],
+  ];
+}
+
+export function prepareModelingObservationIntegration({ input, sha256, output, workspaceRoot = workspace }) {
+  const root = path.resolve(workspaceRoot), io = reader(root);
+  let destination;
+  try {
+    digest(sha256);
+    const inputPin = { file: input, bytes: fs.lstatSync(input).size, sha256 }, intent = io.json(inputPin);
+    const artifacts = observationArtifacts(intent, output, io, root);
+    destination = outputDirectory(root, output, io);
+    io.absent(path.join(output, 'preparation-failure.private.json'), 'JOURNAL_REVIEW_REQUIRED');
+    const outputs = [];
+    for (const [name, value] of artifacts) {
+      const raw = encode(value); need(raw.length <= 8 * 1024 ** 2);
+      io.directories.write(destination, name, raw);
+      const pin = { file: path.join(output, name), bytes: raw.length, sha256: sha(raw) };
+      io.read(pin, { privateFile: true, output: true }); outputs.push(pin);
+    }
+    io.recheck();
+    const receipt = { schema: 'modeling-native-observation-integration-prepared-v1',
+      status: 'OBSERVATION_INTEGRATION_PREPARED_REVIEW_REQUIRED', input: inputPin, runId: intent.runId,
+      inputs: [...io.pins.values()], outputs, output, preparedAt: new Date().toISOString(),
+      authenticatedInvocation: false, sharedMutation: false, nativeAcceptance: false };
+    const raw = encode(receipt), file = path.join(output, 'preparation.private.json');
+    io.directories.write(destination, 'preparation.private.json', raw);
+    const pin = { file, bytes: raw.length, sha256: sha(raw) };
+    io.read(pin, { privateFile: true, output: true }); io.recheck();
+    return { status: receipt.status, receipt: pin, sharedMutation: false, nativeAcceptance: false };
+  } catch (error) {
+    if (destination) try { io.directories.write(destination, 'preparation-failure.private.json',
+      encode({ status: 'FAILED_NOT_EXECUTABLE', code: error.code ?? 'INVALID_INPUT', sharedMutation: false })); } catch {}
+    throw error;
+  } finally { io.close(); }
+}
+
+export function verifyPreparedModelingObservation({ preparation, sha256, workspaceRoot = workspace }) {
+  const root = path.resolve(workspaceRoot), io = reader(root);
+  try {
+    digest(sha256);
+    const pin = { file: preparation, bytes: fs.lstatSync(preparation).size, sha256 }, receipt = io.json(pin);
+    exact(receipt, ['schema', 'status', 'input', 'runId', 'inputs', 'outputs', 'output', 'preparedAt',
+      'authenticatedInvocation', 'sharedMutation', 'nativeAcceptance']);
+    need(receipt.schema === 'modeling-native-observation-integration-prepared-v1'
+      && receipt.status === 'OBSERVATION_INTEGRATION_PREPARED_REVIEW_REQUIRED'
+      && receipt.authenticatedInvocation === false && receipt.sharedMutation === false && receipt.nativeAcceptance === false);
+    need(preparation === path.join(receipt.output, 'preparation.private.json'));
+    io.privateDirectory(io.directories.open(receipt.output));
+    io.absent(path.join(receipt.output, 'preparation-failure.private.json'), 'JOURNAL_REVIEW_REQUIRED');
+    need(new Set(receipt.inputs.map(value => value.file)).size === receipt.inputs.length);
+    for (const input of receipt.inputs) io.read(input, { contents: false });
+    const intent = io.json(receipt.input), expected = observationArtifacts(intent, receipt.output, io, root);
+    need(intent.runId === receipt.runId && equal(receipt.outputs.map(value => path.basename(value.file)), expected.map(([name]) => name)));
+    for (const [[name, value], output] of expected.map((artifact, index) => [artifact, receipt.outputs[index]])) {
+      need(output.file === path.join(receipt.output, name)); need(isDeepStrictEqual(io.json(output), value), 'INPUT_DRIFT');
+    }
+    io.recheck(); need(equal(io.pins.get(preparation), pin), 'INPUT_DRIFT');
+    return receipt;
+  } finally { io.close(); }
 }
 
 export function prepareModelingProvisioning({ input, sha256, output, workspaceRoot = workspace }) {
@@ -634,9 +811,19 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const { values } = parseArgs({ strict: true, options: {
       input: { type: 'string' }, sha256: { type: 'string' }, output: { type: 'string' },
       verify: { type: 'string' }, 'prepare-cleanup': { type: 'string' }, 'preparation-sha256': { type: 'string' },
+      'prepare-observation': { type: 'boolean' }, 'verify-observation': { type: 'string' },
     } });
     let result;
-    if (values.verify) {
+    if (values['verify-observation']) {
+      need(!values.input && !values.output && !values.verify && !values['prepare-observation']
+        && !values['prepare-cleanup'] && !values['preparation-sha256']);
+      const receipt = verifyPreparedModelingObservation({ preparation: path.resolve(values['verify-observation']), sha256: values.sha256 });
+      result = { status: 'OBSERVATION_INPUTS_UNCHANGED', sharedMutation: false, nativeAcceptance: false, output: receipt.output };
+    } else if (values['prepare-observation']) {
+      need(values.input && values.output && !values.verify && !values['prepare-cleanup'] && !values['preparation-sha256']);
+      result = prepareModelingObservationIntegration({ input: path.resolve(values.input), sha256: values.sha256,
+        output: path.resolve(values.output) });
+    } else if (values.verify) {
       need(!values.input && !values.output && !values['prepare-cleanup'] && !values['preparation-sha256']);
       const receipt = verifyPreparedProvisioning({ preparation: path.resolve(values.verify), sha256: values.sha256 });
       result = { status: 'PREPARED_INPUTS_UNCHANGED', sharedMutation: false, nativeAcceptance: false, output: receipt.output };

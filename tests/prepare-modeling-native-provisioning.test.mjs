@@ -5,6 +5,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import test, { after } from 'node:test';
 const { prepareModelingProvisioning, prepareModelingCleanup, verifyPreparedProvisioning,
+  prepareModelingObservationIntegration, verifyPreparedModelingObservation, observationSourceRoles,
   parsePreparationJson, provisioningSourceRoles, validateProvisioningJournal, ProvisioningPreparationError }
   = await import(process.env.AIBIZ_MODELING_PREPARATION_TEST_MODULE
     ? pathToFileURL(process.env.AIBIZ_MODELING_PREPARATION_TEST_MODULE)
@@ -173,6 +174,157 @@ function publicationRefuses(scenario, operation, code) {
   assert(failure instanceof ProvisioningPreparationError, `${scenario}: expected refusal, returned ${result?.status}`);
   assert.equal(failure.code, code);
 }
+
+function observationFixture(f = fixture()) {
+  const sources = { ...f.intent.sources };
+  for (const [role, relative] of Object.entries(observationSourceRoles))
+    if (!Object.hasOwn(sources, role))
+      sources[role] = write(path.join(f.base, relative), fs.readFileSync(path.join(workspace, relative)));
+  const authorization = { schema: 'modeling-native-observation-authorization-v1', runId: f.intent.runId,
+    identity: structuredClone(f.actor), operation: 'OBSERVE_OWN_INPUTS',
+    reviewedBy: 'controlled-observation-reviewer', reviewedAt: '2026-12-05T23:00:00Z' };
+  const intent = { schema: 'modeling-native-observation-integration-v1', runId: f.intent.runId,
+    identity: structuredClone(f.actor), authorization: write(path.join(f.privateRoot, 'observe-authorization.json'), authorization),
+    sources, provider: f.intent.provider, configuration: f.intent.configuration };
+  const input = write(path.join(f.privateRoot, 'observe-intent.json'), intent);
+  const output = f.output + '-observation';
+  const prepare = () => prepareModelingObservationIntegration({ input: input.file,
+    sha256: pin(input.file).sha256, output, workspaceRoot: f.base });
+  const seal = () => rewrite(input.file, intent);
+  return { f, sources, intent, authorization, input, output, prepare, seal };
+}
+
+test('observation integration emits the native adapter registration and exact read-only settings before any completed snapshot', () => {
+  assert.equal(typeof prepareModelingObservationIntegration, 'function', 'The pre-observation integration entry is required');
+  const c = observationFixture(), prepared = c.prepare(), receipt = json(prepared.receipt.file);
+  assert.equal(prepared.status, 'OBSERVATION_INTEGRATION_PREPARED_REVIEW_REQUIRED');
+  assert.equal(receipt.outputs.length, 7);
+  const overlay = json(path.join(c.output, 'PSSYSTEM.observation.candidate.private.json'));
+  assert.deepEqual(overlay.getAllPSSysUtils.map(row => row.codeName),
+    ['ModelingNativeProvisioning', 'ModelingNativeProvisioningObserver']);
+  const observer = json(path.join(c.output, 'observer.utility.candidate.private.json'));
+  assert.equal(observer.utilTag, 'DEVOPS'); assert.equal(observer.getPSSystemModule.path, 'PSMODULES/Core.json');
+  assert.equal(json(path.join(c.output, 'observer.plugin.candidate.private.json')).rTObjectName,
+    'net.ibizsys.modeling.core.sysutil.ModelingNativeProvisioningDevOpsUtilRuntime');
+  const settings = json(path.join(c.output, 'settings.observation.candidate.private.json')).settings;
+  assert.equal(Object.keys(settings).length, 7);
+  assert.equal(settings['sysutil.core.modelingnativeprovisioning.observation-utility-id'],
+    'PSMODULES/Core/PSSYSUTILDES/ModelingNativeProvisioning.json');
+  assert.equal(settings['sysutil.core.modelingnativeprovisioningobserver.initializer-id'],
+    settings['sysutil.core.modelingnativeprovisioning.observation-utility-id']);
+  assert.equal(settings['sysutil.core.modelingnativeprovisioningobserver.target-system-id'], c.f.actor.deploymentSystemId);
+  assert.deepEqual(JSON.parse(settings['sysutil.core.modelingnativeprovisioning.observation-identity']), c.f.actor);
+  assert(Object.keys(settings).every(key => !/manifest|journal/.test(key)));
+  const invocation = json(path.join(c.output, 'invocation.observation.private.json'));
+  assert.equal(invocation.path, '/native-system/devops/modelingnativeprovisioningobserve');
+  assert.deepEqual(invocation.body, {}); assert.equal(invocation.key, null); assert.equal(invocation.tag, null);
+  assert.equal(invocation.capture.completePreparationObservation, false);
+  assert.equal(invocation.provisionOrCleanupInvoked, false);
+  assert.equal(invocation.automaticStartupReloadOrActivation, false);
+  assert.equal(invocation.authenticatedInvocation, false);
+  assert.equal(fs.existsSync(path.join(c.output, 'manifest.private.json')), false);
+  assert.equal(fs.existsSync(path.join(c.output, 'journal')), false);
+  for (let attempt = 0; attempt < 2; attempt++)
+    verifyPreparedModelingObservation({ preparation: prepared.receipt.file,
+      sha256: prepared.receipt.sha256, workspaceRoot: c.f.base });
+  assert.deepEqual(pin(prepared.receipt.file), prepared.receipt);
+  assert.throws(c.prepare, /Existing destination/);
+  receipts.push({ receipt: prepared.receipt, fixtureOnly: true, observationOnly: true });
+});
+
+test('observation integration refuses foreign review identity write operations extra fields and source drift', () => {
+  for (const kind of ['identity', 'write-mode', 'missing-field', 'invented-observation', 'adapter-drift', 'invalid-adapter']) {
+    const c = observationFixture();
+    if (kind === 'identity') c.intent.identity.personId = 'foreign-person';
+    if (kind === 'write-mode') {
+      c.authorization.operation = 'FIRST_CENTER_AND_DEVELOPER';
+      c.intent.authorization = rewrite(c.intent.authorization.file, c.authorization);
+    }
+    if (kind === 'missing-field') delete c.intent.identity.uaaUserId;
+    if (kind === 'invented-observation') c.intent.namespace = { centerRows: 0 };
+    if (kind === 'adapter-drift') fs.appendFileSync(c.sources.observationAdapter.file, 'drift');
+    if (kind === 'invalid-adapter')
+      c.intent.sources.observationAdapter = rewrite(c.sources.observationAdapter.file, 'foreign adapter');
+    c.seal();
+    refuses(c.prepare, ['identity', 'write-mode'].includes(kind) ? 'AUTHORIZATION_MISMATCH'
+      : kind === 'adapter-drift' ? 'INPUT_DRIFT' : kind === 'invalid-adapter' ? 'REGISTRATION_CONFLICT' : 'INVALID_INPUT');
+    assert.equal(fs.existsSync(c.output), false);
+  }
+});
+
+test('observation integration refuses competing native DevOps declarations cache aliases and dangling standalone targets', () => {
+  for (const kind of ['devops', 'cache', 'standalone']) {
+    const c = observationFixture();
+    const relative = 'PSMODULES/Core/PSSYSUTILDES/ModelingNativeProvisioningObserver.json';
+    if (kind === 'standalone') {
+      const file = path.join(c.f.base, modelRoot, relative);
+      fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+      fs.symlinkSync(path.join(c.f.base, 'absent'), file);
+    } else {
+      const system = json(c.sources.systemModel.file);
+      if (kind === 'devops') system.getAllPSSysUtils.push({
+        codeName: 'OtherDevOps', dynaModelFilePath: 'other.json', utilTag: 'DEVOPS' });
+      else system.other = { codeName: 'CacheAlias', dynaModelFilePath: relative };
+      c.intent.sources.systemModel = rewrite(c.sources.systemModel.file, system); c.seal();
+    }
+    refuses(c.prepare, 'REGISTRATION_CONFLICT');
+    assert.equal(fs.existsSync(c.output), false);
+  }
+});
+
+test('observation integration keeps publication failure output pins and late source markers fail closed', () => {
+  const c = observationFixture(), published = path.join(c.output, 'preparation.private.json');
+  afterManifest(() => refuses(c.prepare, 'INPUT_DRIFT'),
+    () => fs.appendFileSync(c.sources.observationAdapter.file, '\n'),
+    '"schema": "modeling-native-observation-integration-prepared-v1"');
+  assert(fs.existsSync(published));
+  assert.equal(json(path.join(c.output, 'preparation-failure.private.json')).code, 'INPUT_DRIFT');
+  const d = observationFixture();
+  afterManifest(() => refuses(d.prepare, 'INPUT_DRIFT'),
+    () => fs.appendFileSync(path.join(d.output, 'settings.observation.candidate.private.json'), '\n'),
+    '"schema": "modeling-native-observation-integration-prepared-v1"');
+  const e = observationFixture(), prepared = e.prepare();
+  whenRead(e.sources.observationAdapter.file, () => refuses(() => verifyPreparedModelingObservation({
+    preparation: prepared.receipt.file, sha256: prepared.receipt.sha256, workspaceRoot: e.f.base }), 'JOURNAL_REVIEW_REQUIRED'),
+  () => write(path.join(e.output, 'preparation-failure.private.json'), { status: 'FAILED_NOT_EXECUTABLE' }));
+});
+
+test('observation integration verification rejects resealed setting changes and distinguishes active model from baseline', () => {
+  const c = observationFixture(), prepared = c.prepare(), receipt = json(prepared.receipt.file);
+  const settingsPath = path.join(c.output, 'settings.observation.candidate.private.json'), value = json(settingsPath);
+  const invocation = json(path.join(c.output, 'invocation.observation.private.json'));
+  assert.notDeepEqual(invocation.capture.runtimeModelCandidate, invocation.capture.baselineSourceModel);
+  assert.equal(invocation.capture.baselineIsNotAReplacementForTheActiveModelPin, true);
+  value.settings['sysutil.core.modelingnativeprovisioningobserver.target-system-id'] = 'foreign-system';
+  const changed = rewrite(settingsPath, value);
+  receipt.outputs[receipt.outputs.findIndex(row => row.file === settingsPath)] = changed;
+  const resealed = rewrite(prepared.receipt.file, receipt);
+  refuses(() => verifyPreparedModelingObservation({ preparation: resealed.file,
+    sha256: resealed.sha256, workspaceRoot: c.f.base }), 'INPUT_DRIFT');
+});
+
+test('observation integration uses the native group prefix and preserves every current unrelated model declaration', () => {
+  const f = fixture(), system = json(f.sources.systemModel.file), module = json(f.sources.moduleModel.file);
+  const group = { codeName: 'PrivateGroup', dynaModelFilePath: 'PSSYSMODELGROUPS/PrivateGroup.json' };
+  module.getPSSysModelGroup = { modelref: true, path: group.dynaModelFilePath };
+  system.getAllPSSystemModules = [structuredClone(module)]; system.getAllPSSysModelGroups = [group];
+  f.intent.sources.moduleGroupModel = write(path.join(f.base, modelRoot, group.dynaModelFilePath), group);
+  resealModel(f, system, module);
+  const c = observationFixture(f), grouped = c.prepare();
+  const settings = json(path.join(c.output, 'settings.observation.candidate.private.json')).settings;
+  assert.equal(settings['sysutil.privategroup.core.modelingnativeprovisioningobserver.initializer-id'],
+    'PSMODULES/Core/PSSYSUTILDES/ModelingNativeProvisioning.json');
+  verifyPreparedModelingObservation({ preparation: grouped.receipt.file, sha256: grouped.receipt.sha256, workspaceRoot: f.base });
+  const d = observationFixture();
+  for (const [role, relative] of Object.entries(observationSourceRoles))
+    d.intent.sources[role] = rewrite(d.sources[role].file, fs.readFileSync(path.join(workspace, relative), 'utf8'));
+  d.seal();
+  const actual = d.prepare(), generated = json(path.join(d.output, 'PSSYSTEM.observation.candidate.private.json'));
+  generated.getAllPSSysUtils.splice(-2); generated.getAllPSSysSFPlugins.splice(-2);
+  assert.deepEqual(generated, json(path.join(workspace, modelRoot, 'PSSYSTEM.json')));
+  verifyPreparedModelingObservation({ preparation: actual.receipt.file, sha256: actual.receipt.sha256, workspaceRoot: d.f.base });
+  receipts.push({ receipt: actual.receipt, fixtureOnly: true, actualSources: true, observationOnly: true });
+});
 
 test('strict JSON preserves Unicode and rejects duplicate escaped unknown and malformed input', () => {
   assert.deepEqual(parsePreparationJson(Buffer.from('{"文":"😀é\\\\\\n\\""}')), { 文: '😀é\\\n"' });
