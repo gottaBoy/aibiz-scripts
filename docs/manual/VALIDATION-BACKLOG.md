@@ -406,3 +406,14 @@ R18 汇总 M02/M03 native config/editor、O02/O03 recovery/publish 和本轮所�
   得到8过1败：后注册监听器把有效退出码改为1，footer却记录早先事件参数0。
   源码已同时保留两种退出码，修正后9项通过。实际finalizer/systemctl未运行，
   独立源码复核、外部清理证据及正式执行门槛仍开放。
+
+12月5日 [R65](../ALL25-PROGRESS-20261205-R65.md) 补证：Modeling完成发布标记修复
+已交付并通过51项定向检查，独立复核待完成；旧55项及实际包构建保留原版本范围。
+
+- `WIKI-NATIVE21-BWRAP-BIND-SOURCE`：首次有界尝试在bwrap绑定私有tmp源路径
+  时失败，controller退出2、waiter退出1，JVM/编译/JUnit/verdict均未启动。
+  资源释放通过但不代表原生测试通过；需新目标的隔离挂载修正与独立复核。
+- `STATIC-OBSERVER-DESCRIPTOR-PRIVACY-IDENTITY`：独立复现发现descriptor
+  已哈希字节和后续权限检查可能来自两个inode，甚至可把原0644文件与新0600
+  文件的权限组合接受。需同一打开fd检查权限并拒绝命名路径/元数据漂移；
+  源码保持未提交，正式finalizer不得使用该候选。
