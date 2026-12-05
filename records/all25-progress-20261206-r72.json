@@ -1,0 +1,93 @@
+{
+  "schema": "aibiz-all25-progress-followup-v1",
+  "checkpoint": "R72",
+  "checkpointDateLocal": "2026-12-06",
+  "checkpointTimezone": "Asia/Tokyo",
+  "checkpointDateUtc": "2026-12-05",
+  "report": "scripts/docs/ALL25-PROGRESS-20261206-R72.md",
+  "reportSha256": "d924b0afe2a4a4b8d18fd95452101a605e6654ee160e092a8b00081e0583435b",
+  "baselineRecord": "scripts/records/all25-progress-20261206-r71.json",
+  "baselineRecordSha256": "75065ffeea2a29875b3679e83d07b9016a297ce18d83dfa44eb13c6abdcd8ab1",
+  "parentsUnchangedFromBaseline": true,
+  "parentStatusCounts": { "PARTIAL": 16, "ACTIVE": 3, "OPEN": 4, "BLOCKED": 2, "closed": 0 },
+  "newTopLevelClosures": [],
+  "staticFrontier": {
+    "certifiedModules": 120, "totalModules": 1401, "certifiedBatches": 15,
+    "unseenModules": 1281, "publicOriginsPending": 194, "advancedThisCheckpoint": false
+  },
+  "wikiR6": {
+    "found": 21, "started": 21, "succeeded": 21, "failed": 0, "skipped": 0, "aborted": 0,
+    "operativeInputs": 623, "emittedClasses": 109, "actualBeforeAfterOrigins": 7,
+    "kernelPeakBytes": 246292480, "conservativeAggregateKiB": 326792,
+    "controlledJdbcFixturesOnly": true, "realJdbcHttpRoleOrParentAccepted": false,
+    "rootReleaseSha256": "48d12fc92ace44b283a4df17f3c7666a524dc6b68d924f4925614ce010e34c1f"
+  },
+  "zip19": {
+    "productionSha256": "8907f1edefa7b068520cf38f94d0b24e4327c5b72cc0194fcfe1a9a5f867e00d",
+    "testSha256": "43ececb04c4f6d1309c0ce272bc36979d552571d4b12592fc7093dd83b02d096",
+    "candidate": { "compileExit": 0, "started": 19, "passed": 18, "failed": 1, "ignored": 0, "assumed": 0, "exit": 1, "emittedClasses": 7 },
+    "immediateV2": { "compileExit": 0, "started": 19, "passed": 14, "failed": 5, "ignored": 0, "assumed": 0, "exit": 1, "emittedClasses": 5 },
+    "remainingFailure": "existingExecutableGroupReadableAndWriteOnlyModesSurviveOverwrite",
+    "observedException": "java.nio.file.AccessDeniedException",
+    "actualViews": { "user": true, "dos": true, "acl": false },
+    "actualBeforeAfterOriginsPerVariant": 3,
+    "commandHwmKiB": [111532, 57556, 112584, 52428],
+    "kernelNetworkIsolation": false, "kernelAggregateMemoryCap": false,
+    "fullCurrentSuiteOrOfflineInstallAccepted": false,
+    "resultSha256": "608eaf917d9e13a376cb81704f795cbf4ad75f50c9da9237353bffae99c355f1"
+  },
+  "scopedQuery": {
+    "first": {
+      "compileExit": 0, "emittedClasses": 19, "harnessExit": 1,
+      "failure": "Java17 OGNL reflection on Collections$UnmodifiableCollection.size()",
+      "observedCompilerHwmKiB": 216232, "observedHarnessHwmKiB": 139632,
+      "resultSha256": "73fc0b4f8bf595fc26835071f2f477481ecb19142d102e3f366b3f30dcbc5cc5"
+    },
+    "q4Correction": {
+      "preparerSha256": "b404e580f7682544e48693fc76d26ef8ce3ebbde51be954afce2acb7cb1633f3",
+      "testSha256": "e63eb9e5873fe0037b2f1847d96b56389779caf85d9ade3d453a83ef470bc477",
+      "nodeControls": 30, "nodeFailures": 0, "nativeAttempts": 0,
+      "nodeReceiptSha256": "02f2c8bc791d7bcf9bfdcec22e2ec9be5872ac4290b867a3b691e39e1e9f0ca1",
+      "generatedBodies": 14, "changedGeneratedBodies": 1,
+      "harnessUnchangedSha256": "b38c465fb5b6a94dd3e2bf0ca95ed54edfc56e623033fc77c22ed63704cbf7a1",
+      "moduleAccessFlagsAdded": false, "immutableScopePreserved": true
+    },
+    "second": {
+      "compileExit": 0, "emittedClasses": 19, "harnessExit": 1,
+      "failure": "exact two outer role-list ParameterMappings",
+      "observedCompilerHwmKiB": 216568, "observedHarnessHwmKiB": 144412,
+      "operativeInputsRecheckedByRoot": 426,
+      "resultSha256": "fb34905cf06072dc1240863a36192c80e14f8dbda7578d89427f5b4ff16202a2"
+    },
+    "currentJavaSourcesCompiledPerAttempt": 11,
+    "freshOuterClasses": 34, "orderedDependencies": 266,
+    "isolatedNamespaces": 6, "privateScratchBytes": 67108864,
+    "kernelAggregateMemoryCap": false,
+    "actualSqlOrHttpJdbcRolesOrParentAccepted": false
+  },
+  "rootRelease": {
+    "status": "THREE_FAILED_TEST_VERDICTS_PRESERVED_AND_RECORDED_RESOURCES_RELEASED",
+    "receiptSha256": "174d392c43fd06a2ade6cb67e199f328dd65cfcd3dc59edb300570628d29f699",
+    "recordedHostIdentitiesChecked": [13, 9, 9],
+    "exactEmptyOwnedHostMountpointsRemoved": 2,
+    "priorCheckerFailurePreservedSha256": "a075fe047ccb7b3cbb56e173738005cfcabf165f60cf8a1f9ad0a6bf24049698",
+    "testFailuresReclassifiedAsPass": false, "dedicatedCgroupClaimedReleased": false
+  },
+  "staticFinalizer": {
+    "acceptedSourceCommit": "375fcb8", "pushed": true,
+    "collectorImplementationPending": true, "actualNextAuditOrFinalizerExecuted": false
+  },
+  "versionNoop": {
+    "actualCandidateTests": 9, "actualCandidatePasses": 9,
+    "originalOuterHelperFailurePreserved": true,
+    "independentCandidateReviewSha256": "f5f168f49b8d2681e5f62d241867df49a19f5a421cd93469b2d97f7e74cc0786",
+    "baselineAttempt2JavaExecutions": 0, "baseline7Pass2FailMeasured": false,
+    "accountingChildFreeControls": 29,
+    "accountingReportSha256": "93eff29368081de45f1dff3b50e6faf2b1240d6d2eed9f7e814ff544450e7724",
+    "attempt2PlanSha256": "7287895bb8ce54346a9e73d89450b63a1e4721803a0b656ce1a43199fa8ca06f"
+  },
+  "runtimeBoundaries": {
+    "dockerCreateRecreatePull": false, "sharedRestart": false, "providerReplacement": false,
+    "databaseOrModelMutation": false, "accountMutation": false, "realRoleAcceptance": false
+  }
+}
