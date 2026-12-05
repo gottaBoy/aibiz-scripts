@@ -1,0 +1,112 @@
+{
+  "schema": "aibiz-all25-progress-followup-v1",
+  "checkpoint": "R75",
+  "checkpointDateLocal": "2026-12-06",
+  "checkpointTimezone": "Asia/Tokyo",
+  "checkpointDateUtc": "2026-12-05",
+  "report": "scripts/docs/ALL25-PROGRESS-20261206-R75.md",
+  "reportSha256": "91abb026c710b99bbf2bf36805175f82cd13799637c0c58f5e3f96778975d194",
+  "baselineRecord": "scripts/records/all25-progress-20261206-r74.json",
+  "baselineRecordSha256": "9fedca55948712e5527d22ff69b168bbbcbde107cc34682117c10608880ed86c",
+  "parentsUnchangedFromBaseline": true,
+  "parentStatusCounts": { "PARTIAL": 16, "ACTIVE": 3, "OPEN": 4, "BLOCKED": 2, "closed": 0 },
+  "newTopLevelClosures": [],
+  "staticFrontier": {
+    "certifiedModules": 120, "totalModules": 1401, "certifiedBatches": 15,
+    "unseenModules": 1281, "publicOriginsPending": 194, "advancedThisCheckpoint": false
+  },
+  "modelCleanupCorrection": {
+    "state": "UNCOMMITTED_CORRECTED_SOURCE_AND_FAULT14_UNDER_INDEPENDENT_REVIEW",
+    "summary": "scripts/docs/VERSION-MODEL-CLEANUP-20261206.md",
+    "summarySha256": "b8ee9495c08a1c5bc6889a2ae2c7174b23916867f964feb64ef1ff69ce6c48b4",
+    "firstReviewSha256": "bf0fa61a1453913497f504cf99cf0aae32985f6a822ae888143472b7fbf20dbc",
+    "firstReviewDisposition": "WITHHELD_F1_P2_CLEANUP_AFTER_UPDATE_AND_F2_P3_WATCH_COUNT",
+    "productionSha256": "b55e254a709cef9aae1de1fe4b7e91dd5dbea8eabac5fd31d3b7169d0d50c407",
+    "testSha256": "a3c377cbb5fb380829a99842ea2889d767137dcf26b081d6c3360c2d985b2159",
+    "baselineProductionSha256": "88899b04b3ba2a3c8a2483aa85556622c521d0d2ffad22b824f67f2c5d2a8d47",
+    "unchangedPreviousTestBodies": 11,
+    "actualNativeResultSha256": "8d1bf366312697b419c6b87f858cee5681219c3ae270aa1349f32230ec8ba58a",
+    "inputManifestSha256": "5f34c5423841e0ad5a49030eee610e69e843ae6cc11c579ab1e8530b34b8d660",
+    "rootReleaseSha256": "2f637c6e07675112eb2558a112a2d53fc6a29f86af822abfbec7cf1f3a411970",
+    "rootDriverSha256": "e4b821bbb0e8d208b550c2243bf820deedb886303e9d8c934c7fa88cb557059a",
+    "rootPreparationSha256": "d37e829bfdd8abe1f1ce17b8236984d701f67a4042989ffc5953c3ed87549db1",
+    "candidate": { "run": 14, "passed": 14, "failed": 0, "ignored": 0, "assumptions": 0, "compileExit": 0, "junitExit": 0 },
+    "reviewedF1Source": {
+      "run": 14, "passed": 11, "failed": 3, "ignored": 0, "assumptions": 0,
+      "compileExit": 0, "junitExit": 1,
+      "failures": [
+        "bodyFailureRemainsPrimaryWhenModelCleanupAlsoFailsAndRetryCanPublish",
+        "modelCleanupFailureLeavesThePointerAndDatasourceListUnchangedAndRetryCanPublish",
+        "newDatasourcePatchCanExtendAnImmutableRetainedListWithoutMutatingIt"
+      ]
+    },
+    "actualFaultScope": {
+      "uniqueExtractedOwnedModelDirectoryPermissionsChanged": true,
+      "parentTemporaryDirectoryPermissionsChanged": false,
+      "primaryBodyAndSuppressedCleanupFailureChecked": true,
+      "sameVersionRetryAfterRestorationChecked": true,
+      "retainedArchiveAndOriginalDatasourceListPreserved": true,
+      "sharedFilesystemPermissionsChanged": false
+    },
+    "freshClassesPerVariant": 43,
+    "actualBeforeAfterOriginsPerVariant": 4,
+    "fourZipClassBytesEqualActualZip24": true,
+    "operativeRowsRechecked": 588,
+    "recordedIdentitiesAbsent": 13,
+    "emptyProcessGroups": 4,
+    "bothTemporaryRootsEmpty": true,
+    "commandHwmKiB": [264744, 157220, 262812, 158244],
+    "sampledAggregateKiB": [343756, 242088, 350084, 246144],
+    "independentCorrectedReviewDispatch": "ctx_53f3dccc7bae",
+    "previousResultsAndFailuresPreservedAtOriginalPins": true,
+    "controlledClientsOnly": true,
+    "fullRemoteRollbackOrSharedDeploymentAccepted": false
+  },
+  "scopedQueryCompatibilityCorrection": {
+    "preparerSha256": "fea11d3688b40f10365e6b17520f9fea974c008faeb3561ffe4de203e9917fc6",
+    "testSha256": "45833314bc33770cd51d8d7c43e8cfe25d88baa8ff44f219e2c7895ef77928a6",
+    "docSha256": "e6ca9e34b7be13d614daf78732af03e39cd15e3c2e9f2e87f246767a206621e3",
+    "generatedPolicySha256": "c6b12ea0d4b28b8fb93caf08c5622205dbd74aee9b484bcc9a0a1d5592ddd978",
+    "harnessSha256": "bedace076c6420468f748eefcf9cded6a11cb8ff0ec1dbb1b35c5a97a868a8c3",
+    "allBodyManifestSha256": "5629cce740296723f0236d78e2628059550a119c21e1f66e8e5c6393b8ed524d",
+    "authorReportSha256": "2da89ac41634de7feb11510e2e846706a9848b40f93661bbf01baf014442e121",
+    "authorChildFreeControls": 36,
+    "oldSourceNewControlsPassed": 0,
+    "oldSourceNewControlsFailed": 3,
+    "independentReviewSha256": "fbcb7c6804c9211453aa30c654b098c4b4f29dbf2def23acd0d10931f1596097",
+    "disposition": "CONDITIONAL_SOURCE_ACCEPTANCE_PENDING_CURRENT_NATIVE_CONTROLS",
+    "rawNonfiniteGuardBeforeFirstJacksonConversion": false,
+    "rawNonfiniteGuardBeforeNativeConditionMaterialization": true,
+    "currentJavaExecutions": 0,
+    "oldR1R2FailuresPreserved": true,
+    "oldQ5ReadinessAndDriverRemainStaleAndUnapproved": true,
+    "httpJdbcRolesOrDeploymentAccepted": false
+  },
+  "staticCollectorSc1Correction": {
+    "productionSha256": "5ff6974c0ac3f84d9ecdb7e33781ffa7d5a928fcd8e5cb2e02329364ead52d89",
+    "testSha256": "e57b76bc40734c3ede8627420d45433824a8c2cf98cbcd39e69e55ecb7a124f4",
+    "docSha256": "a98b2aa7b3aae0869babf0a94579adfffc8e4630c2bd576b1480038ffe1d12cc",
+    "authorReportSha256": "e87c790c7ac83db10a80c276111460250a2b1a0812c7c478f8a2febd85d7817c",
+    "futureProposalSha256": "7e85dc853d23bff07e6a757a8d27566858fc926483e29069ed831b3f9189e456",
+    "authorChildFreeControlsPassed": 63,
+    "original57Pass1FailPreserved": true,
+    "originalEioLossReproductionPreserved": true,
+    "correctedReplayRetainsOriginalEio": true,
+    "correctedReplayOutcome": { "wrapperExit": 0, "rootExit": 2, "handoff": null },
+    "independentReviewDispatch": "ctx_b9a3047634f1",
+    "sourceReviewPending": true,
+    "genuineAuditHandoffOrPublicResumeExecuted": false,
+    "smallProductionProfileFitOrNativeReleaseAccepted": false
+  },
+  "checks": {
+    "manualReferenceTestsPassed": 10,
+    "scopedWhitespaceCheckPassed": true
+  },
+  "runtimeBoundaries": {
+    "kernelNetworkIsolationForThisUtilityRun": false,
+    "hardAggregateCgroupForThisUtilityRun": false,
+    "dockerCreateRecreatePull": false, "sharedRestart": false, "providerReplacement": false,
+    "databaseOrModelMutation": false, "accountMutation": false, "realRoleAcceptance": false,
+    "completeMavenOrWholeScriptsSuiteRun": false
+  }
+}
