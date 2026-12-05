@@ -2,7 +2,8 @@
 
 执行检查点：2026-12-05（UTC）。依据
 [任务总表](ALL-TASKS-20261111.md)、
-[最新证据 R68](ALL25-PROGRESS-20261205-R68.md)、
+[最新证据 R69](ALL25-PROGRESS-20261205-R69.md)、
+[前一证据 R68](ALL25-PROGRESS-20261205-R68.md)、
 [前一证据 R67](ALL25-PROGRESS-20261205-R67.md)、
 [前一证据 R66](ALL25-PROGRESS-20261205-R66.md)、
 [前一证据 R65](ALL25-PROGRESS-20261205-R65.md)、
@@ -92,6 +93,12 @@ R68修正后的Modeling启动协议首次真实离线执行通过：1次编译�
 448MiB硬上限仍被触及，7232次max事件、无OOM，不声称资源余量。受限管理员
 运行器归属修复30项及独立接口1项通过并进入复核；Wiki无JVM诊断候选正在独立
 审查。共享provider未替换，真实角色与完整25父项门槛仍开放。
+
+R69真实Wiki诊断取得完整失败挂载证据：1个tracefs及21个Docker overlay子挂载
+继承为可写，原guard拒绝，JVM未启动；独立及root释放通过。更强的sys/var隔离
+构造草案6项通过，未做新拓扑原生运行。Modeling现有进程映射libjvm设备/inode、
+文件哈希与封存JDK一致，未外推内存及应用类。权限运行器另有两项P2正修复，
+查询角色关联继续补强；静态finalizer完整wrapper已分派实现。
 
 ## 待决策/阻塞
 

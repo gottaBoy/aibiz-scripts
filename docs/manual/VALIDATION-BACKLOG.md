@@ -453,3 +453,16 @@ CRUD仍开放；448MiB硬上限及7232次max事件保留，未称资源充足。
 受限管理员运行器归属修复通过30项定向控制，独立接口1项另计；独立复核及联合
 版本运行仍待完成。Wiki无JVM诊断候选41项受控检查通过待复核，真实失败挂载行
 仍未取得，未将诊断准备计作native21或父项完成。
+
+12月5日 [R69](../ALL25-PROGRESS-20261205-R69.md) 补证：独立审查后的无JVM诊断已真实
+执行，完整保留原guard拒绝前的证据；当前诊断实际发现1个tracefs及21个overlay
+可写子挂载。独立/root退出检查通过。历史R2缺失行仍不回填；当前缺口已从“未知
+失败挂载”转为“修正隔离拓扑并重新独立审查/原生执行”。隐藏sys/var、只读暴露
+cgroup的源码草案6项通过，未作为真实拓扑或native21验收。
+
+- `SCOPED-ADMIN-CANDIDATE-ACTIVE-USE`：waiter关闭不证明unit/cgroup/进程已退出；
+  不确定归属或InvocationID变化时仍可能删除候选。独立实际outer反例保留，修复中。
+- `SCOPED-ADMIN-LATE-RECORDING-VERDICT`：最终输出lease关闭失败虽返回失败，
+  持久化报告仍可能为PASS。需将最终接受绑定到成功收尾，独立实际outer反例保留。
+- Modeling现有libjvm映射device/inode和文件哈希已与封存JDK对应，当前内存、
+  JVM自报版本、应用类、真实角色及CRUD仍待验证，不能由文件证据整体关闭。

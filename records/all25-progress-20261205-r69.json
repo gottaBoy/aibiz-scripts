@@ -1,0 +1,121 @@
+{
+  "schema": "aibiz-all25-progress-followup-v1",
+  "checkpoint": "R69",
+  "checkpointDateUtc": "2026-12-05",
+  "report": "scripts/docs/ALL25-PROGRESS-20261205-R69.md",
+  "reportSha256": "fb16031e79971c50caaabd0eb4da07849cafa200d501db4ff3bdf85feded8256",
+  "baselineRecord": "scripts/records/all25-progress-20261205-r68.json",
+  "baselineRecordSha256": "4a860cda2bc659dc796a462c92d964c44ca8d14c1850113dfcdb978488e92afe",
+  "parentsUnchangedFromBaseline": true,
+  "parentStatusCounts": {
+    "PARTIAL": 16,
+    "ACTIVE": 3,
+    "OPEN": 4,
+    "BLOCKED": 2,
+    "closed": 0
+  },
+  "newTopLevelClosures": [],
+  "staticFrontier": {
+    "certifiedModules": 120,
+    "totalModules": 1401,
+    "certifiedBatches": 15,
+    "unseenModules": 1281,
+    "publicOriginsPending": 194,
+    "advancedThisCheckpoint": false
+  },
+  "actualWikiMountDiagnostic": {
+    "planSha256": "e18c7d94a82b7b3d44aa6472d61e8129f6b8e8e0dc00d58794d0558ea03cf825",
+    "independentSourceReviewSha256": "633bcf7f38c373821f1dff337fc1efd9b699294ceaf61a8b7f0fccd58ee6ca9d",
+    "reviewAcceptedForBoundedDiagnosticOnly": true,
+    "nonblockingP3SummaryCaveatRetained": true,
+    "attempts": 1,
+    "controllerExitCode": 2,
+    "waiterExitCode": 2,
+    "originalInnerFailure": "UNEXPECTED_WRITABLE_MOUNT",
+    "captureComplete": true,
+    "collectionErrors": 0,
+    "offendingMounts": 22,
+    "offendingFilesystemCounts": {
+      "tracefs": 1,
+      "overlay": 21
+    },
+    "rawMountinfoBytes": 30286,
+    "rawMountinfoSha256": "8b6cc68540d5c9f35f6525bcdee9f399b2225e6346b7d2218a551203ad39caf8",
+    "proofBytes": 33622,
+    "proofSha256": "cb97a37ee490b97829bd60d7d60c1d5456796392ecb97e1fb4ec660b7221cb17",
+    "validationBytes": 29537,
+    "validationSha256": "821cbaeb5f3bd5bdc80105bd7fe27b87426a5b9d74c2e53525c6a4c073ebce25",
+    "javaCompilerJunitSummaryCommands": 0,
+    "kernelPeakBytes": 16646144,
+    "recordedMemoryMaxOomSwapAndTaskMaxEventsZero": true,
+    "jvmHeadroomProven": false,
+    "independentReleaseSha256": "50a405fa370d9a05c7a29a112953382ef9f76da83d3d350aace449e59a6a3b9e",
+    "independentInputsRechecked": 18,
+    "rootReleaseSha256": "44470e5930334fb2ea43f3662e65585273eb556ffdf47f7f58def10708c6319d",
+    "rootVerifiedExitedIdentities": 6,
+    "rootCheckerAlsoExited": true,
+    "exactUnitCgroupAndScratchAbsent": true,
+    "heavySlotReleased": true,
+    "historicalR2MissingRowsRewritten": false,
+    "native21Accepted": false
+  },
+  "wikiTopologyDraft": {
+    "reportSha256": "348bd0ec397e372a4939aa8e869db1874a431262690d5a9f770a485c67209a57",
+    "moduleSha256": "502c58e1772af5ea90973401f0b414fc89be7735d2f49298427c8954e8be9d9a",
+    "testSha256": "28dbffd853dc9197fc6aa2cd539a5448073587cdeaa5297978faff5c512c2ba6",
+    "sourceControlsPassed": 6,
+    "durationMs": 15.676952,
+    "all654InputMetadataPathsOutsideHiddenTrees": true,
+    "originalGuardParserCaptureAndRootLayoutUnchanged": true,
+    "nativeKernelTopologyProven": false,
+    "independentReviewAccepted": false,
+    "newNative21ExecutionPlanFrozen": false
+  },
+  "existingLoadedJvmFileObservation": {
+    "receiptSha256": "f062c07a7ff3d6995e21b406e0fb80a01e3e1ec1c934e9c6e8441317bd46af20",
+    "readonlyDockerCalls": 14,
+    "sameProcessAndContainerBindingsBeforeAfter": true,
+    "mappedLibrarySegments": 4,
+    "executableSegmentObserved": true,
+    "mappedDeviceAndInodeEqualActualFile": true,
+    "mapFilesLinkResolvesExpectedLibrary": true,
+    "actualLibraryBytes": 24082960,
+    "actualLibrarySha256": "36f8d4bf551002fa47cd43bd51bc931523f4ca8e38587516954714473e48216c",
+    "actualLibraryMatchesSealedJdkFile": true,
+    "releaseMetadataVersion": "17.0.20",
+    "loadedMemoryOrJvmReportedVersionProven": false,
+    "applicationClassBytesProven": false,
+    "observerHwmKiB": 58228,
+    "observerExited": true,
+    "newJvmStarted": false
+  },
+  "scopedRunnerReview": {
+    "reportSha256": "58bb1d9760b2f1b0a60270eb30dc8e85d56520a8b22d24bd2de4b4b20eeb63de",
+    "independentAcceptance": false,
+    "p2Findings": [
+      "CANDIDATE_DELETION_AFTER_WAITER_CLOSE_WITH_UNPROVEN_ACTIVE_USE",
+      "LATE_OUTPUT_LEASE_CLOSE_FAILURE_LEAVES_DURABLE_PASS"
+    ],
+    "expectedSafetyControlsFailed": 3,
+    "controlsExitCode": 1,
+    "realNativeAttempts": 0,
+    "correctionDispatch": "ctx_d5d97fbd6df5"
+  },
+  "otherActiveWork": {
+    "queryDispatch": "ctx_97662c3e23e6",
+    "queryPreliminaryFreezeSuperseded": true,
+    "jointQueryRunnerNativeAcceptance": false,
+    "staticFinalizerWrapperDispatch": "ctx_a1264c012791",
+    "actualStaticFinalizerExecuted": false
+  },
+  "runtimeBoundaries": {
+    "dockerCreationRecreationOrImagePull": false,
+    "sharedRestartOrProviderReplacement": false,
+    "databaseMigration": false,
+    "liveModelActivation": false,
+    "accountOrRoleMutation": false,
+    "realRoleOrAnonymousFullWorkflowAccepted": false,
+    "fullStaticBuildOrServedByteClosure": false,
+    "all25Accepted": false
+  }
+}
