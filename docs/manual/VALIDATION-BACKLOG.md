@@ -466,3 +466,18 @@ cgroup的源码草案6项通过，未作为真实拓扑或native21验收。
   持久化报告仍可能为PASS。需将最终接受绑定到成功收尾，独立实际outer反例保留。
 - Modeling现有libjvm映射device/inode和文件哈希已与封存JDK对应，当前内存、
   JVM自报版本、应用类、真实角色及CRUD仍待验证，不能由文件证据整体关闭。
+
+12月5日 [R70](../ALL25-PROGRESS-20261205-R70.md) 补证：强隔离的真实挂载guard已通过。
+R3实际编译发现JDBC测试夹具缺少闭包结束括号；同时最终ACK后保留输入管道导致外层105s
+超时。两处修正后R4/R5各自真实编译并执行完整21项，均17通过/4失败，无跳过/中止；
+七个新编译类加载来源、完整输出及658输入独立复核通过，临时资源均释放。
+
+- `WIKI-CAPABILITY-JAVA17-ARRAY-COPY`：实际IllegalAccessException来自Groovy调用
+  byte数组clone。当前源码已改为Arrays.copyOf，仍须完整原生验证及密钥副本回归。
+- `WIKI-JDBC-POSITIVE-REFUSAL`：MySQL57补丁、物理大小写映射和事务边界三个正例
+  实际报通用datasource-unavailable。私有诊断未证明深层原因，交agent定位；保留
+  MySQL/主库身份、schema、权限、只读事务及所有负控，不能放宽到表面通过。
+- S2候选仍被使用时删除及晚期记录伪PASS两项P2已独立复核接受；S1最终21项只为
+  Node源码/生成控制，Java/SQL/HTTP和完整真实角色仍未执行。
+- `VERSION-APPLY-NOOP-NULL-DEREFERENCE`：同版本或未传版本时成功日志访问空
+  版本对象。源码已加守卫及两个回归方法，当前9项Java尚未编译/运行，不挪用旧7通过。
