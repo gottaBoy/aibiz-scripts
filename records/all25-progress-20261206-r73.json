@@ -1,0 +1,81 @@
+{
+  "schema": "aibiz-all25-progress-followup-v1",
+  "checkpoint": "R73",
+  "checkpointDateLocal": "2026-12-06",
+  "checkpointTimezone": "Asia/Tokyo",
+  "checkpointDateUtc": "2026-12-05",
+  "report": "scripts/docs/ALL25-PROGRESS-20261206-R73.md",
+  "reportSha256": "8c7ab8da3df740bdfcf0163160849bf5f972934b1b77ed01d3ad185844c71047",
+  "baselineRecord": "scripts/records/all25-progress-20261206-r72.json",
+  "baselineRecordSha256": "dd2bf3d89e5ab1a6f20c909b89411e9d219a8cd1e01f95157dd0520a8a6728cc",
+  "parentsUnchangedFromBaseline": true,
+  "parentStatusCounts": { "PARTIAL": 16, "ACTIVE": 3, "OPEN": 4, "BLOCKED": 2, "closed": 0 },
+  "newTopLevelClosures": [],
+  "staticFrontier": {
+    "certifiedModules": 120, "totalModules": 1401, "certifiedBatches": 15,
+    "unseenModules": 1281, "publicOriginsPending": 194, "advancedThisCheckpoint": false
+  },
+  "versionNoop": {
+    "repository": "ibiz-service-hub",
+    "commit": "109e88ff426028542ce28c29e3d91aef20fa4b3c",
+    "pushed": true,
+    "reviewedCommittedFiles": 2,
+    "summary": "scripts/docs/VERSION-APPLY-NOOP-20261206.md",
+    "summarySha256": "680d3b8de891d67bb950665cff970b780953f92edc33816a6f654944ce3bdc66",
+    "productionSha256": "7a2d0f53b7a56e9a329265abf3014ae3706c6a28c615b3ed213f531584629bea",
+    "testSha256": "69058b125de652e0ab146056567f6ecc5f8755e59b89053c2e6e426adf8e3f98",
+    "baselineSourceSha256": "c545bc6b985c702a7f430a6d86fb261c5e17c4ceaa81664e62c22374bd46122d",
+    "candidate": { "compileExit": 0, "junitExit": 0, "declared": 9, "passed": 9, "failed": 0, "ignored": 0, "assumptions": 0 },
+    "baseline": { "compileExit": 0, "junitExit": 1, "declared": 9, "started": 9, "finished": 9, "passed": 7, "failed": 2, "ignored": 0, "assumptions": 0 },
+    "onlyBaselineFailures": [
+      "absentVersionReturnsExistingDeployWithoutMutationOrPublication",
+      "applyingCurrentVersionReturnsExistingDeployWithoutMutationOrPublication"
+    ],
+    "candidateIndependentResultSha256": "3a17f8ed776bc1158491dfab66e0aa9d7d3efb38f4143c6cf7c7748037260417",
+    "candidateIndependentReviewSha256": "f5f168f49b8d2681e5f62d241867df49a19f5a421cd93469b2d97f7e74cc0786",
+    "baselineIndependentResultAndReleaseSha256": "8380c469af96250f50014c7f4ac9f0d01c3f828d72b1acd91dca691d59c43eae",
+    "baselineOriginalFailedWrapperSha256": "5547265a153373e417c87fa7c6f9ce9beedea7c8aae555c6a6e8467c3afc10c4",
+    "baselineFreshClasses": 36,
+    "baselineActualBeforeAfterOrigins": 3,
+    "baselineOperativeInputsRechecked": 577,
+    "supervisorSourcesRechecked": 3,
+    "nativeHwmKiB": [264944, 150884],
+    "conservativeAggregateKiB": [346084, 232840],
+    "recordedIdentitiesAbsent": 8,
+    "ownProcessGroupsEmpty": 2,
+    "retainedModelJsonFiles": 3,
+    "tmpClaimedEmpty": false,
+    "baselineBothNativeCommandsCompletedNaturallyWithoutSignals": true,
+    "originalWrapperFailurePreserved": true,
+    "candidateRepeatedThisCheckpoint": false,
+    "kernelNetworkIsolation": false,
+    "hardAggregateCgroup": false,
+    "completeMavenApplicationIntegration": false,
+    "offlineUpdateRollbackOrParentAccepted": false
+  },
+  "supervisorFailures": {
+    "accountingCorrectionSourceControls": 29,
+    "current192MiBProcImageAdmissionActuallyPassed": true,
+    "attempt2Reason": "normal fork/exec transition misclassified as identity drift; owned group terminated",
+    "attempt2CompiledClasses": 0,
+    "attempt2JunitCommands": 0,
+    "attempt2ActualJvmStartConfirmed": false,
+    "attempt2FailureSha256": "8805ccd63f2b04dfbab91bc88f19958314fc3b72afa1074cc971f60717a73f12",
+    "attempt2RootReleaseSha256": "7835e2d92adb89f83fd315d79bb809388abff070f8f89dbe660850a6d38d45fc",
+    "managedExecSourceControls": 12,
+    "attempt3Reason": "root timeout sampled before its own process group initialization",
+    "attempt3SupervisorStillFailed": true,
+    "attempt3NativeEvidenceIndependentlyRecheckedWithoutRerun": true,
+    "futureSupervisorNeedsSourceCorrectionAndReview": true
+  },
+  "otherCurrentWork": {
+    "zipWriteOnlyFixDispatch": "ctx_f800253f3b38",
+    "queryParameterBindingFixDispatch": "ctx_c965e98e8d11",
+    "staticCollectorDispatch": "ctx_8c4a70846396",
+    "resultsNotAcceptedInAdvance": true
+  },
+  "runtimeBoundaries": {
+    "dockerCreateRecreatePull": false, "sharedRestart": false, "providerReplacement": false,
+    "databaseOrModelMutation": false, "accountMutation": false, "realRoleAcceptance": false
+  }
+}
