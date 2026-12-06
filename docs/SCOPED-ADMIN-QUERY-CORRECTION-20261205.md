@@ -610,19 +610,52 @@ runtime payloads remain outside the source commit. Historical commands below
 the evidence heading depend on their exact private observers and inputs and
 are retained as receipts, not blanket clean-checkout execution instructions.
 
+## 当前隔离 HTTP/JDBC 证据
+
+2026-12-06 JST，新r3使用已push的`scripts@5caa331`，原CLI退出0，
+既有`readScopedAdminReceipt`读取同一完成包也退出0，状态
+`PASS-NATIVE-SCOPED-ADMIN-HTTP`。实际窗口为
+`2026-12-05T23:44:06.761Z`至`23:44:49.970Z`。
+114项记录包括111真实HTTP和3备份恢复一致性检查，不是114个父项。
+
+原生Liquibase/克隆迁移后的服务执行了普通自身兼容、同组织peer/Nav/角色/
+成员/组/list查询、受限组织CRUD、关联篡改/跨组织/全局提权拒绝、
+绑定禁用/删除及新登录读回。38次权限拒绝的八个完整作用域表快照均一致。
+操作撤权先独立GET角色/权限行，再原生DELETE，物理计数1→0；
+原令牌Nav403、另一操作非空200，按原增量接口只恢复被删权限后计数0→1，
+同一令牌Nav非空200。三个操作及此前Nav的令牌摘要严格相同。
+没有刷新令牌、缓存清空、共享写入或SQL角色配置。
+
+两次非空备份恢复各21表元数据/数据一致；更早的初始化前检查为0表，
+单独保留。迁移第二次无变更。原生fixture清理的五个计数均0，两个自有schema
+均移除；独立复核确认精确unit not-found/inactive/MainPID0、cgroup/记录进程/
+候选目录缺席，所有906冻结输入前后匹配，无recording failure。
+unit实测内存上限2147483648、CPU200%、仅lo及1536MiB tmpfs；
+teardown使用151834624字节、回执2318556字节，不将其称为运行峰值。
+
+| 当前私有证据 | SHA256 |
+| --- | --- |
+| 原始r3完成包报告 | `b48037d9509be3b44a054a2811f9443d80f9549d200e55009adb378f9af98318` |
+| 独立实际撤权/恢复与释放复核 | `15708f2aa839bee85613d7bcaa5384e0627643efed49fff6d9d09749b33427aa` |
+| 906输入冻结 | `03afb9ecec17231c295ab7801b989b2f5b920a35e4fff5e153b019208d7592ec` |
+
+独立复核第一次因传相对路径被严格读取器拒绝，退出1且未发起业务；
+后续只更正绝对路径读取参数，独立复核退出0，没有重复业务运行。
+此前r1员工号重复400、r2把增量授权误当替换而未真正撤权的200失败原样保留。
+新fixture18项受控检查另行通过，不能替代上述真实HTTP/JDBC结果。
+
 ## 待决策/阻塞
 
 Current controlled Java/Jackson/MyBatis and independent owned release gates
-have passed at the exact r4 pins above. Source commit/delivery coherence and
-the separate S2 ownership/callback/fixture assessment remain root decisions.
-No current source change or doc edit authorizes another native attempt.
+have passed at the exact r4 pins above. Source delivery and S2 fixture are
+now delivered at the exact commits above. Each additional native attempt
+still needs its own fresh target and bounded resource decision.
 
-A separately granted owned HTTP/JDBC stage must still verify database syntax
-and actual binding/rows/counts, native persistence and associations, real
-same-token disable/revoke behavior, cross-organization/tenant and ordinary
-self behavior, cleanup and genuine zh/en handler results. It needs the full
-current fixture and reviewed duration/resource fit. Controller/service
-collaborators and datasource-free BoundSql do not satisfy these gates.
+The owned r3 HTTP/JDBC results support only their recorded routes, roles
+and English handler requests. Complete tenant cases, bilingual handlers,
+GUI/shared adoption and remaining route variants still need corresponding
+real evidence. Controller/service collaborators and datasource-free BoundSql
+alone do not satisfy them.
 
 F06/A02, owner assignment/transfer, authenticated source/license provenance,
 real multi-role UI/API workflows, deployment/adoption and parent/full25

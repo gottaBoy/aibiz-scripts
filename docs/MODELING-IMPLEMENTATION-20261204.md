@@ -6,6 +6,14 @@ Workstream M01-M04/B03-B04. No user timezone is assumed.
 Status: **OFFLINE_PREPARATION_REPAIR_REVIEW_REQUIRED**.
 No assigned parent is closed.
 
+Current source follow-up, December6: observation-only pre-registration and
+verification are independently accepted and pushed as `scripts@cb43447`.
+The missing bootstrap ordering is resolved in source: registration/settings
+can be prepared before a completed native snapshot, without configuring
+provision/cleanup or fabricating an actual session. Current36/36 child-free
+controls and independent review are detailed at the end of this document.
+The running provider/model/settings remain unchanged.
+
 ## 手册要求
 
 Development, API Reference, Data Model and Modeling IDE are independent
@@ -413,4 +421,43 @@ All six remain open at their existing status. PSPF/PSPFStyle/PSAppType record
 read-only policy, UAA/organization/Modeling role distinctions and original
 35-plus role/route boundaries remain unchanged.
 All25 remains PARTIAL16/ACTIVE3/OPEN4/BLOCKED2/closed0; static120/1401/15
-is unchanged. Independent re-review is required before any scoped commit.
+is unchanged. The following source-only observation integration has now
+received independent review; genuine runtime/parent gates remain separate.
+
+### Observation Preparation Integration
+
+The previous preparer required a completed observation before it emitted
+initializer registration, and had no observer registration/settings recipe.
+The new `--prepare-observation` and `--verify-observation` modes in
+`prepare-modeling-native-provisioning.mjs` resolve that ordering without
+relaxing the existing provisioning/cleanup schemas or Java authority checks.
+Input is the exact private `modeling-native-observation-integration-v1`
+intent: runId, seven-field trusted expected identity, matching observation-only
+authorization,19 source pins, provider and configuration. An expected tuple
+is not a genuine session; reviewer/digest labels remain trace references.
+
+Seven candidate artifacts plus a receipt bind both initializer/observer
+utility/plugin registrations, the exact native IDs/Core-or-group prefixes,
+seven observation-only settings and the existing authenticated DevOps action.
+No manifest/journal/provision/cleanup mode or activation is emitted.
+Verification reconstructs declarations/settings/invocation, retains private
+pin/absence/failure-marker checks, and distinguishes baseline source-model
+from the candidate active-model pin. Existing30 control bodies are unchanged.
+
+Current36/36 child-free checks pass, exit0; old-source selected0/1 and first
+new-source35/36 fixture-encoding failure remain unmodified. Independent receive
+review finds no actionable source issue and reuses these exact matched results.
+
+| Accepted source/evidence | SHA256 |
+| --- | --- |
+| Preparer | `b3512408e453d0c2bc218ef068f1d823c88dd05db37c12ddc57e627114bf3576` |
+| Matching test | `5bcab269d1d9c3a76aec7d84a96fdac1003ca88982a8281c47930a6268680f9f` |
+| Author report | `da3254f06b310b280e35b207e7f1066c1765f3475f78be3fc4b3376db0ab0a44` |
+| Independent review | `5a68ad467e9ed489571b12888fe545dc23255c4030ac9fc1ac48d9c0065f8eac` |
+
+No Java/provider/active model/configuration or native session was changed.
+Next, derive the real trusted expected tuple without invented native fields,
+bind reviewed provider/model/settings and recovery inputs, then obtain genuine
+same-session OBSERVE output. The resulting snapshot still needs honest
+active-model/source linkage and the original full provisioning/recovery
+requirements before any native installData creation or cleanup.
